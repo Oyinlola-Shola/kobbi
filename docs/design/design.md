@@ -6,6 +6,25 @@ Shop is a reference, not a template. Copy its patterns, not its branding, imager
 
 All prices, discounts, stock, ratings, checkout eligibility, and sponsored flags come from the API. The screens below only display backend decisions (see [frontend-architecture.md](../architecture/frontend-architecture.md)).
 
+## Detailed specification
+
+| Part | Document |
+| --- | --- |
+| Intent and what shop.com actually shows | [shop-reference-overview.md](shop-reference-overview.md) |
+| Surfaces, glass, and colour tokens | [shop-reference-surfaces-and-colour.md](shop-reference-surfaces-and-colour.md) |
+| Typography, spacing, radius, and layout | [shop-reference-typography-and-layout.md](shop-reference-typography-and-layout.md) |
+| Information architecture and routes | [shop-reference-information-architecture.md](shop-reference-information-architecture.md) |
+| Homepage: order, category rail, hero, Continue | [shop-reference-homepage.md](shop-reference-homepage.md) |
+| Homepage: stores, category switcher, spotlight, collections | [shop-reference-homepage-discovery.md](shop-reference-homepage-discovery.md) |
+| Store cards and store pages | [shop-reference-store-presentation.md](shop-reference-store-presentation.md) |
+| Product cards, category pages, and product pages | [shop-reference-products.md](shop-reference-products.md) |
+| Deals, motion, responsive behaviour, and states | [shop-reference-motion-and-states.md](shop-reference-motion-and-states.md) |
+| Accessibility, content, and components | [shop-reference-accessibility-and-components.md](shop-reference-accessibility-and-components.md) |
+| Data model and implementation | [shop-reference-data-and-implementation.md](shop-reference-data-and-implementation.md) |
+| Checklist, scope, and sources | [shop-reference-checklist.md](shop-reference-checklist.md) |
+
+The homepage is implemented in `apps/web` with mock data from `src/features/marketplace/mocks/`. Replace the mocks with discovery API calls when the backend endpoints exist.
+
 ## What Shop gets right
 
 | Pattern | What Shop does | Why it matters for Kobbi |
@@ -74,7 +93,7 @@ A list grouped by store with a status pill. The detail view shows the escrow tim
 
 | Token | Direction |
 | --- | --- |
-| Brand color | One saturated primary used for primary actions, links, and focus rings. Choose a Kobbi hue. Do not reuse Shop's purple |
+| Brand color | Kobbi emerald `#0b8a6b`, used for primary actions, the filled cart button, and focus rings. Do not reuse Shop's purple |
 | Secondary action | Near-black button (`Buy now`) for strong contrast next to the brand button |
 | Surfaces | Off-white page background (`#fafafa` range), white cards, light grey image wells |
 | Radius | Large and consistent: about 24px for hero and section cards, 16px for product images, fully rounded for pills, chips, and buttons |
