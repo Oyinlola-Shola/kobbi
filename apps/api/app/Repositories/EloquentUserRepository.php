@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Interfaces\UserRepositoryInterface;
+use App\Models\User;
+use App\Services\Users\Dtos\CreateUserData;
+use App\Services\Users\Dtos\UpdateUserData;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+
+final class EloquentUserRepository implements UserRepositoryInterface
+{
+    public function createUser(CreateUserData $createUserData): User
+    {
+        return User::query()->create([
+            'name' => $createUserData->name,
+            'email' => $createUserData->emailAddress,
+            'password' => $createUserData->plainTextPassword,
+        ]);
+    }
+
+    public function updateUser(User $user, UpdateUserData $updateUserData): User
+    {
+        $user->fill(array_filter([
+            'name' => $updateUserData->name,
+            'email' => $updateUserData->emailAddress,
+        ], static fn (?string $value): bool => $value !== null));
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        return $user;
+    }
+
+    public function deleteUser(User $user): void
+    {
+        $user->tokens()->delete();
+        $user->delete();
+    }
+
+    public function findUserById(string $userId): ?User
+    {
+        return User::query()->find($userId);
+    }
+
+    public function findUserByEmail(string $emailAddress): ?User
+    {
+        return User::query()->where('email', mb_strtolower($emailAddress))->first();
+    }
+
+    public function getUsersOrderedByCreationDate(int $numberOfUsersPerPage): CursorPaginator
+    {
+        return User::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->cursorPaginate($numberOfUsersPerPage);
+    }
+}
