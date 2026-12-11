@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MarketplaceCategory } from "@/features/marketplace/types/marketplaceHomeTypes";
 import { CartIcon, PackageIcon } from "../ui/Icons";
+import { KobbiLogo } from "../ui/KobbiLogo";
+import { ThemeToggle } from "../ui/ThemeToggle";
 import { CategoryRail } from "./CategoryRail";
 import { RotatingSearchField } from "./RotatingSearchField";
 import styles from "./MarketplaceHeader.module.css";
@@ -28,7 +30,7 @@ export function MarketplaceHeader({ categories, searchHints, cartItemCount }: Ma
       <div className={styles.topBar}>
         <div className={styles.brandGroup}>
           <Link href="/" className={styles.logo} aria-label="Kobbi home">
-            kobbi
+            <KobbiLogo className={styles.logoMark} />
           </Link>
           <nav aria-label="Main" className={styles.primaryNavigation}>
             {primaryNavigationLinks.map((navigationLink) => (
@@ -47,6 +49,7 @@ export function MarketplaceHeader({ categories, searchHints, cartItemCount }: Ma
           <RotatingSearchField searchHints={searchHints} />
         </div>
         <div className={styles.utilityGroup}>
+          <ThemeToggle className={`${styles.iconButton} ${styles.themeToggle}`} />
           <Link href="/orders" className={styles.iconButton} aria-label="Track your package">
             <PackageIcon />
           </Link>

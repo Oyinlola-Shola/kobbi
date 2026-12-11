@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@/styles/globals.css";
+import { colorThemeInitializationScript } from "@/utils/colorTheme";
 
 export const metadata: Metadata = {
   title: {
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: colorThemeInitializationScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

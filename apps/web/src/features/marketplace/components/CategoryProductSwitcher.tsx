@@ -44,22 +44,20 @@ export function CategoryProductSwitcher({ groups }: CategoryProductSwitcherProps
     track.style.transform = `translateX(${offset}px)`;
   }, []);
 
+  const toMiddleCopyIndex = useCallback((index: number) => groupCount + (((index % groupCount) + groupCount) % groupCount), [groupCount]);
+
   const normalizeIntoMiddleCopy = useCallback(() => {
     const index = currentVirtualIndex.current;
     if (index < groupCount || index >= groupCount * 2) {
-      setVirtualIndex(groupCount + (((index % groupCount) + groupCount) % groupCount));
+      setVirtualIndex(toMiddleCopyIndex(index));
     }
-  }, [groupCount]);
+  }, [groupCount, toMiddleCopyIndex]);
 
   useLayoutEffect(() => {
     currentVirtualIndex.current = virtualIndex;
-    const animates = animatesNextMove.current && !prefersReducedMotion;
-    moveTrackTo(virtualIndex, animates);
+    moveTrackTo(virtualIndex, animatesNextMove.current);
     animatesNextMove.current = false;
-    if (!animates) {
-      normalizeIntoMiddleCopy();
-    }
-  }, [virtualIndex, moveTrackTo, normalizeIntoMiddleCopy, prefersReducedMotion]);
+  }, [virtualIndex, moveTrackTo]);
 
   useEffect(() => {
     const viewport = viewportReference.current;
@@ -71,10 +69,14 @@ export function CategoryProductSwitcher({ groups }: CategoryProductSwitcherProps
     return () => resizeObserver.disconnect();
   }, [moveTrackTo]);
 
-  const goToVirtualIndex = useCallback((targetVirtualIndex: number) => {
-    animatesNextMove.current = true;
-    setVirtualIndex(targetVirtualIndex);
-  }, []);
+  const goToVirtualIndex = useCallback(
+    (targetVirtualIndex: number) => {
+      const isOutsideTrack = targetVirtualIndex < 1 || targetVirtualIndex >= groupCount * wordCopyCount - 1;
+      animatesNextMove.current = !prefersReducedMotion && !isOutsideTrack;
+      setVirtualIndex(prefersReducedMotion || isOutsideTrack ? toMiddleCopyIndex(targetVirtualIndex) : targetVirtualIndex);
+    },
+    [groupCount, prefersReducedMotion, toMiddleCopyIndex],
+  );
 
   useAutoAdvance(() => goToVirtualIndex(currentVirtualIndex.current + 1), autoAdvanceMilliseconds, !isInteracting && !prefersReducedMotion && groupCount > 1);
 
@@ -85,7 +87,7 @@ export function CategoryProductSwitcher({ groups }: CategoryProductSwitcherProps
   }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    const keyMoves: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, Home: -selectedIndex, End: groupCount - 1 - selectedIndex };
+    const keyMoves: Partial<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1, Home: -selectedIndex, End: groupCount - 1 - selectedIndex };
     const move = keyMoves[event.key];
     if (move === undefined) {
       return;

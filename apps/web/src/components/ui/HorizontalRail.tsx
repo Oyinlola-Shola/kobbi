@@ -36,7 +36,6 @@ export function HorizontalRail({ children, resetKey, loopsAtEnd = false, gap = 8
     if (!scroller) {
       return;
     }
-    updateScrollAvailability();
     const resizeObserver = new ResizeObserver(updateScrollAvailability);
     resizeObserver.observe(scroller);
     return () => resizeObserver.disconnect();

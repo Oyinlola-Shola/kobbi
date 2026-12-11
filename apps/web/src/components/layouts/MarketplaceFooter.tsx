@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KobbiLogo } from "../ui/KobbiLogo";
 import styles from "./MarketplaceFooter.module.css";
 
 const footerLinkGroups = [
@@ -12,7 +13,7 @@ export function MarketplaceFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.brand}>
-        <span className={styles.logo}>kobbi</span>
+        <KobbiLogo className={styles.logo} title="Kobbi" />
         <p className={styles.tagline}>Shopping from independent stores, protected by escrow.</p>
       </div>
       <div className={styles.linkGroups}>
