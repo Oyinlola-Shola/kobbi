@@ -40,6 +40,7 @@ BACHs: `local` and `staging` use `BACHS_API_BASE_URL=https://sandbox-api.bachs.i
 1. CI runs the validation scripts, API tests, and the web and mobile type checks.
 2. The API deploys with `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `config:cache`, `route:cache`, `event:cache`, and a graceful restart of PHP-FPM and the queue workers.
 3. The web app deploys with `next build` and a restart of the Node process.
+   - Vercel preview builds use the Root Directory `apps/web`. `apps/web/vercel.json` installs with pnpm 12.29.0, because Vercel otherwise picks its package manager from the lockfiles it finds. The repository uses pnpm only: do not commit a `package-lock.json`, or Vercel switches to npm, which cannot install the pnpm workspace. Remove `--no-frozen-lockfile` once a full `pnpm-lock.yaml` is committed.
 4. Mobile release builds go to the app stores separately.
 
 Deployment scripts belong in `scripts/deployment/`. Container definitions belong in `infrastructure/docker/`.
