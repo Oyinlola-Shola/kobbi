@@ -18,6 +18,9 @@ use App\Interfaces\PayoutProviderInterface;
 use App\Interfaces\UserRepositoryInterface;
 use App\Interfaces\VirtualAccountProviderInterface;
 use App\Repositories\EloquentUserRepository;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -35,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerDomainMigrationDirectories();
+        RateLimiter::for('authentication', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 
     private function registerDomainMigrationDirectories(): void

@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Authentication\Queries;
+
+use App\Interfaces\UserRepositoryInterface;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+
+final readonly class VerifyCredentialsQuery
+{
+    public function __construct(private UserRepositoryInterface $users) {}
+
+    public function verifyCredentials(string $email, #[\SensitiveParameter] string $password): User
+    {
+        $user = $this->users->findUserByEmail(trim($email));
+        if ($user === null || ! Hash::check($password, $user->password)) {
+            throw ValidationException::withMessages(['email' => 'The provided credentials are incorrect.']);
+        }
+
+        return $user;
+    }
+}

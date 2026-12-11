@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Users\Dtos\CreateUserData;
 use App\Services\Users\Dtos\UpdateUserData;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Laravel\Sanctum\PersonalAccessToken;
 
 final class EloquentUserRepository implements UserRepositoryInterface
 {
@@ -51,6 +52,19 @@ final class EloquentUserRepository implements UserRepositoryInterface
     public function findUserByEmail(string $emailAddress): ?User
     {
         return User::query()->where('email', mb_strtolower($emailAddress))->first();
+    }
+
+    public function createAuthenticationToken(User $user, string $deviceName): string
+    {
+        return $user->createToken($deviceName, ['*'], now()->addDays(30))->plainTextToken;
+    }
+
+    public function revokeAuthenticationToken(User $user): void
+    {
+        $token = $user->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
     }
 
     public function getUsersOrderedByCreationDate(int $numberOfUsersPerPage): CursorPaginator

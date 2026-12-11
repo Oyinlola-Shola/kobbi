@@ -21,5 +21,9 @@ interface UserRepositoryInterface
 
     public function findUserByEmail(string $emailAddress): ?User;
 
+    public function createAuthenticationToken(User $user, string $deviceName): string;
+
+    public function revokeAuthenticationToken(User $user): void;
+
     public function getUsersOrderedByCreationDate(int $numberOfUsersPerPage): CursorPaginator;
 }
