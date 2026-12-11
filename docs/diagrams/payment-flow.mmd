@@ -1,0 +1,79 @@
+sequenceDiagram
+    autonumber
+    actor Seller as Store owner
+    actor Buyer
+    participant Client as Web or mobile client
+    box rgb(235, 245, 255) Kobbi (Laravel API on VPS)
+        participant VirtualAccounts as VirtualAccounts service
+        participant Checkouts as Checkouts service
+        participant Payments as Payments service
+        participant Webhook as Payment webhook endpoint
+        participant Reconciliation as Reconciliation service
+        participant Ledger as Wallets and ledger
+        participant Database as PostgreSQL
+        participant Redis as Redis (locks)
+    end
+    box rgb(255, 243, 230) BACHs (external provider)
+        participant BachsAdapter as BACHs adapter (Kobbi code)
+        participant Bachs as BACHs API
+    end
+
+    rect rgb(245, 245, 245)
+        Note over Seller, Bachs: A. Store virtual account assignment (only if BACHs supports dedicated accounts)
+        Seller->>Client: Request store virtual account
+        Client->>VirtualAccounts: POST /api/v1/stores/{store}/virtual-accounts
+        VirtualAccounts->>VirtualAccounts: Policy: member has finance.manage for this store
+        VirtualAccounts->>BachsAdapter: provisionStoreVirtualAccount()
+        BachsAdapter->>Bachs: Documented provisioning request
+        Bachs-->>BachsAdapter: Provider account reference and account number
+        BachsAdapter-->>VirtualAccounts: VirtualAccountProvisioningResult
+        VirtualAccounts->>Database: virtual_accounts (store_id, provider_reference, status) + assignment history
+    end
+
+    rect rgb(245, 245, 245)
+        Note over Buyer, Bachs: B. Buyer checkout and payment instructions
+        Buyer->>Client: Check out one store cart
+        Client->>Checkouts: POST /api/v1/checkout (Idempotency-Key)
+        Checkouts->>Database: Create order for exactly one store (status: awaiting_payment)
+        Checkouts->>Payments: initializeOrderPayment(order)
+        Payments->>Database: payment_transactions (reference, amount_minor, status: initialized)
+        Payments->>BachsAdapter: initializePayment()
+        BachsAdapter->>Bachs: Documented initialization request
+        Bachs-->>BachsAdapter: Payment instructions or redirect
+        Payments-->>Client: Payment instructions (no balance change yet)
+        Buyer->>Bachs: Pays (transfer to account or provider checkout)
+    end
+
+    rect rgb(255, 250, 235)
+        Note over Bachs, Redis: C. Provider-side event and Kobbi-side verification
+        Bachs->>Webhook: Webhook event (signed)
+        Webhook->>Webhook: Verify signature with documented BACHs method and webhook secret
+        alt Signature invalid
+            Webhook-->>Bachs: 401 and security audit log entry
+        else Signature valid
+            Webhook->>Database: Store raw event in payment_webhook_events (unique provider_event_id)
+            Webhook-->>Bachs: 200 acknowledged quickly
+            Webhook->>Payments: Queue verifyProviderPaymentEvent job
+            Payments->>Redis: Acquire lock on payment reference
+            Payments->>Database: Idempotency check: already processed?
+            alt Duplicate event
+                Payments->>Payments: Ignore and record duplicate
+            else New event
+                Payments->>BachsAdapter: verifyTransaction(provider reference)
+                BachsAdapter->>Bachs: Documented transaction verification request
+                Bachs-->>BachsAdapter: Verified status and amount
+                Payments->>Reconciliation: reconcileVerifiedPayment(amount, currency, store mapping)
+                alt Amount, currency, or store mapping mismatch
+                    Reconciliation->>Database: reconciliation_records (status: mismatch) and alert administrators
+                else Match
+                    Reconciliation->>Ledger: postVerifiedBuyerPaymentToLedger()
+                    Ledger->>Database: BEGIN · balanced ledger entries · COMMIT
+                    Note right of Ledger: Debit provider clearing account<br/>Credit store locked (escrow) account<br/>Credit platform commission receivable
+                    Ledger->>Database: Order status: paid · escrow_records: held
+                end
+            end
+            Payments->>Redis: Release lock
+        end
+    end
+
+    Note over Client, Ledger: The client's "payment successful" screen never changes balances. Only verified, reconciled provider transactions do.
