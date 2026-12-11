@@ -1,0 +1,22 @@
+{
+  "name": "kobbi",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "validate:structure": "bash scripts/validation/validate-project-structure.sh",
+    "validate:diagrams": "bash scripts/validation/validate-mermaid-diagrams.sh",
+    "validate:comments": "node scripts/validation/validate-no-comments.mjs"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14",
+    "typescript": "^5.9.0"
+  }
+}
