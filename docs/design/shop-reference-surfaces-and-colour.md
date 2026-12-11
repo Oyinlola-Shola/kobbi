@@ -134,6 +134,8 @@ Shop's accent is a saturated purple used for Sign in, Add to cart, Shop now, the
 
 ### 4.2 Dark theme
 
+In Kobbi, these values are implemented with CSS `light-dark()` in `apps/web/src/styles/globals.css`, and selected by the system setting or by `data-theme` on `<html>` (see [design.md](design.md#light-and-dark-mode)). The `.dark` class below is illustrative only.
+
 Dark mode should be a deliberate system, not a black filter over the light theme.
 
 ```css

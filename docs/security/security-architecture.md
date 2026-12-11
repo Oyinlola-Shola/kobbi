@@ -39,6 +39,10 @@ Kobbi does not store, process, or log card numbers. Card entry happens on the pa
 - Business code reads configuration through `config()` and `app/Configs`. Only files in `config/` call `env()`, so `php artisan config:cache` works safely.
 - Rotate the BACHs webhook secret and R2 keys through configuration, without code changes.
 
+## Authentication implementation status
+
+Registration, first-party session login, mobile token login, and current-session logout are implemented as described in [API overview](../api/api-overview.md). Turnstile verification is mandatory for registration and login and fails closed when unconfigured. Configure trusted frontend origins and secure production cookies before deployment. Email verification, password reset, and token revocation on password change remain to be implemented; the controls table describes the intended complete system.
+
 ## Required security tests
 
 Covered in `apps/api/tests/index.md`: cross-store access rejection, permission enforcement, mixed-store checkout rejection, webhook signature rejection, duplicate webhook protection, ledger balance invariants, locked and withdrawable separation, and withdrawal over-limit rejection.

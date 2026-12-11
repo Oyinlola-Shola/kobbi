@@ -89,6 +89,18 @@ One card per store. Each card has a store header (logo, name, rating, a menu wit
 
 A list grouped by store with a status pill. The detail view shows the escrow timeline, the tracking information, and `Confirm receipt` when the API allows it.
 
+## Logo
+
+The Kobbi wordmark follows the same construction as Shop's logo: a heavy, lowercase, rounded geometric wordmark in the brand colour. It is drawn from strokes with rounded caps, and the "o" is an open ring with a gap at the top-right, which echoes Shop's stylised "o". The component is `apps/web/src/components/ui/KobbiLogo.tsx`. It uses `currentColor`, so the header renders it in the accent colour and the footer renders it in the text colour, in both themes.
+
+## Light and dark mode
+
+- Colour tokens in `apps/web/src/styles/globals.css` use CSS `light-dark()`, so each token is defined once for both themes.
+- With no saved preference, the theme follows the operating system (`color-scheme: light dark`).
+- The header's theme toggle sets `data-theme="light"` or `data-theme="dark"` on `<html>` and stores the choice in `localStorage` (`kobbi-color-theme`). An inline script in the root layout applies the saved theme before the first paint, so there is no flash.
+- Product images keep a light media surface (`--color-media`) in both themes, because product photos have white backgrounds. Floating product cutouts use `multiply` blending in light mode, and a light rounded backdrop in dark mode.
+- The accent brightens in dark mode (`#2fbf91`), and text on accent buttons switches to `--color-accent-contrast`.
+
 ## Visual language
 
 | Token | Direction |

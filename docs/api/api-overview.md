@@ -50,6 +50,17 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 
 ## Critical endpoint contracts
 
+### Authentication currently implemented
+
+- `POST /api/v1/auth/register` accepts `name`, `email`, `password`, `password_confirmation`, and `turnstileToken`; it returns `201` with the user in `data`. Registration does not sign the user in. Passwords must contain at least 12 characters and no more than 72 UTF-8 bytes.
+- `POST /api/v1/auth/login` accepts `email`, `password`, and `turnstileToken`, creates a first-party Sanctum session, and returns the user in `data`.
+- `POST /api/v1/auth/token` accepts the login fields and `deviceName`, and returns `data.token` once. Mobile clients must store it in Keychain or Keystore. Tokens expire after 30 days; operators should schedule Laravel's `sanctum:prune-expired --hours=24` command to remove expired token records.
+- `POST /api/v1/auth/logout` requires authentication and revokes the current mobile token or invalidates the current web session. Other devices remain signed in.
+- Registration and both login endpoints verify the Turnstile token server-side and share a limit of 10 requests per IP address per minute. Configure `TURNSTILE_SECRET_KEY`; verification fails closed if it is absent or unavailable.
+- Before web login, request `/sanctum/csrf-cookie` with credentials and send its `XSRF-TOKEN` cookie as the `X-XSRF-TOKEN` header on state-changing requests. Configure `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, and the session cookie domain for the actual web and API hosts. Production cookies must use HTTPS and `SESSION_SECURE_COOKIE=true`.
+
+Email verification, password reset, and management of other devices are not implemented yet.
+
 ### Single-store checkout
 
 `POST /api/v1/checkout`, with `Idempotency-Key` required.
