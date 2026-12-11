@@ -97,7 +97,7 @@
   padding: 0 16px;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
-  color: var(--color-text-inverse);
+  color: var(--color-accent-contrast);
   font-size: 14px;
   font-weight: 600;
   box-shadow: 0 4px 18px var(--color-accent-glow);

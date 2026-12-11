@@ -46,7 +46,7 @@
   height: 32px;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--color-surface-muted);
+  background: var(--color-media);
 }
 
 .thumbnailImage {

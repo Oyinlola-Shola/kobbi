@@ -42,7 +42,7 @@
   overflow: hidden;
   border: 2px solid var(--color-surface);
   border-radius: 10px;
-  background: var(--color-surface);
+  background: var(--color-media);
   box-shadow: var(--shadow-control);
   transform: translateX(calc(var(--fan-position) * 18px)) rotate(calc(var(--fan-position) * 8deg));
   transition: transform 350ms var(--ease-standard);

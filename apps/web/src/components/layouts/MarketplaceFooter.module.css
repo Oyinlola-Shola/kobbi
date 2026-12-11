@@ -8,10 +8,9 @@
 }
 
 .logo {
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  width: auto;
+  height: 36px;
+  color: var(--color-text);
 }
 
 .tagline {
