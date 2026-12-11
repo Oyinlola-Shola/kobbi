@@ -1,0 +1,36 @@
+# API test plan
+
+| Suite | Directory | Purpose |
+| --- | --- | --- |
+| Unit | `tests/Unit` | Pure classes such as `App\Types\Money` |
+| Feature | `tests/Feature` | Services, repositories, HTTP endpoints, and provider adapters, using the database |
+| Architecture | `tests/Architecture` | Structural rules: layers, `index.php` markers, CQRS naming, `Services` not `Modules`, `User` not `Student`, thin controllers, no comments, Laravel entry points |
+
+## Implemented
+
+- `Unit/Types/MoneyTest`: integer minor-unit arithmetic, currency mismatch, basis-point percentages.
+- `Feature/Services/Users/*`: Users reference commands and queries.
+- `Feature/Api/V1/AuthenticatedUserTest`: Sanctum authentication on `/api/v1/users/me`.
+- `Feature/Apis/BachsProviderAdaptersTest`: BACHs adapters fail closed, and forged webhook signatures are rejected.
+- `Architecture/ProjectStructureTest`.
+
+## Required when each domain is implemented
+
+Every item needs real tests, written together with the code that implements it.
+
+| Business rule | Service | Required tests |
+| --- | --- | --- |
+| User and store relationships | Stores, StoreMembers | A User can own several stores and be a member of several; the owner membership is created with the store |
+| Store membership permissions | StoreMembers | Each role is allowed or denied per permission |
+| Cross-store access rejection | All store-owned services | Members of store A get 404 or 403 on store B products, orders, wallet, and campaigns |
+| Product ownership | Products | Cannot update or publish another store's product |
+| Mixed-store checkout rejection | Checkouts | A cart containing another store's variant is rejected with `MIXED_STORE_CHECKOUT_REJECTED`; the database rejects a cross-store order item (PostgreSQL) |
+| Order creation | Checkouts, Orders | Prices recalculated on the server, snapshots stored, stock reserved, idempotent replay |
+| Payment webhook verification | Payments | An invalid signature gets 401 and no state change |
+| Duplicate webhook protection | Payments | The same provider event processed twice gives one ledger posting |
+| Wallet ledger consistency | Wallets | Unbalanced postings are rejected; entries are immutable; reversal entries correct mistakes |
+| Locked and withdrawable separation | Wallets, Escrow | A verified payment credits only the locked balance |
+| Escrow release eligibility | Escrow, OrderReceipts | Released only after receipt confirmation or the enabled fallback policy, with no dispute |
+| Withdrawal protection | Withdrawals | Withdrawals above the withdrawable amount are rejected even when locked funds exist; concurrent requests cannot overdraw |
+| Advertising campaign authorization | AdCampaigns | `advertising.manage` is required; another store's product cannot be promoted |
+| Product ranking eligibility | ProductRanking, Discovery | Ineligible stores and products and out-of-stock items are excluded; sponsored items are labelled and kept out of organic results |
