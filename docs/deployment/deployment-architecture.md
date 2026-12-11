@@ -1,0 +1,43 @@
+# Deployment architecture
+
+Diagram: [deployment-architecture.mmd](../diagrams/deployment-architecture.mmd). Infrastructure files: [`infrastructure/`](../../infrastructure/index.md).
+
+## Placement of services
+
+| Service | Hosted on | Notes |
+| --- | --- | --- |
+| DNS | Cloudflare | Proxied records for the web and API hosts |
+| TLS, CDN cache, basic WAF and rate rules | Cloudflare | Use what the current plan includes; see the limits below |
+| Bot protection | Cloudflare Turnstile | Registration, login, password reset, and other abuse-prone forms |
+| Object storage | Cloudflare R2 | Separate buckets for public media, private documents, and backups |
+| Reverse proxy | VPS: Nginx | Origin TLS, routing by host, body size limits |
+| Laravel API | VPS: PHP-FPM 8.5 | `apps/api` |
+| Queue workers | VPS | `php artisan queue:work redis`, supervised |
+| Scheduler | VPS | `php artisan schedule:work`, supervised |
+| Next.js | VPS: Node.js | `next build` then `next start` behind Nginx. Cloudflare-hosted Next.js is not assumed |
+| PostgreSQL | VPS or a managed provider | Private network only, encrypted backups to R2 |
+| Redis | VPS | Private network only, password protected |
+| Mobile apps | App Store and Google Play | Release builds point at the production API |
+| Payments | BACHs (external) | Webhooks reach the API through Cloudflare and Nginx |
+
+## Cloudflare service limits (verify before depending on them)
+
+Cloudflare offerings and their free allowances change. Check the current documentation and the account dashboard before treating a feature as required.
+
+- **R2** (checked December 2026, [pricing](https://developers.cloudflare.com/r2/pricing/)): the monthly free allowance covers 10 GB-month of Standard storage, 1 million Class A operations, and 10 million Class B operations. Egress to the internet is free. Usage above that is billed, and Infrequent Access storage has retrieval fees. A busy product catalogue will exceed the free allowance, so budget for R2 usage.
+- **Turnstile:** has a free tier with limits on widgets and features. Confirm the current limits.
+- **WAF custom rules and rate limiting rules:** the number of rules on the Free plan is limited. Keep application-level rate limiting in Laravel (Redis) as the authoritative control.
+- **Workers, Pages, Images, and Stream** are not required by this architecture. Do not adopt them without a cost and limit review.
+
+## Environments
+
+`local` → `staging` → `production`. Each has its own database, Redis, R2 buckets, BACHs credentials (sandbox for non-production), and Cloudflare configuration.
+
+## Release process (outline)
+
+1. CI runs the validation scripts, API tests, and the web and mobile type checks.
+2. The API deploys with `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `config:cache`, `route:cache`, `event:cache`, and a graceful restart of PHP-FPM and the queue workers.
+3. The web app deploys with `next build` and a restart of the Node process.
+4. Mobile release builds go to the app stores separately.
+
+Deployment scripts belong in `scripts/deployment/`. Container definitions belong in `infrastructure/docker/`.
