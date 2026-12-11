@@ -22,7 +22,7 @@ Holds seller proceeds as locked funds after verified payment and releases them t
 
 ## Dependencies
 
-Wallets (postings), OrderReceipts, Disputes, FraudPrevention, `EscrowConfiguration`, and `FundsTransferProviderInterface` (`BachsFundsTransferProvider`: `POST /v1/transfers` of the seller's share to the store's connected account, retried while BACHs reports the charge as not yet settled).
+Wallets (postings), OrderReceipts, Disputes, FraudPrevention, `EscrowConfiguration`, and `FundsTransferProviderInterface` (`BachsFundsTransferProvider`: recovers BACHs processing fees that Kobbi's balance advanced, from the store's account to Kobbi, and returns Kobbi's commission to the store before a buyer refund). Release itself moves no money at BACHs: the proceeds are already in the store's Kobbi-controlled balance and become withdrawable in the ledger.
 
 ## Events
 

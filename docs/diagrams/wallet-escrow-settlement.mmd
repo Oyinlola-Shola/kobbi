@@ -18,8 +18,8 @@ flowchart TB
 
     subgraph Release["4. Escrow release"]
         ReleaseEligibility{"isEscrowReleaseEligible()<br/>receipt confirmed or fallback met<br/>no open dispute · no fraud hold<br/>hold period elapsed"}
-        CommissionDeduction["Deduct platform commission<br/>and processing fees"]
-        EscrowRelease["releaseEscrowFundsAfterBuyerConfirmsReceipt()<br/>BACHs POST /v1/transfers to store connected account<br/>then Debit store locked · Credit store withdrawable"]
+        CommissionDeduction["Processing fee recorded after settlement<br/>(store-borne, recovered by transfer if Kobbi advanced it)"]
+        EscrowRelease["releaseEscrowFundsAfterBuyerConfirmsReceipt()<br/>Debit store locked · Credit store withdrawable<br/>(money already in store BACHs balance, payouts manual)"]
     end
 
     subgraph Withdrawal["5. Withdrawal"]
@@ -52,7 +52,6 @@ flowchart TB
     ReceiptFallback --> ReleaseEligibility
     ReleaseEligibility -- "not eligible" --> LockedBalance
     ReleaseEligibility -- "eligible" --> CommissionDeduction --> EscrowRelease --> WithdrawableBalance
-    EscrowRelease -. "INSUFFICIENT_BALANCE: charge not settled yet, retry later" .-> LockedBalance
 
     LockedBalance -. "withdrawal attempt on locked funds: ALWAYS REJECTED" .-x WithdrawalRequest
     WithdrawableBalance --> WithdrawalRequest --> WithdrawalValidation

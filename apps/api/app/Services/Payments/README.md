@@ -22,7 +22,7 @@ Payment initialization, webhook intake, provider verification, and payment audit
 
 ## Dependencies
 
-`PaymentProviderInterface` (`BachsPaymentProvider`: platform-owned checkout sessions, `GET /v1/payments/{charge_id}` verification, refunds, and signed webhook parsing), Orders, Reconciliation, Wallets (ledger posting through Reconciliation).
+`PaymentProviderInterface` (`BachsPaymentProvider`: direct-charge checkout sessions on the store's BACHs Connect account with Kobbi's `platform_fee`, `GET /v1/payments/{charge_id}` verification as the store (status, processing fee, `fee_paid_by`), refunds as the store, and signed webhook parsing), Orders, Reconciliation, Wallets (ledger posting through Reconciliation).
 
 ## Events
 

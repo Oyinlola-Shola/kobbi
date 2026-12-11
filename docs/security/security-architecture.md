@@ -18,7 +18,7 @@
 | Forged webhooks | HMAC-SHA256 over `"{timestamp}.{raw_body}"` (`X-Bachs-Signature-V2`), constant-time comparison, a 300-second timestamp tolerance, and rejection with `400` | `BachsWebhookSignatureVerifier`, Payments webhook controller |
 | Duplicate processing | Unique provider event ids, idempotency keys, Redis locks, row locks | Payments, Wallets, Withdrawals |
 | Race conditions on balances | Database transactions with `SELECT ... FOR UPDATE` on ledger accounts | `app/Databases`, Wallets |
-| Withdrawing locked funds | Withdrawals draw only on `store_withdrawable`; non-negative balance checks | Withdrawals, Wallets |
+| Withdrawing locked funds | Withdrawals draw only on `store_withdrawable`; non-negative balance checks. At BACHs, store accounts have a `manual` payout schedule and their dashboard money switches off, so only Kobbi can create payouts | Withdrawals, Wallets, `BachsConnectedAccountProvider` |
 | Ledger tampering | Append-only ledger and audit tables (database triggers); reversing entries only | Database |
 | Account data leakage | Masked virtual account numbers; `finance.manage` required for full details; encrypted sensitive columns (Laravel `encrypted` cast) | VirtualAccounts, Resources |
 | Secrets in logs | Do not log request bodies on payment and authentication routes; redact `Authorization`, tokens, signatures, and account numbers | Logging configuration, middleware |

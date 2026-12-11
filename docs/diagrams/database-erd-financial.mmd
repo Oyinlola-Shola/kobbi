@@ -14,8 +14,11 @@ erDiagram
         uuid order_id FK
         uuid store_id FK
         string provider "bachs"
-        string provider_reference UK
+        string provider_reference UK "ch_ direct charge on store account"
         string kobbi_reference UK
+        bigint platform_fee_minor "Kobbi commission"
+        bigint processing_fee_minor "store-borne, known after settlement"
+        string processing_fee_paid_by "merchant | platform"
         bigint amount_minor
         char currency
         string status "initialized | verified | failed | refunded"
@@ -47,12 +50,13 @@ erDiagram
     wallets {
         uuid id PK
         uuid store_id FK, UK
+        string bachs_connected_account_id UK "acct_ store Connect account"
         char currency
     }
     ledger_accounts {
         uuid id PK
         uuid wallet_id FK "null for platform accounts"
-        string account_type "store_locked | store_withdrawable | withdrawal_pending | platform_commission | provider_clearing"
+        string account_type "store_locked | store_withdrawable | store_processing_fees | provider_clearing | platform_commission | platform_fee_advances"
         char currency
     }
     ledger_transactions {

@@ -14,6 +14,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Service list and ownership | [architecture/service-boundaries.md](architecture/service-boundaries.md) |
 | Tenancy model | [architecture/tenancy-architecture.md](architecture/tenancy-architecture.md), [tenancy/multi-store-tenancy.md](tenancy/multi-store-tenancy.md) |
 | Next.js web application | [architecture/frontend-architecture.md](architecture/frontend-architecture.md) |
+| Visual and interaction design guide | [design/design.md](design/design.md) |
 | React Native mobile application | [architecture/mobile-architecture.md](architecture/mobile-architecture.md) |
 | API conventions and endpoint groups | [api/api-overview.md](api/api-overview.md) |
 | PostgreSQL schema plan and constraints | [database/database-architecture.md](database/database-architecture.md) |

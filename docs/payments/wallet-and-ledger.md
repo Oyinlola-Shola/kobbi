@@ -14,12 +14,13 @@ Every store has one wallet per currency. A wallet is **not** a pair of editable 
 
 | Account type | Owner | Meaning |
 | --- | --- | --- |
-| `provider_clearing` | Platform | Money in Kobbi's BACHs platform balance, and in the stores' BACHs connected-account balances once released |
+| `provider_clearing` | Store | The store's BACHs connected-account balance, which Kobbi controls |
 | `store_locked` | Store | Seller proceeds held in escrow: the **locked balance** |
 | `store_withdrawable` | Store | Released proceeds: the **withdrawable balance** |
 | `store_withdrawal_pending` | Store | Withdrawals in flight |
 | `platform_commission` | Platform | Kobbi commission revenue |
-| `platform_processing_fees` | Platform | Processing fees |
+| `store_processing_fees` | Store | BACHs processing fees borne by the store |
+| `platform_fee_advances` | Platform | Processing fees Kobbi's balance paid on a store's behalf, until recovered |
 | `buyer_refund_payable` | Platform | Refunds owed to buyers |
 | `dispute_hold` | Store | Funds frozen by an open dispute |
 | `advertising_prepaid` | Store | Prepaid campaign budget |
@@ -32,9 +33,13 @@ Balances: `locked = credits − debits` on `store_locked`, and `withdrawable = c
 
 | Transaction type | Debit | Credit |
 | --- | --- | --- |
-| Buyer payment verified | provider_clearing (gross) | store_locked (seller proceeds), platform_commission, platform_processing_fees |
+| Buyer payment verified | provider_clearing (gross) | store_locked (gross − commission), platform_commission |
+| Processing fee recorded at settlement | store_locked | store_processing_fees |
+| Processing fee advanced by Kobbi (`fee_paid_by: platform`) | platform_fee_advances | provider_clearing |
+| Processing fee recovered from store | provider_clearing | platform_fee_advances |
 | Escrow release | store_locked | store_withdrawable |
-| Refund (full or partial) | store_locked (and platform accounts when fees are refunded) | buyer_refund_payable |
+| Commission returned to fund a refund | platform_commission | store_locked |
+| Refund (full or partial) | store_locked | buyer_refund_payable |
 | Refund paid out by provider | buyer_refund_payable | provider_clearing |
 | Dispute hold | store_locked | dispute_hold |
 | Dispute released to seller | dispute_hold | store_locked |
@@ -45,7 +50,7 @@ Balances: `locked = credits − debits` on `store_locked`, and `withdrawable = c
 | Campaign spend billed | advertising_prepaid | platform_advertising_revenue |
 | Manual adjustment | as approved | as approved; requires administrator, reason, and audit log |
 
-BACHs deducts its processing fee from each charge before it reaches Kobbi's balance, so `platform_processing_fees` records the fee BACHs reports for the charge. Kobbi's commission is never a separate BACHs transfer: it is the part of the charge Kobbi does not transfer to the store at release.
+Charges are BACHs Connect direct charges on the store's account. Kobbi's commission is the checkout's `platform_fee`, which BACHs moves to Kobbi's balance at settlement. The BACHs processing fee is always the store's cost. BACHs reports it after settlement (`fees.amount`), along with who actually paid it (`fee_paid_by`). When Kobbi's balance paid it, Kobbi recovers it from the store's account with a transfer, so the net effect is always store-borne. Release from locked to withdrawable waits for the fee to be recorded.
 
 When commission is taken at payment time, the seller's locked amount is already net of commission. The commission rate is read from `PlatformSettings` and recorded on the order, so later rate changes don't alter historical orders.
 

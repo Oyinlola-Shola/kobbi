@@ -19,29 +19,29 @@ sequenceDiagram
     end
 
     rect rgb(245, 245, 245)
-        Note over Seller, Bachs: A. Store connected account and store virtual account
+        Note over Seller, Bachs: A. Store becomes a BACHs Connect account (Kobbi covers losses, payouts manual)
         Seller->>Client: Create store
         Client->>VirtualAccounts: Store created (StoreCreated event)
         VirtualAccounts->>BachsAdapter: createStoreConnectedAccount() and createStoreOnboardingLink()
-        BachsAdapter->>Bachs: POST /v1/accounts (payouts, ngn_virtual_accounts) and POST /v1/accounts/{id}/account-links
-        Bachs-->>Client: Hosted onboarding: owner submits name, BVN, payout destination (Kobbi never stores BVN)
+        BachsAdapter->>Bachs: POST /v1/accounts (losses and fees collector platform, express dashboard), account-links, POST /v1/balance_settings interval manual
+        Bachs-->>Client: Hosted onboarding: owner submits identity, BVN, payout destination (Kobbi never stores BVN)
         Bachs->>Webhook: capability.updated (ngn_virtual_accounts active)
         VirtualAccounts->>BachsAdapter: provisionStoreVirtualAccount() as X-Account-Id = store account
         BachsAdapter->>Bachs: POST /v1/virtual-accounts {currency: NGN}
         Bachs-->>BachsAdapter: va_ id, account number, bank, account name
         VirtualAccounts->>Database: virtual_accounts (store_id, provider_reference, status)
-        Note over VirtualAccounts, Bachs: Deposits to this number land in the store's own BACHs balance,<br/>so buyers are never directed to it for order payments (escrow would be bypassed)
+        Note over VirtualAccounts, Bachs: The store's own receiving number. Deposits carry no order reference,<br/>so buyers pay orders through checkout sessions instead
     end
 
     rect rgb(245, 245, 245)
-        Note over Buyer, Bachs: B. Buyer checkout on Kobbi's platform account
+        Note over Buyer, Bachs: B. Direct charge on the store's Connect account
         Buyer->>Client: Check out one store cart
         Client->>Checkouts: POST /api/v1/checkout (Idempotency-Key)
         Checkouts->>Database: Create order for exactly one store (status: awaiting_payment)
         Checkouts->>Payments: initializeOrderPayment(order)
         Payments->>Database: payment_transactions (reference, amount_minor, status: initialized)
         Payments->>BachsAdapter: initializePayment()
-        BachsAdapter->>Bachs: POST /v1/checkout-sessions (pricing, reference, metadata, no transfer_data, no X-Account-Id)
+        BachsAdapter->>Bachs: POST /v1/checkout-sessions, X-Account-Id store, platform_fee commission, customer_bears_fee false
         Bachs-->>BachsAdapter: checkout_id and hosted checkout_url
         Payments-->>Client: Redirect to checkout_url (no balance change yet)
         Buyer->>Bachs: Pays by card, bank transfer (per-order number), or mobile money
@@ -50,7 +50,7 @@ sequenceDiagram
 
     rect rgb(255, 250, 235)
         Note over Bachs, Redis: C. Provider-side event and Kobbi-side verification
-        Bachs->>Webhook: Webhook event (signed)
+        Bachs->>Webhook: Webhook event from the store account (signed, event_source all)
         Webhook->>Webhook: Verify X-Bachs-Signature-V2 HMAC-SHA256 on raw body, 300s tolerance
         alt Signature invalid
             Webhook-->>Bachs: 400 (not retried) and security audit log entry
@@ -64,19 +64,32 @@ sequenceDiagram
                 Payments->>Payments: Ignore and record duplicate
             else New event
                 Payments->>BachsAdapter: verifyPaymentTransaction(charge id from checkout.completed)
-                BachsAdapter->>Bachs: GET /v1/payments/{charge_id}
-                Bachs-->>BachsAdapter: status, amount_paid, currency, reference
+                BachsAdapter->>Bachs: GET /v1/payments/{charge_id} with X-Account-Id store
+                Bachs-->>BachsAdapter: status, amount_paid, currency, reference, platform_fee
                 Payments->>Reconciliation: reconcileVerifiedPayment(amount_paid, currency, reference, order)
                 alt Not succeeded, underpaid, overpaid, or reference mismatch
                     Reconciliation->>Database: reconciliation_records (status: mismatch) and alert administrators
                 else Match
                     Reconciliation->>Ledger: postVerifiedBuyerPaymentToLedger()
                     Ledger->>Database: BEGIN · balanced ledger entries · COMMIT
-                    Note right of Ledger: Debit provider clearing (Kobbi BACHs balance)<br/>Credit store locked (escrow) account<br/>Credit platform commission and processing fees
+                    Note right of Ledger: Debit provider clearing (store BACHs balance)<br/>Credit store locked (gross minus commission)<br/>Credit platform commission
                     Ledger->>Database: Order status: paid · escrow_records: held
                 end
             end
             Payments->>Redis: Release lock
+        end
+    end
+
+    rect rgb(240, 250, 240)
+        Note over Payments, Bachs: D. After settlement: processing fee is always the store's
+        Payments->>BachsAdapter: verifyPaymentTransaction() once settled
+        BachsAdapter->>Bachs: GET /v1/payments/{charge_id} with X-Account-Id store
+        Bachs-->>BachsAdapter: fees.amount and fee_paid_by
+        Payments->>Ledger: Record store processing fee (store locked to store processing fees)
+        opt fee_paid_by is platform (Kobbi balance advanced it)
+            Payments->>BachsAdapter: recoverFundsFromStoreToPlatform(fee)
+            BachsAdapter->>Bachs: POST /v1/transfers, X-Account-Id store, destination self
+            Payments->>Ledger: Record fee recovered from store
         end
     end
 

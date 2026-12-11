@@ -13,8 +13,9 @@
 - `Feature/Api/V1/AuthenticatedUserTest`: Sanctum authentication on `/api/v1/users/me`.
 - `Unit/Apis/Bachs/BachsAmountConverterTest`: minor units to and from BACHs decimal strings, malformed amounts and unsupported currencies rejected.
 - `Feature/Apis/Bachs/BachsWebhookSignatureVerifierTest`: V2 and legacy signatures, secret rotation, tampered bodies, and stale timestamps.
-- `Feature/Apis/Bachs/BachsPaymentProviderTest`: platform-owned checkout sessions, payment verification, underpayment, refunds, error mapping, missing key, and webhook parsing (HTTP faked).
-- `Feature/Apis/Bachs/BachsConnectProvidersTest`: store connected accounts, virtual accounts, escrow-release transfers, the settlement wait, and store payouts (HTTP faked).
+- `Feature/Apis/Bachs/BachsPaymentProviderTest`: direct-charge checkout sessions on the store account with Kobbi's `platform_fee`, payment verification including processing fee and `fee_paid_by`, underpayment, refunds as the store, error mapping, missing key, and webhook parsing (HTTP faked).
+- `Feature/Apis/Bachs/BachsStoreAccountProvidersTest`: store connected accounts (Kobbi covers losses), manual payout schedules, hosted onboarding, and virtual accounts (HTTP faked).
+- `Feature/Apis/Bachs/BachsStoreMoneyMovementProvidersTest`: processing fee recovery from stores, refund funding to stores, the settlement wait, and store payouts (HTTP faked).
 - `Architecture/SourceFileRulesTest`: no comments and no file over 250 lines.
 - `Architecture/ProjectStructureTest`.
 

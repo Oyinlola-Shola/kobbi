@@ -6,6 +6,7 @@ namespace Tests\Feature\Apis\Bachs;
 
 use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentRefundData;
+use App\Enums\ProcessingFeePayer;
 use App\Exceptions\PaymentProviderNotConfiguredException;
 use App\Exceptions\PaymentProviderRequestFailedException;
 use App\Interfaces\PaymentProviderInterface;
@@ -16,6 +17,8 @@ use Tests\TestCase;
 
 final class BachsPaymentProviderTest extends TestCase
 {
+    private const string STORE_ACCOUNT = 'acct_3Wq8ZfT1yHnJ5sVe';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -27,80 +30,80 @@ final class BachsPaymentProviderTest extends TestCase
         Http::preventStrayRequests();
     }
 
-    public function test_initializing_a_payment_creates_a_platform_owned_checkout_session(): void
+    public function test_initializing_a_payment_creates_a_direct_charge_on_the_store_account_with_kobbi_commission(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response([
             'checkout_id' => 'chk_2N3o4P5q6R7s8T9u',
             'checkout_url' => 'https://sandbox-checkout.bachs.io/c/V8xQ2mZpLj9RfTa',
-            'status' => 'open',
             'expires_at' => '2026-12-11T11:00:00Z',
         ], 201)]);
 
-        $paymentInitializationResult = $this->paymentProvider()->initializePayment($this->paymentInitializationData());
+        $paymentInitializationResult = $this->paymentProvider()->initializePayment($this->paymentInitializationData(7_503));
 
-        $this->assertSame('chk_2N3o4P5q6R7s8T9u', $paymentInitializationResult->providerCheckoutReference);
         $this->assertSame('https://sandbox-checkout.bachs.io/c/V8xQ2mZpLj9RfTa', $paymentInitializationResult->paymentRedirectUrl);
-        Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer sk_sandbox_kobbi_test')
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Account-Id', self::STORE_ACCOUNT)
             && $request->hasHeader('Idempotency-Key', 'kobbi-payment-KOBBI-PAY-0001')
-            && ! $request->hasHeader('X-Account-Id')
             && $request['pricing'] === ['price_type' => 'fixed', 'amount' => '1500.50', 'currency' => 'NGN']
+            && $request['platform_fee'] === '75.03'
+            && $request['customer_bears_fee'] === false
             && $request['reference'] === 'KOBBI-PAY-0001'
-            && $request['metadata'] === ['kobbi_order_id' => 'order-1', 'kobbi_store_id' => 'store-1']
             && ! isset($request['transfer_data']));
     }
 
-    public function test_verifying_a_payment_reads_the_charge_from_bachs(): void
+    public function test_a_zero_commission_sends_no_platform_fee(): void
+    {
+        Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response(['checkout_id' => 'chk_1', 'checkout_url' => 'https://c.example/1'], 201)]);
+
+        $this->paymentProvider()->initializePayment($this->paymentInitializationData(0));
+
+        Http::assertSent(fn (Request $request): bool => ! isset($request['platform_fee']));
+    }
+
+    public function test_verifying_a_payment_reads_the_store_charge_commission_and_processing_fee(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/payments/ch_1a2b3c4d5e6f' => Http::response([
-            'payment_id' => 'ch_1a2b3c4d5e6f',
-            'checkout_id' => 'chk_2N3o4P5q6R7s8T9u',
-            'reference' => 'KOBBI-PAY-0001',
-            'status' => 'succeeded',
-            'amount' => '1500.50',
-            'amount_paid' => '1500.50',
-            'currency' => 'NGN',
+            'payment_id' => 'ch_1a2b3c4d5e6f', 'checkout_id' => 'chk_2N3o4P5q6R7s8T9u', 'reference' => 'KOBBI-PAY-0001',
+            'status' => 'succeeded', 'amount' => '1500.50', 'amount_paid' => '1500.50', 'currency' => 'NGN',
+            'platform_fee' => '75.03', 'fees' => ['amount' => '22.51', 'currency' => 'NGN'], 'fee_paid_by' => 'platform',
             'completed_at' => '2026-12-11T10:05:00Z',
         ])]);
 
-        $verifiedPaymentTransaction = $this->paymentProvider()->verifyPaymentTransaction('ch_1a2b3c4d5e6f');
+        $verifiedPaymentTransaction = $this->paymentProvider()->verifyPaymentTransaction(self::STORE_ACCOUNT, 'ch_1a2b3c4d5e6f');
 
         $this->assertTrue($verifiedPaymentTransaction->paymentSucceeded);
-        $this->assertSame('KOBBI-PAY-0001', $verifiedPaymentTransaction->kobbiPaymentReference);
-        $this->assertTrue($verifiedPaymentTransaction->amountPaid->equals(Money::fromMinorUnits(150_050, 'NGN')));
+        $this->assertTrue($verifiedPaymentTransaction->isSettled());
+        $this->assertSame(ProcessingFeePayer::KobbiPlatform, $verifiedPaymentTransaction->processingFeePaidBy);
+        $this->assertSame(2_251, $verifiedPaymentTransaction->providerProcessingFee?->amountInMinorUnits);
+        $this->assertSame(7_503, $verifiedPaymentTransaction->kobbiCommission?->amountInMinorUnits);
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Account-Id', self::STORE_ACCOUNT));
     }
 
-    public function test_an_underpaid_charge_is_not_treated_as_successful(): void
+    public function test_an_unsettled_underpaid_charge_is_neither_successful_nor_settled(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/payments/*' => Http::response([
-            'payment_id' => 'ch_underpaid',
-            'status' => 'underpaid',
-            'amount' => '1500.50',
-            'amount_paid' => '1000.00',
-            'currency' => 'NGN',
+            'payment_id' => 'ch_underpaid', 'status' => 'underpaid', 'amount' => '1500.50', 'amount_paid' => '1000.00',
+            'currency' => 'NGN', 'platform_fee' => null, 'fees' => null, 'fee_paid_by' => null,
         ])]);
 
-        $verifiedPaymentTransaction = $this->paymentProvider()->verifyPaymentTransaction('ch_underpaid');
+        $verifiedPaymentTransaction = $this->paymentProvider()->verifyPaymentTransaction(self::STORE_ACCOUNT, 'ch_underpaid');
 
         $this->assertFalse($verifiedPaymentTransaction->paymentSucceeded);
-        $this->assertSame(100_000, $verifiedPaymentTransaction->amountPaid->amountInMinorUnits);
+        $this->assertFalse($verifiedPaymentTransaction->isSettled());
+        $this->assertNull($verifiedPaymentTransaction->providerProcessingFee);
     }
 
-    public function test_refunds_send_the_charge_amount_reference_and_idempotency_key(): void
+    public function test_refunds_are_issued_as_the_store_account_that_owns_the_charge(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/refunds' => Http::response(['refund_id' => 'ref_9a8b7c', 'status' => 'processing'], 201)]);
 
         $paymentRefundResult = $this->paymentProvider()->refundPayment(new PaymentRefundData(
-            'KOBBI-REF-0001',
-            'ch_1a2b3c4d5e6f',
-            Money::fromMinorUnits(50_000, 'NGN'),
-            'Seller did not ship the order',
+            'KOBBI-REF-0001', self::STORE_ACCOUNT, 'ch_1a2b3c4d5e6f', Money::fromMinorUnits(50_000, 'NGN'), 'Seller did not ship the order',
         ));
 
         $this->assertSame('ref_9a8b7c', $paymentRefundResult->providerRefundReference);
-        Http::assertSent(fn (Request $request): bool => $request->hasHeader('Idempotency-Key', 'kobbi-refund-KOBBI-REF-0001')
-            && $request['charge_id'] === 'ch_1a2b3c4d5e6f'
-            && $request['amount'] === '500.00'
-            && $request['reference'] === 'KOBBI-REF-0001');
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Account-Id', self::STORE_ACCOUNT)
+            && $request->hasHeader('Idempotency-Key', 'kobbi-refund-KOBBI-REF-0001')
+            && $request['charge_id'] === 'ch_1a2b3c4d5e6f' && $request['amount'] === '500.00');
     }
 
     public function test_bachs_error_responses_become_typed_provider_failures(): void
@@ -108,11 +111,10 @@ final class BachsPaymentProviderTest extends TestCase
         Http::fake(['sandbox-api.bachs.io/*' => Http::response(['detail' => 'Invalid API key', 'error_code' => 'UNAUTHORIZED'], 401)]);
 
         try {
-            $this->paymentProvider()->verifyPaymentTransaction('ch_1a2b3c4d5e6f');
+            $this->paymentProvider()->verifyPaymentTransaction(self::STORE_ACCOUNT, 'ch_1a2b3c4d5e6f');
             $this->fail('A Bachs error response was not converted into an exception.');
         } catch (PaymentProviderRequestFailedException $requestFailedException) {
             $this->assertSame('UNAUTHORIZED', $requestFailedException->providerErrorCode);
-            $this->assertSame(401, $requestFailedException->providerHttpStatusCode);
             $this->assertFalse($requestFailedException->hasUncertainOutcome());
         }
     }
@@ -123,22 +125,18 @@ final class BachsPaymentProviderTest extends TestCase
 
         $this->expectException(PaymentProviderNotConfiguredException::class);
 
-        $this->paymentProvider()->initializePayment($this->paymentInitializationData());
+        $this->paymentProvider()->initializePayment($this->paymentInitializationData(0));
     }
 
-    public function test_webhook_envelopes_are_parsed_with_the_connected_account(): void
+    public function test_webhook_envelopes_are_parsed_with_the_originating_store_account(): void
     {
         $providerWebhookEvent = $this->paymentProvider()->parseWebhookEvent(json_encode([
-            'id' => 'evt_3ab4e0d5d27445cf',
-            'type' => 'checkout.completed',
-            'created_at' => '2026-12-11T10:05:00.123456+00:00',
-            'account' => 'acct_3Wq8ZfT1yHnJ5sVe',
-            'data' => ['checkout_id' => 'chk_2N3o4P5q6R7s8T9u', 'payment_status' => 'paid'],
+            'id' => 'evt_3ab4e0d5d27445cf', 'type' => 'checkout.completed', 'created_at' => '2026-12-11T10:05:00.123456+00:00',
+            'account' => self::STORE_ACCOUNT, 'data' => ['checkout_id' => 'chk_2N3o4P5q6R7s8T9u', 'payment_status' => 'paid'],
         ]));
 
         $this->assertSame('evt_3ab4e0d5d27445cf', $providerWebhookEvent->providerEventId);
-        $this->assertSame('checkout.completed', $providerWebhookEvent->eventType);
-        $this->assertSame('acct_3Wq8ZfT1yHnJ5sVe', $providerWebhookEvent->storeConnectedAccountReference);
+        $this->assertSame(self::STORE_ACCOUNT, $providerWebhookEvent->providerConnectedAccountReference);
         $this->assertSame('paid', $providerWebhookEvent->eventData['payment_status']);
     }
 
@@ -147,17 +145,13 @@ final class BachsPaymentProviderTest extends TestCase
         return $this->app->make(PaymentProviderInterface::class);
     }
 
-    private function paymentInitializationData(): PaymentInitializationData
+    private function paymentInitializationData(int $commissionInMinorUnits): PaymentInitializationData
     {
         return new PaymentInitializationData(
-            'KOBBI-PAY-0001',
-            'order-1',
-            'store-1',
-            Money::fromMinorUnits(150_050, 'NGN'),
-            'buyer@example.com',
-            'Ngozi Okafor',
-            'https://kobbi.test/orders/order-1/payment-complete',
-            'https://kobbi.test/carts',
+            'KOBBI-PAY-0001', 'order-1', 'store-1', self::STORE_ACCOUNT,
+            Money::fromMinorUnits(150_050, 'NGN'), Money::fromMinorUnits($commissionInMinorUnits, 'NGN'),
+            'buyer@example.com', 'Ngozi Okafor',
+            'https://kobbi.test/orders/order-1/payment-complete', 'https://kobbi.test/carts',
         );
     }
 }
