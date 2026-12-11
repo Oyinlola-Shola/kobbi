@@ -1,0 +1,47 @@
+.saveButton {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-glass);
+  color: var(--color-text);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: var(--shadow-control);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity var(--motion-standard) var(--ease-standard), transform var(--motion-standard) var(--ease-standard);
+}
+
+.saveButton:hover {
+  background: var(--color-surface);
+}
+
+.saveButton:focus-visible,
+.saved {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.saved {
+  color: var(--color-discount);
+  animation: savePop 320ms var(--ease-standard);
+}
+
+@keyframes savePop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+@media (hover: none) {
+  .saveButton {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

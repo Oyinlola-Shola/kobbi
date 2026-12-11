@@ -1,0 +1,60 @@
+.rail {
+  position: relative;
+}
+
+.scroller {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--page-gutter);
+  padding: 4px var(--page-gutter) 8px;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroller > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.control {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-control);
+  transform: translateY(-50%);
+  transition: transform var(--motion-fast) var(--ease-standard), background var(--motion-fast);
+}
+
+.control:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.control:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.previous {
+  left: calc(var(--page-gutter) / 2);
+}
+
+.next {
+  right: calc(var(--page-gutter) / 2);
+}
+
+@media (hover: none) {
+  .control {
+    display: none;
+  }
+}

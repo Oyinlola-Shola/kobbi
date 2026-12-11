@@ -1,0 +1,175 @@
+.carousel {
+  position: relative;
+  margin: 16px var(--page-gutter) 0;
+  aspect-ratio: 16 / 7.3;
+  max-height: 600px;
+  width: calc(100% - 2 * var(--page-gutter));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.slideList {
+  position: absolute;
+  inset: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-standard);
+}
+
+.activeSlide {
+  opacity: 1;
+}
+
+.slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim);
+  pointer-events: none;
+}
+
+.slideImage {
+  object-fit: cover;
+  transform: scale(1.06);
+  transition: transform 6000ms linear;
+}
+
+.activeSlide .slideImage {
+  transform: scale(1);
+}
+
+.slideLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 32px 32px 104px;
+  color: var(--color-text-inverse);
+}
+
+.headline {
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5.6vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 600ms var(--ease-standard) 200ms, transform 600ms var(--ease-standard) 200ms;
+}
+
+.supportingText {
+  max-width: 48ch;
+  font-size: 17px;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-standard) 350ms;
+}
+
+.activeSlide .headline,
+.activeSlide .supportingText {
+  opacity: 1;
+  transform: none;
+}
+
+.controls {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.callToAction {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 4px 18px var(--color-accent-glow);
+  transition: background var(--motion-fast), transform var(--motion-fast);
+}
+
+.callToAction:hover {
+  background: var(--color-accent-hover);
+  transform: scale(1.03);
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+}
+
+.dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.5);
+  transition: width var(--motion-emphasis) var(--ease-standard);
+}
+
+.activeDot {
+  width: 24px;
+}
+
+.dotProgress {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-inverse);
+  transform-origin: left;
+  animation-name: dotProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes dotProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pauseButton {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  color: var(--color-text-inverse);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 767px) {
+  .carousel {
+    aspect-ratio: 4 / 5;
+  }
+
+  .slideLink {
+    padding: 20px 20px 84px;
+  }
+
+  .controls {
+    left: 20px;
+    bottom: 24px;
+  }
+}

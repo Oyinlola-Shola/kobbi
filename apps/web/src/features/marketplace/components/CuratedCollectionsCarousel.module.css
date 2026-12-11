@@ -1,0 +1,83 @@
+.collectionCard {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 330px;
+  height: 500px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  color: var(--color-text-inverse);
+  isolation: isolate;
+}
+
+.collectionCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.6));
+}
+
+.collectionImage {
+  z-index: -2;
+  object-fit: cover;
+  transition: transform 500ms var(--ease-standard);
+}
+
+.collectionCard:hover .collectionImage {
+  transform: scale(1.04);
+}
+
+.thumbnailFan {
+  position: absolute;
+  top: 22px;
+  left: 30px;
+  width: 48px;
+  height: 48px;
+}
+
+.fanThumbnail {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 2px solid var(--color-surface);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-control);
+  transform: translateX(calc(var(--fan-position) * 18px)) rotate(calc(var(--fan-position) * 8deg));
+  transition: transform 350ms var(--ease-standard);
+}
+
+.collectionCard:hover .fanThumbnail {
+  transform: translateX(calc(var(--fan-position) * 30px)) rotate(calc(var(--fan-position) * 14deg)) translateY(-4px);
+}
+
+.fanThumbnailImage {
+  object-fit: contain;
+  padding: 3px;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 14px 24px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+@media (max-width: 767px) {
+  .collectionCard {
+    width: 270px;
+    height: 410px;
+  }
+}

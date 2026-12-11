@@ -1,0 +1,21 @@
+.heading {
+  padding: 0 var(--page-gutter);
+  margin-bottom: 16px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.headingLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.headingChevron {
+  transition: transform var(--motion-standard) var(--ease-standard);
+}
+
+.headingLink:hover .headingChevron {
+  transform: translateX(3px);
+}

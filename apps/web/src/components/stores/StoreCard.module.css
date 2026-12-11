@@ -1,0 +1,122 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 330px;
+  height: 500px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  isolation: isolate;
+}
+
+.cover {
+  position: absolute;
+  inset: 0 0 72px;
+  z-index: -1;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.coverImage {
+  object-fit: cover;
+  transition: transform 400ms var(--ease-standard);
+}
+
+.card:hover .coverImage {
+  transform: scale(1.04);
+}
+
+.storeLink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 24px 200px;
+  color: var(--color-text-inverse);
+  text-align: center;
+  border-radius: inherit;
+}
+
+.wordmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.previewRow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+  pointer-events: none;
+}
+
+.preview {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  pointer-events: auto;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.previewLink {
+  position: absolute;
+  inset: 0;
+}
+
+.previewImage {
+  object-fit: contain;
+  padding: 8px;
+  transition: transform 300ms var(--ease-standard);
+}
+
+.preview:hover .previewImage {
+  transform: scale(1.05);
+}
+
+.preview:hover .previewSaveButton,
+.preview:focus-within .previewSaveButton {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (max-width: 767px) {
+  .card {
+    width: 280px;
+    height: 430px;
+  }
+
+  .wordmark {
+    font-size: 32px;
+  }
+
+  .storeLink {
+    padding-bottom: 170px;
+  }
+}

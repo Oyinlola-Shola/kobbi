@@ -1,0 +1,112 @@
+.storeCartCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 400px;
+  height: 190px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.storeCartHeader {
+  display: flex;
+  justify-content: space-between;
+}
+
+.storeMark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  color: var(--color-text-inverse);
+  font-weight: 700;
+}
+
+.storeName {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.subtotal {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.subtotal strong {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.thumbnailStack {
+  position: relative;
+  display: flex;
+  width: 72px;
+  height: 56px;
+}
+
+.stackedThumbnail {
+  position: absolute;
+  right: 0;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.thumbnailImage {
+  object-fit: contain;
+  padding: 6px;
+}
+
+.countBadge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.checkoutButton {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  font-weight: 600;
+  transition: background var(--motion-fast);
+}
+
+.checkoutButton:hover {
+  background: var(--color-border);
+}
+
+.cartProductTile {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@media (max-width: 767px) {
+  .storeCartCard {
+    width: 300px;
+  }
+}

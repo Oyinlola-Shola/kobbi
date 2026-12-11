@@ -1,0 +1,76 @@
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  margin-top: var(--section-gap);
+  padding: 48px var(--page-gutter) 32px;
+  background: var(--color-surface);
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.tagline {
+  margin-top: 8px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.linkGroups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.groupTitle {
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footerLink {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.footerLink:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.appBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.appBadge {
+  padding: 10px 14px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bottomRow {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 767px) {
+  .linkGroups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
