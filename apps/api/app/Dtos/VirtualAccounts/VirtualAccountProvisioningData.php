@@ -7,7 +7,7 @@ namespace App\Dtos\VirtualAccounts;
 final readonly class VirtualAccountProvisioningData
 {
     public function __construct(
-        public string $providerConnectedAccountReference,
+        public string $storeConnectedAccountReference,
         public string $currencyCode,
         public ?string $preferredBankCode,
     ) {

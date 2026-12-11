@@ -13,8 +13,10 @@ interface ConnectedAccountProviderInterface
     public function createStoreConnectedAccount(ConnectedAccountCreationData $connectedAccountCreationData): CreatedConnectedAccount;
 
     public function createStoreOnboardingLink(
-        string $providerConnectedAccountReference,
+        string $storeConnectedAccountReference,
         string $refreshUrl,
         string $returnUrl,
     ): ConnectedAccountOnboardingLink;
+
+    public function disableAutomaticPayoutsForStore(string $storeConnectedAccountReference, array $currencyCodes): void;
 }

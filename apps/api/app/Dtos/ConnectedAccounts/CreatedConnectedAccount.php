@@ -6,7 +6,7 @@ namespace App\Dtos\ConnectedAccounts;
 
 final readonly class CreatedConnectedAccount
 {
-    public function __construct(public string $providerConnectedAccountReference)
+    public function __construct(public string $storeConnectedAccountReference)
     {
     }
 }

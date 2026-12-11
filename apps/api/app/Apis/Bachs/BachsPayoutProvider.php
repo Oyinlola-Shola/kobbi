@@ -24,7 +24,7 @@ final readonly class BachsPayoutProvider implements PayoutProviderInterface
             'amount' => $this->bachsAmountConverter->convertMoneyToBachsAmount($connectedAccountPayoutData->amountToPayOut),
             'reference' => $connectedAccountPayoutData->kobbiPayoutReference,
             'narration' => $connectedAccountPayoutData->payoutNarration,
-        ], 'kobbi-payout-'.$connectedAccountPayoutData->kobbiPayoutReference, $connectedAccountPayoutData->providerConnectedAccountReference);
+        ], 'kobbi-payout-'.$connectedAccountPayoutData->kobbiPayoutReference, $connectedAccountPayoutData->storeConnectedAccountReference);
 
         return new CreatedPayout(
             $this->bachsResponseReader->readRequiredString($payout, 'id'),

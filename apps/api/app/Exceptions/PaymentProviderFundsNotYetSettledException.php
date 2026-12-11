@@ -11,7 +11,7 @@ final class PaymentProviderFundsNotYetSettledException extends KobbiApplicationE
     public function __construct(string $providerName)
     {
         parent::__construct(sprintf(
-            'The %s platform balance has not settled enough funds for this transfer yet.',
+            'The %s balance has not settled enough funds for this operation yet.',
             $providerName,
         ));
     }

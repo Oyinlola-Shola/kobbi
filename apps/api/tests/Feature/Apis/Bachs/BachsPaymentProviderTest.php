@@ -138,7 +138,7 @@ final class BachsPaymentProviderTest extends TestCase
 
         $this->assertSame('evt_3ab4e0d5d27445cf', $providerWebhookEvent->providerEventId);
         $this->assertSame('checkout.completed', $providerWebhookEvent->eventType);
-        $this->assertSame('acct_3Wq8ZfT1yHnJ5sVe', $providerWebhookEvent->providerConnectedAccountReference);
+        $this->assertSame('acct_3Wq8ZfT1yHnJ5sVe', $providerWebhookEvent->storeConnectedAccountReference);
         $this->assertSame('paid', $providerWebhookEvent->eventData['payment_status']);
     }
 

@@ -41,7 +41,7 @@ final class BachsConnectProvidersTest extends TestCase
             new ConnectedAccountCreationData('store-1', 'Alpha Fashion', 'owner@alpha.example', 'NG'),
         );
 
-        $this->assertSame(self::STORE_ACCOUNT, $createdConnectedAccount->providerConnectedAccountReference);
+        $this->assertSame(self::STORE_ACCOUNT, $createdConnectedAccount->storeConnectedAccountReference);
         Http::assertSent(fn (Request $request): bool => $request->hasHeader('Idempotency-Key', 'kobbi-store-account-store-1')
             && $request['capabilities'] === ['payouts' => ['requested' => true], 'ngn_virtual_accounts' => ['requested' => true]]
             && $request['display_name'] === 'Alpha Fashion');

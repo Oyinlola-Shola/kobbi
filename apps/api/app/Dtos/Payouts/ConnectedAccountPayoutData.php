@@ -10,7 +10,7 @@ final readonly class ConnectedAccountPayoutData
 {
     public function __construct(
         public string $kobbiPayoutReference,
-        public string $providerConnectedAccountReference,
+        public string $storeConnectedAccountReference,
         public string $providerPayoutDestinationReference,
         public Money $amountToPayOut,
         public string $payoutNarration,

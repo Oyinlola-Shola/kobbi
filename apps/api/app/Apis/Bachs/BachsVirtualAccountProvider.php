@@ -25,20 +25,20 @@ final readonly class BachsVirtualAccountProvider implements VirtualAccountProvid
                 'currency' => $virtualAccountProvisioningData->currencyCode,
                 'bank_code' => $virtualAccountProvisioningData->preferredBankCode,
             ], static fn (?string $requestValue): bool => $requestValue !== null),
-            'kobbi-virtual-account-'.$virtualAccountProvisioningData->providerConnectedAccountReference.'-'.$virtualAccountProvisioningData->currencyCode,
-            $virtualAccountProvisioningData->providerConnectedAccountReference,
+            'kobbi-virtual-account-'.$virtualAccountProvisioningData->storeConnectedAccountReference.'-'.$virtualAccountProvisioningData->currencyCode,
+            $virtualAccountProvisioningData->storeConnectedAccountReference,
         );
 
         return $this->mapVirtualAccount($virtualAccount);
     }
 
-    public function getStoreVirtualAccount(string $providerConnectedAccountReference, string $currencyCode): ?ProvisionedVirtualAccount
+    public function getStoreVirtualAccount(string $storeConnectedAccountReference, string $currencyCode): ?ProvisionedVirtualAccount
     {
         try {
             $virtualAccount = $this->bachsApiClient->sendGetRequest(
                 '/v1/virtual-accounts',
                 ['currency' => $currencyCode],
-                $providerConnectedAccountReference,
+                $storeConnectedAccountReference,
             );
         } catch (PaymentProviderRequestFailedException $requestFailedException) {
             if ($requestFailedException->providerHttpStatusCode === 404) {
