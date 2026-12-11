@@ -1,0 +1,94 @@
+# API overview
+
+Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api/routes/api.php`, grouped by business domain. Controllers live in `app/Controllers/Api/V1/<Domain>/`.
+
+## Conventions
+
+| Topic | Rule |
+| --- | --- |
+| Versioning | URL prefix `/api/v1`. Breaking changes require `/api/v2`. |
+| Identifiers | UUID strings |
+| Money | `{ "amountMinor": 125000, "currency": "NGN" }`. Integers only; never floats. |
+| Timestamps | ISO 8601 UTC |
+| Success envelope | `{ "data": ... }`, plus `{ "meta": { pagination } }` for lists |
+| Error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {} } }` |
+| Pagination | Cursor pagination for feeds, page pagination for dashboards |
+| Idempotency | `Idempotency-Key` header **required** on checkout, payment initialization, withdrawal requests, campaign payments, and refunds |
+| Authentication | Sanctum: SPA cookies for the web, bearer tokens for mobile |
+| Rate limits | Named limiters per group (authentication, checkout, webhooks, advertising events) |
+
+## Status codes
+
+`200` read or update · `201` created · `202` accepted for asynchronous processing · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited.
+
+## Endpoint groups
+
+| Group | Prefix | Notes |
+| --- | --- | --- |
+| Authentication | `/auth` | register, login, logout, email verification, password reset, token management. Turnstile token on register, login, and password reset. |
+| Users | `/users/me` | own profile, addresses, preferences |
+| Public marketplace | `/discovery`, `/search`, `/products`, `/stores`, `/categories`, `/collections`, `/deals` | public data only. Responses mark sponsored items with `isSponsored: true` |
+| Store management | `/stores/{storeId}` | create a store, update settings, verification |
+| Store members | `/stores/{storeId}/members` | invite, change role, remove. Requires `members.manage` |
+| Products | `/stores/{storeId}/products` | seller catalogue management, scoped to the store |
+| Inventory | `/stores/{storeId}/inventory` | stock levels and adjustments |
+| Carts | `/carts` | buyer's store-specific carts. `POST /carts/{storeId}/items` |
+| Checkout | `/checkout` | single-store checkout from one cart |
+| Orders | `/orders` (buyer), `/stores/{storeId}/orders` (seller) | separate buyer and store views |
+| Payments | `/payments` | initialize and query status. Status queries are read-only |
+| Payment webhooks | `/webhooks/payments/bachs` | unauthenticated; signature-verified; rate limited |
+| Virtual accounts | `/stores/{storeId}/virtual-accounts` | requires `finance.view`; account number masked unless `finance.manage` |
+| Wallets | `/stores/{storeId}/wallet` | locked and withdrawable balances, ledger-backed history |
+| Withdrawals | `/stores/{storeId}/withdrawals` | requires `finance.withdraw` and an idempotency key |
+| Deliveries | `/stores/{storeId}/deliveries`, `/orders/{orderId}/tracking` | |
+| Order receipts | `/orders/{orderId}/receipt-confirmation` | buyer only |
+| Disputes | `/orders/{orderId}/disputes` | |
+| Reviews | `/products/{productId}/reviews` | verified purchasers only |
+| Advertising | `/stores/{storeId}/advertising/campaigns`, `/advertising/events` | campaign management, and impression and click intake |
+| Notifications | `/notifications` | |
+| Administration | `/administration/...` | platform administrator permissions only |
+
+## Critical endpoint contracts
+
+### Single-store checkout
+
+`POST /api/v1/checkout`, with `Idempotency-Key` required.
+
+```json
+{ "cartId": "uuid", "deliveryOptionId": "uuid", "deliveryAddressId": "uuid", "couponCode": null }
+```
+
+The server loads the cart for the authenticated buyer and rejects the request with `422 MIXED_STORE_CHECKOUT_REJECTED` if any item's product belongs to a store other than the cart's store. It then recalculates prices and discounts, validates stock and delivery, and creates one order for one store. Client-sent prices are ignored. The response is `201` with the order and payment initialization instructions.
+
+### Payment initialization and verification
+
+- `POST /api/v1/orders/{orderId}/payments` creates a payment transaction and returns provider instructions. **Balances do not change.**
+- `GET /api/v1/payments/{paymentId}` returns Kobbi's recorded status. It never marks a payment as paid based on client input.
+
+### Payment webhooks
+
+`POST /api/v1/webhooks/payments/bachs`
+
+1. Verify the signature using BACHs' documented method. On failure, return `401` and write an audit log entry.
+2. Store the event, deduplicated by provider event id. Return `200` quickly.
+3. Process the event asynchronously: verify with the provider, reconcile, and post to the ledger.
+
+### Wallet balances
+
+`GET /api/v1/stores/{storeId}/wallet` returns `lockedBalance` and `withdrawableBalance` as money objects derived from the ledger.
+
+### Escrow release
+
+Escrow release is not an open endpoint. It is triggered by buyer receipt confirmation (`POST /orders/{orderId}/receipt-confirmation`), the scheduled fallback policy, or an administrator dispute resolution.
+
+### Withdrawal requests
+
+`POST /api/v1/stores/{storeId}/withdrawals`, with `Idempotency-Key` required. The amount must be ≤ the withdrawable balance. A request that would draw on locked funds is rejected with `422 INSUFFICIENT_WITHDRAWABLE_BALANCE`.
+
+### Advertising campaigns
+
+`POST /api/v1/stores/{storeId}/advertising/campaigns` (`advertising.manage`). A promoted product must belong to `storeId`. Campaigns go through payment and moderation before activation. See [advertising-lifecycle.mmd](../diagrams/advertising-lifecycle.mmd).
+
+## Shared contracts
+
+TypeScript request and response types for web and mobile are in `packages/api-contracts`. Update them in the same change as the Laravel resource or request they describe.
