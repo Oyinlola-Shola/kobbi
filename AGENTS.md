@@ -57,7 +57,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 32. Do not modify existing working project files without a clear reason.
 33. Every application-owned PHP directory must contain an `index.php` marker, including `commands/` and `queries/`.
 34. PHP directory markers must not be treated as automatic autoloading mechanisms.
-35. Keep files focused and reasonably small. Aim for fewer than 250 handwritten lines per file where practical.
+35. No file may exceed 250 lines. Split files before they reach the limit. The only exceptions are tool-generated files that cannot be split: lock files (`composer.lock`, `pnpm-lock.yaml`) and Xcode's `project.pbxproj`. `pnpm validate:structure` and the API architecture test enforce this.
 36. Keep functions focused. Aim for fewer than 40 lines where practical.
 37. Do not create empty implementations just to fill directories.
 38. Write tests for critical business rules, especially tenant isolation, checkout, payment verification, ledger operations, escrow, and withdrawals.
@@ -70,7 +70,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 - **CQRS layout:** `apps/api/app/Services/<Domain>/commands/<operation>.command.php` and `queries/<operation>.query.php`. Class names are `<Operation>Command` and `<Operation>Query`, each with one public method named after the operation. Run `composer dump-autoload` after adding or renaming service files, because `app/Services/` is in the Composer classmap. Details: `docs/architecture/cqrs-conventions.md`.
 - **Tenancy:** load store-owned records by `(storeId, id)` through repositories, authorize with `verifyStoreMemberHasPermission`, and return 404 for other stores' records. Details: `docs/architecture/tenancy-architecture.md`.
 - **Money:** use `App\Types\Money` in PHP, `*_minor` bigint columns in PostgreSQL, and `{ amountMinor, currency }` in the API and TypeScript.
-- **Payments:** never invent BACHs endpoints. The BACHs adapters fail closed until they are implemented from official documentation. Details: `docs/payments/payment-architecture.md`.
+- **Payments:** BACHs is integrated from its official documentation (<https://docs.bachs.io>) through Connect in the hold-then-release shape. Buyers pay Kobbi's platform account, and escrow release is a transfer to the store's connected account. Never use destination charges, never invent endpoints or fields, and convert money only in `BachsAmountConverter`. Details: `docs/payments/payment-architecture.md`.
 - **Configuration:** only `apps/api/config/*.php` may call `env()`. Business code reads configuration through `app/Configs`.
 - **Reference implementation:** follow the `Users` service (contract, repository, DTOs, commands, queries, tests).
 

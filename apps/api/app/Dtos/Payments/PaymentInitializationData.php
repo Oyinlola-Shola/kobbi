@@ -12,9 +12,13 @@ final readonly class PaymentInitializationData
         public string $kobbiPaymentReference,
         public string $orderId,
         public string $storeId,
+        public string $storeConnectedAccountReference,
         public Money $amountToCharge,
+        public Money $kobbiCommission,
         public string $buyerEmailAddress,
-        public string $callbackUrl,
+        public ?string $buyerName,
+        public string $successUrl,
+        public string $cancelUrl,
     ) {
     }
 }

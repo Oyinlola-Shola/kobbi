@@ -1,7 +1,11 @@
 export const applicationErrorCodes = [
   "EMAIL_ADDRESS_ALREADY_REGISTERED",
   "PAYMENT_PROVIDER_NOT_CONFIGURED",
+  "PAYMENT_PROVIDER_REQUEST_FAILED",
+  "PAYMENT_PROVIDER_RESPONSE_INVALID",
+  "PAYMENT_PROVIDER_FUNDS_NOT_YET_SETTLED",
   "MONEY_CURRENCY_MISMATCH",
+  "UNSUPPORTED_CURRENCY",
 ] as const;
 
 export type ApplicationErrorCode = (typeof applicationErrorCodes)[number];

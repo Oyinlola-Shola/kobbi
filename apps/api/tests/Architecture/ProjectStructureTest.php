@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
 
 final class ProjectStructureTest extends TestCase
 {
+    use CollectsApplicationFiles;
+
     private const array REQUIRED_CENTRALIZED_LAYERS = [
         'Apis', 'Configs', 'Constants', 'Controllers', 'Controllers/Api', 'Controllers/Web', 'Databases', 'Dtos',
         'Enums', 'Errors', 'Events', 'Exceptions', 'Interfaces', 'Jobs', 'Listeners', 'Mappers', 'Middlewares',
         'Models', 'Notifications', 'Policies', 'Providers', 'Repositories', 'Resources', 'Rules', 'Services',
         'Types', 'Utils', 'Validators',
     ];
-
-    private const array SOURCE_DIRECTORIES_WITHOUT_COMMENTS = ['app', 'bootstrap', 'config', 'database', 'routes', 'tests'];
 
     public function test_every_centralized_layer_exists(): void
     {
@@ -122,25 +118,6 @@ final class ProjectStructureTest extends TestCase
         }
     }
 
-    public function test_source_files_contain_no_comments(): void
-    {
-        $filesWithComments = [];
-
-        foreach (self::SOURCE_DIRECTORIES_WITHOUT_COMMENTS as $sourceDirectory) {
-            foreach ($this->getPhpFiles($this->getApplicationPath($sourceDirectory)) as $phpFile) {
-                foreach (\PhpToken::tokenize((string) file_get_contents($phpFile->getPathname())) as $token) {
-                    if ($token->is([T_COMMENT, T_DOC_COMMENT])) {
-                        $filesWithComments[] = $phpFile->getPathname().':'.$token->line;
-
-                        break;
-                    }
-                }
-            }
-        }
-
-        $this->assertSame([], $filesWithComments);
-    }
-
     public function test_laravel_entry_points_remain_intact(): void
     {
         foreach (['public/index.php', 'artisan', 'bootstrap/app.php', 'bootstrap/providers.php'] as $entryPoint) {
@@ -151,39 +128,5 @@ final class ProjectStructureTest extends TestCase
             'handleRequest(Request::capture())',
             (string) file_get_contents($this->getApplicationPath('public/index.php')),
         );
-    }
-
-    private function getApplicationPath(string $relativePath): string
-    {
-        return dirname(__DIR__, 2).'/'.$relativePath;
-    }
-
-    private function getDirectoriesRecursively(string $rootDirectory): array
-    {
-        $directories = [$rootDirectory];
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($rootDirectory, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST,
-        );
-
-        foreach ($iterator as $fileInfo) {
-            if ($fileInfo->isDir()) {
-                $directories[] = $fileInfo->getPathname();
-            }
-        }
-
-        return $directories;
-    }
-
-    private function getPhpFiles(string $rootDirectory): array
-    {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($rootDirectory, FilesystemIterator::SKIP_DOTS),
-        );
-
-        return array_values(array_filter(
-            iterator_to_array($iterator, false),
-            static fn (SplFileInfo $fileInfo): bool => $fileInfo->isFile() && $fileInfo->getExtension() === 'php',
-        ));
     }
 }

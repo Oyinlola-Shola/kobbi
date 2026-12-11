@@ -8,6 +8,7 @@ use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\PaymentRefundData;
 use App\Dtos\Payments\PaymentRefundResult;
+use App\Dtos\Payments\ProviderWebhookEvent;
 use App\Dtos\Payments\VerifiedPaymentTransaction;
 
 interface PaymentProviderInterface
@@ -16,9 +17,11 @@ interface PaymentProviderInterface
 
     public function initializePayment(PaymentInitializationData $paymentInitializationData): PaymentInitializationResult;
 
-    public function verifyPaymentTransaction(string $providerPaymentReference): VerifiedPaymentTransaction;
+    public function verifyPaymentTransaction(string $storeConnectedAccountReference, string $providerPaymentReference): VerifiedPaymentTransaction;
 
     public function verifyWebhookSignature(string $rawWebhookRequestBody, array $webhookRequestHeaders): bool;
+
+    public function parseWebhookEvent(string $rawWebhookRequestBody): ProviderWebhookEvent;
 
     public function refundPayment(PaymentRefundData $paymentRefundData): PaymentRefundResult;
 }

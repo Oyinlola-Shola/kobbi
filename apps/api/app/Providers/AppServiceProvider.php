@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Apis\Bachs\BachsConnectedAccountProvider;
+use App\Apis\Bachs\BachsFundsTransferProvider;
 use App\Apis\Bachs\BachsPaymentProvider;
+use App\Apis\Bachs\BachsPayoutProvider;
 use App\Apis\Bachs\BachsVirtualAccountProvider;
 use App\Apis\CloudflareR2\CloudflareR2MediaStorage;
+use App\Interfaces\ConnectedAccountProviderInterface;
+use App\Interfaces\FundsTransferProviderInterface;
 use App\Interfaces\MediaStorageInterface;
 use App\Interfaces\PaymentProviderInterface;
+use App\Interfaces\PayoutProviderInterface;
 use App\Interfaces\UserRepositoryInterface;
 use App\Interfaces\VirtualAccountProviderInterface;
 use App\Repositories\EloquentUserRepository;
@@ -20,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
         UserRepositoryInterface::class => EloquentUserRepository::class,
         PaymentProviderInterface::class => BachsPaymentProvider::class,
         VirtualAccountProviderInterface::class => BachsVirtualAccountProvider::class,
+        ConnectedAccountProviderInterface::class => BachsConnectedAccountProvider::class,
+        FundsTransferProviderInterface::class => BachsFundsTransferProvider::class,
+        PayoutProviderInterface::class => BachsPayoutProvider::class,
         MediaStorageInterface::class => CloudflareR2MediaStorage::class,
     ];
 

@@ -19,56 +19,60 @@ sequenceDiagram
     end
 
     rect rgb(245, 245, 245)
-        Note over Seller, Bachs: A. Store virtual account assignment (only if BACHs supports dedicated accounts)
-        Seller->>Client: Request store virtual account
-        Client->>VirtualAccounts: POST /api/v1/stores/{store}/virtual-accounts
-        VirtualAccounts->>VirtualAccounts: Policy: member has finance.manage for this store
-        VirtualAccounts->>BachsAdapter: provisionStoreVirtualAccount()
-        BachsAdapter->>Bachs: Documented provisioning request
-        Bachs-->>BachsAdapter: Provider account reference and account number
-        BachsAdapter-->>VirtualAccounts: VirtualAccountProvisioningResult
-        VirtualAccounts->>Database: virtual_accounts (store_id, provider_reference, status) + assignment history
+        Note over Seller, Bachs: A. Store connected account and store virtual account
+        Seller->>Client: Create store
+        Client->>VirtualAccounts: Store created (StoreCreated event)
+        VirtualAccounts->>BachsAdapter: createStoreConnectedAccount() and createStoreOnboardingLink()
+        BachsAdapter->>Bachs: POST /v1/accounts (payouts, ngn_virtual_accounts) and POST /v1/accounts/{id}/account-links
+        Bachs-->>Client: Hosted onboarding: owner submits name, BVN, payout destination (Kobbi never stores BVN)
+        Bachs->>Webhook: capability.updated (ngn_virtual_accounts active)
+        VirtualAccounts->>BachsAdapter: provisionStoreVirtualAccount() as X-Account-Id = store account
+        BachsAdapter->>Bachs: POST /v1/virtual-accounts {currency: NGN}
+        Bachs-->>BachsAdapter: va_ id, account number, bank, account name
+        VirtualAccounts->>Database: virtual_accounts (store_id, provider_reference, status)
+        Note over VirtualAccounts, Bachs: Deposits to this number land in the store's own BACHs balance,<br/>so buyers are never directed to it for order payments (escrow would be bypassed)
     end
 
     rect rgb(245, 245, 245)
-        Note over Buyer, Bachs: B. Buyer checkout and payment instructions
+        Note over Buyer, Bachs: B. Buyer checkout on Kobbi's platform account
         Buyer->>Client: Check out one store cart
         Client->>Checkouts: POST /api/v1/checkout (Idempotency-Key)
         Checkouts->>Database: Create order for exactly one store (status: awaiting_payment)
         Checkouts->>Payments: initializeOrderPayment(order)
         Payments->>Database: payment_transactions (reference, amount_minor, status: initialized)
         Payments->>BachsAdapter: initializePayment()
-        BachsAdapter->>Bachs: Documented initialization request
-        Bachs-->>BachsAdapter: Payment instructions or redirect
-        Payments-->>Client: Payment instructions (no balance change yet)
-        Buyer->>Bachs: Pays (transfer to account or provider checkout)
+        BachsAdapter->>Bachs: POST /v1/checkout-sessions (pricing, reference, metadata, no transfer_data, no X-Account-Id)
+        Bachs-->>BachsAdapter: checkout_id and hosted checkout_url
+        Payments-->>Client: Redirect to checkout_url (no balance change yet)
+        Buyer->>Bachs: Pays by card, bank transfer (per-order number), or mobile money
+        Bachs-->>Client: Redirect to success_url (only triggers a status refresh)
     end
 
     rect rgb(255, 250, 235)
         Note over Bachs, Redis: C. Provider-side event and Kobbi-side verification
         Bachs->>Webhook: Webhook event (signed)
-        Webhook->>Webhook: Verify signature with documented BACHs method and webhook secret
+        Webhook->>Webhook: Verify X-Bachs-Signature-V2 HMAC-SHA256 on raw body, 300s tolerance
         alt Signature invalid
-            Webhook-->>Bachs: 401 and security audit log entry
+            Webhook-->>Bachs: 400 (not retried) and security audit log entry
         else Signature valid
-            Webhook->>Database: Store raw event in payment_webhook_events (unique provider_event_id)
-            Webhook-->>Bachs: 200 acknowledged quickly
+            Webhook->>Database: Store raw event in payment_webhook_events (unique event id)
+            Webhook-->>Bachs: 200 within 10 seconds (5xx if storing fails, so BACHs retries)
             Webhook->>Payments: Queue verifyProviderPaymentEvent job
             Payments->>Redis: Acquire lock on payment reference
             Payments->>Database: Idempotency check: already processed?
             alt Duplicate event
                 Payments->>Payments: Ignore and record duplicate
             else New event
-                Payments->>BachsAdapter: verifyTransaction(provider reference)
-                BachsAdapter->>Bachs: Documented transaction verification request
-                Bachs-->>BachsAdapter: Verified status and amount
-                Payments->>Reconciliation: reconcileVerifiedPayment(amount, currency, store mapping)
-                alt Amount, currency, or store mapping mismatch
+                Payments->>BachsAdapter: verifyPaymentTransaction(charge id from checkout.completed)
+                BachsAdapter->>Bachs: GET /v1/payments/{charge_id}
+                Bachs-->>BachsAdapter: status, amount_paid, currency, reference
+                Payments->>Reconciliation: reconcileVerifiedPayment(amount_paid, currency, reference, order)
+                alt Not succeeded, underpaid, overpaid, or reference mismatch
                     Reconciliation->>Database: reconciliation_records (status: mismatch) and alert administrators
                 else Match
                     Reconciliation->>Ledger: postVerifiedBuyerPaymentToLedger()
                     Ledger->>Database: BEGIN · balanced ledger entries · COMMIT
-                    Note right of Ledger: Debit provider clearing account<br/>Credit store locked (escrow) account<br/>Credit platform commission receivable
+                    Note right of Ledger: Debit provider clearing (Kobbi BACHs balance)<br/>Credit store locked (escrow) account<br/>Credit platform commission and processing fees
                     Ledger->>Database: Order status: paid · escrow_records: held
                 end
             end

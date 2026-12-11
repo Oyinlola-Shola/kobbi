@@ -66,6 +66,18 @@ fi
 service_count="$(find apps/api/app/Services -mindepth 1 -maxdepth 1 -type d | wc -l)"
 marker_count="$(find apps/api/app -name index.php | wc -l)"
 
+maximum_lines_per_file=250
+
+while IFS= read -r -d '' checked_file; do
+  grep -Iq . "$checked_file" || continue
+  line_count="$(wc -l < "$checked_file")"
+  if [[ "$line_count" -gt "$maximum_lines_per_file" ]]; then
+    report_failure "$checked_file has $line_count lines (maximum $maximum_lines_per_file)"
+  fi
+done < <(find . \( -name node_modules -o -name vendor -o -name .git -o -name .next -o -name .turbo -o -name Pods \
+  -o -path ./apps/api/storage -o -path ./apps/api/bootstrap/cache -o -path '*/android/app/build' -o -path '*/ios/build' \) -prune -o \
+  -type f ! -name '*.lock' ! -name 'pnpm-lock.yaml' ! -name 'package-lock.json' ! -name 'project.pbxproj' -print0)
+
 if [[ "$failure_count" -eq 0 ]]; then
   echo "Project structure valid: $service_count services, $marker_count index.php markers."
   exit 0

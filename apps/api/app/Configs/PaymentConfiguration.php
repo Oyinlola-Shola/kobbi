@@ -12,29 +12,35 @@ final readonly class PaymentConfiguration
     {
     }
 
-    public function getDefaultPaymentProviderName(): string
+    public function getBachsApiBaseUrl(): string
     {
-        return (string) $this->configurationRepository->get('payments.default_provider');
+        return rtrim((string) $this->configurationRepository->get('payments.providers.bachs.base_url'), '/');
     }
 
-    public function getDefaultCurrencyCode(): string
+    public function getBachsSecretKey(): ?string
     {
-        return (string) $this->configurationRepository->get('payments.default_currency');
+        return $this->getNonEmptyStringOrNull('payments.providers.bachs.secret_key');
     }
 
     public function getBachsWebhookSecret(): ?string
     {
-        $webhookSecret = $this->configurationRepository->get('payments.providers.bachs.webhook_secret');
-
-        return is_string($webhookSecret) && $webhookSecret !== '' ? $webhookSecret : null;
+        return $this->getNonEmptyStringOrNull('payments.providers.bachs.webhook_secret');
     }
 
-    public function isBachsCredentialConfigurationPresent(): bool
+    public function getBachsRequestTimeoutSeconds(): int
     {
-        $bachsConfiguration = (array) $this->configurationRepository->get('payments.providers.bachs');
+        return (int) $this->configurationRepository->get('payments.providers.bachs.request_timeout_seconds');
+    }
 
-        return ! empty($bachsConfiguration['base_url'])
-            && ! empty($bachsConfiguration['secret_key'])
-            && ! empty($bachsConfiguration['webhook_secret']);
+    public function getBachsWebhookSignatureToleranceSeconds(): int
+    {
+        return (int) $this->configurationRepository->get('payments.providers.bachs.webhook_signature_tolerance_seconds');
+    }
+
+    private function getNonEmptyStringOrNull(string $configurationKey): ?string
+    {
+        $configuredValue = $this->configurationRepository->get($configurationKey);
+
+        return is_string($configuredValue) && $configuredValue !== '' ? $configuredValue : null;
     }
 }

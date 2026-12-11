@@ -11,5 +11,5 @@ interface VirtualAccountProviderInterface
 {
     public function provisionStoreVirtualAccount(VirtualAccountProvisioningData $virtualAccountProvisioningData): ProvisionedVirtualAccount;
 
-    public function deactivateStoreVirtualAccount(string $providerAccountReference): void;
+    public function getStoreVirtualAccount(string $providerConnectedAccountReference, string $currencyCode): ?ProvisionedVirtualAccount;
 }

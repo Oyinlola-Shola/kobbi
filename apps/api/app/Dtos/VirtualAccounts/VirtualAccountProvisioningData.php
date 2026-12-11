@@ -7,9 +7,9 @@ namespace App\Dtos\VirtualAccounts;
 final readonly class VirtualAccountProvisioningData
 {
     public function __construct(
-        public string $storeId,
-        public string $requestedAccountName,
-        public string $kobbiProvisioningReference,
+        public string $providerConnectedAccountReference,
+        public string $currencyCode,
+        public ?string $preferredBankCode,
     ) {
     }
 }

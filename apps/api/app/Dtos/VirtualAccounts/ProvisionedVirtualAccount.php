@@ -8,10 +8,12 @@ final readonly class ProvisionedVirtualAccount
 {
     public function __construct(
         public string $providerAccountReference,
+        public string $currencyCode,
         #[\SensitiveParameter]
         public string $accountNumber,
-        public string $bankName,
         public string $accountName,
+        public string $bankName,
+        public string $bankCode,
         public string $providerAccountStatus,
     ) {
     }

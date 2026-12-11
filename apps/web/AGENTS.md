@@ -16,6 +16,7 @@ Next.js `16.5.1` has breaking changes compared with older versions. Before writi
 - Label sponsored items whenever the API sets `isSponsored`.
 - Read configuration only in `src/config/`. Public values use `NEXT_PUBLIC_*` (see `.env.example`).
 - No comments of any kind. ESLint enforces this with the `kobbi/no-comments` rule from `@kobbi/eslint-config`.
+- No file over 250 lines (`pnpm validate:structure`).
 
 ## Commands
 

@@ -14,7 +14,7 @@ Every store has one wallet per currency. A wallet is **not** a pair of editable 
 
 | Account type | Owner | Meaning |
 | --- | --- | --- |
-| `provider_clearing` | Platform | Money held by or due from the payment provider |
+| `provider_clearing` | Platform | Money in Kobbi's BACHs platform balance, and in the stores' BACHs connected-account balances once released |
 | `store_locked` | Store | Seller proceeds held in escrow: the **locked balance** |
 | `store_withdrawable` | Store | Released proceeds: the **withdrawable balance** |
 | `store_withdrawal_pending` | Store | Withdrawals in flight |
@@ -44,6 +44,8 @@ Balances: `locked = credits − debits` on `store_locked`, and `withdrawable = c
 | Campaign funded from wallet | store_withdrawable | advertising_prepaid |
 | Campaign spend billed | advertising_prepaid | platform_advertising_revenue |
 | Manual adjustment | as approved | as approved; requires administrator, reason, and audit log |
+
+BACHs deducts its processing fee from each charge before it reaches Kobbi's balance, so `platform_processing_fees` records the fee BACHs reports for the charge. Kobbi's commission is never a separate BACHs transfer: it is the part of the charge Kobbi does not transfer to the store at release.
 
 When commission is taken at payment time, the seller's locked amount is already net of commission. The commission rate is read from `PlatformSettings` and recorded on the order, so later rate changes don't alter historical orders.
 

@@ -51,7 +51,7 @@ Avoid `run()`, `process()`, `handle()`, `do()`, `execute()`, `getData()`, `save(
 
 Avoid file names such as `process.php`, `manage.php`, `helper.php`, `common.php`, and `data.php`.
 
-Keep functions focused, aiming for under 40 lines. Keep handwritten files under about 250 lines.
+Keep functions focused, aiming for under 40 lines. No file may exceed 250 lines (see rule 35 in the root `AGENTS.md`).
 
 ## Database
 

@@ -33,6 +33,8 @@ Cloudflare offerings and their free allowances change. Check the current documen
 
 `local` → `staging` → `production`. Each has its own database, Redis, R2 buckets, BACHs credentials (sandbox for non-production), and Cloudflare configuration.
 
+BACHs: `local` and `staging` use `BACHS_API_BASE_URL=https://sandbox-api.bachs.io` with `sk_sandbox_` keys. `production` uses `https://api.bachs.io` with `sk_live_` keys. Each environment has its own webhook endpoint and signing secret (`BACHS_WEBHOOK_SECRET`). Use `bachs listen --forward-to localhost:8000/api/v1/webhooks/payments/bachs` to receive sandbox events locally.
+
 ## Release process (outline)
 
 1. CI runs the validation scripts, API tests, and the web and mobile type checks.

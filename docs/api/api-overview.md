@@ -69,8 +69,8 @@ The server loads the cart for the authenticated buyer and rejects the request wi
 
 `POST /api/v1/webhooks/payments/bachs`
 
-1. Verify the signature using BACHs' documented method. On failure, return `401` and write an audit log entry.
-2. Store the event, deduplicated by provider event id. Return `200` quickly.
+1. Verify `X-Bachs-Signature-V2` against the raw body (see [payment-architecture.md](../payments/payment-architecture.md)). On failure, return `400` (BACHs does not retry it) and write an audit log entry.
+2. Store the event, deduplicated by the event `id`. Return `200` within 10 seconds. If storing fails, return `5xx` so BACHs retries.
 3. Process the event asynchronously: verify with the provider, reconcile, and post to the ledger.
 
 ### Wallet balances

@@ -15,7 +15,7 @@
 | IDOR / cross-store access | Repository methods scoped by `storeId`; 404 for foreign records; composite foreign keys | `app/Repositories`, database |
 | Mixed-store checkout | Backend store consistency validation and database constraints | Checkouts, database |
 | Forged payment success | Only verified provider events change balances; client callbacks are status refresh triggers | Payments |
-| Forged webhooks | Signature verification with the provider's documented method; raw-body verification; source restrictions if BACHs publishes them | Payments webhook controller |
+| Forged webhooks | HMAC-SHA256 over `"{timestamp}.{raw_body}"` (`X-Bachs-Signature-V2`), constant-time comparison, a 300-second timestamp tolerance, and rejection with `400` | `BachsWebhookSignatureVerifier`, Payments webhook controller |
 | Duplicate processing | Unique provider event ids, idempotency keys, Redis locks, row locks | Payments, Wallets, Withdrawals |
 | Race conditions on balances | Database transactions with `SELECT ... FOR UPDATE` on ledger accounts | `app/Databases`, Wallets |
 | Withdrawing locked funds | Withdrawals draw only on `store_withdrawable`; non-negative balance checks | Withdrawals, Wallets |

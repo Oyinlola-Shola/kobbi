@@ -22,7 +22,7 @@ Holds seller proceeds as locked funds after verified payment and releases them t
 
 ## Dependencies
 
-Wallets (postings), OrderReceipts, Disputes, FraudPrevention, `EscrowConfiguration`.
+Wallets (postings), OrderReceipts, Disputes, FraudPrevention, `EscrowConfiguration`, and `FundsTransferProviderInterface` (`BachsFundsTransferProvider`: `POST /v1/transfers` of the seller's share to the store's connected account, retried while BACHs reports the charge as not yet settled).
 
 ## Events
 

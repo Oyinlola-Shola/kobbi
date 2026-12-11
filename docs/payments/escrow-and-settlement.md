@@ -4,15 +4,19 @@ Diagrams: [wallet-escrow-settlement.mmd](../diagrams/wallet-escrow-settlement.mm
 
 ## Flow
 
-1. A buyer checks out one store's cart. One order is created for that store.
-2. The buyer pays through BACHs.
-3. Kobbi verifies and reconciles the payment (see [payment-architecture.md](payment-architecture.md)).
-4. The ledger posts the seller's proceeds to the store's **locked** account, and `escrow_records` is created with status `held`.
-5. The seller accepts, prepares, and dispatches the order. A delivery is recorded.
-6. The buyer confirms receipt (`OrderReceipts`), or the fallback policy applies.
-7. If the order is eligible, `releaseEscrowFundsAfterBuyerConfirmsReceipt` moves the proceeds from locked to **withdrawable**.
-8. The seller requests a withdrawal from the withdrawable balance only.
-9. The payout is processed and reconciled.
+| Step | Kobbi | BACHs |
+| --- | --- | --- |
+| 1 | A buyer checks out one store's cart. One order is created for that store. | — |
+| 2 | Kobbi initializes payment. | `POST /v1/checkout-sessions` as the platform (no `transfer_data`, no `X-Account-Id`) |
+| 3 | Kobbi verifies and reconciles the payment. | `checkout.completed` webhook, then `GET /v1/payments/{charge_id}` |
+| 4 | The ledger posts the seller's proceeds to the store's **locked** account, and `escrow_records` is created with status `held`. | Money sits in Kobbi's platform balance |
+| 5 | The seller accepts, prepares, and dispatches. A delivery is recorded. | — |
+| 6 | The buyer confirms receipt (`OrderReceipts`), or the fallback policy applies. | — |
+| 7 | If the order is eligible, `releaseEscrowFundsAfterBuyerConfirmsReceipt` transfers the seller's share and moves it from locked to **withdrawable**. | `POST /v1/transfers` to the store's connected account, `transfer_group` = order id, `Idempotency-Key` = `kobbi-transfer-ESCROW-RELEASE-<orderId>` |
+| 8 | The seller requests a withdrawal from the withdrawable balance only. | — |
+| 9 | The payout is processed and reconciled. | `POST /v1/payouts` with `X-Account-Id` = the store account; `payout.paid` or `payout.failed` |
+
+The ledger entry for step 7 is posted only after BACHs accepts the transfer. If the charge has not settled into Kobbi's `available_balance` yet, BACHs returns `INSUFFICIENT_BALANCE`. The release job then receives `PaymentProviderFundsNotYetSettledException` and retries later with the same idempotency key. Funds stay locked in the meantime.
 
 ## Release eligibility
 
@@ -42,7 +46,8 @@ When the fallback is enabled, a scheduled job auto-confirms orders that are deli
 - Opening a dispute moves the disputed amount from `store_locked` to `dispute_hold` and blocks release.
 - A resolution for the seller returns the funds to `store_locked`, and release eligibility is evaluated again.
 - A resolution for the buyer produces a full or partial refund posting, then a provider refund.
-- Disputes are possible only while the funds are locked. After release, issues go through administrative review and manual adjustment with an audit trail.
+- Refunds use `POST /v1/refunds` and always debit Kobbi's platform balance. Before release nothing has gone to the store, so nothing needs recovering.
+- After release, a refund or bank dispute still debits Kobbi's platform balance. Kobbi can take the store's share back with a transfer made as the store account (`destination: "self"`), but only while the money is still in the store's BACHs balance. These cases go through administrative review and a manual adjustment with an audit trail.
 
 ## Settlements
 
@@ -54,4 +59,5 @@ When the fallback is enabled, a scheduled job auto-confirms orders that are deli
 - The amount must be ≤ the withdrawable balance, checked under a row lock on the store's ledger accounts.
 - `RiskManagement` limits (daily and per-request maximums, store risk level) apply.
 - Lifecycle: `requested → processing → completed`, or `→ reversed` on payout failure, or `rejected` before any ledger change.
+- The payout is created as the store account with its approved payout destination (`pd_…`). Transfer-funded balances are not paid out by BACHs automatic schedules, so Kobbi always starts the payout. A create response does not confirm delivery: wait for `payout.paid`.
 - **Locked funds can never be withdrawn.**

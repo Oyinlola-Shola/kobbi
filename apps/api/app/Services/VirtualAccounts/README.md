@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Dedicated virtual accounts mapped to stores: provisioning, status, assignment history, and mapping of incoming transfers to stores.
+Each store's dedicated BACHs virtual account: provisioning after the store's connected account is onboarded, status, and the account details shown to the store.
 
 ## Data ownership
 
@@ -10,19 +10,18 @@ Dedicated virtual accounts mapped to stores: provisioning, status, assignment hi
 
 ## Commands
 
-- `provisionStoreVirtualAccount`
-- `deactivateStoreVirtualAccount`
-- `reassignVirtualAccount` (administration, if the provider supports it)
+- `provisionStoreVirtualAccount` (idempotent; BACHs returns the same number on repeat calls)
+
+BACHs has no endpoint to deactivate or move a virtual account, so Kobbi has no such command.
 
 ## Queries
 
 - `getStoreVirtualAccount` (masked)
 - `getStoreVirtualAccountDetails` (full, finance.manage)
-- `findActiveAssignmentByProviderAccountReference`
 
 ## Dependencies
 
-`VirtualAccountProviderInterface` (BACHs adapter; capability unconfirmed), Stores.
+`VirtualAccountProviderInterface` (`BachsVirtualAccountProvider`: one NGN number per store connected account, created as the store account once its `ngn_virtual_accounts` capability is active), Stores. Deposits to a store's number land in the store's own BACHs balance, so buyers are never directed to it for order payments. See `docs/payments/payment-architecture.md`.
 
 ## Events
 

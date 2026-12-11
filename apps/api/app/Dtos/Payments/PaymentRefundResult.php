@@ -8,7 +8,7 @@ final readonly class PaymentRefundResult
 {
     public function __construct(
         public string $providerRefundReference,
-        public bool $refundAcceptedByProvider,
+        public string $providerRefundStatus,
     ) {
     }
 }

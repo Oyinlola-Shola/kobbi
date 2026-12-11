@@ -23,7 +23,7 @@ Seller withdrawals from the **withdrawable** balance only, with idempotent proce
 
 ## Dependencies
 
-Wallets, RiskManagement (limits), FraudPrevention, payment provider payout capability (unconfirmed for BACHs).
+Wallets, RiskManagement (limits), FraudPrevention, `PayoutProviderInterface` (`BachsPayoutProvider`: `POST /v1/payouts` as the store's connected account to its approved payout destination).
 
 ## Events
 

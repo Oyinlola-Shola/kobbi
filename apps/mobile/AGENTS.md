@@ -17,6 +17,7 @@ The root `AGENTS.md` rules apply here too. This file adds the mobile-specific ru
 - Upload media with the signed upload flow (`docs/diagrams/media-upload-flow.mmd`).
 - Environment configuration (`.env.example`) needs a build-time configuration library. The choice is pending: until one is selected, do not hardcode API origins in source files.
 - No comments of any kind in source files.
+- No file over 250 lines (`pnpm validate:structure`).
 
 ## Commands
 

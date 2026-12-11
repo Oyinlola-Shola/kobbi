@@ -11,7 +11,11 @@
 - `Unit/Types/MoneyTest`: integer minor-unit arithmetic, currency mismatch, basis-point percentages.
 - `Feature/Services/Users/*`: Users reference commands and queries.
 - `Feature/Api/V1/AuthenticatedUserTest`: Sanctum authentication on `/api/v1/users/me`.
-- `Feature/Apis/BachsProviderAdaptersTest`: BACHs adapters fail closed, and forged webhook signatures are rejected.
+- `Unit/Apis/Bachs/BachsAmountConverterTest`: minor units to and from BACHs decimal strings, malformed amounts and unsupported currencies rejected.
+- `Feature/Apis/Bachs/BachsWebhookSignatureVerifierTest`: V2 and legacy signatures, secret rotation, tampered bodies, and stale timestamps.
+- `Feature/Apis/Bachs/BachsPaymentProviderTest`: platform-owned checkout sessions, payment verification, underpayment, refunds, error mapping, missing key, and webhook parsing (HTTP faked).
+- `Feature/Apis/Bachs/BachsConnectProvidersTest`: store connected accounts, virtual accounts, escrow-release transfers, the settlement wait, and store payouts (HTTP faked).
+- `Architecture/SourceFileRulesTest`: no comments and no file over 250 lines.
 - `Architecture/ProjectStructureTest`.
 
 ## Required when each domain is implemented
@@ -26,7 +30,7 @@ Every item needs real tests, written together with the code that implements it.
 | Product ownership | Products | Cannot update or publish another store's product |
 | Mixed-store checkout rejection | Checkouts | A cart containing another store's variant is rejected with `MIXED_STORE_CHECKOUT_REJECTED`; the database rejects a cross-store order item (PostgreSQL) |
 | Order creation | Checkouts, Orders | Prices recalculated on the server, snapshots stored, stock reserved, idempotent replay |
-| Payment webhook verification | Payments | An invalid signature gets 401 and no state change |
+| Payment webhook verification | Payments | An invalid signature gets 400 and no state change |
 | Duplicate webhook protection | Payments | The same provider event processed twice gives one ledger posting |
 | Wallet ledger consistency | Wallets | Unbalanced postings are rejected; entries are immutable; reversal entries correct mistakes |
 | Locked and withdrawable separation | Wallets, Escrow | A verified payment credits only the locked balance |

@@ -8,36 +8,111 @@ use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\PaymentRefundData;
 use App\Dtos\Payments\PaymentRefundResult;
+use App\Dtos\Payments\ProviderWebhookEvent;
 use App\Dtos\Payments\VerifiedPaymentTransaction;
-use App\Exceptions\PaymentProviderNotConfiguredException;
 use App\Interfaces\PaymentProviderInterface;
 
-final class BachsPaymentProvider implements PaymentProviderInterface
+final readonly class BachsPaymentProvider implements PaymentProviderInterface
 {
-    private const string PAYMENT_PROVIDER_NAME = 'bachs';
+    public function __construct(
+        private BachsApiClient $bachsApiClient,
+        private BachsAmountConverter $bachsAmountConverter,
+        private BachsResponseReader $bachsResponseReader,
+        private BachsPaymentReader $bachsPaymentReader,
+        private BachsWebhookSignatureVerifier $bachsWebhookSignatureVerifier,
+        private BachsWebhookEventParser $bachsWebhookEventParser,
+    ) {
+    }
 
     public function getPaymentProviderName(): string
     {
-        return self::PAYMENT_PROVIDER_NAME;
+        return BachsApiClient::PAYMENT_PROVIDER_NAME;
     }
 
     public function initializePayment(PaymentInitializationData $paymentInitializationData): PaymentInitializationResult
     {
-        throw new PaymentProviderNotConfiguredException(self::PAYMENT_PROVIDER_NAME, 'payment initialization');
+        $checkoutSession = $this->bachsApiClient->sendPostRequest(
+            '/v1/checkout-sessions',
+            $this->buildDirectChargeCheckoutRequestBody($paymentInitializationData),
+            'kobbi-payment-'.$paymentInitializationData->kobbiPaymentReference,
+            $paymentInitializationData->storeConnectedAccountReference,
+        );
+
+        return new PaymentInitializationResult(
+            $this->bachsResponseReader->readRequiredString($checkoutSession, 'checkout_id'),
+            $this->bachsResponseReader->readRequiredString($checkoutSession, 'checkout_url'),
+            $this->bachsResponseReader->readOptionalDateTime($checkoutSession, 'expires_at'),
+        );
     }
 
-    public function verifyPaymentTransaction(string $providerPaymentReference): VerifiedPaymentTransaction
+    public function verifyPaymentTransaction(string $storeConnectedAccountReference, string $providerPaymentReference): VerifiedPaymentTransaction
     {
-        throw new PaymentProviderNotConfiguredException(self::PAYMENT_PROVIDER_NAME, 'transaction verification');
+        $payment = $this->bachsApiClient->sendGetRequest(
+            '/v1/payments/'.rawurlencode($providerPaymentReference),
+            [],
+            $storeConnectedAccountReference,
+        );
+
+        return $this->bachsPaymentReader->readVerifiedPaymentTransaction($payment);
     }
 
     public function verifyWebhookSignature(string $rawWebhookRequestBody, array $webhookRequestHeaders): bool
     {
-        return false;
+        return $this->bachsWebhookSignatureVerifier->verifyWebhookSignature($rawWebhookRequestBody, $webhookRequestHeaders);
+    }
+
+    public function parseWebhookEvent(string $rawWebhookRequestBody): ProviderWebhookEvent
+    {
+        return $this->bachsWebhookEventParser->parseWebhookEvent($rawWebhookRequestBody);
     }
 
     public function refundPayment(PaymentRefundData $paymentRefundData): PaymentRefundResult
     {
-        throw new PaymentProviderNotConfiguredException(self::PAYMENT_PROVIDER_NAME, 'refunds');
+        $idempotencyKey = 'kobbi-refund-'.$paymentRefundData->kobbiRefundReference;
+
+        $refund = $this->bachsApiClient->sendPostRequest('/v1/refunds', [
+            'charge_id' => $paymentRefundData->providerPaymentReference,
+            'reference' => $paymentRefundData->kobbiRefundReference,
+            'amount' => $this->bachsAmountConverter->convertMoneyToBachsAmount($paymentRefundData->amountToRefund),
+            'reason' => $paymentRefundData->refundReason,
+            'idempotency_key' => $idempotencyKey,
+        ], $idempotencyKey, $paymentRefundData->storeConnectedAccountReference);
+
+        return new PaymentRefundResult(
+            $this->bachsResponseReader->readRequiredString($refund, 'refund_id'),
+            $this->bachsResponseReader->readRequiredString($refund, 'status'),
+        );
+    }
+
+    private function buildDirectChargeCheckoutRequestBody(PaymentInitializationData $paymentInitializationData): array
+    {
+        $checkoutRequestBody = [
+            'pricing' => [
+                'price_type' => 'fixed',
+                'amount' => $this->bachsAmountConverter->convertMoneyToBachsAmount($paymentInitializationData->amountToCharge),
+                'currency' => $paymentInitializationData->amountToCharge->currencyCode,
+            ],
+            'customer' => array_filter([
+                'email' => $paymentInitializationData->buyerEmailAddress,
+                'name' => $paymentInitializationData->buyerName,
+            ], static fn (?string $customerValue): bool => $customerValue !== null && $customerValue !== ''),
+            'customer_bears_fee' => false,
+            'reference' => $paymentInitializationData->kobbiPaymentReference,
+            'metadata' => [
+                'kobbi_order_id' => $paymentInitializationData->orderId,
+                'kobbi_store_id' => $paymentInitializationData->storeId,
+            ],
+            'success_url' => $paymentInitializationData->successUrl,
+            'cancel_url' => $paymentInitializationData->cancelUrl,
+            'customer_creation' => 'if_required',
+        ];
+
+        if ($paymentInitializationData->kobbiCommission->amountInMinorUnits > 0) {
+            $checkoutRequestBody['platform_fee'] = $this->bachsAmountConverter->convertMoneyToBachsAmount(
+                $paymentInitializationData->kobbiCommission,
+            );
+        }
+
+        return $checkoutRequestBody;
     }
 }

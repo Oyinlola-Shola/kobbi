@@ -25,7 +25,7 @@ Creates and manages stores, their public profiles, publication, and suspension. 
 
 ## Dependencies
 
-StoreMembers (owner membership), Wallets (store wallet), StoreSettings, media storage for logo and cover.
+StoreMembers (owner membership), Wallets (store wallet), StoreSettings, media storage for logo and cover, and `ConnectedAccountProviderInterface`. Each store gets a BACHs connected account with `payouts` and `ngn_virtual_accounts` requested. The owner completes identity and payout details on a BACHs hosted onboarding link, so Kobbi never stores a BVN.
 
 ## Events
 

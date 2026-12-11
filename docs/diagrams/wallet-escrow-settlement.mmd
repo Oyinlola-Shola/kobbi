@@ -19,15 +19,15 @@ flowchart TB
     subgraph Release["4. Escrow release"]
         ReleaseEligibility{"isEscrowReleaseEligible()<br/>receipt confirmed or fallback met<br/>no open dispute · no fraud hold<br/>hold period elapsed"}
         CommissionDeduction["Deduct platform commission<br/>and processing fees"]
-        EscrowRelease["releaseEscrowFundsAfterBuyerConfirmsReceipt()<br/>Debit store locked · Credit store withdrawable"]
+        EscrowRelease["releaseEscrowFundsAfterBuyerConfirmsReceipt()<br/>BACHs POST /v1/transfers to store connected account<br/>then Debit store locked · Credit store withdrawable"]
     end
 
     subgraph Withdrawal["5. Withdrawal"]
         WithdrawalRequest["requestStoreWithdrawal()<br/>permission: finance.withdraw<br/>Idempotency-Key required"]
         WithdrawalValidation{"amount ≤ withdrawable balance?<br/>payout account verified?<br/>within limits? (row lock on wallet)"}
         WithdrawalHold["Debit withdrawable · Credit withdrawal pending"]
-        WithdrawalProcessing["Payout via provider (queue job)"]
-        WithdrawalReconciliation{"Provider confirms payout?"}
+        WithdrawalProcessing["BACHs POST /v1/payouts as store account<br/>(queue job, Idempotency-Key)"]
+        WithdrawalReconciliation{"payout.paid or payout.failed?"}
         WithdrawalCompleted["Debit withdrawal pending · Credit provider clearing<br/>status: completed"]
         WithdrawalReversal["Reversal: Debit withdrawal pending · Credit withdrawable<br/>status: reversed"]
         WithdrawalRejected["Rejected — no ledger change"]
@@ -52,6 +52,7 @@ flowchart TB
     ReceiptFallback --> ReleaseEligibility
     ReleaseEligibility -- "not eligible" --> LockedBalance
     ReleaseEligibility -- "eligible" --> CommissionDeduction --> EscrowRelease --> WithdrawableBalance
+    EscrowRelease -. "INSUFFICIENT_BALANCE: charge not settled yet, retry later" .-> LockedBalance
 
     LockedBalance -. "withdrawal attempt on locked funds: ALWAYS REJECTED" .-x WithdrawalRequest
     WithdrawableBalance --> WithdrawalRequest --> WithdrawalValidation

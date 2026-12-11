@@ -33,7 +33,10 @@ The root `AGENTS.md` rules apply here too. This file adds the API-specific rules
 - Financial commands use database transactions, row locks, idempotency keys, and ledger postings through the Wallets service only.
 - Throw subclasses of `App\Exceptions\KobbiApplicationException` for expected failures. Add their codes to `App\Errors\ApplicationErrorCode` only when the code is raised.
 - Use UUID primary keys (`HasUuids`, `uuid('id')->primary()`, `foreignUuid`).
-- No comments anywhere: no `//`, `#`, `/* */`, or `/** */`, including PHPDoc. `tests/Architecture/ProjectStructureTest.php` enforces this for `app`, `bootstrap`, `config`, `database`, `routes`, and `tests`.
+- No comments anywhere: no `//`, `#`, `/* */`, or `/** */`, including PHPDoc.
+- No file over 250 lines. Split a class, test, or document before it reaches the limit.
+- `tests/Architecture/SourceFileRulesTest.php` enforces both rules for `app`, `bootstrap`, `config`, `database`, `routes`, and `tests`.
+- BACHs is called only through `app/Apis/Bachs` adapters behind `app/Interfaces` contracts. Tests fake HTTP with `Http::fake()` and `Http::preventStrayRequests()`. Never call the real sandbox from the test suite.
 
 ## Commands
 

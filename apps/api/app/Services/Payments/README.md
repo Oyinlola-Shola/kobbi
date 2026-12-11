@@ -22,7 +22,7 @@ Payment initialization, webhook intake, provider verification, and payment audit
 
 ## Dependencies
 
-`PaymentProviderInterface` (BACHs adapter), Orders, Reconciliation, Wallets (ledger posting through Reconciliation).
+`PaymentProviderInterface` (`BachsPaymentProvider`: platform-owned checkout sessions, `GET /v1/payments/{charge_id}` verification, refunds, and signed webhook parsing), Orders, Reconciliation, Wallets (ledger posting through Reconciliation).
 
 ## Events
 
