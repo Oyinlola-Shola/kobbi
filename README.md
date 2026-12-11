@@ -36,6 +36,7 @@ cd ../.. && pnpm dev
 ```bash
 pnpm validate:structure
 pnpm validate:diagrams
+pnpm validate:comments
 cd apps/api && php artisan test
 pnpm typecheck
 pnpm lint
