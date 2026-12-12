@@ -19,8 +19,8 @@ type MarketplaceHeaderProps = {
 };
 
 const primaryNavigationLinks = [
-  { href: "/categories/home", label: "Explore" },
-  { href: "/deals", label: "Deals" },
+  { href: "/categories/home", label: "Explore", activePathPrefix: "/categories" },
+  { href: "/deals", label: "Deals", activePathPrefix: "/deals" },
 ];
 
 export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeaderProps) {
@@ -43,7 +43,7 @@ export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeader
             </Link>
             <nav aria-label="Main" className={styles.primaryNavigation}>
               {primaryNavigationLinks.map((navigationLink) => (
-                <Link key={navigationLink.href} href={navigationLink.href} className={styles.primaryNavigationLink} aria-current={currentPathname === navigationLink.href ? "page" : undefined}>
+                <Link key={navigationLink.href} href={navigationLink.href} className={styles.primaryNavigationLink} aria-current={currentPathname.startsWith(navigationLink.activePathPrefix) ? "page" : undefined}>
                   {navigationLink.label}
                 </Link>
               ))}

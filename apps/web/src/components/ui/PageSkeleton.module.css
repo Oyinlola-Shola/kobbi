@@ -1,0 +1,46 @@
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px var(--page-edge);
+}
+
+.block {
+  display: block;
+  border-radius: var(--radius-20);
+  background: linear-gradient(90deg, var(--color-bg-fill-secondary) 0%, var(--color-bg-fill-secondary-hover) 50%, var(--color-bg-fill-secondary) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.title {
+  width: 220px;
+  height: 38px;
+}
+
+.line {
+  width: 160px;
+  height: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.tile {
+  aspect-ratio: 1;
+}

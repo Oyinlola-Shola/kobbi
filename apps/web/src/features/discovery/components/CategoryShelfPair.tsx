@@ -25,7 +25,7 @@ export function CategoryShelfPair({ shelves }: CategoryShelfPairProps) {
           </div>
           <HorizontalRail gap={12} edgePadding="24px" controlsCenterTop={86}>
             {shelf.products.map((product) => (
-              <ProductCard key={product.id} product={product} width={172} showsDiscountBadge />
+              <ProductCard key={product.id} product={product} width="var(--shelf-card-width)" showsDiscountBadge />
             ))}
           </HorizontalRail>
         </section>

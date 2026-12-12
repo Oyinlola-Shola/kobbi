@@ -23,7 +23,7 @@
 }
 
 .breadcrumb li + li::before {
-  content: "/";
+  content: "›";
   margin-right: 24px;
   margin-left: -12px;
   color: var(--color-text-tertiary);
@@ -88,7 +88,9 @@
 
 @media (max-width: 767px) {
   .header {
+    align-items: flex-start;
     padding-top: 24px;
+    text-align: left;
   }
 
   .title {
