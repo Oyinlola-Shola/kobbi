@@ -267,6 +267,9 @@ importers:
       '@kobbi/api-contracts':
         specifier: workspace:*
         version: link:../../packages/api-contracts
+      '@kobbi/mock-catalog':
+        specifier: workspace:*
+        version: link:../../packages/mock-catalog
       '@kobbi/shared-config':
         specifier: workspace:*
         version: link:../../packages/shared-config
@@ -320,6 +323,22 @@ importers:
       eslint:
         specifier: '>=9'
         version: 10.16.0(supports-color@8.1.1)
+
+  packages/mock-catalog:
+    dependencies:
+      '@kobbi/api-contracts':
+        specifier: workspace:*
+        version: link:../api-contracts
+      '@kobbi/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+    devDependencies:
+      '@kobbi/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
 
   packages/shared-config:
     devDependencies:

@@ -1,0 +1,20 @@
+{
+  "name": "@kobbi/mock-catalog",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kobbi/api-contracts": "workspace:*",
+    "@kobbi/shared-types": "workspace:*"
+  },
+  "devDependencies": {
+    "@kobbi/typescript-config": "workspace:*",
+    "typescript": "^5.9.0"
+  }
+}
