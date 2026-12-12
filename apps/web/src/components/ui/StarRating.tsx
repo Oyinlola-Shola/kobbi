@@ -4,28 +4,32 @@ import styles from "./StarRating.module.css";
 
 type StarRatingProps = {
   rating: number;
-  reviewCount: number;
+  reviewCount?: number;
+  starSize?: number;
+  countSuffix?: string;
+  className?: string;
 };
 
 const starPositions = [1, 2, 3, 4, 5];
 
-export function StarRating({ rating, reviewCount }: StarRatingProps) {
+export function StarRating({ rating, reviewCount, starSize = 12, countSuffix = "", className = "" }: StarRatingProps) {
+  const accessibleLabel = reviewCount === undefined ? `Average rating: ${rating}` : `Average rating: ${rating}, based on ${reviewCount} reviews`;
   return (
-    <div className={styles.rating} role="img" aria-label={`Average rating: ${rating}, based on ${reviewCount} reviews`}>
-      <span className={styles.stars}>
+    <span className={`${styles.rating} ${className}`} role="img" aria-label={accessibleLabel}>
+      <span className={styles.stars} style={{ height: starSize }}>
         {starPositions.map((position) => {
           const fillPercentage = Math.round(Math.min(Math.max(rating - position + 1, 0), 1) * 100);
           return (
-            <span key={position} className={styles.star}>
-              <StarIcon className={styles.starEmpty} width={14} height={14} />
+            <span key={position} className={styles.star} style={{ width: starSize, height: starSize }}>
+              <StarIcon size={starSize} className={styles.starEmpty} />
               <span className={styles.starFill} style={{ width: `${fillPercentage}%` }}>
-                <StarIcon width={14} height={14} />
+                <StarIcon size={starSize} />
               </span>
             </span>
           );
         })}
       </span>
-      <span className={styles.count}>({formatCompactCount(reviewCount)})</span>
-    </div>
+      {reviewCount === undefined ? null : <span className={styles.count}>({formatCompactCount(reviewCount)}){countSuffix}</span>}
+    </span>
   );
 }

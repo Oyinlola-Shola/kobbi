@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { HeartIcon } from "./Icons";
+import { HeartFilledIcon, HeartIcon } from "./Icons";
 import styles from "./SaveProductButton.module.css";
 
 type SaveProductButtonProps = {
@@ -11,7 +11,6 @@ type SaveProductButtonProps = {
 
 export function SaveProductButton({ productTitle, className = "" }: SaveProductButtonProps) {
   const [isSaved, setIsSaved] = useState(false);
-
   return (
     <button
       type="button"
@@ -20,7 +19,7 @@ export function SaveProductButton({ productTitle, className = "" }: SaveProductB
       aria-label={isSaved ? `Remove ${productTitle} from saved items` : `Add ${productTitle} to saved items`}
       onClick={() => setIsSaved((wasSaved) => !wasSaved)}
     >
-      <HeartIcon isFilled={isSaved} width={18} height={18} />
+      {isSaved ? <HeartFilledIcon size={16} /> : <HeartIcon size={16} />}
     </button>
   );
 }
