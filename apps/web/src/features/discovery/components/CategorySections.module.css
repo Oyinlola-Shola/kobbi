@@ -1,0 +1,234 @@
+.editorialTile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  width: 400px;
+  height: 170px;
+  padding: 20px;
+  overflow: hidden;
+  border-radius: var(--radius-28);
+  background: var(--color-bg-fill-secondary-hover);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.editorialTile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.5));
+}
+
+.tileImage {
+  z-index: -2;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.editorialTile:hover .tileImage,
+.collectionTile:hover .collectionTileImage {
+  transform: scale(1.05);
+}
+
+.editorialText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editorialTitle {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.5px;
+}
+
+.editorialDescription {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.2px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.editorialArrow,
+.shelfArrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-max);
+  background: rgba(255, 255, 255, 0.2);
+  transition: transform 300ms var(--ease-out-next);
+}
+
+.editorialTile:hover .editorialArrow {
+  transform: translateX(3px);
+}
+
+.shelfPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 var(--page-edge);
+}
+
+.shelfCard {
+  min-width: 0;
+  padding: 24px 0 20px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-image);
+  border-radius: var(--radius-28);
+  background: var(--color-bg-fill);
+}
+
+.shelfHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 24px 20px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -1px;
+}
+
+.shelfArrow {
+  width: 36px;
+  height: 36px;
+  background: var(--color-bg-fill-subtle);
+}
+
+.paddedSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 var(--page-edge);
+}
+
+.collectionTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.collectionTile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100px;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.collectionTileImage {
+  z-index: -1;
+  object-fit: cover;
+  opacity: 0.55;
+  mix-blend-mode: luminosity;
+  transition: transform 500ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.collectionTileLabel {
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+}
+
+.spotlightStore {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 330px;
+  height: 520px;
+  overflow: hidden;
+  border-radius: var(--radius-20);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.spotlightCover {
+  z-index: -1;
+  object-fit: cover;
+  filter: brightness(0.8);
+  transition: transform 500ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.spotlightStore:hover .spotlightCover {
+  transform: scale(1.04);
+}
+
+.spotlightLink {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.spotlightIdentity {
+  display: flex;
+  flex-direction: column;
+}
+
+.spotlightName {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.spotlightRating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.spotlightWordmark {
+  margin: auto;
+  font-size: 44px;
+}
+
+.spotlightPreviews {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 12px 12px;
+}
+
+.spotlightPreview {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  background: var(--color-media);
+}
+
+.spotlightPreview img {
+  object-fit: cover;
+}
+
+@media (max-width: 767px) {
+  .editorialTile {
+    width: 300px;
+    height: 150px;
+  }
+
+  .shelfPair {
+    grid-template-columns: 1fr;
+  }
+
+  .collectionTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spotlightStore {
+    width: 100%;
+  }
+}

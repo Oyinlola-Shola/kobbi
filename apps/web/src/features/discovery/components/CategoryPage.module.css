@@ -1,0 +1,17 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding-bottom: 80px;
+}
+
+.headingRow {
+  margin-bottom: 16px;
+  padding: 0 var(--page-edge);
+}
+
+@media (max-width: 767px) {
+  .page {
+    gap: 32px;
+  }
+}
