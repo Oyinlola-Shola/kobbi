@@ -1,0 +1,38 @@
+.topBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding-top: 72px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.logoLink {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--radius-12);
+  color: var(--color-brand);
+  pointer-events: auto;
+}
+
+.logo {
+  width: 72px;
+  height: auto;
+}
+
+@media (min-width: 1024px) {
+  .topBar {
+    left: 50%;
+    padding-top: 40px;
+  }
+
+  .logo {
+    width: 64px;
+  }
+}
