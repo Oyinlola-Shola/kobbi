@@ -55,6 +55,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-max);
   background: var(--thumbnail-accent);
+  color: var(--thumbnail-accent-contrast);
   transform: rotate(-4deg);
 }
 

@@ -1,19 +1,22 @@
-import type { StoreThemeTemplate } from "@kobbi/mock-catalog";
+import type { StoreAppearance } from "@kobbi/api-contracts";
+import { resolveStoreThemeColors, storeThemeTemplates } from "@kobbi/mock-catalog";
 import type { CSSProperties } from "react";
 import styles from "./StoreTemplateThumbnail.module.css";
 
 type StoreTemplateThumbnailProps = {
-  theme: StoreThemeTemplate;
-  accentColor: string;
+  appearance: StoreAppearance;
   storeName: string;
 };
 
-export function StoreTemplateThumbnail({ theme, accentColor, storeName }: StoreTemplateThumbnailProps) {
+export function StoreTemplateThumbnail({ appearance, storeName }: StoreTemplateThumbnailProps) {
+  const theme = storeThemeTemplates[appearance.themeTemplate];
+  const colors = resolveStoreThemeColors(appearance);
   const thumbnailStyle = {
-    "--thumbnail-page": theme.key === "classic" ? "#e9e2d8" : theme.key === "playful" ? `color-mix(in srgb, ${accentColor} 16%, #ffffff)` : theme.colors.page,
-    "--thumbnail-surface": theme.colors.surface,
-    "--thumbnail-text": theme.colors.text,
-    "--thumbnail-accent": accentColor,
+    "--thumbnail-page": colors.page,
+    "--thumbnail-surface": colors.surface,
+    "--thumbnail-text": colors.text,
+    "--thumbnail-accent": colors.accent,
+    "--thumbnail-accent-contrast": colors.accentContrast,
     "--thumbnail-radius": `${Math.min(theme.radii.card, 14)}px`,
     "--thumbnail-heading-weight": theme.typography.headingWeight,
   } as CSSProperties;

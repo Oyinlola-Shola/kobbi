@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type CatalogQueryState<ResponseData> = { data: ResponseData; isLoading: boolean; hasFailed: boolean };
+type CatalogQueryState<ResponseData> = { data: ResponseData; isLoading: boolean; hasFailed: boolean; error: unknown };
 
 export function useCatalogQuery<ResponseData>(queryKey: string | null, loadData: () => Promise<ResponseData>, fallbackData: ResponseData): CatalogQueryState<ResponseData> {
-  const [settledQuery, setSettledQuery] = useState<{ queryKey: string; data: ResponseData; hasFailed: boolean } | null>(null);
+  const [settledQuery, setSettledQuery] = useState<{ queryKey: string; data: ResponseData; hasFailed: boolean; error: unknown } | null>(null);
   const latestLoader = useRef({ loadData, fallbackData });
 
   useEffect(() => {
@@ -18,8 +18,8 @@ export function useCatalogQuery<ResponseData>(queryKey: string | null, loadData:
     }
     let isCurrent = true;
     latestLoader.current.loadData().then(
-      (data) => isCurrent && setSettledQuery({ queryKey, data, hasFailed: false }),
-      () => isCurrent && setSettledQuery({ queryKey, data: latestLoader.current.fallbackData, hasFailed: true }),
+      (data) => isCurrent && setSettledQuery({ queryKey, data, hasFailed: false, error: null }),
+      (error: unknown) => isCurrent && setSettledQuery({ queryKey, data: latestLoader.current.fallbackData, hasFailed: true, error }),
     );
     return () => {
       isCurrent = false;
@@ -27,8 +27,8 @@ export function useCatalogQuery<ResponseData>(queryKey: string | null, loadData:
   }, [queryKey]);
 
   if (queryKey === null) {
-    return { data: fallbackData, isLoading: false, hasFailed: false };
+    return { data: fallbackData, isLoading: false, hasFailed: false, error: null };
   }
   const isSettled = settledQuery?.queryKey === queryKey;
-  return { data: isSettled ? settledQuery.data : (settledQuery?.data ?? fallbackData), isLoading: !isSettled, hasFailed: isSettled && settledQuery.hasFailed };
+  return { data: isSettled ? settledQuery.data : (settledQuery?.data ?? fallbackData), isLoading: !isSettled, hasFailed: isSettled && settledQuery.hasFailed, error: isSettled ? settledQuery.error : null };
 }

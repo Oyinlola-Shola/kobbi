@@ -2,6 +2,8 @@
 
 import type { ProductSummary, StoreAppearance, StoreProfile } from "@kobbi/api-contracts";
 import Link from "next/link";
+import { useCatalogQuery } from "@/hooks/useCatalogQuery";
+import { catalogApi } from "@/services/catalogApi";
 import { useResolvedStoreAppearance } from "../api/mockStoreAppearanceStore";
 import { buildStoreThemeStyle, resolveStoreTheme } from "../api/storeThemeStyle";
 import { StoreCatalog } from "./StoreCatalog";
@@ -19,13 +21,14 @@ export function StoreThemeFrame({ store, initialProducts, previewAppearance }: S
   const appearance = previewAppearance ?? savedAppearance;
   const theme = resolveStoreTheme(appearance);
   const isPreview = previewAppearance !== undefined;
+  const { data: canCustomize } = useCatalogQuery(isPreview ? null : `can-customize|${store.slug}`, () => catalogApi.getEditableStoreAppearance(store.slug).then(() => true), false);
   return (
-    <main className={`${styles.storeFrame} ${isPreview ? styles.previewFrame : ""}`} style={buildStoreThemeStyle(store, appearance)} data-store-template={theme.key}>
+    <main className={`${styles.storeFrame} ${isPreview ? styles.previewFrame : ""}`} style={buildStoreThemeStyle(appearance)} data-store-template={theme.key}>
       <StoreHeader store={store} theme={theme} />
       <StoreCatalog store={store} initialProducts={initialProducts} productCardStyle={theme.productCardStyle} />
-      {isPreview ? null : (
+      {isPreview || !canCustomize ? null : (
         <p className={styles.ownerNote}>
-          Run this store? <Link href={`/seller/stores/${store.slug}/appearance`}>Customize how it looks</Link>
+          You own this store. <Link href={`/seller/stores/${store.slug}/appearance`}>Customize how it looks</Link>
         </p>
       )}
     </main>

@@ -27,6 +27,7 @@ export function createHttpCatalogApi(): KobbiCatalogApi {
     listStoreProducts: (storeSlug, query) => requestData(catalogEndpoints.storeProducts(storeSlug, query)),
     getProductPage: (storeSlug, productSlug) => requestDataOrNull(catalogEndpoints.productPage(storeSlug, productSlug)),
     priceStoreCarts: (cartLines) => requestData(catalogEndpoints.storeCarts(), { method: "POST", body: JSON.stringify({ lines: cartLines }) }),
+    getEditableStoreAppearance: (storeSlug) => requestData(catalogEndpoints.storeAppearance(storeSlug)),
     updateStoreAppearance: (storeSlug, appearance) => requestData(catalogEndpoints.storeAppearance(storeSlug), { method: "PUT", body: JSON.stringify(appearance) }),
   };
 }

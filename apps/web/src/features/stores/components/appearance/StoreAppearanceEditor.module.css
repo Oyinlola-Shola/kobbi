@@ -87,48 +87,6 @@
   color: var(--color-text-tertiary);
 }
 
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.swatch {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-max);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
-  cursor: pointer;
-  transition: transform 150ms ease;
-}
-
-.swatch:hover {
-  transform: scale(1.08);
-}
-
-.selectedSwatch {
-  box-shadow: 0 0 0 2px var(--color-page), 0 0 0 4px var(--color-text);
-}
-
-.customColour {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.customColour input {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-max);
-  background: none;
-  cursor: pointer;
-}
-
 .actions {
   display: flex;
   gap: 8px;
