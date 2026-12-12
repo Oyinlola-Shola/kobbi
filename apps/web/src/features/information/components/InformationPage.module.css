@@ -56,8 +56,7 @@
 }
 
 .lightButton,
-.ghostButton,
-.brandButton {
+.ghostButton {
   display: inline-grid;
   place-items: center;
   min-height: 48px;
@@ -84,16 +83,6 @@
 
 .ghostButton:hover {
   background: rgba(255, 255, 255, 0.26);
-}
-
-.brandButton {
-  background: var(--color-brand);
-  color: var(--color-brand-contrast);
-  box-shadow: 0 6px 20px var(--color-brand-glow);
-}
-
-.brandButton:hover {
-  background: var(--color-brand-hover);
 }
 
 .section {
@@ -172,29 +161,10 @@
   color: var(--color-text-secondary);
 }
 
-.callToAction {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 36px 40px;
-  border-radius: var(--radius-36);
-  background: var(--color-bg-fill-secondary);
-}
-
-.callToActionTitle {
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 30px;
-  letter-spacing: -0.8px;
-}
-
-.callToActionBody {
-  margin-top: 6px;
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--color-text-tertiary);
+@media (min-width: 1024px) {
+  .numberedCardGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1023px) {
@@ -236,10 +206,5 @@
 
   .panel {
     padding: 22px;
-  }
-
-  .callToAction {
-    padding: 28px 22px;
-    border-radius: var(--radius-28);
   }
 }

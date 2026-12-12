@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import callToActionStyles from "./InformationCallToAction.module.css";
 import styles from "./InformationPage.module.css";
 
 export type InformationLink = { label: string; href: string };
@@ -55,7 +56,7 @@ export function InformationSection({ identifier, title, lead, children }: Inform
 
 export function InformationCardGrid({ cards, numbered = false }: { cards: InformationCard[]; numbered?: boolean }) {
   return (
-    <ul className={styles.cardGrid}>
+    <ul className={`${styles.cardGrid} ${numbered ? styles.numberedCardGrid : ""}`}>
       {cards.map((card, cardIndex) => (
         <li key={card.title} className={styles.card}>
           {numbered ? <span className={styles.cardIndex} aria-hidden="true">{cardIndex + 1}</span> : null}
@@ -75,12 +76,12 @@ type InformationCallToActionProps = {
 
 export function InformationCallToAction({ title, body, link }: InformationCallToActionProps) {
   return (
-    <aside className={styles.callToAction}>
+    <aside className={callToActionStyles.callToAction}>
       <div>
-        <p className={styles.callToActionTitle}>{title}</p>
-        <p className={styles.callToActionBody}>{body}</p>
+        <p className={callToActionStyles.callToActionTitle}>{title}</p>
+        <p className={callToActionStyles.callToActionBody}>{body}</p>
       </div>
-      <Link href={link.href} className={styles.brandButton}>{link.label}</Link>
+      <Link href={link.href} className={callToActionStyles.callToActionButton}>{link.label}</Link>
     </aside>
   );
 }
