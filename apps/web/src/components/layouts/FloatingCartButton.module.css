@@ -1,0 +1,35 @@
+.floatingCartButton {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .floatingCartButton {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 56px;
+    height: 56px;
+    padding: 0 16px;
+    border-radius: var(--radius-max);
+    background: var(--color-bg);
+    color: var(--color-text-tertiary);
+    box-shadow: var(--shadow-control), var(--shadow-m);
+    font-size: 16px;
+    font-weight: 600;
+    transition: transform 400ms var(--ease-out-next);
+  }
+
+  .floatingCartButton:active {
+    transform: scale(0.96);
+  }
+
+  .hasItems {
+    background: var(--color-brand);
+    color: var(--color-brand-contrast);
+  }
+}

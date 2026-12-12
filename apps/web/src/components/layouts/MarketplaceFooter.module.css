@@ -1,33 +1,43 @@
 .footer {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  margin-top: var(--section-gap);
-  padding: 48px var(--page-gutter) 32px;
-  background: var(--color-surface);
+  margin-top: auto;
+  padding: 48px 32px 40px;
+  background: var(--color-bg-fill);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.2px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .logo {
   width: auto;
-  height: 36px;
-  color: var(--color-text);
+  height: 48px;
+  color: var(--color-brand);
 }
 
 .tagline {
-  margin-top: 8px;
-  color: var(--color-text-muted);
-  font-size: 14px;
+  color: var(--color-text-tertiary);
 }
 
 .linkGroups {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  justify-content: space-between;
   gap: 24px;
+  margin-top: 48px;
+}
+
+.linkGroup {
+  min-width: 125px;
 }
 
 .groupTitle {
   margin-bottom: 16px;
-  font-size: 14px;
   font-weight: 500;
 }
 
@@ -37,39 +47,33 @@
   gap: 12px;
 }
 
-.footerLink {
-  font-size: 14px;
-  color: var(--color-text-secondary);
-}
-
-.footerLink:hover {
-  color: var(--color-text);
+.footerLink:hover,
+.bottomLink:hover {
   text-decoration: underline;
-}
-
-.appBadges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.appBadge {
-  padding: 10px 14px;
-  border: 1px solid var(--color-text);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
 }
 
 .bottomRow {
   display: flex;
   gap: 24px;
-  font-size: 14px;
-  color: var(--color-text-muted);
+  margin-top: 64px;
+  color: var(--color-text-tertiary);
 }
 
 @media (max-width: 767px) {
+  .footer {
+    padding: 40px 16px 112px;
+  }
+
   .linkGroups {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+    margin-top: 40px;
+  }
+
+  .bottomRow {
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 48px;
   }
 }

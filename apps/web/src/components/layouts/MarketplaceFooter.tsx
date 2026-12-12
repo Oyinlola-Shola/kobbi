@@ -3,10 +3,10 @@ import { KobbiLogo } from "../ui/KobbiLogo";
 import styles from "./MarketplaceFooter.module.css";
 
 const footerLinkGroups = [
-  { title: "Learn more", links: [{ label: "What is Kobbi?", href: "/about" }, { label: "How escrow protects you", href: "/about/escrow" }, { label: "Help center", href: "/help" }] },
-  { title: "Sell on Kobbi", links: [{ label: "Open a store", href: "/seller" }, { label: "Seller fees", href: "/seller/fees" }, { label: "Advertise", href: "/seller/advertising" }] },
-  { title: "Social", links: [{ label: "Instagram", href: "/social/instagram" }, { label: "X", href: "/social/x" }] },
-  { title: "Legal", links: [{ label: "Terms of Service", href: "/legal/terms" }, { label: "Privacy Policy", href: "/legal/privacy" }] },
+  { title: "Learn more", links: [{ label: "What is Kobbi?", href: "/about" }, { label: "Why trust Kobbi?", href: "/about/trust" }, { label: "How escrow protects you", href: "/about/escrow" }, { label: "Help center", href: "/help" }] },
+  { title: "Get started", links: [{ label: "Open a store", href: "/seller" }, { label: "Seller fees", href: "/seller/fees" }, { label: "Advertise on Kobbi", href: "/seller/advertising" }] },
+  { title: "Social", links: [{ label: "Instagram", href: "/social/instagram" }] },
+  { title: "Legal", links: [{ label: "Terms of Service", href: "/legal/terms" }, { label: "Privacy Policy", href: "/legal/privacy" }, { label: "Your Privacy Choices", href: "/legal/privacy-choices" }] },
 ];
 
 export function MarketplaceFooter() {
@@ -18,7 +18,7 @@ export function MarketplaceFooter() {
       </div>
       <div className={styles.linkGroups}>
         {footerLinkGroups.map((linkGroup) => (
-          <nav key={linkGroup.title} aria-label={linkGroup.title}>
+          <nav key={linkGroup.title} aria-label={linkGroup.title} className={styles.linkGroup}>
             <p className={styles.groupTitle}>{linkGroup.title}</p>
             <ul className={styles.linkList}>
               {linkGroup.links.map((footerLink) => (
@@ -32,13 +32,11 @@ export function MarketplaceFooter() {
           </nav>
         ))}
       </div>
-      <div className={styles.appBadges}>
-        <Link href="/apps/ios" className={styles.appBadge}>Download on the App Store</Link>
-        <Link href="/apps/android" className={styles.appBadge}>Get it on Google Play</Link>
-      </div>
       <div className={styles.bottomRow}>
-        <span>© Kobbi</span>
-        <Link href="/language" className={styles.footerLink}>Language</Link>
+        <p>© Kobbi 2026</p>
+        <Link href="/language" className={styles.bottomLink}>
+          Language
+        </Link>
       </div>
     </footer>
   );

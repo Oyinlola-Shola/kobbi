@@ -1,12 +1,6 @@
 import type { MinorCurrencyAmount } from "@kobbi/api-contracts";
-
-export type MarketplaceCategory = {
-  slug: string;
-  name: string;
-  thumbnailUrl: string;
-  href: string;
-  isCampaign: boolean;
-};
+import type { ProductSummary } from "@/features/products/types/productTypes";
+import type { StoreSummary } from "@/features/stores/types/storeTypes";
 
 export type HeroSlide = {
   id: string;
@@ -15,29 +9,7 @@ export type HeroSlide = {
   imageUrl: string;
   callToActionLabel: string;
   callToActionHref: string;
-};
-
-export type StoreSummary = {
-  slug: string;
-  name: string;
-  coverImageUrl: string;
-  accentColor: string;
-  rating: number | null;
-  reviewCount: number | null;
-};
-
-export type ProductSummary = {
-  id: string;
-  slug: string;
-  title: string;
-  imageUrl: string;
-  storeName: string;
-  price: MinorCurrencyAmount;
-  compareAtPrice: MinorCurrencyAmount | null;
-  discountLabel: string | null;
-  rating: number | null;
-  reviewCount: number | null;
-  isSponsored: boolean;
+  callToActionTone: "brand" | "glass";
 };
 
 export type StoreWithPreviewProducts = {
@@ -73,7 +45,7 @@ export type CuratedCollection = {
   thumbnailUrls: string[];
 };
 
-export type StoreCartSummary = {
+export type StoreCartPreview = {
   store: StoreSummary;
   subtotal: MinorCurrencyAmount;
   itemCount: number;
@@ -87,7 +59,6 @@ export type DiscoverHeadlineImage = {
 
 export type MarketplaceHome = {
   heroSlides: HeroSlide[];
-  storeCarts: StoreCartSummary[];
   trendingStores: StoreWithPreviewProducts[];
   categoryProductGroups: CategoryProductGroup[];
   categoryStoreRail: CategoryStoreRail;
