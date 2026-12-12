@@ -33,16 +33,6 @@ async function sendStateChangingRequest<ResponseData>(
   return response.data;
 }
 
-async function ignoreEmptySuccessBody(pendingRequest: Promise<unknown>): Promise<void> {
-  try {
-    await pendingRequest;
-  } catch (requestError) {
-    if (!(requestError instanceof SyntaxError)) {
-      throw requestError;
-    }
-  }
-}
-
 export function signInWithPassword(loginRequest: LoginRequest): Promise<AuthenticatedUser> {
   return sendStateChangingRequest<AuthenticatedUser>("/auth/login", loginRequest);
 }
@@ -52,11 +42,11 @@ export function registerAccount(registrationRequest: RegistrationRequest): Promi
 }
 
 export function requestPasswordResetLink(passwordResetRequest: RequestPasswordReset): Promise<void> {
-  return ignoreEmptySuccessBody(sendStateChangingRequest<null>("/auth/password/reset/request", passwordResetRequest));
+  return sendStateChangingRequest<void>("/auth/password/reset/request", passwordResetRequest);
 }
 
 export function signOut(): Promise<void> {
-  return ignoreEmptySuccessBody(sendStateChangingRequest<null>("/auth/logout"));
+  return sendStateChangingRequest<void>("/auth/logout");
 }
 
 export async function listAuthenticationDevices(): Promise<AuthenticationDevices> {
@@ -65,9 +55,7 @@ export async function listAuthenticationDevices(): Promise<AuthenticationDevices
 }
 
 export function revokeAuthenticationDevice(deviceKind: "sessions" | "tokens", deviceIdentifier: string): Promise<void> {
-  return ignoreEmptySuccessBody(
-    sendStateChangingRequest<null>(`/auth/devices/${deviceKind}/${encodeURIComponent(deviceIdentifier)}`, undefined, "DELETE"),
-  );
+  return sendStateChangingRequest<void>(`/auth/devices/${deviceKind}/${encodeURIComponent(deviceIdentifier)}`, undefined, "DELETE");
 }
 
 export async function readAuthenticatedUser(): Promise<AuthenticatedUser | null> {

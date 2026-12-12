@@ -29,5 +29,6 @@ export async function requestKobbiApi<ResponseData>(
     throw new KobbiApiRequestError(response.status, apiErrorResponse);
   }
 
-  return (await response.json()) as ApiSuccessResponse<ResponseData>;
+  const responseText = await response.text();
+  return (responseText ? JSON.parse(responseText) : { data: null }) as ApiSuccessResponse<ResponseData>;
 }
