@@ -40,7 +40,8 @@ test('signs in from the account tab and shows the seller entry', async () => {
   await typeIntoField(renderer, 'Password', 'a long password');
   await pressElement(findByTestIdentifier(renderer, 'sign-in-continue'));
   expect(hasText(renderer, 'Hi, Ada')).toBe(true);
-  expect(hasText(renderer, 'Choose your store template and accent colour')).toBe(true);
+  expect(hasText(renderer, 'Store appearance: ADIRE ATELIER')).toBe(true);
+  expect(hasText(renderer, 'Store appearance: Glow Lagos')).toBe(true);
   await unmountRenderer(renderer);
 });
 
