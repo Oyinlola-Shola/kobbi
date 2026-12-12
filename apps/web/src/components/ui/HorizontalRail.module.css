@@ -56,6 +56,21 @@
   right: 16px;
 }
 
+.small {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-width: 0.5px;
+}
+
+.small.previous {
+  left: var(--page-edge);
+}
+
+.small.next {
+  right: var(--page-edge);
+}
+
 @media (hover: none) {
   .control {
     display: none;

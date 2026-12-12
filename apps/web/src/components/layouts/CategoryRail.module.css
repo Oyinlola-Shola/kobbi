@@ -1,55 +1,65 @@
 .categoryRail {
-  height: var(--category-rail-height);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-canvas);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent);
+  padding: 14px 0 26px;
 }
 
-.categoryList {
+.categoryPill {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 100%;
-  padding: 0 var(--page-gutter);
-  overflow-x: auto;
-  scrollbar-width: none;
+  height: 36px;
+  padding: 2px 0;
+  border-radius: var(--radius-max);
 }
 
-.categoryList::-webkit-scrollbar {
-  display: none;
+.circle {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--radius-24);
+  background: var(--color-bg-fill-secondary-hover);
+  transition: transform 300ms var(--ease-out-next);
 }
 
-.categoryLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 4px 12px 4px 4px;
-  border-radius: var(--radius-pill);
+.imageFrame {
+  position: absolute;
+  top: -4px;
+  left: -8px;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  transition: transform 400ms var(--ease-out-next);
+}
+
+.image {
+  object-fit: contain;
+  padding: 10px;
+  border-radius: var(--radius-max);
+  mix-blend-mode: var(--cutout-blend-mode);
+}
+
+.categoryPill:hover .imageFrame {
+  transform: scale(1.18) rotate(-6deg);
+}
+
+.categoryPill:hover .circle {
+  transform: scale(1.06);
+}
+
+.label {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 22px;
   white-space: nowrap;
-  transition: background var(--motion-fast);
 }
 
-.categoryLink:hover {
-  background: var(--color-surface-muted);
-}
-
-.campaignLink {
+.campaignPill .label {
   color: var(--color-campaign);
 }
 
-.thumbnail {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--color-media);
-}
-
-.thumbnailImage {
-  object-fit: contain;
-  padding: 3px;
+@media (max-width: 767px) {
+  .categoryRail {
+    padding: 4px 0 18px;
+  }
 }

@@ -12,12 +12,13 @@ type HorizontalRailProps = {
   resetKey?: string;
   loopsAtEnd?: boolean;
   edgePadding?: string;
+  controlVariant?: "large" | "small";
   className?: string;
 };
 
 const scrollEdgeTolerance = 4;
 
-export function HorizontalRail({ children, gap = 8, controlsCenterTop, resetKey, loopsAtEnd = false, edgePadding = "var(--page-edge)", className = "" }: HorizontalRailProps) {
+export function HorizontalRail({ children, gap = 8, controlsCenterTop, resetKey, loopsAtEnd = false, edgePadding = "var(--page-edge)", controlVariant = "large", className = "" }: HorizontalRailProps) {
   const scrollerReference = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const [canScrollPrevious, setCanScrollPrevious] = useState(false);
@@ -68,12 +69,12 @@ export function HorizontalRail({ children, gap = 8, controlsCenterTop, resetKey,
         {children}
       </div>
       {canScrollPrevious ? (
-        <button type="button" className={`${styles.control} ${styles.previous}`} style={controlStyle} aria-label="Go to the previous item" onClick={() => scrollByPage(-1)}>
+        <button type="button" className={`${styles.control} ${styles[controlVariant]} ${styles.previous}`} style={controlStyle} aria-label="Go to the previous item" onClick={() => scrollByPage(-1)}>
           <ChevronLeftIcon />
         </button>
       ) : null}
       {canScrollNext || (loopsAtEnd && canScrollPrevious) ? (
-        <button type="button" className={`${styles.control} ${styles.next}`} style={controlStyle} aria-label="Go to the next item" onClick={() => scrollByPage(1)}>
+        <button type="button" className={`${styles.control} ${styles[controlVariant]} ${styles.next}`} style={controlStyle} aria-label="Go to the next item" onClick={() => scrollByPage(1)}>
           <ChevronRightIcon />
         </button>
       ) : null}
