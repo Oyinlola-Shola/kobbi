@@ -15,7 +15,8 @@
     "react": "19.3.0",
     "react-native": "0.89.0",
     "react-native-safe-area-context": "^5.5.2",
-    "@kobbi/api-contracts": "workspace:*"
+    "@kobbi/api-contracts": "workspace:*",
+    "@kobbi/mock-catalog": "workspace:*"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

@@ -197,6 +197,9 @@ importers:
       '@kobbi/api-contracts':
         specifier: workspace:*
         version: link:../../packages/api-contracts
+      '@kobbi/mock-catalog':
+        specifier: workspace:*
+        version: link:../../packages/mock-catalog
       react:
         specifier: 19.3.0
         version: 19.3.0
