@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    authInterrupts: true,
   },
   transpilePackages: ["@kobbi/api-contracts", "@kobbi/shared-config", "@kobbi/shared-types"],
   images: {
