@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { BackHandler } from 'react-native';
 import type { KobbiRoute, TabName } from '../routes/routeDefinitions';
 import { routeFromHref } from '../routes/routeFromHref';
@@ -11,57 +11,73 @@ export type KobbiNavigation = {
   goBack: () => void;
   switchTab: (tabName: TabName) => void;
   popToRoot: (tabName: TabName) => void;
-  canGoBack: boolean;
 };
 
-type NavigationContextValue = { navigation: KobbiNavigation; state: NavigationState };
-
-const NavigationContext = createContext<NavigationContextValue | null>(null);
+const NavigationActionsContext = createContext<KobbiNavigation | null>(null);
+const NavigationStateContext = createContext<NavigationState | null>(null);
+const StackScreenContext = createContext<{ isRootScreen: boolean }>({ isRootScreen: true });
 
 export function KobbiNavigationProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(navigationReducer, undefined, createInitialNavigationState);
-  const canGoBack = state.stacks[state.activeTab].length > 1;
-  const navigate = useCallback((route: KobbiRoute) => dispatch({ type: 'push', route }), []);
-  const replace = useCallback((route: KobbiRoute) => dispatch({ type: 'replace', route }), []);
-  const goBack = useCallback(() => dispatch({ type: 'pop' }), []);
-  const switchTab = useCallback((tabName: TabName) => dispatch({ type: 'switchTab', tabName }), []);
-  const popToRoot = useCallback((tabName: TabName) => dispatch({ type: 'popToRoot', tabName }), []);
-  const openHref = useCallback((href: string) => navigate(routeFromHref(href)), [navigate]);
+  const stateReference = useRef(state);
+  stateReference.current = state;
+
+  const navigation = useMemo<KobbiNavigation>(
+    () => ({
+      navigate: route => dispatch({ type: 'push', route }),
+      replace: route => dispatch({ type: 'replace', route }),
+      openHref: href => dispatch({ type: 'push', route: routeFromHref(href) }),
+      goBack: () => dispatch({ type: 'pop' }),
+      switchTab: tabName => dispatch({ type: 'switchTab', tabName }),
+      popToRoot: tabName => dispatch({ type: 'popToRoot', tabName }),
+    }),
+    [],
+  );
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (canGoBack) {
-        goBack();
+      const currentState = stateReference.current;
+      if (currentState.stacks[currentState.activeTab].length > 1) {
+        navigation.goBack();
         return true;
       }
-      if (state.activeTab !== 'home') {
-        switchTab('home');
+      if (currentState.activeTab !== 'home') {
+        navigation.switchTab('home');
         return true;
       }
       return false;
     });
     return () => subscription.remove();
-  }, [canGoBack, goBack, switchTab, state.activeTab]);
+  }, [navigation]);
 
-  const value = useMemo(
-    () => ({ navigation: { navigate, replace, openHref, goBack, switchTab, popToRoot, canGoBack }, state }),
-    [navigate, replace, openHref, goBack, switchTab, popToRoot, canGoBack, state],
+  return (
+    <NavigationActionsContext.Provider value={navigation}>
+      <NavigationStateContext.Provider value={state}>{children}</NavigationStateContext.Provider>
+    </NavigationActionsContext.Provider>
   );
-  return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>;
 }
 
-function useNavigationContext(): NavigationContextValue {
-  const value = useContext(NavigationContext);
-  if (!value) {
-    throw new Error('useKobbiNavigation must be used inside KobbiNavigationProvider.');
-  }
-  return value;
+export function StackScreenProvider({ isRootScreen, children }: { isRootScreen: boolean; children: ReactNode }) {
+  const value = useMemo(() => ({ isRootScreen }), [isRootScreen]);
+  return <StackScreenContext.Provider value={value}>{children}</StackScreenContext.Provider>;
 }
 
 export function useKobbiNavigation(): KobbiNavigation {
-  return useNavigationContext().navigation;
+  const navigation = useContext(NavigationActionsContext);
+  if (!navigation) {
+    throw new Error('useKobbiNavigation must be used inside KobbiNavigationProvider.');
+  }
+  return navigation;
 }
 
 export function useNavigationState(): NavigationState {
-  return useNavigationContext().state;
+  const state = useContext(NavigationStateContext);
+  if (!state) {
+    throw new Error('useNavigationState must be used inside KobbiNavigationProvider.');
+  }
+  return state;
+}
+
+export function useIsRootScreen(): boolean {
+  return useContext(StackScreenContext).isRootScreen;
 }

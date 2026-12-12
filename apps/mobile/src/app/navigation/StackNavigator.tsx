@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { AnimatedStackScreen } from './AnimatedStackScreen';
 import type { StackEntry } from './navigationState';
+import { StackScreenProvider } from './NavigationContext';
 import { RouteScreen } from './RouteScreen';
 
 type StackNavigatorProperties = { entries: StackEntry[]; isActiveTab: boolean };
@@ -61,7 +62,9 @@ function LeavableStackScreen({ entry, isRoot, isTopScreen, isLeaving, onLeaveCom
   const completeLeave = useCallback(() => onLeaveComplete(entry.key), [entry.key, onLeaveComplete]);
   return (
     <AnimatedStackScreen isRoot={isRoot} isTopScreen={isTopScreen} isLeaving={isLeaving} onLeaveComplete={completeLeave}>
-      <RouteScreen route={entry.route} />
+      <StackScreenProvider isRootScreen={isRoot}>
+        <RouteScreen route={entry.route} />
+      </StackScreenProvider>
     </AnimatedStackScreen>
   );
 }

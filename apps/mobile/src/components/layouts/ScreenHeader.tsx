@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useKobbiNavigation } from '../../app/navigation/NavigationContext';
+import { useIsRootScreen, useKobbiNavigation } from '../../app/navigation/NavigationContext';
 import { spacing } from '../../styles/designTokens';
 import { useKobbiTheme } from '../../styles/useKobbiTheme';
 import { ChevronIcon } from '../ui/icons/ActionIcons';
@@ -13,14 +13,15 @@ export function ScreenHeader({ title, trailingAccessory, backgroundColor, textCo
   const { colors } = useKobbiTheme();
   const navigation = useKobbiNavigation();
   const insets = useSafeAreaInsets();
+  const isRootScreen = useIsRootScreen();
   return (
     <View style={[styles.header, { paddingTop: insets.top + spacing.small, backgroundColor: backgroundColor ?? colors.background }]}>
       <View style={styles.side}>
-        {navigation.canGoBack ? (
+        {isRootScreen ? null : (
           <IconButton accessibilityLabel="Go back" onPress={navigation.goBack} isRaised>
             <ChevronIcon direction="left" color={colors.text} size={20} />
           </IconButton>
-        ) : null}
+        )}
       </View>
       <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, { color: textColor ?? colors.text }]}>
         {title}
