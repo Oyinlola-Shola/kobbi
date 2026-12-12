@@ -1,3 +1,5 @@
+import { PageSkeleton } from "@/components/ui/PageSkeleton";
+
 export default function RootLoading() {
-  return <p role="status">Loading…</p>;
+  return <PageSkeleton label="Loading" />;
 }

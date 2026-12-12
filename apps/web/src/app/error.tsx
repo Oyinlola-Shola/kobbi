@@ -1,17 +1,13 @@
 "use client";
 
-type RootErrorBoundaryProperties = {
-  error: Error & { digest?: string };
-  reset: () => void;
-};
+import { ErrorBrandBar } from "@/components/errors/ErrorBrandBar";
+import { RouteErrorView } from "@/components/errors/RouteErrorView";
 
-export default function RootErrorBoundary({ reset }: RootErrorBoundaryProperties) {
+export default function RootErrorBoundary({ error, retry, reset }: { error: unknown; retry?: () => void; reset?: () => void }) {
   return (
-    <main>
-      <h1>Something went wrong</h1>
-      <button type="button" onClick={reset}>
-        Try again
-      </button>
-    </main>
+    <>
+      <ErrorBrandBar />
+      <RouteErrorView error={error} retry={retry} reset={reset} />
+    </>
   );
 }

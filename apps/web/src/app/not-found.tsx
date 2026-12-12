@@ -1,10 +1,14 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { ErrorScreen } from "@/components/errors/ErrorScreen";
+import { pickSceneryProducts } from "@/components/errors/RouteErrorView";
+import { MarketplaceShell } from "@/components/layouts/MarketplaceShell";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function RootNotFound() {
   return (
-    <main>
-      <h1>Page not found</h1>
-      <Link href="/">Return to the marketplace</Link>
-    </main>
+    <MarketplaceShell>
+      <ErrorScreen kind="404" sceneryProducts={pickSceneryProducts()} />
+    </MarketplaceShell>
   );
 }

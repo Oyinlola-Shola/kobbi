@@ -1,0 +1,15 @@
+.brandBar {
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  padding: 0 var(--page-edge);
+}
+
+.logoLink {
+  color: var(--color-brand);
+}
+
+.logo {
+  width: auto;
+  height: 30px;
+}
