@@ -14,7 +14,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "@kobbi/api-contracts": "workspace:*",
-    "@kobbi/shared-config": "workspace:*"
+    "@kobbi/shared-config": "workspace:*",
+    "@kobbi/mock-catalog": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20",

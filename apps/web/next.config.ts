@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     authInterrupts: true,
   },
-  transpilePackages: ["@kobbi/api-contracts", "@kobbi/shared-config", "@kobbi/shared-types"],
+  transpilePackages: ["@kobbi/api-contracts", "@kobbi/shared-config", "@kobbi/shared-types", "@kobbi/mock-catalog"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.dummyjson.com", pathname: "/product-images/**" },
