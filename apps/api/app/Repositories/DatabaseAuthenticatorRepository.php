@@ -104,5 +104,6 @@ final class DatabaseAuthenticatorRepository implements AuthenticatorRepositoryIn
     {
         DB::table('authentication_sessions')->where('user_id', $user->id)->delete();
         $user->tokens()->delete();
+        DB::table('passkey_challenges')->where('user_id', $user->id)->where('purpose', 'registration')->delete();
     }
 }

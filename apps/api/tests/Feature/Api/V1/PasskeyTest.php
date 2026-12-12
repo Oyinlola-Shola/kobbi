@@ -109,6 +109,15 @@ final class PasskeyTest extends TestCase
         $this->assertDatabaseCount('passkeys', 0);
     }
 
+    public function test_registration_rejects_passwords_exceeding_the_legacy_byte_limit(): void
+    {
+        $user = User::factory()->create(['password' => 'a-strong-password']);
+        $token = $user->createToken('existing')->plainTextToken;
+        $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration/options', [
+            'password' => str_repeat('a', 73),
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+    }
+
     public function test_public_options_are_rate_limited(): void
     {
         RateLimiter::for('authentication', fn () => Limit::perMinute(10)->by('passkey-test'));

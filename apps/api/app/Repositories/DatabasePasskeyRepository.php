@@ -60,7 +60,9 @@ final class DatabasePasskeyRepository implements PasskeyRepositoryInterface
 
     public function hasAccessToken(User $user, string $tokenId): bool
     {
-        return $user->tokens()->whereKey($tokenId)->exists();
+        return $user->tokens()->whereKey($tokenId)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->lockForUpdate()->first() !== null;
     }
 
     public function findOwnerId(string $credentialId): ?string

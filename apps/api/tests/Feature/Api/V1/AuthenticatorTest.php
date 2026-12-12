@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1;
 
+use App\Interfaces\PasskeyRepositoryInterface;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -75,12 +76,19 @@ final class AuthenticatorTest extends TestCase
             'password' => 'a-strong-password',
         ])->assertOk()->json('data.secret');
         $totp = app(Google2FA::class);
+        $other = User::factory()->create();
+        $passkeys = app(PasskeyRepositoryInterface::class);
+        $pending = $passkeys->createChallenge('registration', $user->id, '{}');
+        $foreign = $passkeys->createChallenge('registration', $other->id, '{}');
         $this->withToken($token)->postJson('/api/v1/auth/authenticator/confirm', [
             'code' => $totp->getCurrentOtp($secret),
         ])->assertNoContent();
+        $this->assertDatabaseMissing('passkey_challenges', ['id' => $pending]);
+        $this->assertDatabaseHas('passkey_challenges', ['id' => $foreign]);
         $token = $user->createToken('new-phone')->plainTextToken;
         $this->app['auth']->forgetGuards();
         $code = $totp->oathTotp($secret, $totp->getTimestamp() + 1);
+        $pending = $passkeys->createChallenge('registration', $user->id, '{}');
         $this->withToken($token)->deleteJson('/api/v1/auth/authenticator', [
             'password' => 'incorrect', 'code' => $code,
         ])->assertUnprocessable();
@@ -88,6 +96,8 @@ final class AuthenticatorTest extends TestCase
             'password' => 'a-strong-password', 'code' => $code,
         ])->assertNoContent();
         $this->assertDatabaseMissing('authenticator_secrets', ['user_id' => $user->id]);
+        $this->assertDatabaseMissing('passkey_challenges', ['id' => $pending]);
+        $this->assertDatabaseHas('passkey_challenges', ['id' => $foreign]);
         $this->app['auth']->forgetGuards();
         $this->withToken($token)->getJson('/api/v1/users/me')->assertUnauthorized();
     }

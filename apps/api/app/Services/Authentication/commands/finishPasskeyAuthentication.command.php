@@ -10,7 +10,7 @@ use App\Interfaces\UserRepositoryInterface;
 use App\Services\Authentication\Utils\PasskeyWebAuthn;
 use Closure;
 use Illuminate\Validation\ValidationException;
-use Throwable;
+use Webauthn\Exception\WebauthnException;
 
 final readonly class FinishPasskeyAuthenticationCommand
 {
@@ -29,7 +29,7 @@ final readonly class FinishPasskeyAuthenticationCommand
         }
         try {
             $credential = $this->webauthn->credential($response);
-        } catch (Throwable) {
+        } catch (WebauthnException|\InvalidArgumentException|\RangeException|\JsonException) {
             throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
         }
         $credentialId = hash('sha256', $credential->rawId);
@@ -45,7 +45,7 @@ final readonly class FinishPasskeyAuthenticationCommand
                     if (! hash_equals($stored->user_id, $record->userHandle)) {
                         throw new \InvalidArgumentException;
                     }
-                } catch (Throwable) {
+                } catch (WebauthnException|\InvalidArgumentException|\RangeException) {
                     throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
                 }
 

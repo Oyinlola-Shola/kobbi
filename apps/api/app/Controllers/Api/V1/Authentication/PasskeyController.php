@@ -25,7 +25,7 @@ final class PasskeyController extends Controller
     {
         $data = $request->validated();
 
-        return response()->json(['data' => $command->beginPasskeyRegistration($request->user(), $data['password'], $data['code'] ?? null)])
+        return response()->json(['data' => $command->beginPasskeyRegistration($request->user(), $data['password'], $data['code'] ?? null, $request)])
             ->header('Cache-Control', 'no-store');
     }
 

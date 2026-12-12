@@ -54,6 +54,25 @@ final class PasskeyConcurrencyTest extends TestCase
         $this->assertDatabaseCount('passkeys', 0);
     }
 
+    public function test_registration_challenge_is_bound_to_the_initiating_token(): void
+    {
+        config(['passkeys.rp_id' => 'example.test', 'passkeys.origins' => ['https://shop.example.test']]);
+        $user = User::factory()->create(['password' => 'a-strong-password']);
+        $firstToken = $user->createToken('first')->plainTextToken;
+        $secondToken = $user->createToken('second')->plainTextToken;
+        $authenticator = new PasskeyAuthenticator($user->id);
+        $options = $this->withToken($firstToken)->postJson('/api/v1/auth/passkeys/registration/options', [
+            'password' => 'a-strong-password',
+        ])->assertOk()->json('data');
+        $body = ['challengeId' => $options['challengeId'], 'label' => 'Device',
+            'credential' => $authenticator->registration($options['publicKey'])];
+        $this->app['auth']->forgetGuards();
+        $this->withToken($secondToken)->postJson('/api/v1/auth/passkeys/registration', $body)->assertUnprocessable();
+        $this->assertDatabaseCount('passkeys', 0);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($firstToken)->postJson('/api/v1/auth/passkeys/registration', $body)->assertNoContent();
+    }
+
     public function test_browser_session_can_register_a_passkey(): void
     {
         config([
