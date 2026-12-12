@@ -9,6 +9,7 @@ import { PillButton } from '../../../components/ui/PillButton';
 import { radii, spacing, typography } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { AccountMenuRow } from '../components/AccountMenuRow';
+import { ManagedStoreRow } from '../components/ManagedStoreRow';
 
 export function AccountScreen() {
   const { colors } = useKobbiTheme();
@@ -46,16 +47,7 @@ export function AccountScreen() {
       <Text style={[styles.sectionLabel, { color: colors.mutedText }]}>Selling on Kobbi</Text>
       <View style={styles.menu}>
         {session && session.managedStoreSlugs.length > 0 ? (
-          session.managedStoreSlugs.map(storeSlug => (
-            <AccountMenuRow
-              key={storeSlug}
-              title="Store appearance"
-              description="Choose your store template and accent colour"
-              iconBackgroundColor={colors.pastelMint}
-              icon={<HomeIcon color={colors.text} size={22} />}
-              onPress={() => navigation.navigate({ name: 'StoreAppearance', storeSlug })}
-            />
-          ))
+          session.managedStoreSlugs.map(storeSlug => <ManagedStoreRow key={storeSlug} storeSlug={storeSlug} />)
         ) : (
           <AccountMenuRow
             title="Store appearance"

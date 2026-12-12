@@ -1,11 +1,11 @@
-import type { StoreAppearance, StoreSummary } from '@kobbi/api-contracts';
-import { storeThemeTemplates, type StoreThemeTemplate } from '@kobbi/mock-catalog';
+import type { StoreAppearance } from '@kobbi/api-contracts';
+import { mixHexColors, resolveStoreThemeColors, storeThemeTemplates, type StoreThemeTemplate } from '@kobbi/mock-catalog';
 import { Platform, type TextStyle } from 'react-native';
 import type { ProductCardTheme } from '../../../components/products/productCardTheme';
-import { readableTextColor, tintWithWhite } from '../../../utils/colorContrast';
 
 export type StoreThemeStyle = {
   template: StoreThemeTemplate;
+  isDark: boolean;
   pageColor: string;
   surfaceColor: string;
   textColor: string;
@@ -28,27 +28,20 @@ export function resolveStoreThemeTemplate(appearance: StoreAppearance): StoreThe
   return storeThemeTemplates[appearance.themeTemplate] ?? storeThemeTemplates.classic;
 }
 
-function resolvePageColor(template: StoreThemeTemplate, store: StoreSummary, appearance: StoreAppearance): string {
-  if (template.usesStoreTint) {
-    return store.pageColor;
-  }
-  return template.key === 'playful' ? tintWithWhite(appearance.accentColor, 0.12) : template.colors.page;
-}
-
-export function buildStoreThemeStyle(store: StoreSummary, appearance: StoreAppearance): StoreThemeStyle {
+export function buildStoreThemeStyle(appearance: StoreAppearance): StoreThemeStyle {
   const template = resolveStoreThemeTemplate(appearance);
-  const surfaceColor = template.colors.surface;
-  const borderColor = template.usesStoreTint ? store.glassColor : template.colors.border;
+  const colors = resolveStoreThemeColors(appearance);
   return {
     template,
-    pageColor: resolvePageColor(template, store, appearance),
-    surfaceColor,
-    textColor: template.colors.text,
-    mutedTextColor: template.colors.mutedText,
-    borderColor,
-    chipColor: template.usesStoreTint ? store.glassColor : template.colors.chip,
-    accentColor: appearance.accentColor,
-    accentContrastColor: readableTextColor(appearance.accentColor),
+    isDark: colors.isDark,
+    pageColor: colors.page,
+    surfaceColor: colors.surface,
+    textColor: colors.text,
+    mutedTextColor: colors.mutedText,
+    borderColor: colors.border,
+    chipColor: colors.chip,
+    accentColor: colors.accent,
+    accentContrastColor: colors.accentContrast,
     headingTextStyle: {
       fontFamily: headingFamilies[template.typography.headingFamily],
       fontWeight: String(template.typography.headingWeight) as TextStyle['fontWeight'],
@@ -59,11 +52,11 @@ export function buildStoreThemeStyle(store: StoreSummary, appearance: StoreAppea
       cardStyle: template.productCardStyle,
       imageRadius: template.radii.image,
       cardRadius: template.radii.card,
-      surfaceColor: template.productCardStyle === 'borderless' ? 'transparent' : surfaceColor,
-      mediaColor: template.key === 'bold' ? '#f1f1f1' : template.key === 'editorial' ? '#efe7da' : '#f4f4f2',
-      textColor: template.colors.text,
-      mutedTextColor: template.colors.mutedText,
-      borderColor,
+      surfaceColor: template.productCardStyle === 'borderless' ? 'transparent' : colors.surface,
+      mediaColor: colors.isDark ? '#f1f1f1' : mixHexColors(colors.accent, '#f4f4f2', 0.06),
+      textColor: colors.text,
+      mutedTextColor: colors.mutedText,
+      borderColor: colors.border,
     },
   };
 }

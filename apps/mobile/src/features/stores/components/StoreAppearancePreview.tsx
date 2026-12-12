@@ -10,7 +10,7 @@ type StoreAppearancePreviewProperties = { store: StoreProfile; appearance: Store
 
 export function StoreAppearancePreview({ store, appearance, products }: StoreAppearancePreviewProperties) {
   const { colors } = useKobbiTheme();
-  const themeStyle = buildStoreThemeStyle(store, appearance);
+  const themeStyle = buildStoreThemeStyle(appearance);
   return (
     <View style={[styles.frame, softShadow(colors.shadow, 'medium'), { backgroundColor: themeStyle.pageColor, borderColor: colors.border }]} testID={`appearance-preview-${appearance.themeTemplate}`}>
       <Text style={[styles.caption, { color: themeStyle.mutedTextColor }]}>Live preview</Text>

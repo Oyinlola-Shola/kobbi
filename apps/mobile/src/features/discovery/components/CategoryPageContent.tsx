@@ -8,7 +8,7 @@ import { StoreCard } from '../../../components/stores/StoreCard';
 import { SectionHeader } from '../../../components/ui/SectionHeader';
 import { spacing, typography } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
-import { tintWithWhite } from '../../../utils/colorContrast';
+import { mixHexColors } from '@kobbi/mock-catalog';
 import { LinkTileRail } from './LinkTileRail';
 import { SubcategoryPillRail } from './SubcategoryPillRail';
 
@@ -18,7 +18,7 @@ export function CategoryPageContent({ page, contentWidth }: { page: CategoryPage
   const hasProducts = page.topRatedProducts.length + page.newThisWeekProducts.length + page.bestsellerProducts.length > 0;
   return (
     <View style={styles.sections}>
-      <View style={[styles.hero, { backgroundColor: isDarkMode ? colors.surfaceMuted : tintWithWhite(page.category.tileColor, 0.14) }]}>
+      <View style={[styles.hero, { backgroundColor: isDarkMode ? colors.surfaceMuted : mixHexColors(page.category.tileColor, '#ffffff', 0.14) }]}>
         <Text style={[styles.breadcrumb, { color: colors.mutedText }]}>Home / {page.category.name}</Text>
         <Text accessibilityRole="header" style={[typography.display, styles.centered, { color: colors.text }]}>
           {page.category.name}

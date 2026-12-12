@@ -1,4 +1,4 @@
-import type { StoreAppearance, StoreSummary, StoreThemeTemplateKey } from '@kobbi/api-contracts';
+import type { StoreAppearance, StoreThemeTemplateKey } from '@kobbi/api-contracts';
 import { storeThemeTemplateKeys } from '@kobbi/mock-catalog';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PressableScale } from '../../../components/ui/PressableScale';
@@ -6,14 +6,14 @@ import { radii, spacing } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { buildStoreThemeStyle } from '../api/storeThemeStyle';
 
-type TemplateGalleryProperties = { store: StoreSummary; appearance: StoreAppearance; onSelectTemplate: (templateKey: StoreThemeTemplateKey) => void };
+type TemplateGalleryProperties = { appearance: StoreAppearance; onSelectTemplate: (templateKey: StoreThemeTemplateKey) => void };
 
-export function TemplateGallery({ store, appearance, onSelectTemplate }: TemplateGalleryProperties) {
+export function TemplateGallery({ appearance, onSelectTemplate }: TemplateGalleryProperties) {
   const { colors } = useKobbiTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} accessibilityLabel="Store templates">
       {storeThemeTemplateKeys.map(templateKey => {
-        const themeStyle = buildStoreThemeStyle(store, { ...appearance, themeTemplate: templateKey });
+        const themeStyle = buildStoreThemeStyle({ ...appearance, themeTemplate: templateKey });
         const isSelected = appearance.themeTemplate === templateKey;
         const layout = themeStyle.template.bannerLayout;
         return (

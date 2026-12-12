@@ -1,6 +1,5 @@
+import { mockSignedInSellerStoreSlugs } from '@kobbi/mock-catalog';
 import type { AuthenticationService } from './authenticationService';
-
-const mockManagedStoreSlugs = ['adire-atelier'];
 
 function waitFor(delayMilliseconds: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, delayMilliseconds));
@@ -16,7 +15,7 @@ export function createMockAuthenticationService(responseDelayMilliseconds = 700)
   return {
     signIn: async request => {
       await waitFor(responseDelayMilliseconds);
-      return { displayName: displayNameFromEmail(request.email), email: request.email, managedStoreSlugs: mockManagedStoreSlugs };
+      return { displayName: displayNameFromEmail(request.email), email: request.email, managedStoreSlugs: mockSignedInSellerStoreSlugs };
     },
     register: async () => {
       await waitFor(responseDelayMilliseconds);

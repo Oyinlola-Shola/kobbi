@@ -7,7 +7,7 @@ import { SkeletonBlock } from '../../../components/ui/SkeletonBlock';
 import { useCatalogQuery } from '../../../hooks/useCatalogQuery';
 import { radii, spacing, typography } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
-import { tintWithWhite } from '../../../utils/colorContrast';
+import { mixHexColors } from '@kobbi/mock-catalog';
 
 export function ExploreScreen() {
   const { colors, isDarkMode } = useKobbiTheme();
@@ -36,7 +36,7 @@ export function ExploreScreen() {
                 onPress={() => navigation.openHref(category.href)}
                 accessibilityRole="link"
                 accessibilityLabel={category.name}
-                style={[styles.tile, { width: tileWidth, backgroundColor: isDarkMode ? colors.surfaceMuted : tintWithWhite(category.tileColor, 0.16) }]}>
+                style={[styles.tile, { width: tileWidth, backgroundColor: isDarkMode ? colors.surfaceMuted : mixHexColors(category.tileColor, '#ffffff', 0.16) }]}>
                 <Image source={{ uri: category.thumbnailUrl }} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
                 <Text style={[styles.name, { color: category.isCampaign ? colors.danger : colors.text }]}>{category.name}</Text>
               </PressableScale>

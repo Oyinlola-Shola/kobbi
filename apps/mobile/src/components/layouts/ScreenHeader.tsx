@@ -33,7 +33,7 @@ export function ScreenHeader({ title, trailingAccessory, backgroundColor, textCo
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.large, paddingBottom: spacing.small },
-  side: { width: 96, flexDirection: 'row' },
+  side: { minWidth: 96, flexDirection: 'row' },
   trailing: { justifyContent: 'flex-end', gap: spacing.small },
   title: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700' },
 });

@@ -3,7 +3,7 @@ import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { useKobbiNavigation } from '../../app/navigation/NavigationContext';
 import { spacing } from '../../styles/designTokens';
 import { useKobbiTheme } from '../../styles/useKobbiTheme';
-import { tintWithWhite } from '../../utils/colorContrast';
+import { mixHexColors } from '@kobbi/mock-catalog';
 import { PressableScale } from '../ui/PressableScale';
 
 export function CategoryPillRail({ categories }: { categories: MarketplaceCategory[] }) {
@@ -19,7 +19,7 @@ export function CategoryPillRail({ categories }: { categories: MarketplaceCatego
       contentContainerStyle={styles.content}
       renderItem={({ item: category }) => (
         <PressableScale onPress={() => navigation.openHref(category.href)} accessibilityRole="link" accessibilityLabel={category.name} style={styles.item}>
-          <View style={[styles.thumbnail, { backgroundColor: isDarkMode ? colors.surfaceMuted : tintWithWhite(category.tileColor, 0.16) }]}>
+          <View style={[styles.thumbnail, { backgroundColor: isDarkMode ? colors.surfaceMuted : mixHexColors(category.tileColor, '#ffffff', 0.16) }]}>
             <Image source={{ uri: category.thumbnailUrl }} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
           </View>
           <Text numberOfLines={2} style={[styles.label, { color: category.isCampaign ? colors.danger : colors.text }]}>

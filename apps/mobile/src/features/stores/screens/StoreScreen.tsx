@@ -6,6 +6,7 @@ import { useCatalogQuery } from '../../../hooks/useCatalogQuery';
 import { spacing } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { buildStoreThemeStyle } from '../api/storeThemeStyle';
+import { CustomizeStoreButton } from '../components/CustomizeStoreButton';
 import { StoreBanner } from '../components/StoreBanner';
 import { StoreProductsSection } from '../components/StoreProductsSection';
 import { StoreSkeleton } from '../components/StoreSkeleton';
@@ -30,11 +31,11 @@ export function StoreScreen({ storeSlug }: { storeSlug: string }) {
   if (!store) {
     return <ErrorScreen errorKind="notFound" />;
   }
-  const themeStyle = buildStoreThemeStyle(store, store.appearance);
+  const themeStyle = buildStoreThemeStyle(store.appearance);
 
   return (
     <View style={[styles.screen, { backgroundColor: themeStyle.pageColor }]} testID={`store-screen-${store.appearance.themeTemplate}`}>
-      <ScreenHeader title={store.name} backgroundColor={themeStyle.pageColor} textColor={themeStyle.textColor} />
+      <ScreenHeader title={store.name} backgroundColor={themeStyle.pageColor} textColor={themeStyle.textColor} trailingAccessory={<CustomizeStoreButton storeSlug={store.slug} />} />
       <ScrollView contentContainerStyle={styles.content}>
         <StoreBanner store={store} themeStyle={themeStyle} />
         <StoreProductsSection store={store} themeStyle={themeStyle} />
