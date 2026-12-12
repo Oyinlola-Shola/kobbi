@@ -1,0 +1,97 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: min(100% - 2 * var(--page-edge), 1040px);
+  margin: 0 auto;
+  padding: 32px 0 96px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 38px;
+  letter-spacing: -1px;
+}
+
+.lead {
+  max-width: 620px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-text-tertiary);
+}
+
+.loadingCard {
+  height: 196px;
+  border-radius: var(--radius-28);
+  background: var(--color-bg-fill-secondary);
+  animation: pulse 1.4s var(--ease-in-out-next) infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.emptyCard,
+.escrowSection {
+  border-radius: var(--radius-28);
+  background: var(--color-bg-fill);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-image), var(--shadow-s);
+}
+
+.escrowSection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+}
+
+.escrowHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.sectionTitle {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.6px;
+}
+
+.sectionLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-brand);
+}
+
+.sectionLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .page {
+    gap: 24px;
+    padding-top: 24px;
+  }
+
+  .title {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .escrowSection {
+    padding: 22px;
+  }
+}
