@@ -9,7 +9,7 @@
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--radius-20);
+  border-radius: var(--product-card-radius, var(--radius-20));
   background: var(--color-media);
   isolation: isolate;
 }
@@ -18,7 +18,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid var(--color-border-image);
+  border: 1px solid var(--product-card-outline, var(--color-border-image));
   border-radius: inherit;
   pointer-events: none;
 }
@@ -38,6 +38,7 @@
 }
 
 .details {
+  color: var(--product-card-text-color, inherit);
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -76,5 +77,5 @@
 }
 
 .compareAtPrice {
-  color: var(--color-text-tertiary);
+  color: var(--product-card-muted-color, var(--color-text-tertiary));
 }

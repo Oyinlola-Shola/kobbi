@@ -15,12 +15,17 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: color-mix(in srgb, var(--store-page-color) 20%, transparent);
-  background-image: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--store-page-color) 85%, transparent) 72%, var(--store-page-color) 100%);
-}
-
-.storeBadge {
-  display: none;
+  background-color: color-mix(
+    in srgb,
+    var(--store-page-color) 20%,
+    transparent
+  );
+  background-image: linear-gradient(
+    180deg,
+    transparent 20%,
+    color-mix(in srgb, var(--store-page-color) 85%, transparent) 72%,
+    var(--store-page-color) 100%
+  );
 }
 
 .identity {
@@ -56,57 +61,42 @@
   height: 40px;
   margin-top: 4px;
   padding: 10px 16px;
+  border: 1px solid var(--store-border-color);
   border-radius: var(--radius-max);
+  background: var(--store-chip-color);
+  color: var(--store-text-color);
   font-weight: 600;
   line-height: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 1px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: transform 150ms ease;
 }
 
-.following {
-  border-color: #121212;
-  background: #121212;
-  color: #ffffff;
+.followButton:active {
+  transform: scale(0.97);
+}
+
+.following,
+.following:hover {
+  border-color: var(--store-accent-color);
+  background: var(--store-accent-color);
+  color: var(--store-accent-contrast-color);
 }
 
 @media (max-width: 767px) {
   .storeHeader {
-      height: 260px;
-    }
-
-  .storeBadge {
-      position: absolute;
-      top: 20px;
-      left: 16px;
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-max);
-      background: var(--store-glass);
-    }
-
-  .storeBadgeLogo {
-      display: grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-max);
-      background: #ffffff;
-      font-weight: 800;
-    }
+    height: 260px;
+  }
 
   .identity {
-      padding-top: 84px;
-      gap: 8px;
-    }
-
-  .followButton {
-      position: absolute;
-      top: 20px;
-      right: 16px;
-      margin: 0;
-    }
+    gap: 8px;
+    padding-top: 72px;
+  }
 
   .bannerWordmark {
-      font-size: 40px;
-    }
+    font-size: 40px;
+  }
 }

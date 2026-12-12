@@ -1,0 +1,76 @@
+.thumbnail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 104px;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-12);
+  background: var(--thumbnail-page);
+}
+
+.thumbnailBanner {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  border-radius: var(--thumbnail-radius);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--thumbnail-accent) 55%, #ffffff), color-mix(in srgb, var(--thumbnail-accent) 85%, #000000));
+}
+
+.thumbnail_plain .thumbnailBanner {
+  background: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--thumbnail-text) 12%, transparent);
+  border-radius: 0;
+}
+
+.thumbnail_split .thumbnailBanner {
+  justify-items: start;
+  padding-left: 8px;
+  background: linear-gradient(90deg, transparent 50%, color-mix(in srgb, var(--thumbnail-accent) 60%, #ffffff) 50%);
+}
+
+.thumbnail_fullBleed .thumbnailBanner {
+  justify-items: start;
+  align-items: end;
+  padding: 6px;
+  background: linear-gradient(180deg, #3a3a3d, #0f0f10);
+}
+
+.thumbnailName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: var(--thumbnail-heading-weight);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #ffffff;
+}
+
+.thumbnail_plain .thumbnailName,
+.thumbnail_split .thumbnailName {
+  color: var(--thumbnail-text);
+}
+
+.thumbnail_stacked .thumbnailName {
+  padding: 2px 8px;
+  border-radius: var(--radius-max);
+  background: var(--thumbnail-accent);
+  transform: rotate(-4deg);
+}
+
+.thumbnailSerif {
+  font-family: var(--font-serif-wordmark);
+}
+
+.thumbnailProducts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  height: 28px;
+}
+
+.thumbnailProducts span {
+  border-radius: max(2px, calc(var(--thumbnail-radius) - 4px));
+  background: var(--thumbnail-surface);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--thumbnail-text) 14%, transparent);
+}

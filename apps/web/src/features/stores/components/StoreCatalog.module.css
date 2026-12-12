@@ -1,9 +1,13 @@
+:global([data-store-template="classic"]) .chipRow {
+  margin-top: -84px;
+}
+
 .chipRow {
   position: relative;
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: -84px;
+  margin-top: 32px;
   padding: 0 32px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -20,7 +24,7 @@
   gap: 8px;
   height: 42px;
   padding: 4px 12px 4px 4px;
-  border-radius: var(--radius-max);
+  border-radius: var(--store-chip-radius);
   font-size: 14px;
   font-weight: 600;
   line-height: 16px;
@@ -28,9 +32,9 @@
 
 .selectedChip,
 .selectedChip:hover {
-  border-color: #121212;
-  background: #121212;
-  color: #ffffff;
+  border-color: var(--store-accent-color);
+  background: var(--store-accent-color);
+  color: var(--store-accent-contrast-color);
 }
 
 .chipImage {
@@ -67,13 +71,15 @@
   display: flex;
   aspect-ratio: 16 / 9;
   padding: 4px;
-  border: 1px solid var(--color-border-image);
-  border-radius: var(--radius-20);
+  border: 1px solid var(--store-border-color);
+  border-radius: var(--store-card-radius);
   background: rgba(24, 59, 78, 0.06);
   box-shadow: var(--shadow-s);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .collectionTileLink:hover .collectionTile {
@@ -85,7 +91,7 @@
   position: relative;
   flex: 1;
   overflow: hidden;
-  border-radius: var(--radius-16);
+  border-radius: max(0px, calc(var(--store-card-radius) - 4px));
   background: #ffffff;
 }
 
@@ -123,6 +129,22 @@
   margin-top: 24px;
 }
 
+.productGrid[data-card-style="tile"] > * {
+  padding: 8px 8px 12px;
+  border-radius: var(--store-card-radius);
+  background: var(--store-surface-color);
+  box-shadow: 0 1px 0 var(--store-border-color);
+}
+
+.productGrid[data-card-style="borderless"] > * {
+  --product-card-outline: transparent;
+}
+
+.loadingGrid {
+  opacity: 0.55;
+  transition: opacity 200ms ease;
+}
+
 .productGrid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -130,59 +152,54 @@
   margin-top: 24px;
 }
 
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 64px 0;
-  font-size: 14px;
-}
-
 @media (max-width: 1023px) {
   .productGrid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 767px) {
+  :global([data-store-template="classic"]) .chipRow {
+    margin-top: -48px;
+  }
+
   .chipRow {
-      justify-content: flex-start;
-      margin-top: -48px;
-      padding: 0 16px;
-    }
+    justify-content: flex-start;
+    margin-top: 24px;
+    padding: 0 16px;
+  }
 
   .collectionsSection {
-      padding: 32px 16px 0;
-    }
+    padding: 32px 16px 0;
+  }
 
   .collectionTiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 
   .collectionTile {
-      aspect-ratio: 1;
-    }
+    aspect-ratio: 1;
+  }
 
   .productsSection {
-      padding: 48px 16px 0;
-    }
+    padding: 48px 16px 0;
+  }
 
   .mobileFilterButton {
-      display: inline-flex;
-    }
+    display: inline-flex;
+  }
 
   .toolbarSlot {
-      display: none;
-    }
+    display: none;
+  }
 
   .toolbarSlotOpen {
-      display: block;
-      margin-top: 16px;
-    }
+    display: block;
+    margin-top: 16px;
+  }
 
   .productGrid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -1,0 +1,143 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+  animation: emptyStateIn 500ms var(--ease-out-next) both;
+}
+
+@keyframes emptyStateIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.compact {
+  padding: 24px 12px;
+}
+
+.illustration {
+  position: relative;
+  width: 132px;
+  height: 104px;
+  margin-bottom: 16px;
+}
+
+.compact .illustration {
+  transform: scale(0.72);
+  margin-bottom: 0;
+}
+
+.card {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-24);
+  transition: transform 500ms var(--ease-out-next);
+}
+
+.backCard {
+  top: 14px;
+  left: 8px;
+  background: color-mix(in srgb, var(--color-brand) 14%, transparent);
+  transform: rotate(-12deg);
+}
+
+.middleCard {
+  top: 6px;
+  right: 8px;
+  background: color-mix(in srgb, var(--color-brand) 24%, transparent);
+  transform: rotate(10deg);
+}
+
+.frontCard {
+  bottom: 0;
+  left: 28px;
+  background: var(--color-bg-fill);
+  color: var(--color-brand);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-image), var(--shadow-m);
+}
+
+.emptyState:hover .backCard {
+  transform: rotate(-18deg) translateX(-4px);
+}
+
+.emptyState:hover .middleCard {
+  transform: rotate(16deg) translateX(4px);
+}
+
+.sparkle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-max);
+  background: var(--color-brand);
+  opacity: 0.5;
+  animation: sparkleFloat 3s ease-in-out infinite;
+}
+
+.sparkleOne {
+  top: 0;
+  left: 0;
+}
+
+.sparkleTwo {
+  right: 0;
+  bottom: 12px;
+  width: 7px;
+  height: 7px;
+  animation-delay: 1.2s;
+}
+
+@keyframes sparkleFloat {
+  50% {
+    transform: translateY(-6px);
+    opacity: 0.25;
+  }
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: -0.5px;
+}
+
+.compact .title {
+  font-size: 15px;
+}
+
+.body {
+  max-width: 340px;
+  font-size: 14px;
+  line-height: 19px;
+  letter-spacing: -0.2px;
+  color: var(--color-text-tertiary);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border-radius: var(--radius-max);
+  background: var(--color-brand);
+  color: var(--color-brand-contrast);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.action:hover {
+  background: var(--color-brand-hover);
+}
+
+.action:active {
+  transform: scale(0.98);
+}
