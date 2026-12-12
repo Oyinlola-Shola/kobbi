@@ -1,16 +1,30 @@
 import type { KobbiCatalogApi } from '@kobbi/api-contracts';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-const CatalogApiContext = createContext<KobbiCatalogApi | null>(null);
+type CatalogApiContextValue = { catalogApi: KobbiCatalogApi; catalogRevision: number; markCatalogChanged: () => void };
+
+const CatalogApiContext = createContext<CatalogApiContextValue | null>(null);
 
 export function CatalogApiProvider({ catalogApi, children }: { catalogApi: KobbiCatalogApi; children: ReactNode }) {
-  return <CatalogApiContext.Provider value={catalogApi}>{children}</CatalogApiContext.Provider>;
+  const [catalogRevision, setCatalogRevision] = useState(0);
+  const markCatalogChanged = useCallback(() => setCatalogRevision(currentRevision => currentRevision + 1), []);
+  const value = useMemo(() => ({ catalogApi, catalogRevision, markCatalogChanged }), [catalogApi, catalogRevision, markCatalogChanged]);
+  return <CatalogApiContext.Provider value={value}>{children}</CatalogApiContext.Provider>;
+}
+
+function useCatalogApiContext(): CatalogApiContextValue {
+  const value = useContext(CatalogApiContext);
+  if (!value) {
+    throw new Error('Catalog hooks must be used inside CatalogApiProvider.');
+  }
+  return value;
 }
 
 export function useCatalogApi(): KobbiCatalogApi {
-  const catalogApi = useContext(CatalogApiContext);
-  if (!catalogApi) {
-    throw new Error('useCatalogApi must be used inside CatalogApiProvider.');
-  }
-  return catalogApi;
+  return useCatalogApiContext().catalogApi;
+}
+
+export function useCatalogRevision(): { catalogRevision: number; markCatalogChanged: () => void } {
+  const { catalogRevision, markCatalogChanged } = useCatalogApiContext();
+  return { catalogRevision, markCatalogChanged };
 }
