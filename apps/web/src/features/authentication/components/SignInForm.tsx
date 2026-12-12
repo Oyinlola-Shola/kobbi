@@ -67,6 +67,9 @@ export function SignInForm() {
             canClear
           />
         ) : null}
+        {step !== "email" ? (
+          <input type="email" name="username" autoComplete="username" value={signInFlow.emailAddress.trim()} readOnly hidden />
+        ) : null}
         {step === "password" ? (
           <AuthenticationTextField
             identifier="password"
