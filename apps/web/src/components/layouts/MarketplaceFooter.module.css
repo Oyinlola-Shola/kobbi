@@ -16,6 +16,7 @@
 }
 
 .logo {
+  align-self: flex-start;
   width: auto;
   height: 48px;
   color: var(--color-brand);

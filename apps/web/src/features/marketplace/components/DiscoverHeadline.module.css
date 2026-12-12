@@ -9,7 +9,7 @@
   flex-wrap: wrap;
   justify-content: center;
   column-gap: 0.23em;
-  max-width: 9.6em;
+  max-width: 10.4em;
   margin: 0 auto;
   font-size: clamp(48px, 7.08vw, 120px);
   font-weight: 800;
@@ -26,7 +26,7 @@
 
 .floatingImage {
   position: absolute;
-  width: clamp(72px, 10vw, 136px);
+  width: clamp(56px, 6.2vw, 88px);
   aspect-ratio: 1;
   border-radius: 24px;
   background: var(--cutout-backdrop);
@@ -43,18 +43,18 @@
 }
 
 .imageAfterDiscover {
-  top: 4%;
-  left: calc(50% + 24vw);
+  top: 64px;
+  left: calc(50% - min(37vw, 520px));
 }
 
 .imageAfterYou {
-  top: 48%;
-  left: calc(50% - 30vw);
+  top: 96px;
+  left: calc(50% + min(31vw, 440px));
 }
 
 .imageAfterLove {
-  bottom: 0;
-  left: calc(50% + 4vw);
+  bottom: 8px;
+  left: calc(50% + min(14vw, 190px));
 }
 
 .isVisible .word {
@@ -74,5 +74,32 @@
   }
   50% {
     transform: translateY(-10px);
+  }
+}
+
+@media (max-width: 767px) {
+  .headlineArea {
+    padding: 48px var(--page-edge) 40px;
+  }
+
+  .headline {
+    max-width: 6.4em;
+    font-size: 52px;
+  }
+
+  .imageAfterDiscover {
+    top: 24px;
+    left: 12px;
+  }
+
+  .imageAfterYou {
+    top: 120px;
+    left: auto;
+    right: 8px;
+  }
+
+  .imageAfterLove {
+    bottom: 4px;
+    left: 18px;
   }
 }

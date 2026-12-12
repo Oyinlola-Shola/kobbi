@@ -1,0 +1,70 @@
+.storeCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: var(--radius-20);
+  color: #000000;
+}
+
+.storeLink {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-max);
+  color: #ffffff;
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rating {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.followButton {
+  flex: none;
+  height: 40px;
+  padding: 10px 16px;
+  border-radius: var(--radius-max);
+  background: rgba(255, 255, 255, 0.85);
+  color: #000000;
+  font-weight: 600;
+  line-height: 20px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.followButton:active {
+  transform: scale(0.97);
+}
+
+.following {
+  background: #121212;
+  color: #ffffff;
+  box-shadow: none;
+}

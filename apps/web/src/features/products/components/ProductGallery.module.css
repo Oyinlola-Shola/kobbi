@@ -1,0 +1,142 @@
+.gallery {
+  position: sticky;
+  top: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.thumbnails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.thumbnail {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-8);
+  background: var(--color-media);
+  box-shadow: inset 0 0 0 1px var(--color-border-image);
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.thumbnail:hover {
+  transform: scale(1.04);
+}
+
+.selectedThumbnail {
+  box-shadow: 0 0 0 2px var(--color-text);
+}
+
+.thumbnailImage {
+  object-fit: cover;
+}
+
+.mainImageStage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: min(672px, calc(100dvh - var(--header-height) - 48px));
+}
+
+.mainImageFrame {
+  position: relative;
+  width: min(586px, 100%);
+  max-height: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-28);
+  background: var(--color-media);
+}
+
+.mainImage {
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 300ms ease, transform 400ms var(--ease-out-next);
+}
+
+.visibleImage {
+  opacity: 1;
+  transform: none;
+}
+
+.imageArrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-max);
+  background: var(--color-bg-fill);
+  color: #000000;
+  box-shadow: var(--shadow-m);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 150ms ease;
+}
+
+.mainImageFrame:hover .imageArrow,
+.imageArrow:focus-visible {
+  opacity: 1;
+}
+
+.previousArrow {
+  left: 16px;
+}
+
+.nextArrow {
+  right: 16px;
+}
+
+.mobileStrip {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .gallery {
+    position: static;
+    display: block;
+  }
+
+  .thumbnails,
+  .mainImageStage {
+    display: none;
+  }
+
+  .mobileStrip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 16px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+  }
+
+  .mobileStrip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobileSlide {
+    position: relative;
+    flex: 0 0 277px;
+    height: 299px;
+    overflow: hidden;
+    border-radius: var(--radius-20);
+    background: var(--color-media);
+    scroll-snap-align: start;
+  }
+
+  .mobileStrip:has(.mobileSlide:only-child) .mobileSlide {
+    flex-basis: 100%;
+  }
+
+  .mobileImage {
+    object-fit: contain;
+  }
+}

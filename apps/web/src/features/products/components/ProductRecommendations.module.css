@@ -1,0 +1,151 @@
+.section {
+  padding: 64px var(--page-edge) 80px;
+}
+
+.heading {
+  margin-bottom: 24px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -1px;
+}
+
+.masonry {
+  columns: 4 240px;
+  column-gap: 32px;
+}
+
+.masonryItem {
+  margin-bottom: 32px;
+  break-inside: avoid;
+}
+
+.categoryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-20);
+  background: #121212;
+  color: #ffffff;
+}
+
+.categoryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.categoryEyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.categoryAction {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-max);
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: transform 300ms var(--ease-out-next);
+}
+
+.categoryCard:hover .categoryAction {
+  transform: translateX(3px);
+}
+
+.categoryTitle {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -1px;
+}
+
+.categoryPreviews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.categoryPreview {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  background: #ffffff;
+}
+
+.previewImage {
+  object-fit: cover;
+}
+
+.collectionCard {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: var(--radius-20);
+  background: #000000;
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.collectionCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.6));
+}
+
+.collectionImage {
+  z-index: -2;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.collectionCard:hover .collectionImage {
+  transform: scale(1.04);
+}
+
+.collectionText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.collectionTitle {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -1px;
+}
+
+.collectionDescription {
+  font-size: 14px;
+  line-height: 18px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding-top: 40px;
+  }
+
+  .masonry {
+    columns: 2;
+    column-gap: 8px;
+  }
+
+  .masonryItem {
+    margin-bottom: 16px;
+  }
+}
