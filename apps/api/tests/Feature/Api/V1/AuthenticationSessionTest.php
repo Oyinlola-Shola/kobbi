@@ -19,9 +19,13 @@ final class AuthenticationSessionTest extends TestCase
         Http::preventStrayRequests();
         Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true])]);
         $user = User::factory()->create(['email' => 'ada@example.com', 'password' => 'a-strong-password']);
-        $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/login', [
+        $response = $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/login', [
             'email' => $user->email, 'password' => 'a-strong-password', 'turnstileToken' => 'challenge',
         ])->assertOk()->assertJsonPath('data.id', $user->id);
+        $cookie = $response->getCookie(config('session.cookie'), false);
+        $this->assertNotNull($cookie);
+        $this->withCredentials()->withUnencryptedCookie($cookie->getName(), $cookie->getValue());
+        $this->app['auth']->forgetGuards();
         $this->getJson('/api/v1/users/me')->assertOk()->assertJsonPath('data.id', $user->id);
         $this->postJson('/api/v1/auth/logout')->assertNoContent();
         $this->app['auth']->forgetGuards();

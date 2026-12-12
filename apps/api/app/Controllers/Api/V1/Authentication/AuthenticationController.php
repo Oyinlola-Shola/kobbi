@@ -30,14 +30,14 @@ final class AuthenticationController extends Controller
     {
         $data = $request->validated();
 
-        return new UserResource($command->login($data['email'], $data['password'], $request));
+        return new UserResource($command->login($data['email'], $data['password'], $request, $data['code'] ?? null));
     }
 
     public function createToken(LoginRequest $request, CreateTokenCommand $command): JsonResponse
     {
         $data = $request->validated();
 
-        return response()->json(['data' => ['token' => $command->createToken($data['email'], $data['password'], $data['deviceName'])]])
+        return response()->json(['data' => ['token' => $command->createToken($data['email'], $data['password'], $data['deviceName'], $data['code'] ?? null)]])
             ->header('Cache-Control', 'no-store');
     }
 

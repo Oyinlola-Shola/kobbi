@@ -10,14 +10,26 @@ use App\Apis\Bachs\BachsPaymentProvider;
 use App\Apis\Bachs\BachsPayoutProvider;
 use App\Apis\Bachs\BachsVirtualAccountProvider;
 use App\Apis\CloudflareR2\CloudflareR2MediaStorage;
+use App\Interfaces\AuthenticationDeviceRepositoryInterface;
+use App\Interfaces\AccountCredentialRepositoryInterface;
+use App\Interfaces\AuthenticationSessionRepositoryInterface;
+use App\Interfaces\AuthenticatorRepositoryInterface;
+use App\Interfaces\PasskeyRepositoryInterface;
 use App\Interfaces\ConnectedAccountProviderInterface;
 use App\Interfaces\FundsTransferProviderInterface;
 use App\Interfaces\MediaStorageInterface;
 use App\Interfaces\PaymentProviderInterface;
 use App\Interfaces\PayoutProviderInterface;
 use App\Interfaces\UserRepositoryInterface;
+use App\Interfaces\TransactionalMailInterface;
 use App\Interfaces\VirtualAccountProviderInterface;
 use App\Repositories\EloquentUserRepository;
+use App\Repositories\DatabaseAccountCredentialRepository;
+use App\Repositories\LaravelTransactionalMail;
+use App\Repositories\DatabaseAuthenticationSessionRepository;
+use App\Repositories\DatabaseAuthenticatorRepository;
+use App\Repositories\DatabasePasskeyRepository;
+use App\Repositories\EloquentAuthenticationDeviceRepository;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,6 +38,12 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     public array $bindings = [
+        AccountCredentialRepositoryInterface::class => DatabaseAccountCredentialRepository::class,
+        TransactionalMailInterface::class => LaravelTransactionalMail::class,
+        AuthenticationDeviceRepositoryInterface::class => EloquentAuthenticationDeviceRepository::class,
+        AuthenticationSessionRepositoryInterface::class => DatabaseAuthenticationSessionRepository::class,
+        AuthenticatorRepositoryInterface::class => DatabaseAuthenticatorRepository::class,
+        PasskeyRepositoryInterface::class => DatabasePasskeyRepository::class,
         UserRepositoryInterface::class => EloquentUserRepository::class,
         PaymentProviderInterface::class => BachsPaymentProvider::class,
         VirtualAccountProviderInterface::class => BachsVirtualAccountProvider::class,

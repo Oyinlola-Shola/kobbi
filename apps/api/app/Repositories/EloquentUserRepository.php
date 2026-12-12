@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Users\Dtos\CreateUserData;
 use App\Services\Users\Dtos\UpdateUserData;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
 
 final class EloquentUserRepository implements UserRepositoryInterface
@@ -24,18 +25,22 @@ final class EloquentUserRepository implements UserRepositoryInterface
 
     public function updateUser(User $user, UpdateUserData $updateUserData): User
     {
-        $user->fill(array_filter([
-            'name' => $updateUserData->name,
-            'email' => $updateUserData->emailAddress,
-        ], static fn (?string $value): bool => $value !== null));
+        return DB::transaction(function () use ($user, $updateUserData): User {
+            $user = User::query()->lockForUpdate()->findOrFail($user->id);
+            $user->fill(array_filter([
+                'name' => $updateUserData->name,
+                'email' => $updateUserData->emailAddress,
+            ], static fn (?string $value): bool => $value !== null));
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+                DB::table('account_credentials')->where('user_id', $user->id)->delete();
+            }
 
-        $user->save();
+            $user->save();
 
-        return $user;
+            return $user;
+        });
     }
 
     public function deleteUser(User $user): void

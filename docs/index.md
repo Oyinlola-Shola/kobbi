@@ -22,6 +22,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Ledger and wallet balances | [payments/wallet-and-ledger.md](payments/wallet-and-ledger.md) |
 | Escrow release and settlement | [payments/escrow-and-settlement.md](payments/escrow-and-settlement.md) |
 | Security controls | [security/security-architecture.md](security/security-architecture.md) |
+| Account email and password flows | [security/account-email-and-password.md](security/account-email-and-password.md) |
 | Deployment on Cloudflare and the VPS | [deployment/deployment-architecture.md](deployment/deployment-architecture.md) |
 
 ## Diagrams

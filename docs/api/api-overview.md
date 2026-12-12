@@ -19,13 +19,13 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 
 ## Status codes
 
-`200` read or update · `201` created · `202` accepted for asynchronous processing · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited.
+`200` read or update · `201` created · `202` accepted · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited.
 
 ## Endpoint groups
 
 | Group | Prefix | Notes |
 | --- | --- | --- |
-| Authentication | `/auth` | register, login, logout, email verification, password reset, token management. Turnstile token on register, login, and password reset. |
+| Authentication | `/auth` | register, login, logout, email verification, password reset, token management. Turnstile token on register and login. |
 | Users | `/users/me` | own profile, addresses, preferences |
 | Public marketplace | `/discovery`, `/search`, `/products`, `/stores`, `/categories`, `/collections`, `/deals` | public data only. Responses mark sponsored items with `isSponsored: true` |
 | Store management | `/stores/{storeId}` | create a store, update settings, verification |
@@ -59,7 +59,7 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 - Registration and both login endpoints verify the Turnstile token server-side and share a limit of 10 requests per IP address per minute. Configure `TURNSTILE_SECRET_KEY`; verification fails closed if it is absent or unavailable.
 - Before web login, request `/sanctum/csrf-cookie` with credentials and send its `XSRF-TOKEN` cookie as the `X-XSRF-TOKEN` header on state-changing requests. Configure `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, and the session cookie domain for the actual web and API hosts. Production cookies must use HTTPS and `SESSION_SECURE_COOKIE=true`.
 
-Email verification, password reset, and management of other devices are not implemented yet.
+- Account recovery and verification endpoints, deployment requirements, and security limitations are documented in [Account email and password flows](../security/account-email-and-password.md).
 
 ### Single-store checkout
 

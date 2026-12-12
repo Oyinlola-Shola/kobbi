@@ -1,20 +1,48 @@
 <?php
 
 use App\Controllers\Api\V1\Authentication\AuthenticationController;
+use App\Controllers\Api\V1\Authentication\AccountCredentialController;
+use App\Controllers\Api\V1\Authentication\DeviceController;
+use App\Controllers\Api\V1\Authentication\AuthenticatorController;
+use App\Controllers\Api\V1\Authentication\PasskeyController;
 use App\Controllers\Api\V1\Users\AuthenticatedUserController;
 use App\Middlewares\VerifyTurnstile;
+use App\Middlewares\VerifyAuthenticationSession;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::middleware('throttle:authentication')->group(function (): void {
+        Route::post('/auth/passkeys/login/{mode}/options', [PasskeyController::class, 'startLogin'])
+            ->whereIn('mode', ['session', 'token']);
+        Route::post('/auth/password/reset/request', [AccountCredentialController::class, 'requestReset']);
+        Route::post('/auth/password/reset', [AccountCredentialController::class, 'reset']);
+    });
     Route::middleware(['throttle:authentication', VerifyTurnstile::class])->group(function (): void {
+        Route::post('/auth/passkeys/login/{mode}', [PasskeyController::class, 'finishLogin'])
+            ->whereIn('mode', ['session', 'token']);
         Route::post('/auth/register', [AuthenticationController::class, 'register']);
         Route::post('/auth/login', [AuthenticationController::class, 'login']);
         Route::post('/auth/token', [AuthenticationController::class, 'createToken']);
     });
 
-    Route::middleware('auth:sanctum')->group(function (): void {
+    Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class])->group(function (): void {
         Route::post('/auth/logout', [AuthenticationController::class, 'logout']);
+        Route::get('/auth/devices', [DeviceController::class, 'index']);
+        Route::get('/auth/passkeys', [PasskeyController::class, 'index']);
+        Route::delete('/auth/devices/{type}/{id}', [DeviceController::class, 'destroy'])
+            ->whereIn('type', ['sessions', 'tokens']);
+        Route::middleware('throttle:authentication')->group(function (): void {
+            Route::post('/auth/passkeys/registration/options', [PasskeyController::class, 'startRegistration']);
+            Route::post('/auth/passkeys/registration', [PasskeyController::class, 'finishRegistration']);
+            Route::delete('/auth/passkeys/{id}', [PasskeyController::class, 'destroy'])->whereUuid('id');
+            Route::post('/auth/email/verification/request', [AccountCredentialController::class, 'sendVerification']);
+            Route::post('/auth/email/verification', [AccountCredentialController::class, 'verify']);
+            Route::post('/auth/password/change', [AccountCredentialController::class, 'change']);
+            Route::post('/auth/authenticator/setup', [AuthenticatorController::class, 'begin']);
+            Route::post('/auth/authenticator/confirm', [AuthenticatorController::class, 'confirm']);
+            Route::delete('/auth/authenticator', [AuthenticatorController::class, 'destroy']);
+        });
         Route::get('/users/me', [AuthenticatedUserController::class, 'showAuthenticatedUser'])
             ->name('users.me');
     });
