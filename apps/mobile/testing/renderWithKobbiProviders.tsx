@@ -1,13 +1,22 @@
 import type { KobbiCatalogApi } from '@kobbi/api-contracts';
 import { createMockCatalogApi } from '@kobbi/mock-catalog';
-import type { ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer, { act, type ReactTestInstance, type ReactTestRenderer as Renderer } from 'react-test-renderer';
+import { useAuthenticationSession } from '../src/app/providers/AuthenticationSessionProvider';
 import { KobbiApplicationProviders } from '../src/app/providers/KobbiApplicationProviders';
 import { createMockAuthenticationService } from '../src/features/authentication/api/mockAuthenticationService';
 import { createCartLineStore, type CartLineStore } from '../src/features/carts/api/cartLineStore';
 
-type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore };
+type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore; isSignedIn?: boolean };
+
+function SignedInSession({ children }: { children: ReactElement }) {
+  const { session, signIn } = useAuthenticationSession();
+  useEffect(() => {
+    signIn({ email: 'seller@example.com', password: 'a long password', turnstileToken: '', deviceName: 'Kobbi test' });
+  }, [signIn]);
+  return session ? children : null;
+}
 
 export async function flushPendingWork(delayMilliseconds = 0): Promise<void> {
   await act(async () => {
@@ -23,10 +32,11 @@ export async function renderWithKobbiProviders(element: ReactElement, options: R
         catalogApi={options.catalogApi ?? createMockCatalogApi()}
         authenticationService={createMockAuthenticationService(0)}
         cartLineStore={options.cartLineStore ?? createCartLineStore()}>
-        {element}
+        {options.isSignedIn ? <SignedInSession>{element}</SignedInSession> : element}
       </KobbiApplicationProviders>,
     );
   });
+  await flushPendingWork();
   await flushPendingWork();
   if (!renderer) {
     throw new Error('The component did not render.');

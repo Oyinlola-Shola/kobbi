@@ -1,5 +1,5 @@
-import { createMockCatalogApi } from '@kobbi/mock-catalog';
-import { findPressableByLabel, hasTestIdentifier, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
+import { createMockCatalogApi, resolveStoreThemeColors } from '@kobbi/mock-catalog';
+import { findByTestIdentifier, findPressableByLabel, hasTestIdentifier, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
 import { StoreScreen } from '../screens/StoreScreen';
 
 test('renders the store in its saved template with products', async () => {
@@ -19,10 +19,13 @@ test.each([
   ['playful', 'store-banner-stacked'],
 ] as const)('renders the %s template with its own banner', async (themeTemplate, bannerTestIdentifier) => {
   const catalogApi = createMockCatalogApi();
-  await catalogApi.updateStoreAppearance('glow-lagos', { themeTemplate, accentColor: '#c2547a' });
+  await catalogApi.updateStoreAppearance('glow-lagos', { themeTemplate, colorTheme: 'blush' });
   const renderer = await renderWithKobbiProviders(<StoreScreen storeSlug="glow-lagos" />, { catalogApi });
   expect(hasTestIdentifier(renderer, `store-screen-${themeTemplate}`)).toBe(true);
   expect(hasTestIdentifier(renderer, bannerTestIdentifier)).toBe(true);
+  const expectedColors = resolveStoreThemeColors({ themeTemplate, colorTheme: 'blush' });
+  const screenStyle = findByTestIdentifier(renderer, `store-screen-${themeTemplate}`).props.style;
+  expect(screenStyle).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: expectedColors.page })]));
   await unmountRenderer(renderer);
 });
 
@@ -49,5 +52,15 @@ test('shows an empty state when filters match nothing and clears them', async ()
 test('shows not found for an unknown store', async () => {
   const renderer = await renderWithKobbiProviders(<StoreScreen storeSlug="missing-store" />);
   expect(hasText(renderer, 'We could not find that')).toBe(true);
+  await unmountRenderer(renderer);
+});
+
+test.each([
+  ['the owner is signed in', 'adire-atelier', true, true],
+  ['the buyer is signed out', 'adire-atelier', false, false],
+  ['the signed-in user does not own the store', 'eko-kicks', true, false],
+] as const)('shows Customize only when %s', async (_scenario, storeSlug, isSignedIn, isCustomizeShown) => {
+  const renderer = await renderWithKobbiProviders(<StoreScreen storeSlug={storeSlug} />, { isSignedIn });
+  expect(hasTestIdentifier(renderer, 'customize-store')).toBe(isCustomizeShown);
   await unmountRenderer(renderer);
 });
