@@ -41,7 +41,7 @@ Kobbi does not store, process, or log card numbers. Card entry happens on the pa
 
 ## Authentication implementation status
 
-Registration, session and token login, email verification, password recovery, authenticator codes, device revocation, and passkeys have API implementations. See the [API overview](../api/api-overview.md) and linked security documents for configuration and limitations. Email verification is not currently enforced for other operations. Recovery codes and frontend authentication flows remain unimplemented. Turnstile verification is mandatory for registration and password login and fails closed when unconfigured. Configure trusted frontend origins and secure production cookies before deployment.
+Registration, session and token login, email verification, password recovery, authenticator codes, device revocation, and passkeys have API implementations. See the [API overview](../api/api-overview.md) and linked security documents for configuration and limitations. Email verification is not currently enforced for other operations. Recovery codes remain unimplemented. The web app has sign-in, create-account, forgot-password, and device pages that call these endpoints (`apps/web/src/services/authenticationApi.ts`); the mobile app uses a mock authentication adapter until secure token storage is chosen. Turnstile verification is mandatory for registration and password login and fails closed when unconfigured. Configure trusted frontend origins and secure production cookies before deployment.
 
 Password hashing and the post-quantum migration have different goals; see [password hashing](password-hashing.md) and the [post-quantum transition](post-quantum-transition.md). The system must not be described as fully post-quantum-secure.
 

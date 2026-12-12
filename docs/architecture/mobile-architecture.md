@@ -17,21 +17,72 @@ The app was scaffolded with `@react-native-community/cli init --version 0.89.0`.
 ```
 src/
 ├── app/
-│   ├── navigation/      navigators (tabs, stacks)
-│   ├── providers/       app-level providers (session, query cache)
-│   └── routes/          route names and parameter types
-├── components/          ui, layouts, marketplace, products, stores, cart, checkout, wallet, shared
-├── features/<feature>/  authentication, users, marketplace, stores, products, discovery, carts,
-│                        checkout, orders, payments, wallets, advertising, notifications, account
-├── services/            API client
-├── hooks/, lib/, types/, constants/, config/, utils/, assets/, styles/
+│   ├── KobbiApplication.tsx  onboarding gate, then the tab navigator
+│   ├── navigation/           navigation state, tab bar, stacks, route-to-screen map
+│   ├── providers/            catalog API, authentication session, cart line store
+│   └── routes/               route definitions and web link mapping
+├── components/               ui (buttons, fields, icons, wordmark), layouts, products, stores, marketplace, shared (EmptyState, ErrorScreen)
+├── features/<feature>/       onboarding, authentication, marketplace, discovery, stores, products, carts, account
+├── hooks/                    useCatalogQuery
+├── styles/                   colour palettes, design tokens, useKobbiTheme
+└── utils/                    display formatting and colour contrast
 ```
 
 `App.tsx` at the project root stays the React Native entry component and delegates to `src/app`.
 
+## Navigation
+
+React Navigation needs native modules (`react-native-screens`), and this repository cannot build native apps yet. `src/app/navigation` therefore holds a small navigator written with core React Native only:
+
+- A reducer (`navigationState.ts`) keeps one stack per tab: Home, Explore, Search, Cart, and Account. Actions are push, replace, pop, switch tab, and pop to root. Pushing a tab's root route (for example Cart from "Buy now") switches to that tab.
+- `StackNavigator` slides pushed screens in with an `Animated` spring and slides popped screens out before removing them. Hidden screens are excluded from accessibility.
+- `BottomTabBar` is a floating, rounded bar with a cart badge. Tapping the active tab pops it to its root.
+- Android's hardware back button pops the active stack, then returns to Home, then exits.
+- `routeFromHref` maps the web-style links the API returns (`/categories/home`, `/stores/{store}`, `/{store}/{product}`, `/deals`) to mobile routes. Unknown links open the not-found screen.
+
+Replace it with React Navigation once native builds are set up. Screens only use `useKobbiNavigation()`, so the swap stays inside `src/app/navigation`.
+
+## Screens
+
+| Screen | Feature | Data |
+| --- | --- | --- |
+| Onboarding (three swipeable pages with illustrations drawn from views) | `onboarding` | none |
+| Sign in, Create account | `authentication` | `AuthenticationService` |
+| Home: category rail, hero carousel, trending stores, category switcher, category stores, spotlight, curated collections | `marketplace` | `getHomeFeed`, `listMarketplaceCategories` |
+| Deals | `marketplace` | `listDeals` |
+| Explore, Category | `discovery` | `listMarketplaceCategories`, `getCategoryPage` |
+| Search with rotating hints | `discovery` | `searchSuggestions` |
+| Store, themed by the store's template and accent | `stores` | `getStore`, `listStoreProducts` |
+| Store appearance (seller) | `stores` | `getStore`, `listStoreProducts`, `updateStoreAppearance` |
+| Product | `products` | `getProductPage` |
+| Cart, one card per store | `carts` | `priceStoreCarts` |
+| Account, Orders, Saved items | `account` | session only |
+
+Every data screen has a skeleton, an empty state (`EmptyState`), and an error state (`ErrorScreen`: offline, server error, or not found, with retry). Light and dark mode follow the system through `useKobbiTheme`. Store pages use the template colours from `@kobbi/mock-catalog` in both modes, as on the web.
+
+## Data layer
+
+Screens never import mock data. They read through a `KobbiCatalogApi` (`@kobbi/api-contracts`) from `CatalogApiProvider`, using `useCatalogQuery`. Today `KobbiApplicationProviders` creates it with `createMockCatalogApi()` from `@kobbi/mock-catalog`, which web and mobile share. The mock keeps saved store appearances in memory, and `markCatalogChanged` makes open store screens reload after a seller saves.
+
+To switch to the real endpoints, add an HTTP adapter that implements `KobbiCatalogApi` with `catalogEndpoints` against `/api/v1`, and pass it to the provider. The API origin must come from the build-time configuration library that is still to be chosen, so no origin is hardcoded.
+
+Cart lines live in an in-memory store (`features/carts/api/cartLineStore.ts`) read with `useSyncExternalStore`. The API prices them (`priceStoreCarts`); the device never computes prices or subtotals. Search hints (`mockSearchHints`), the default store query, the template definitions, and the accent swatches are imported from `@kobbi/mock-catalog`, like the web app does.
+
+Metro watches the repository root and resolves `node_modules` from the app and the root, so the workspace packages (which export TypeScript source) bundle directly. Jest maps them to their source files.
+
+## Onboarding
+
+The three onboarding pages show on every launch, because "has seen onboarding" is kept in React state. Persisting it needs a storage library (for example MMKV or AsyncStorage for this non-secret flag), which needs a native build.
+
+## Authentication
+
+`features/authentication/api/authenticationService.ts` defines `signIn` (a `MobileTokenRequest` for `POST /auth/token`) and `register` (a `RegistrationRequest` for `POST /auth/register`). The provider uses `createMockAuthenticationService`, which resolves after a short delay and returns a demo session that manages one store, so the seller entry can be tried. It does not create or store a token. Registration does not sign the user in, matching the API.
+
+The real adapter must store the token only in Keychain or Keystore, which needs a secure storage library and a native build. The Turnstile token is sent as an empty string for now: a Turnstile solution for mobile (a web view challenge or a mobile-specific verification) is still pending. Form validation on the device is for user experience only; the API stays the authority.
+
 ## Testing
 
-The template's Jest setup (`jest.config.js`, `__tests__/App.test.tsx`) is kept. Feature tests go in `__tests__` folders next to features.
+Jest uses `@react-native/jest-preset` with `jest.setup.js` (the safe area mock) and maps the workspace packages to their source. `__tests__/App.test.tsx` covers onboarding and tab navigation. Feature tests go in `__tests__` folders next to features, and render screens through `testing/renderWithKobbiProviders.tsx` with a fresh mock catalog, an instant mock authentication service, and a fresh cart store.
 
 ## Media uploads
 

@@ -39,17 +39,19 @@ Product photos come from `cdn.dummyjson.com`, and lifestyle photos from `picsum.
 
 ## Store themes
 
-Each store has an `appearance`: one of five templates and an accent colour. The templates are defined once in `packages/mock-catalog/src/storeThemes.ts` and used by web and mobile.
+A store's `appearance` combines a layout template with a colour theme, so a store can look like its brand. Both are defined once in `packages/mock-catalog` (`storeThemes.ts` and `storeColorThemes.ts`) and used by web and mobile.
 
-| Template | Look |
+| Layout template | Look |
 | --- | --- |
 | Classic | Shop's default: tinted frame, centred wordmark over a fading banner, glass chips |
 | Editorial | Cream pages, serif headline, split banner with the image on the right, square corners |
 | Bold | Dark canvas, full-bleed banner, oversized uppercase name, bright accent |
 | Minimal | White, no banner image, small centred name, underlined Follow, square corners |
-| Playful | Pastel page tinted from the accent, very round corners, sticker-style name |
+| Playful | Pastel page tinted from the colour theme, very round corners, sticker-style name |
 
-`features/stores/api/storeThemeStyle.ts` turns the appearance into CSS custom properties (`--store-*` and `--product-card-*`), and `StoreThemeFrame` applies them. Sellers change the template at `/seller/stores/{store}/appearance`. In mock mode the saved appearance persists in `localStorage`, so the store page shows it straight away.
+There are 20 colour themes, each with the categories it suits. The pinks and purples (Blush, Rosewater, Peony, Lavender, Plum, Coral) suit women's fashion and beauty. The greens (Sage, Forest, Mint, Emerald, Olive) suit home, food, sport, and wellness. The blues (Ocean, Denim, Sky, Midnight) suit menswear, kids, and tech. The warm and neutral themes (Terracotta, Sand, Citrus, Sunflower, Charcoal) suit decor, leather, food, toys, and minimal stores. `resolveStoreThemeColors` turns a template and a colour theme into plain hex colours. Dark templates lighten dark accents so they stay readable, and the text colour on accent buttons is chosen for contrast. The web app (`features/stores/api/storeThemeStyle.ts`) maps these colours to `--store-*` and `--product-card-*` CSS custom properties. The mobile app uses them directly.
+
+Only a store's owner can change its appearance. The editor at `/seller/stores/{store}/appearance` loads through `GET /seller/stores/{store}/appearance`, which returns `401` for signed-out users and `403` for anyone who doesn't manage the store; those show the matching error page. The store page shows its "Customize" link only when that call succeeds. The editor recommends colour themes for the store's main category first, then lists every theme, with a live preview. In mock mode, the signed-in demo seller manages `adire-atelier` and `glow-lagos`, and saved appearances persist in `localStorage`.
 
 ## Empty states
 
@@ -69,8 +71,47 @@ The hero carousel on desktop slides with a transform. A programmatic scroll was 
 - **Brand.** Kobbi's emerald accent and Kobbi logo replace Shop's purple and wordmark. Everything else uses Shop's measured values.
 - **Typeface.** Shop uses GT Standard, a licensed typeface. Kobbi uses Inter through `next/font` with the same sizes, weights, and tracking.
 - **Store logos.** Shop shows each store's logo image. The mocks render the store name as a styled wordmark instead.
-- **Not built.** The "Ask" assistant, the "Download the app" prompt and QR code, and the App Store and Google Play badges are left out, because Kobbi has no assistant service and no published app yet. Links to pages that do not exist yet (orders, sign-in, help, legal) show the 404 page.
+- **Not built.** The "Ask" assistant, the "Download the app" prompt and QR code, and the App Store and Google Play badges are left out, because Kobbi has no assistant service and no published app yet. Header and footer links now all lead to real screens (see [Sign-in and account screens](#sign-in-and-account-screens)), except the social links.
 - **Additions.** A theme toggle (light and dark), escrow notes in the cart and product page, and visible "Sponsored" labels.
+
+## Sign-in and account screens
+
+### Sign in and create account
+
+`/sign-in`, `/sign-up`, and `/forgot-password` live in the `(authentication)` route group, which has its own layout (a Kobbi logo linking home) instead of the marketplace header and footer. They mirror shop.com's sign-in page:
+
+- **Desktop (1024px and wider):** a split layout. The left half is a tall rounded media panel (radius 28px, 8px from the viewport edge) with a drifting collage of product cut-outs over the brand gradient, an "Escrow protected" badge, a caption, and a pause/play button in the bottom-right corner. The motion is CSS only, starts paused when the visitor prefers reduced motion, and the button toggles it. The right half is a centred 344px column.
+- **Mobile:** the form column only, with generous top spacing.
+- **Form:** a heavy title, a muted "Or create an account" link, 52px pill inputs with a 1px border, a full-width brand "Continue" button with a spinner while busy, the legal note with Terms and Privacy Policy links, and a language link at the bottom.
+
+Sign in is three steps: email, then password (with "Change" to go back and "Forgot password?"), then a six-digit authenticator code when the account needs one. Create account asks for name, email, password, and confirmation. Registration does not sign the user in, so success shows a confirmation with a link to sign in. Forgot password always shows the same "check your email" message.
+
+Code lives in `features/authentication` (`components`, `hooks/useSignInFlow.ts`, `hooks/useSignUpFlow.ts`, `schemas/authenticationFormValidation.ts`, `api/describeAuthenticationFailure.ts`), and API calls in `services/authenticationApi.ts`:
+
+| Concern | Behaviour |
+| --- | --- |
+| CSRF | Before each state-changing request, `GET {API origin}/sanctum/csrf-cookie` with credentials, then send the `XSRF-TOKEN` cookie value as `X-XSRF-TOKEN`. The origin comes from `config/apiOriginConfiguration.ts`. Requests go through `services/apiClient.ts` |
+| Turnstile | When `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set (`config/turnstileConfiguration.ts`), the official script is loaded and the widget is rendered explicitly on the password, code, and registration steps. Its token is sent as `turnstileToken` and the widget is reset after every attempt, because tokens are single use. Without a key no widget renders and the API rejects the request, as it fails closed |
+| Authenticator codes | A `422` with a `code` validation error, when no code was sent, moves to the code step. A `code` error after a code was sent is shown on the field |
+| Errors | Laravel validation errors map to the matching field. `EMAIL_ADDRESS_ALREADY_REGISTERED`, `419`, `429`, `503`, and network failures get plain-language messages |
+| Redirect | After sign in, the `next` search parameter is followed when it is a same-site path. Otherwise the buyer goes to `/` |
+
+Client-side checks (email format, 12-character minimum and 72-byte maximum for new passwords, matching confirmation, six-digit code) are for usability only. The API validates everything again.
+
+### Buyer and information screens
+
+| Route | Feature module | Content |
+| --- | --- | --- |
+| `/orders` | `features/orders` | Signed-out prompt, "No orders yet" empty state when signed in, and the escrow timeline (`EscrowTimeline`, shared with the information pages) |
+| `/account`, `/account/devices` | `features/account` | Signed-out prompt, Profile (from `GET /users/me`), Addresses, Security, Saved items, and Orders sections, and sign out. The devices page lists and revokes sessions and app tokens through `/auth/devices` |
+| `/saved` | `features/account` | Saved-items empty state |
+| `/help` | `features/information` | Searchable FAQ grouped by topic, with topic chips, `<details>` accordions, and an empty state when nothing matches |
+| `/about`, `/about/trust`, `/about/escrow` | `features/information` | Marketing pages. The escrow page shows the six-step timeline: paid, held in escrow, shipped, delivered, buyer confirms, released to seller |
+| `/seller`, `/seller/fees`, `/seller/advertising` | `features/information` | Sell-on-Kobbi landing page, fee types with clearly labelled illustrative examples (no real rates), and how labelled sponsored placements work |
+| `/legal/terms`, `/legal/privacy`, `/legal/privacy-choices` | `features/information` | Readable legal layout with a sticky table of contents. The text is marked as draft content to be replaced by legal counsel |
+| `/language` | `features/information` | English (Nigeria) selected. Other languages are marked "Coming soon" |
+
+The account and orders pages decide signed-in or signed-out state only from `GET /users/me`. When the API is unreachable or not configured, they show the signed-out state.
 
 ## Footer
 
