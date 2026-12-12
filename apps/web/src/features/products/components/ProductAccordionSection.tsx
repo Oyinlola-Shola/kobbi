@@ -17,7 +17,7 @@ export function ProductAccordionSection({ sectionIdentifier, title, trailing, is
   const regionIdentifier = useId();
   return (
     <section id={sectionIdentifier} className={styles.section}>
-      <h2 className={styles.heading}>
+      <h2>
         <button type="button" className={styles.trigger} aria-expanded={isOpen} aria-controls={regionIdentifier} onClick={() => setIsOpen((wasOpen) => !wasOpen)}>
           <span className={styles.title}>{title}</span>
           {trailing ? <span className={styles.trailing}>{trailing}</span> : null}

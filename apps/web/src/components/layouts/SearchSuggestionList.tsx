@@ -15,7 +15,7 @@ export function SearchSuggestionList({ listIdentifier, suggestions, activeIndex,
   return (
     <div className={styles.suggestionPanel}>
       <p className={styles.suggestionHeading}>{suggestions.length === 0 ? "No matches yet" : heading}</p>
-      <ul id={listIdentifier} role="listbox" aria-label={heading} className={styles.suggestionList}>
+      <ul id={listIdentifier} role="listbox" aria-label={heading}>
         {suggestions.map((suggestion, suggestionIndex) => (
           <li key={`${suggestion.kind}-${suggestion.href}`} role="option" id={`${listIdentifier}-${suggestionIndex}`} aria-selected={suggestionIndex === activeIndex}>
             <Link href={suggestion.href} className={`${styles.suggestion} ${suggestionIndex === activeIndex ? styles.activeSuggestion : ""}`} onClick={onNavigate} tabIndex={-1}>

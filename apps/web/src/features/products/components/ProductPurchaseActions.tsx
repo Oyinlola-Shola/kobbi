@@ -57,7 +57,7 @@ export function ProductPurchaseActions({ productSlug, productTitle, storeSlug, i
 
   return (
     <div className={styles.actions}>
-      <div className={styles.quantityGroup}>
+      <div>
         <p className={styles.quantityLabel} id="product-quantity-label">Quantity</p>
         <div className={styles.quantityStepper} role="group" aria-labelledby="product-quantity-label">
           <button type="button" className={styles.stepperButton} aria-label="Decrease item quantity" disabled={quantity <= 1} onClick={() => setQuantity((previousQuantity) => previousQuantity - 1)}>

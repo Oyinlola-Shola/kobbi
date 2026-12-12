@@ -29,7 +29,7 @@ export function StarRating({ rating, reviewCount, starSize = 12, countSuffix = "
           );
         })}
       </span>
-      {reviewCount === undefined ? null : <span className={styles.count}>({formatCompactCount(reviewCount)}){countSuffix}</span>}
+      {reviewCount === undefined ? null : <span>({formatCompactCount(reviewCount)}){countSuffix}</span>}
     </span>
   );
 }
