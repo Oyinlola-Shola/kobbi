@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useMockCartItemCount } from "@/features/carts/api/useMockCart";
 import type { MarketplaceCategory } from "@/features/discovery/types/discoveryTypes";
 import { findMockStore, toStoreSummary } from "@/features/stores/api/getMockStores";
@@ -27,6 +27,7 @@ export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeader
   const currentPathname = usePathname();
   const cartItemCount = useMockCartItemCount();
   const [openSheet, setOpenSheet] = useState<"navigation" | "search" | null>(null);
+  const closeSheet = useCallback(() => setOpenSheet(null), []);
   const storeSlug = currentPathname.startsWith("/stores/") ? currentPathname.split("/")[2] : undefined;
   const scopedStoreProfile = storeSlug ? findMockStore(storeSlug) : undefined;
   const scopedStore = scopedStoreProfile ? toStoreSummary(scopedStoreProfile) : null;
@@ -82,8 +83,8 @@ export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeader
           </Link>
         </div>
       </header>
-      {openSheet === "navigation" ? <MobileNavigationDrawer categories={categories} links={primaryNavigationLinks} onClose={() => setOpenSheet(null)} /> : null}
-      {openSheet === "search" ? <MobileSearchSheet searchHints={searchHints} scopedStore={scopedStore} onClose={() => setOpenSheet(null)} /> : null}
+      {openSheet === "navigation" ? <MobileNavigationDrawer categories={categories} links={primaryNavigationLinks} onClose={closeSheet} /> : null}
+      {openSheet === "search" ? <MobileSearchSheet searchHints={searchHints} scopedStore={scopedStore} onClose={closeSheet} /> : null}
     </>
   );
 }
