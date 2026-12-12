@@ -6,7 +6,6 @@ namespace App\Services\Authentication\Commands;
 
 use App\Interfaces\PasskeyRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
-use App\Models\User;
 use App\Services\Authentication\Utils\PasskeyWebAuthn;
 use Closure;
 use Illuminate\Validation\ValidationException;

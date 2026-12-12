@@ -13,7 +13,7 @@ interface PasskeyRepositoryInterface
 
     public function consumeChallenge(string $id, string $purpose, ?string $userId, ?string $binding = null): ?string;
 
-    public function add(User $user, string $credentialId, string $record, string $label): void;
+    public function add(User $user, string $credentialId, string $record, string $label): bool;
 
     public function list(User $user): array;
 

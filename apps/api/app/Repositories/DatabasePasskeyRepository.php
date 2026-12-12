@@ -39,12 +39,12 @@ final class DatabasePasskeyRepository implements PasskeyRepositoryInterface
         });
     }
 
-    public function add(User $user, string $credentialId, string $record, string $label): void
+    public function add(User $user, string $credentialId, string $record, string $label): bool
     {
-        DB::table('passkeys')->insert([
+        return DB::table('passkeys')->insertOrIgnore([
             'id' => (string) Str::uuid(), 'user_id' => $user->id, 'credential_id' => $credentialId,
             'record' => $record, 'label' => $label, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ]) === 1;
     }
 
     public function list(User $user): array

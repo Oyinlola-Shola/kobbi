@@ -30,6 +30,8 @@ final readonly class FinishPasskeyRegistrationCommand
         } catch (Throwable) {
             throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
         }
-        $this->passkeys->add($user, hash('sha256', $record->publicKeyCredentialId), $this->webauthn->serialize($record), $label);
+        abort_unless($this->passkeys->add(
+            $user, hash('sha256', $record->publicKeyCredentialId), $this->webauthn->serialize($record), $label,
+        ), 409, 'This passkey is already registered.');
     }
 }
