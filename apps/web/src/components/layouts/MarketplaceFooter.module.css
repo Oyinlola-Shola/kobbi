@@ -124,6 +124,11 @@
   color: var(--footer-text-muted);
 }
 
+.bottomRow .footerLink {
+  font-size: 12px;
+  line-height: 16px;
+}
+
 @media (max-width: 1023px) {
   .linkRow {
     flex-wrap: wrap;
