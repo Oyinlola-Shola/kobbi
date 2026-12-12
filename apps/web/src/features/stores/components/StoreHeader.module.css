@@ -16,7 +16,7 @@
   inset: 0;
   z-index: -1;
   background-color: color-mix(in srgb, var(--store-page-color) 20%, transparent);
-  background-image: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--store-page-color) 85%, transparent) 80%, color-mix(in srgb, var(--store-page-color) 85%, transparent) 100%);
+  background-image: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--store-page-color) 85%, transparent) 72%, var(--store-page-color) 100%);
 }
 
 .storeBadge {
