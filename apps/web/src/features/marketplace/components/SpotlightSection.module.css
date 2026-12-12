@@ -1,5 +1,5 @@
 .group {
-  --tile-size: 124px;
+  --tile-size: 145px;
   display: grid;
   grid-template-columns: repeat(4, var(--tile-size));
   grid-template-rows: repeat(3, var(--tile-size));
@@ -14,20 +14,24 @@
   align-items: flex-end;
   padding: 20px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  color: var(--color-text-inverse);
+  border-radius: var(--radius-20);
+  background: var(--color-bg-fill-secondary-hover);
+  color: #ffffff;
+  isolation: isolate;
 }
 
 .curationTile::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 30%, rgba(0, 0, 0, 0.6));
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.45));
 }
 
 .curationImage {
+  z-index: -2;
   object-fit: cover;
-  transition: transform 400ms var(--ease-standard);
+  transition: transform 500ms cubic-bezier(0, 0, 0.2, 1);
 }
 
 .curationTile:hover .curationImage {
@@ -36,18 +40,17 @@
 
 .curationArrow {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 1;
+  top: 20px;
+  right: 20px;
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition: transform var(--motion-standard) var(--ease-standard);
+  border-radius: var(--radius-max);
+  background: rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: transform 300ms var(--ease-out-next);
 }
 
 .curationTile:hover .curationArrow {
@@ -55,21 +58,27 @@
 }
 
 .curationTitle {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-size: 32px;
+  max-width: 258px;
+  font-size: 36px;
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 38px;
+  letter-spacing: -1px;
 }
 
 .productTile {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-20);
   background: var(--color-media);
+}
+
+.productTile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border-image);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .smallBottomLeft {
@@ -103,13 +112,12 @@
 }
 
 .productImage {
-  object-fit: contain;
-  padding: 14px;
-  transition: transform 300ms var(--ease-standard);
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0, 0, 0.2, 1);
 }
 
 .productTile:hover .productImage {
-  transform: scale(1.06);
+  transform: scale(1.05);
 }
 
 .productCaption {
@@ -117,17 +125,20 @@
   inset: auto 0 0;
   display: flex;
   flex-direction: column;
-  padding: 28px 10px 10px;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.65));
-  color: var(--color-text-inverse);
+  padding: 32px 12px 12px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55));
+  color: #ffffff;
   font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity var(--motion-standard), transform var(--motion-standard) var(--ease-standard);
+  transition: opacity 200ms ease, transform 300ms var(--ease-out-next);
 }
 
 .productTile:hover .productCaption,
-.productTile:focus-within .productCaption {
+.productTile:focus-within .productCaption,
+.productTile:has(.sponsoredLabel) .productCaption {
   opacity: 1;
   transform: none;
 }
@@ -136,41 +147,28 @@
   align-self: flex-start;
   margin-bottom: 4px;
   padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
+  border-radius: var(--radius-max);
+  background: #ffffff;
+  color: #000000;
   font-size: 10px;
   font-weight: 700;
 }
 
-.captionStore {
-  opacity: 0.85;
-}
-
 .captionTitle {
   overflow: hidden;
+  padding-right: 36px;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.productTile:hover .tileSaveButton,
-.productTile:focus-within .tileSaveButton {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.productTile:has(.sponsoredLabel) .productCaption {
-  opacity: 1;
-  transform: none;
-}
-
 @media (max-width: 767px) {
   .group {
-    --tile-size: 96px;
+    --tile-size: 101px;
   }
 
   .curationTitle {
     font-size: 24px;
+    line-height: 26px;
   }
 }
