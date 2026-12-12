@@ -9,9 +9,9 @@ import { createCartLineStore, type CartLineStore } from '../src/features/carts/a
 
 type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore };
 
-export async function flushPendingWork(): Promise<void> {
+export async function flushPendingWork(delayMilliseconds = 0): Promise<void> {
   await act(async () => {
-    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    await new Promise<void>(resolve => setTimeout(resolve, delayMilliseconds));
   });
 }
 
