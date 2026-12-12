@@ -60,6 +60,9 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 - Before web login, request `/sanctum/csrf-cookie` with credentials and send its `XSRF-TOKEN` cookie as the `X-XSRF-TOKEN` header on state-changing requests. Configure `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, and the session cookie domain for the actual web and API hosts. Production cookies must use HTTPS and `SESSION_SECURE_COOKIE=true`.
 
 - Account recovery and verification endpoints, deployment requirements, and security limitations are documented in [Account email and password flows](../security/account-email-and-password.md).
+- Authenticator codes, device revocation, and operational limits are documented in [Authenticator and device management](../security/authenticator-and-devices.md).
+- Passkey enrollment, sign-in, credential management, and relying-party configuration are documented in [Passkeys](../security/passkeys.md).
+- Password hashing and the post-quantum transition are documented in [Password hashing](../security/password-hashing.md) and [Post-quantum transition](../security/post-quantum-transition.md).
 
 ### Single-store checkout
 
