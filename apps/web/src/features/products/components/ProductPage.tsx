@@ -1,4 +1,4 @@
-import type { ProductPageData } from "../api/getMockProductPage";
+import type { ProductPageData } from "@kobbi/api-contracts";
 import { ProductAccordionSection } from "./ProductAccordionSection";
 import { ProductDeliveryAndReturns } from "./ProductDeliveryAndReturns";
 import { ProductDescription } from "./ProductDescription";

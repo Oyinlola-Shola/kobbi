@@ -7,7 +7,7 @@ import { addProductToMockCart } from "@/features/carts/api/mockCartStore";
 import styles from "./ProductPurchaseActions.module.css";
 
 type ProductPurchaseActionsProps = {
-  productSlug: string;
+  productIdentifier: string;
   productTitle: string;
   storeSlug: string;
   isInStock: boolean;
@@ -16,7 +16,7 @@ type ProductPurchaseActionsProps = {
 const addedConfirmationMilliseconds = 1800;
 const maximumQuantity = 10;
 
-export function ProductPurchaseActions({ productSlug, productTitle, storeSlug, isInStock }: ProductPurchaseActionsProps) {
+export function ProductPurchaseActions({ productIdentifier, productTitle, storeSlug, isInStock }: ProductPurchaseActionsProps) {
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
   const [isShowingAddedConfirmation, setIsShowingAddedConfirmation] = useState(false);
@@ -32,12 +32,12 @@ export function ProductPurchaseActions({ productSlug, productTitle, storeSlug, i
   }, [isShowingAddedConfirmation]);
 
   function addToCart() {
-    addProductToMockCart(productSlug, quantity);
+    addProductToMockCart(productIdentifier, quantity);
     setIsShowingAddedConfirmation(true);
   }
 
   function buyNow() {
-    addProductToMockCart(productSlug, quantity);
+    addProductToMockCart(productIdentifier, quantity);
     router.push(`/carts#${storeSlug}`);
   }
 

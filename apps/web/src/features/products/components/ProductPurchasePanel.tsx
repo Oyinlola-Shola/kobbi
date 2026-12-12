@@ -45,7 +45,7 @@ export function ProductPurchasePanel({ product, store }: ProductPurchasePanelPro
         {product.compareAtPrice ? <s className={styles.compareAtPrice}>{formatMinorCurrencyAmount(product.compareAtPrice)}</s> : null}
         {product.discountLabel ? <span className={styles.discountLabel}>{product.discountLabel}</span> : null}
       </p>
-      <ProductPurchaseActions productSlug={product.slug} productTitle={product.title} storeSlug={store.slug} isInStock={product.isInStock} />
+      <ProductPurchaseActions productIdentifier={product.id} productTitle={product.title} storeSlug={store.slug} isInStock={product.isInStock} />
     </div>
   );
 }
