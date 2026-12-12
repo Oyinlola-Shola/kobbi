@@ -8,7 +8,7 @@ Set `PASSKEY_RP_ID` to the stable relying-party domain, `PASSKEY_RP_NAME` to its
 
 Android native credentials may use an explicitly allowed `android:apk-key-hash:<base64url-sha256>` origin. Configure the Android package, signing certificate and Digital Asset Links for the RP domain before enabling it; changing a signing certificate requires updating the allowed origin and association. iOS apps need the appropriate associated-domain configuration. Platform clients must use their operating system's WebAuthn APIs and preserve the returned WebAuthn JSON fields.
 
-Options expire after five minutes. Every submitted ceremony consumes its challenge before verification, including failed attempts. Expired challenges are removed opportunistically on issuance. Session challenges are bound to the initiating first-party session; token challenges cannot be exchanged for a web session. Challenge and credential options are sensitive transient values and must not be cached.
+Options expire after five minutes. Every ceremony submitted with the correct binding consumes its challenge before verification, including failed verification attempts. Expired challenges are removed opportunistically on issuance. Registration challenges are bound to the initiating session or token and are invalidated on password reset or change and MFA enable or disable. Login session challenges are bound to the initiating first-party session; token challenges cannot be exchanged for a web session. Challenge and credential options are sensitive transient values and must not be cached.
 
 ## API
 
@@ -25,3 +25,5 @@ Each options and verification endpoint shares the authentication rate limiter. T
 Session and token issuance acquires the same user-row lock used by authenticator enrollment, then locks and rechecks the credential before validating the assertion and issuing credentials. Enrollment therefore either revokes an earlier passkey login or completes before a later user-verified login is issued.
 
 Finishing passkey registration also holds the user lock and rechecks that the initiating request's session or token remains active before saving the credential. This prevents a request authenticated before an MFA enrollment or credential revocation from adding a passkey after revocation.
+
+Device deletion and logout take the same user lock before revoking their session or token. If revocation wins, an in-flight registration fails its active-credential recheck; if registration wins, its credential was added before revocation. Removing a device does not remove a passkey that was already registered.
