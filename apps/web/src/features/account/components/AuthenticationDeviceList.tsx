@@ -37,7 +37,7 @@ export function AuthenticationDeviceList() {
     <section className={styles.panelCard} aria-label="Devices">
       {errorMessage ? <p className={styles.errorMessage} role="alert">{errorMessage}</p> : null}
       {devices && deviceRows.length === 0 ? (
-        <EmptyState illustration="search" title="No other devices" body="Only this browser is signed in to your account." size="compact" />
+        <EmptyState illustration="search" title="No signed-in devices" body="There are no active browser sessions or app sign-ins on your account." size="compact" />
       ) : null}
       <ul className={styles.deviceList}>
         {deviceRows.map((deviceRow) => (
