@@ -1,3 +1,4 @@
+```mermaid
 ---
 title: Kobbi financial ERD — payments, virtual accounts, ledger, escrow, and withdrawals
 ---
@@ -117,3 +118,4 @@ erDiagram
     payment_transactions ||--o{ refunds : "reversed by"
     payment_transactions ||--o{ reconciliation_records : "reconciled in"
     ledger_transactions ||--o{ reconciliation_records : "reconciled in"
+```

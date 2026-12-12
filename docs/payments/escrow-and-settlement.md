@@ -1,6 +1,6 @@
 # Escrow and settlement
 
-Diagrams: [wallet-escrow-settlement.mmd](../diagrams/wallet-escrow-settlement.mmd), [order-fulfilment.mmd](../diagrams/order-fulfilment.mmd)
+Diagrams: [wallet-escrow-settlement.md](../diagrams/wallet-escrow-settlement.md), [order-fulfilment.md](../diagrams/order-fulfilment.md)
 
 ## Flow
 

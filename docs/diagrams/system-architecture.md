@@ -1,3 +1,4 @@
+```mermaid
 flowchart TB
     subgraph Clients["Client applications"]
         WebApp["Next.js 16.5.1 web application<br/>App Router · TypeScript"]
@@ -89,3 +90,4 @@ flowchart TB
     Bachs -- "signed webhooks" --> Nginx
     QueueWorkers --> MailProvider
     QueueWorkers --> PushProvider
+```

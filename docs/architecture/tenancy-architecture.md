@@ -1,6 +1,6 @@
 # Tenancy architecture
 
-Diagram: [tenancy-relationships.mmd](../diagrams/tenancy-relationships.mmd). Detailed rules: [multi-store-tenancy.md](../tenancy/multi-store-tenancy.md).
+Diagram: [tenancy-relationships.md](../diagrams/tenancy-relationships.md). Detailed rules: [multi-store-tenancy.md](../tenancy/multi-store-tenancy.md).
 
 Kobbi is a **multi-store marketplace**, not a SaaS product where each tenant is an isolated customer. Buyers move freely across all stores. Sellers see only the private data of the stores they are authorized for.
 

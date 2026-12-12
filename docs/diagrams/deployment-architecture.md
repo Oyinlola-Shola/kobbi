@@ -1,3 +1,4 @@
+```mermaid
 flowchart TB
     subgraph Users["Users and distribution"]
         Browser["Buyer and seller browsers"]
@@ -72,3 +73,4 @@ flowchart TB
     QueueWorker --> PushService
     WebRuntime --> Monitoring
     ApiRuntime --> Monitoring
+```

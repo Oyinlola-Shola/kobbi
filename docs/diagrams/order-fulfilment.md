@@ -1,3 +1,4 @@
+```mermaid
 stateDiagram-v2
     direction TB
 
@@ -44,3 +45,4 @@ stateDiagram-v2
         A seller marking an order as delivered
         never makes funds withdrawable on its own.
     end note
+```

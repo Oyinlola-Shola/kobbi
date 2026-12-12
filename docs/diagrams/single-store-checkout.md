@@ -1,3 +1,4 @@
+```mermaid
 flowchart TB
     subgraph Browsing["Buyer browses the global marketplace"]
         Buyer(["Buyer (User)"])
@@ -67,3 +68,4 @@ flowchart TB
         CompositeForeignKey["order_items (order_id, store_id) → orders (id, store_id)<br/>order_items (product_id, store_id) → products (id, store_id)<br/>an order item cannot reference another store's product"]
     end
     CreateOrder -.-> CompositeForeignKey
+```

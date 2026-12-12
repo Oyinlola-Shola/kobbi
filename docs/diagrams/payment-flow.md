@@ -1,3 +1,4 @@
+```mermaid
 sequenceDiagram
     autonumber
     actor Seller as Store owner
@@ -94,3 +95,4 @@ sequenceDiagram
     end
 
     Note over Client, Ledger: The client's "payment successful" screen never changes balances. Only verified, reconciled provider transactions do.
+```

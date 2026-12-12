@@ -1,6 +1,6 @@
 # Deployment architecture
 
-Diagram: [deployment-architecture.mmd](../diagrams/deployment-architecture.mmd). Infrastructure files: [`infrastructure/`](../../infrastructure/index.md).
+Diagram: [deployment-architecture.md](../diagrams/deployment-architecture.md). Infrastructure files: [`infrastructure/`](../../infrastructure/index.md).
 
 ## Placement of services
 

@@ -14,7 +14,7 @@ The root `AGENTS.md` rules apply here too. This file adds the mobile-specific ru
 - Feature code lives in `src/features/<feature>/`. Reusable components live in `src/components/`.
 - Use the same API (`/api/v1`) and contracts (`@kobbi/api-contracts`) as the web app. Do not duplicate checkout, pricing, discount, escrow, wallet, or permission logic on the device.
 - Store authentication tokens only in Keychain or Keystore-backed secure storage, never in AsyncStorage.
-- Upload media with the signed upload flow (`docs/diagrams/media-upload-flow.mmd`).
+- Upload media with the signed upload flow (`docs/diagrams/media-upload-flow.md`).
 - Environment configuration (`.env.example`) needs a build-time configuration library. The choice is pending: until one is selected, do not hardcode API origins in source files.
 - No comments of any kind in source files.
 - No file over 250 lines (`pnpm validate:structure`).

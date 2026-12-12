@@ -35,4 +35,4 @@ The template's Jest setup (`jest.config.js`, `__tests__/App.test.tsx`) is kept. 
 
 ## Media uploads
 
-Use the signed upload flow in [media-upload-flow.mmd](../diagrams/media-upload-flow.mmd). The app requests an upload URL from the API, uploads directly to R2, then calls the completion endpoint.
+Use the signed upload flow in [media-upload-flow.md](../diagrams/media-upload-flow.md). The app requests an upload URL from the API, uploads directly to R2, then calls the completion endpoint.

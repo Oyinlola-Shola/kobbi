@@ -1,6 +1,6 @@
 # System overview
 
-Diagram: [system-architecture.mmd](../diagrams/system-architecture.mmd)
+Diagram: [system-architecture.md](../diagrams/system-architecture.md)
 
 ## Components
 
@@ -22,7 +22,7 @@ Diagram: [system-architecture.mmd](../diagrams/system-architecture.mmd)
 1. **One backend, many clients.** Web and mobile clients call the same versioned API (`/api/v1`). Neither client holds pricing, checkout, escrow, or wallet logic.
 2. **Modular monolith.** Business domains are services inside one Laravel application and one database. See [modular-monolith.md](modular-monolith.md).
 3. **Tenant isolation by `store_id`.** Store-owned data is always scoped and authorized by store membership. See [tenancy-architecture.md](tenancy-architecture.md).
-4. **One store per checkout.** Each checkout and order belongs to exactly one store. See [single-store-checkout.mmd](../diagrams/single-store-checkout.mmd).
+4. **One store per checkout.** Each checkout and order belongs to exactly one store. See [single-store-checkout.md](../diagrams/single-store-checkout.md).
 5. **The ledger is the financial source of truth.** Balances come from immutable, balanced ledger entries in integer minor units. See [wallet-and-ledger.md](../payments/wallet-and-ledger.md).
 6. **Only verified provider events move money.** Client redirects and initialization responses never change balances. See [payment-architecture.md](../payments/payment-architecture.md).
 

@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Coordinates the advertising pipeline. Selects eligible sponsored items for placements, always flagged `isSponsored`. Campaign lifecycle details live in AdCampaigns, AdPlacements, AdImpressions, AdClicks, and AdConversions. Diagram: `docs/diagrams/advertising-lifecycle.mmd`.
+Coordinates the advertising pipeline. Selects eligible sponsored items for placements, always flagged `isSponsored`. Campaign lifecycle details live in AdCampaigns, AdPlacements, AdImpressions, AdClicks, and AdConversions. Diagram: `docs/diagrams/advertising-lifecycle.md`.
 
 ## Data ownership
 

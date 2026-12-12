@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-Single-store checkout orchestration. Turns one store cart into one order. This service enforces **one store per checkout** on the backend. Diagram: `docs/diagrams/single-store-checkout.mmd`.
+Single-store checkout orchestration. Turns one store cart into one order. This service enforces **one store per checkout** on the backend. Diagram: `docs/diagrams/single-store-checkout.md`.
 
 ## Data ownership
 

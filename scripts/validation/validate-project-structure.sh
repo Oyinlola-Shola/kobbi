@@ -33,8 +33,9 @@ for required_path in AGENTS.md README.md .gitignore .editorconfig .env.example p
 done
 
 for diagram_name in system-architecture tenancy-relationships marketplace-discovery advertising-lifecycle single-store-checkout \
-  payment-flow wallet-escrow-settlement order-fulfilment database-erd deployment-architecture authorization-flow media-upload-flow; do
-  require_path "docs/diagrams/$diagram_name.mmd"
+  payment-flow wallet-escrow-settlement order-fulfilment database-erd database-erd-financial database-erd-advertising \
+  deployment-architecture authorization-flow media-upload-flow; do
+  require_path "docs/diagrams/$diagram_name.md"
 done
 
 while IFS= read -r application_directory; do

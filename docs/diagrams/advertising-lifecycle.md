@@ -1,3 +1,4 @@
+```mermaid
 stateDiagram-v2
     direction LR
 
@@ -43,3 +44,4 @@ stateDiagram-v2
     Expired --> Reporting
     Reporting: Final report (impressions, clicks, conversions, spend). Unused budget released via ledger.
     Reporting --> [*]
+```

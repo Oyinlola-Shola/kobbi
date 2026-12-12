@@ -1,5 +1,6 @@
+```mermaid
 ---
-title: Kobbi core ERD — identity, tenancy, catalogue, carts, and orders (financial and advertising ERDs are in database-erd-financial.mmd and database-erd-advertising.mmd)
+title: Kobbi core ERD — identity, tenancy, catalogue, carts, and orders (financial and advertising ERDs are in database-erd-financial.md and database-erd-advertising.md)
 ---
 erDiagram
     users {
@@ -130,3 +131,4 @@ erDiagram
     product_variants ||--o{ order_items : "snapshotted in"
     orders ||--o| order_receipts : "confirmed by"
     orders ||--o{ deliveries : "fulfilled by"
+```

@@ -1,6 +1,6 @@
 # Multi-store tenancy
 
-Architecture summary: [tenancy-architecture.md](../architecture/tenancy-architecture.md). Diagram: [tenancy-relationships.mmd](../diagrams/tenancy-relationships.mmd).
+Architecture summary: [tenancy-architecture.md](../architecture/tenancy-architecture.md). Diagram: [tenancy-relationships.md](../diagrams/tenancy-relationships.md).
 
 ## Relationships
 

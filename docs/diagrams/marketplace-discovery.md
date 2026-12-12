@@ -1,3 +1,4 @@
+```mermaid
 flowchart TB
     subgraph CandidateSelection["1. Candidate selection (Discovery service)"]
         AllProducts[("Published products<br/>across all stores")]
@@ -94,3 +95,4 @@ flowchart TB
     ConversionEvents --> SignalAggregationJob
     SignalAggregationJob -- "updates" --> PopularitySignals
     SignalAggregationJob -- "updates campaign performance" --> ActiveCampaigns
+```

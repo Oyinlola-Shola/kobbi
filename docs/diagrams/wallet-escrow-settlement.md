@@ -1,6 +1,7 @@
+```mermaid
 flowchart TB
     subgraph PaymentIn["1. Verified payment"]
-        VerifiedPayment["Verified and reconciled BACHs payment<br/>(see payment-flow.mmd)"]
+        VerifiedPayment["Verified and reconciled BACHs payment<br/>(see payment-flow.md)"]
         LedgerPosting["postVerifiedBuyerPaymentToLedger()<br/>balanced debit and credit entries<br/>integer minor units · unique reference"]
     end
 
@@ -9,7 +10,7 @@ flowchart TB
         WithdrawableBalance[["WITHDRAWABLE BALANCE<br/>store available ledger account"]]
     end
 
-    subgraph Fulfilment["3. Fulfilment (see order-fulfilment.mmd)"]
+    subgraph Fulfilment["3. Fulfilment (see order-fulfilment.md)"]
         OrderFulfilled["Seller fulfils and dispatches order"]
         DeliveryConfirmed["Delivery recorded"]
         BuyerConfirmsReceipt["Buyer confirms receipt<br/>OrderReceipts service"]
@@ -67,3 +68,4 @@ flowchart TB
     LedgerPosting -.-> DailyReconciliation
     WithdrawalCompleted -.-> DailyReconciliation
     RefundIssued -.-> DailyReconciliation
+```

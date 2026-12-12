@@ -1,3 +1,4 @@
+```mermaid
 sequenceDiagram
     autonumber
     actor Member as User (store member)
@@ -50,3 +51,4 @@ sequenceDiagram
     end
 
     Note over Policy, StoreMembers: Membership in store S grants nothing in any other store. Platform administrators are authorized through separate administrative permissions.
+```

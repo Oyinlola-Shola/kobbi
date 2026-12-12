@@ -26,22 +26,22 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 
 ## Diagrams
 
-All diagrams are Mermaid source files in [diagrams/](diagrams/). Render them with any Mermaid-compatible viewer or run `pnpm validate:diagrams`.
+All diagrams use Mermaid code blocks in Markdown files in [diagrams/](diagrams/), so GitHub renders them directly. Run `pnpm validate:diagrams` to check their syntax.
 
 | # | Diagram | File |
 | --- | --- | --- |
-| 1 | Complete system architecture | [system-architecture.mmd](diagrams/system-architecture.mmd) |
-| 2 | Multi-store tenancy and user relationships | [tenancy-relationships.mmd](diagrams/tenancy-relationships.mmd) |
-| 3 | Global marketplace discovery pipeline | [marketplace-discovery.mmd](diagrams/marketplace-discovery.mmd) |
-| 4 | Advertising campaign lifecycle | [advertising-lifecycle.mmd](diagrams/advertising-lifecycle.mmd) |
-| 5 | Single-store cart and checkout | [single-store-checkout.mmd](diagrams/single-store-checkout.mmd) |
-| 6 | BACHs payment and virtual account flow | [payment-flow.mmd](diagrams/payment-flow.mmd) |
-| 7 | Wallet, escrow, and settlement lifecycle | [wallet-escrow-settlement.mmd](diagrams/wallet-escrow-settlement.mmd) |
-| 8 | Order fulfilment and buyer receipt | [order-fulfilment.mmd](diagrams/order-fulfilment.mmd) |
-| 9 | Data model (split into three ERDs) | [database-erd.mmd](diagrams/database-erd.mmd), [database-erd-financial.mmd](diagrams/database-erd-financial.mmd), [database-erd-advertising.mmd](diagrams/database-erd-advertising.mmd) |
-| 10 | Deployment architecture | [deployment-architecture.mmd](diagrams/deployment-architecture.mmd) |
-| 11 | Authentication and authorization | [authorization-flow.mmd](diagrams/authorization-flow.mmd) |
-| 12 | Media upload pipeline | [media-upload-flow.mmd](diagrams/media-upload-flow.mmd) |
+| 1 | Complete system architecture | [system-architecture.md](diagrams/system-architecture.md) |
+| 2 | Multi-store tenancy and user relationships | [tenancy-relationships.md](diagrams/tenancy-relationships.md) |
+| 3 | Global marketplace discovery pipeline | [marketplace-discovery.md](diagrams/marketplace-discovery.md) |
+| 4 | Advertising campaign lifecycle | [advertising-lifecycle.md](diagrams/advertising-lifecycle.md) |
+| 5 | Single-store cart and checkout | [single-store-checkout.md](diagrams/single-store-checkout.md) |
+| 6 | BACHs payment and virtual account flow | [payment-flow.md](diagrams/payment-flow.md) |
+| 7 | Wallet, escrow, and settlement lifecycle | [wallet-escrow-settlement.md](diagrams/wallet-escrow-settlement.md) |
+| 8 | Order fulfilment and buyer receipt | [order-fulfilment.md](diagrams/order-fulfilment.md) |
+| 9 | Data model (split into three ERDs) | [database-erd.md](diagrams/database-erd.md), [database-erd-financial.md](diagrams/database-erd-financial.md), [database-erd-advertising.md](diagrams/database-erd-advertising.md) |
+| 10 | Deployment architecture | [deployment-architecture.md](diagrams/deployment-architecture.md) |
+| 11 | Authentication and authorization | [authorization-flow.md](diagrams/authorization-flow.md) |
+| 12 | Media upload pipeline | [media-upload-flow.md](diagrams/media-upload-flow.md) |
 
 ## Changing the architecture
 

@@ -1,6 +1,6 @@
 # Payment architecture
 
-Diagram: [payment-flow.mmd](../diagrams/payment-flow.mmd). Provider documentation: <https://docs.bachs.io> (index at `https://docs.bachs.io/llms.txt`).
+Diagram: [payment-flow.md](../diagrams/payment-flow.md). Provider documentation: <https://docs.bachs.io> (index at `https://docs.bachs.io/llms.txt`).
 
 Kobbi uses **BACHs Connect**. Every store is a BACHs **connected account** that takes its own payments through **direct charges**, so the store is the merchant of record and BACHs processing fees are borne by the store. Kobbi is the platform: it takes its commission as a `platform_fee`, covers the store accounts' losses, and in return controls their payouts. That control is what makes escrow possible.
 

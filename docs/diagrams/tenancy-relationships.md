@@ -1,3 +1,4 @@
+```mermaid
 flowchart LR
     subgraph Identity["Identity: one User account for every role"]
         UserAda["User: Ada<br/>buyer and seller"]
@@ -76,3 +77,4 @@ flowchart LR
     UserAda -- "can also buy from any store" --> PublicMarketplace
     UserChi -. "rejected: not a member" .-x PrivateAlpha
     MemberBayoAlpha -. "rejected: no wallet permission" .-x AlphaWallet
+```

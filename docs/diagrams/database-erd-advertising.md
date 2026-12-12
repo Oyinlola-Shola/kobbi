@@ -1,3 +1,4 @@
+```mermaid
 ---
 title: Kobbi advertising ERD — campaigns, placements, impressions, clicks, conversions, and billing
 ---
@@ -73,3 +74,4 @@ erDiagram
     advertising_clicks ||--o| advertising_conversions : "converted as"
     orders ||--o| advertising_conversions : "attributed to"
     advertising_campaigns ||--o{ advertising_billing_records : "billed through"
+```

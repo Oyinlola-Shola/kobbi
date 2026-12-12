@@ -1,6 +1,6 @@
 # Database architecture
 
-PostgreSQL is the only primary database. All stores share it, and the tenant boundary is the `store_id` column. ERDs: [core](../diagrams/database-erd.mmd), [financial](../diagrams/database-erd-financial.mmd), [advertising](../diagrams/database-erd-advertising.mmd).
+PostgreSQL is the only primary database. All stores share it, and the tenant boundary is the `store_id` column. ERDs: [core](../diagrams/database-erd.md), [financial](../diagrams/database-erd-financial.md), [advertising](../diagrams/database-erd-advertising.md).
 
 ## Identifier strategy
 

@@ -98,7 +98,7 @@ Escrow release is not an open endpoint. It is triggered by buyer receipt confirm
 
 ### Advertising campaigns
 
-`POST /api/v1/stores/{storeId}/advertising/campaigns` (`advertising.manage`). A promoted product must belong to `storeId`. Campaigns go through payment and moderation before activation. See [advertising-lifecycle.mmd](../diagrams/advertising-lifecycle.mmd).
+`POST /api/v1/stores/{storeId}/advertising/campaigns` (`advertising.manage`). A promoted product must belong to `storeId`. Campaigns go through payment and moderation before activation. See [advertising-lifecycle.md](../diagrams/advertising-lifecycle.md).
 
 ## Shared contracts
 

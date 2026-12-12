@@ -1,3 +1,4 @@
+```mermaid
 sequenceDiagram
     autonumber
     actor Uploader as User
@@ -45,3 +46,4 @@ sequenceDiagram
         Api->>Storage: createSignedDownloadUrl(key, short expiry)
         Api-->>Client: Short-lived signed GET URL
     end
+```
