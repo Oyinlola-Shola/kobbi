@@ -1,11 +1,11 @@
 import { ErrorScreen } from "@/components/errors/ErrorScreen";
-import { pickSceneryProducts } from "@/components/errors/RouteErrorView";
+import { pickMockSceneryProducts } from "@/features/products/api/getMockProducts";
 import { MarketplaceShell } from "@/components/layouts/MarketplaceShell";
 
 export default function RootForbidden() {
   return (
     <MarketplaceShell>
-      <ErrorScreen kind="403" sceneryProducts={pickSceneryProducts()} />
+      <ErrorScreen kind="403" sceneryProducts={pickMockSceneryProducts()} />
     </MarketplaceShell>
   );
 }

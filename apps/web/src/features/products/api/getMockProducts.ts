@@ -54,3 +54,9 @@ export function listMockProductsForCategory(categorySlug: string): ProductSummar
 export function findMockProductImageFolder(productSlug: string): string | undefined {
   return mockProductRecordBySlug.get(productSlug)?.[4];
 }
+
+export function pickMockSceneryProducts(): ProductSummary[] {
+  const sceneryProductCount = 9;
+  const step = Math.max(1, Math.floor(allProductSummaries.length / sceneryProductCount));
+  return allProductSummaries.filter((_, productIndex) => productIndex % step === 0).slice(0, sceneryProductCount);
+}
