@@ -15,6 +15,8 @@ type PressableScaleProperties = {
   testID?: string;
 };
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export function PressableScale({
   children,
   onPress,
@@ -31,7 +33,7 @@ export function PressableScale({
   const animateScale = (toValue: number) => Animated.spring(scale, { ...springConfiguration, toValue }).start();
 
   return (
-    <Pressable
+    <AnimatedPressable
       testID={testID}
       onPress={onPress}
       disabled={isDisabled}
@@ -40,8 +42,9 @@ export function PressableScale({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityRole}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: isDisabled, ...accessibilityState }}>
-      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
-    </Pressable>
+      accessibilityState={{ disabled: isDisabled, ...accessibilityState }}
+      style={[style, { transform: [{ scale }] }]}>
+      {children}
+    </AnimatedPressable>
   );
 }
