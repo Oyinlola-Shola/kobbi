@@ -41,9 +41,15 @@ export type StoreWordmarkStyle = "serif" | "spacedCapitals" | "heavy" | "script"
 
 export type StoreThemeTemplateKey = "classic" | "editorial" | "bold" | "minimal" | "playful";
 
+export type StoreColorThemeKey =
+  | "blush" | "rosewater" | "peony" | "lavender" | "plum" | "coral"
+  | "sage" | "forest" | "mint" | "emerald" | "olive"
+  | "ocean" | "denim" | "sky" | "midnight"
+  | "terracotta" | "sand" | "citrus" | "sunflower" | "charcoal";
+
 export type StoreAppearance = {
   themeTemplate: StoreThemeTemplateKey;
-  accentColor: string;
+  colorTheme: StoreColorThemeKey;
 };
 
 export type StoreCollection = {

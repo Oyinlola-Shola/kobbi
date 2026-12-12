@@ -9,4 +9,7 @@ export { buildMockProductIdentifier, findMockProduct, findMockProductInStore, li
 export { searchMockCatalog } from "./search";
 export { buildMockStoreCarts } from "./storeCarts";
 export { defaultStoreProductQuery, findMockStore, listMockStores, queryMockStoreProducts, toStoreSummary } from "./storeQueries";
-export { storeAccentSwatches, storeThemeTemplateKeys, storeThemeTemplates, type StoreThemeTemplate } from "./storeThemes";
+export { MockCatalogAccessError, mockSignedInSellerStoreSlugs } from "./catalogAccessError";
+export { listStoreColorThemesForCategory, storeColorThemeKeys, storeColorThemes, type StoreColorTheme } from "./storeColorThemes";
+export { mixHexColors, readableTextColor, resolveStoreThemeColors, type StoreThemeColors } from "./storeThemeColors";
+export { storeThemeTemplateKeys, storeThemeTemplates, type StoreThemeTemplate } from "./storeThemes";

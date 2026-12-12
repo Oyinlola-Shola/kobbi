@@ -43,5 +43,6 @@ export type KobbiCatalogApi = {
   listStoreProducts: (storeSlug: string, query: StoreProductQuery) => Promise<ProductSummary[]>;
   getProductPage: (storeSlug: string, productSlug: string) => Promise<ProductPageData | null>;
   priceStoreCarts: (cartLines: CartLineInput[]) => Promise<StoreCart[]>;
+  getEditableStoreAppearance: (storeSlug: string) => Promise<StoreAppearance>;
   updateStoreAppearance: (storeSlug: string, appearance: StoreAppearance) => Promise<StoreAppearance>;
 };

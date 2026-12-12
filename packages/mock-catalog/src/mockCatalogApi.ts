@@ -1,4 +1,5 @@
 import type { KobbiCatalogApi, StoreAppearance } from "@kobbi/api-contracts";
+import { MockCatalogAccessError, mockSignedInSellerStoreSlugs } from "./catalogAccessError";
 import { mockMarketplaceCategories } from "./categories";
 import { getMockCategoryPage } from "./categoryPage";
 import { marketplaceHomeMock } from "./homeFeed";
@@ -30,7 +31,17 @@ export function createMockCatalogApi(appearanceOverrides: Map<string, StoreAppea
     },
     getProductPage: (storeSlug, productSlug) => respond(getMockProductPage(storeSlug, productSlug) ?? null),
     priceStoreCarts: (cartLines) => respond(buildMockStoreCarts(cartLines)),
+    getEditableStoreAppearance: (storeSlug) => {
+      const store = findMockStore(storeSlug);
+      if (!store || !mockSignedInSellerStoreSlugs.includes(storeSlug)) {
+        return Promise.reject(new MockCatalogAccessError(403));
+      }
+      return respond(appearanceOverrides.get(storeSlug) ?? store.appearance);
+    },
     updateStoreAppearance: (storeSlug, appearance) => {
+      if (!mockSignedInSellerStoreSlugs.includes(storeSlug)) {
+        return Promise.reject(new MockCatalogAccessError(403));
+      }
       appearanceOverrides.set(storeSlug, appearance);
       return respond(appearance);
     },

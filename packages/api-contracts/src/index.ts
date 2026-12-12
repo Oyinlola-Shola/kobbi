@@ -24,6 +24,7 @@ export type {
   RatingDistribution,
   StoreAppearance,
   StoreCollection,
+  StoreColorThemeKey,
   StoreProfile,
   StoreSummary,
   StoreThemeTemplateKey,
