@@ -88,6 +88,7 @@ final readonly class DatabaseAccountCredentialRepository implements AccountCrede
         $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
         $user->tokens()->delete();
         $this->sessions->revokeAll($user);
+        DB::table('authenticator_secrets')->where('user_id', $user->id)->whereNull('confirmed_at')->delete();
         DB::table('account_credentials')->where('user_id', $user->id)->where('purpose', 'reset_password')->delete();
     }
 }

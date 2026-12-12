@@ -19,5 +19,9 @@ interface PasskeyRepositoryInterface
 
     public function delete(User $user, string $id): bool;
 
-    public function withCredential(string $credentialId, Closure $operation): mixed;
+    public function hasAccessToken(User $user, string $tokenId): bool;
+
+    public function findOwnerId(string $credentialId): ?string;
+
+    public function withCredential(User $user, string $credentialId, Closure $operation): mixed;
 }

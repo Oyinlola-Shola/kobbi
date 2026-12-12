@@ -32,7 +32,7 @@ final class PasskeyController extends Controller
     public function finishRegistration(PasskeyRegistrationRequest $request, FinishPasskeyRegistrationCommand $command): JsonResponse
     {
         $data = $request->validated();
-        $command->finishPasskeyRegistration($request->user(), $data['challengeId'], $data['credential'], $data['label']);
+        $command->finishPasskeyRegistration($request->user(), $data['challengeId'], $data['credential'], $data['label'], $request);
 
         return response()->json(null, 204);
     }

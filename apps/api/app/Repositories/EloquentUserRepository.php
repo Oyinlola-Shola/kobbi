@@ -10,6 +10,7 @@ use App\Services\Users\Dtos\CreateUserData;
 use App\Services\Users\Dtos\UpdateUserData;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
 
 final class EloquentUserRepository implements UserRepositoryInterface
@@ -57,6 +58,14 @@ final class EloquentUserRepository implements UserRepositoryInterface
     public function findUserByEmail(string $emailAddress): ?User
     {
         return User::query()->where('email', mb_strtolower($emailAddress))->first();
+    }
+
+    public function rehashPasswordIfNeeded(User $user, #[\SensitiveParameter] string $password): void
+    {
+        if (Hash::needsRehash($user->password)) {
+            $user->password = $password;
+            $user->save();
+        }
     }
 
     public function createAuthenticationToken(User $user, string $deviceName): string

@@ -13,12 +13,12 @@ final class TransactionalMail extends Mailable
 
     public function __construct(
         public readonly string $mailSubject,
-        public readonly string $messageText,
-        public readonly string $actionUrl,
+        #[\SensitiveParameter] public readonly string $messageText,
+        #[\SensitiveParameter] public readonly ?string $actionUrl = null,
     ) {}
 
     public function build(): self
     {
-        return $this->subject($this->mailSubject)->text('mail.transactional');
+        return $this->subject($this->mailSubject)->view('mail.transactional')->text('mail.transactional-text');
     }
 }

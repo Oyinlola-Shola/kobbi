@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Interfaces\AuthenticationSessionRepositoryInterface;
 use App\Models\User;
 use Illuminate\Contracts\Config\Repository as ConfigurationRepository;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -71,7 +72,7 @@ final class DatabaseAuthenticationSessionRepository implements AuthenticationSes
             ->where('session_hash', hash('sha256', $sessionId))->delete();
     }
 
-    private function activeSince(): \Illuminate\Support\Carbon
+    private function activeSince(): Carbon
     {
         return now()->subMinutes((int) $this->configuration->get('session.lifetime'));
     }

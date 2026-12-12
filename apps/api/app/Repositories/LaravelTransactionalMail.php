@@ -14,7 +14,7 @@ final readonly class LaravelTransactionalMail implements TransactionalMailInterf
 {
     public function __construct(private Repository $configuration) {}
 
-    public function send(string $recipient, string $subject, string $message, #[\SensitiveParameter] string $actionUrl): void
+    public function send(string $recipient, string $subject, #[\SensitiveParameter] string $message, #[\SensitiveParameter] ?string $actionUrl = null): void
     {
         $mailer = $this->configuration->get('mail.default');
         $transport = $this->configuration->get("mail.mailers.{$mailer}.transport");

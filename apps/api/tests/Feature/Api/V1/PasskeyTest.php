@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1;
 
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 final class PasskeyTest extends TestCase
@@ -23,6 +25,7 @@ final class PasskeyTest extends TestCase
             'services.turnstile.secret_key' => 'test-secret',
         ]);
         Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true])]);
+        RateLimiter::for('authentication', fn () => Limit::none());
     }
 
     public function test_registration_and_token_login_verify_signature_and_consume_challenges(): void
@@ -37,11 +40,20 @@ final class PasskeyTest extends TestCase
             'label' => 'Laptop',
         ])->assertNoContent();
         $this->assertDatabaseCount('passkeys', 1);
+        $this->withToken($token)->getJson('/api/v1/auth/passkeys')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.label', 'Laptop')
+            ->assertJsonMissingPath('data.0.record');
         $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration', [
             'challengeId' => $registration['challengeId'],
             'credential' => $authenticator->registration($registration['publicKey']),
             'label' => 'Laptop',
         ])->assertUnprocessable();
+        $duplicate = $this->registrationOptions($token);
+        $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration', [
+            'challengeId' => $duplicate['challengeId'],
+            'credential' => $authenticator->registration($duplicate['publicKey']),
+            'label' => 'Same credential',
+        ])->assertStatus(409);
         $this->app['auth']->forgetGuards();
         $options = $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertOk()->json('data');
         $payload = ['challengeId' => $options['challengeId'], 'deviceName' => 'Phone', 'turnstileToken' => 'test',
@@ -88,11 +100,22 @@ final class PasskeyTest extends TestCase
         $id = DB::table('passkeys')->value('id');
         $otherToken = $other->createToken('other')->plainTextToken;
         $this->app['auth']->forgetGuards();
+        $this->withToken($otherToken)->getJson('/api/v1/auth/passkeys')->assertOk()->assertJsonCount(0, 'data');
         $this->withToken($otherToken)->deleteJson('/api/v1/auth/passkeys/'.$id, ['password' => 'a-strong-password'])->assertNotFound();
         $this->assertDatabaseCount('passkeys', 1);
         $this->app['auth']->forgetGuards();
+        $this->withToken($token)->deleteJson('/api/v1/auth/passkeys/'.$id, ['password' => 'wrong'])->assertUnprocessable();
         $this->withToken($token)->deleteJson('/api/v1/auth/passkeys/'.$id, ['password' => 'a-strong-password'])->assertNoContent();
         $this->assertDatabaseCount('passkeys', 0);
+    }
+
+    public function test_public_options_are_rate_limited(): void
+    {
+        RateLimiter::for('authentication', fn () => Limit::perMinute(10)->by('passkey-test'));
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertOk();
+        }
+        $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertTooManyRequests();
     }
 
     private function registrationOptions(string $token): array

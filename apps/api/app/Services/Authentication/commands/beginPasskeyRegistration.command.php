@@ -22,7 +22,7 @@ final readonly class BeginPasskeyRegistrationCommand
         private PasskeyWebAuthn $webauthn,
     ) {}
 
-    public function beginPasskeyRegistration(User $user, #[\SensitiveParameter] string $password, ?string $code): array
+    public function beginPasskeyRegistration(User $user, #[\SensitiveParameter] string $password, #[\SensitiveParameter] ?string $code): array
     {
         return $this->authenticators->withUserLock($user, function () use ($user, $password, $code): array {
             $current = $this->users->findUserById($user->id);

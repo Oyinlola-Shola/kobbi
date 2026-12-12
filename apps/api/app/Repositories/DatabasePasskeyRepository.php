@@ -58,10 +58,21 @@ final class DatabasePasskeyRepository implements PasskeyRepositoryInterface
         return DB::table('passkeys')->where('user_id', $user->id)->where('id', $id)->delete() === 1;
     }
 
-    public function withCredential(string $credentialId, Closure $operation): mixed
+    public function hasAccessToken(User $user, string $tokenId): bool
     {
-        return DB::transaction(function () use ($credentialId, $operation): mixed {
-            $credential = DB::table('passkeys')->where('credential_id', $credentialId)->lockForUpdate()->first();
+        return $user->tokens()->whereKey($tokenId)->exists();
+    }
+
+    public function findOwnerId(string $credentialId): ?string
+    {
+        return DB::table('passkeys')->where('credential_id', $credentialId)->value('user_id');
+    }
+
+    public function withCredential(User $user, string $credentialId, Closure $operation): mixed
+    {
+        return DB::transaction(function () use ($user, $credentialId, $operation): mixed {
+            $credential = DB::table('passkeys')->where('user_id', $user->id)
+                ->where('credential_id', $credentialId)->lockForUpdate()->first();
             if ($credential === null) {
                 return null;
             }

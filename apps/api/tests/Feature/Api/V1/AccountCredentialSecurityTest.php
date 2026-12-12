@@ -80,6 +80,80 @@ final class AccountCredentialSecurityTest extends TestCase
         $this->assertNull($user->fresh()->email_verified_at);
     }
 
+    public function test_reset_preserves_confirmed_authenticator_and_passkeys_without_signing_in(): void
+    {
+        config(['account_mail.password_reset_url' => 'https://app.example/reset']);
+        Mail::fake();
+        $user = User::factory()->create();
+        DB::table('authenticator_secrets')->insert([
+            'user_id' => $user->id, 'encrypted_secret' => 'encrypted', 'confirmed_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('passkeys')->insert([
+            'id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => $user->id,
+            'credential_id' => str_repeat('a', 64), 'record' => '{}', 'label' => 'phone',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->postJson('/api/v1/auth/password/reset/request', ['email' => $user->email])->assertAccepted();
+        $mail = Mail::sent(TransactionalMail::class)->last();
+        parse_str((string) parse_url($mail->actionUrl, PHP_URL_FRAGMENT), $parameters);
+        $this->postJson('/api/v1/auth/password/reset', [
+            'email' => $user->email, 'token' => $parameters['token'],
+            'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+        ])->assertNoContent();
+        $this->assertDatabaseHas('authenticator_secrets', ['user_id' => $user->id, 'encrypted_secret' => 'encrypted']);
+        $this->assertNotNull(DB::table('authenticator_secrets')->where('user_id', $user->id)->value('confirmed_at'));
+        $this->assertDatabaseHas('passkeys', ['user_id' => $user->id, 'credential_id' => str_repeat('a', 64)]);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->getJson('/api/v1/users/me')->assertUnauthorized();
+    }
+
+    public function test_reset_discards_only_pending_authenticator_setup(): void
+    {
+        config(['account_mail.password_reset_url' => 'https://app.example/reset']);
+        Mail::fake();
+        $user = User::factory()->create();
+        DB::table('authenticator_secrets')->insert([
+            'user_id' => $user->id, 'encrypted_secret' => 'pending', 'confirmed_at' => null,
+            'setup_expires_at' => now()->addMinutes(10), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->postJson('/api/v1/auth/password/reset/request', ['email' => $user->email])->assertAccepted();
+        $mail = Mail::sent(TransactionalMail::class)->last();
+        parse_str((string) parse_url($mail->actionUrl, PHP_URL_FRAGMENT), $parameters);
+        $this->postJson('/api/v1/auth/password/reset', [
+            'email' => $user->email, 'token' => $parameters['token'],
+            'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+        ])->assertNoContent();
+        $this->assertDatabaseMissing('authenticator_secrets', ['user_id' => $user->id]);
+    }
+
+    public function test_password_change_discards_pending_authenticator_setup(): void
+    {
+        $user = User::factory()->create(['password' => 'old-password-123']);
+        DB::table('authenticator_secrets')->insert([
+            'user_id' => $user->id, 'encrypted_secret' => 'pending', 'confirmed_at' => null,
+            'setup_expires_at' => now()->addMinutes(10), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->withToken($user->createToken('phone')->plainTextToken)->postJson('/api/v1/auth/password/change', [
+            'currentPassword' => 'old-password-123', 'password' => 'new-password-123',
+            'password_confirmation' => 'new-password-123',
+        ])->assertNoContent();
+        $this->assertDatabaseMissing('authenticator_secrets', ['user_id' => $user->id]);
+    }
+
+    public function test_password_change_accepts_existing_bcrypt_hash(): void
+    {
+        $user = User::factory()->create();
+        DB::table('users')->where('id', $user->id)->update([
+            'password' => password_hash('old-password-123', PASSWORD_BCRYPT, ['cost' => 4]),
+        ]);
+        $this->withToken($user->createToken('phone')->plainTextToken)->postJson('/api/v1/auth/password/change', [
+            'currentPassword' => 'old-password-123', 'password' => 'new-password-123',
+            'password_confirmation' => 'new-password-123',
+        ])->assertNoContent();
+        $this->assertSame('argon2id', password_get_info($user->fresh()->password)['algoName']);
+    }
+
     public function test_logging_mail_transport_is_rejected(): void
     {
         config(['mail.default' => 'log']);

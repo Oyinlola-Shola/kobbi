@@ -21,6 +21,8 @@ interface UserRepositoryInterface
 
     public function findUserByEmail(string $emailAddress): ?User;
 
+    public function rehashPasswordIfNeeded(User $user, #[\SensitiveParameter] string $password): void;
+
     public function createAuthenticationToken(User $user, string $deviceName): string;
 
     public function revokeAuthenticationToken(User $user): void;

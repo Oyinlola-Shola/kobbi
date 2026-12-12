@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Utils;
 
+use App\Configs\PasskeyConfiguration;
 use App\Models\User;
 use Symfony\Component\Serializer\SerializerInterface;
 use Webauthn\AttestationStatement\AttestationStatementSupportManager;
@@ -31,16 +32,15 @@ final class PasskeyWebAuthn
 
     private string $rpId;
 
-    public function __construct()
+    private string $rpName;
+
+    public function __construct(PasskeyConfiguration $configuration)
     {
-        $rpId = config('passkeys.rp_id');
-        $origins = config('passkeys.origins');
-        abort_unless(is_string($rpId) && $rpId !== '' && is_array($origins) && count($origins) > 0, 503);
-        $this->rpId = $rpId;
-        $attestations = new AttestationStatementSupportManager();
-        $attestations->add(new NoneAttestationStatementSupport());
+        [$this->rpId, $this->rpName, $origins] = $configuration->settings();
+        $attestations = new AttestationStatementSupportManager;
+        $attestations->add(new NoneAttestationStatementSupport);
         $this->serializer = (new WebauthnSerializerFactory($attestations))->create();
-        $this->ceremonies = new CeremonyStepManagerFactory();
+        $this->ceremonies = new CeremonyStepManagerFactory;
         $this->ceremonies->setAttestationStatementSupportManager($attestations);
         $this->ceremonies->setAllowedOrigins($origins);
     }
@@ -48,7 +48,7 @@ final class PasskeyWebAuthn
     public function registrationOptions(User $user): string
     {
         $options = PublicKeyCredentialCreationOptions::create(
-            PublicKeyCredentialRpEntity::create(config('passkeys.rp_name'), $this->rpId),
+            PublicKeyCredentialRpEntity::create($this->rpName, $this->rpId),
             PublicKeyCredentialUserEntity::create($user->email, $user->id, $user->name),
             random_bytes(32),
             [PublicKeyCredentialParameters::create('public-key', -7), PublicKeyCredentialParameters::create('public-key', -257)],

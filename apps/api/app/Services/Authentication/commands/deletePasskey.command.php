@@ -20,7 +20,7 @@ final readonly class DeletePasskeyCommand
         private VerifyAuthenticatorCommand $verify,
     ) {}
 
-    public function deletePasskey(User $user, string $id, #[\SensitiveParameter] string $password, ?string $code): void
+    public function deletePasskey(User $user, string $id, #[\SensitiveParameter] string $password, #[\SensitiveParameter] ?string $code): void
     {
         $this->authenticators->withUserLock($user, function () use ($user, $id, $password, $code): void {
             $current = $this->users->findUserById($user->id);

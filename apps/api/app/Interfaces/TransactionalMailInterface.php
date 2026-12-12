@@ -6,5 +6,5 @@ namespace App\Interfaces;
 
 interface TransactionalMailInterface
 {
-    public function send(string $recipient, string $subject, string $message, string $actionUrl): void;
+    public function send(string $recipient, string $subject, #[\SensitiveParameter] string $message, #[\SensitiveParameter] ?string $actionUrl = null): void;
 }

@@ -18,6 +18,12 @@ final class PasskeyRegistrationRequest extends FormRequest
         return [
             'challengeId' => ['required', 'uuid'],
             'credential' => ['required', 'array'],
+            'credential.id' => ['required', 'string', 'max:1400'],
+            'credential.rawId' => ['required', 'string', 'max:1400'],
+            'credential.type' => ['required', 'in:public-key'],
+            'credential.response' => ['required', 'array'],
+            'credential.response.clientDataJSON' => ['required', 'string', 'max:16384'],
+            'credential.response.attestationObject' => ['required', 'string', 'max:65536'],
             'label' => ['required', 'string', 'max:100'],
         ];
     }

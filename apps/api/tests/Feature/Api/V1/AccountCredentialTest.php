@@ -38,6 +38,7 @@ final class AccountCredentialTest extends TestCase
         $payload = ['email' => $user->email, 'token' => $token, 'password' => 'new-password-123', 'password_confirmation' => 'new-password-123'];
         $this->postJson('/api/v1/auth/password/reset', $payload)->assertNoContent();
         $this->assertTrue(Hash::check('new-password-123', $user->fresh()->password));
+        $this->assertSame('argon2id', password_get_info($user->fresh()->password)['algoName']);
         $this->assertFalse($session->isActive($user, 'browser-session'));
         $this->app['auth']->forgetGuards();
         $this->withToken($accessToken)->getJson('/api/v1/users/me')->assertUnauthorized();
@@ -88,6 +89,7 @@ final class AccountCredentialTest extends TestCase
         $payload['currentPassword'] = 'old-password-123';
         $this->postJson('/api/v1/auth/password/change', $payload)->assertNoContent();
         $this->assertTrue(Hash::check('new-password-123', $user->fresh()->password));
+        $this->assertSame('argon2id', password_get_info($user->fresh()->password)['algoName']);
         $this->assertFalse($session->isActive($user, 'browser-session'));
         $this->app['auth']->forgetGuards();
         $this->withToken($accessToken)->getJson('/api/v1/users/me')->assertUnauthorized();
