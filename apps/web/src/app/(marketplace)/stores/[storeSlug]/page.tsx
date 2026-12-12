@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { StorePage } from "@/features/stores/components/StorePage";
-import { loadStore } from "@/services/cachedCatalog";
+import { loadStore, loadStoreProducts } from "@/services/cachedCatalog";
 import { listPrerenderedStoreParameters } from "@/services/prerenderParameters";
 
 export function generateStaticParams() {
@@ -21,7 +21,7 @@ async function StorePageContent({ params }: { params: PageProps<"/stores/[storeS
   if (!store) {
     notFound();
   }
-  return <StorePage store={store} />;
+  return <StorePage store={store} initialProducts={await loadStoreProducts(store.slug)} />;
 }
 
 export default function StoreDetailPage({ params }: PageProps<"/stores/[storeSlug]">) {

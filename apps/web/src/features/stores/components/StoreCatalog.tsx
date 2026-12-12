@@ -4,26 +4,43 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { ProductCard } from "@/components/products/ProductCard";
 import { SlidersIcon } from "@/components/ui/Icons";
-import { queryMockStoreProducts, type StoreProductFilters } from "../api/getMockStores";
-import type { StoreProfile } from "@kobbi/api-contracts";
+import type { ProductSummary, StoreProductQuery, StoreProfile } from "@kobbi/api-contracts";
+import { defaultStoreProductQuery, type StoreThemeTemplate } from "@kobbi/mock-catalog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { useCatalogQuery } from "@/hooks/useCatalogQuery";
+import { catalogApi } from "@/services/catalogApi";
 import glassStyles from "./StoreGlass.module.css";
 import styles from "./StoreCatalog.module.css";
 import { StoreProductToolbar } from "./StoreProductToolbar";
 
 type StoreCatalogProps = {
   store: StoreProfile;
-  shopAllImageUrl: string;
+  initialProducts: ProductSummary[];
+  productCardStyle: StoreThemeTemplate["productCardStyle"];
 };
 
-const defaultFilters: StoreProductFilters = { collectionSlug: null, isOnSaleOnly: false, isInStockOnly: false, maximumPriceMinor: null, sortOrder: "featured" };
+const defaultFilters: StoreProductQuery = defaultStoreProductQuery;
 
-export function StoreCatalog({ store, shopAllImageUrl }: StoreCatalogProps) {
+export function StoreCatalog({ store, initialProducts, productCardStyle }: StoreCatalogProps) {
   const productsReference = useRef<HTMLElement>(null);
   const [filters, setFilters] = useState(defaultFilters);
   const [isToolbarOpenOnMobile, setIsToolbarOpenOnMobile] = useState(false);
-  const products = queryMockStoreProducts(store, filters);
+  const filtersKey = filters === defaultFilters ? null : `${store.slug}|${JSON.stringify(filters)}`;
+  const { data: filteredProducts, isLoading } = useCatalogQuery(filtersKey, () => catalogApi.listStoreProducts(store.slug, filters), initialProducts);
+  const products = filtersKey === null ? initialProducts : filteredProducts;
   const selectedCollection = store.collections.find((collection) => collection.slug === filters.collectionSlug);
-  const chips = [{ slug: null, name: "Shop all", imageUrl: shopAllImageUrl }, ...store.collections];
+  const chips = [{ slug: null, name: "Shop all", imageUrl: initialProducts[0]?.imageUrl ?? store.coverImageUrl }, ...store.collections];
+
+  if (initialProducts.length === 0) {
+    return (
+      <EmptyState
+        illustration="store"
+        title={`${store.name} is getting ready`}
+        body="This store hasn't listed any products yet. Follow it to hear when the first drop lands."
+        action={{ label: "Explore other stores", href: "/" }}
+      />
+    );
+  }
 
   function selectCollection(collectionSlug: string | null, scrollsToProducts: boolean) {
     setFilters((previousFilters) => ({ ...previousFilters, collectionSlug }));
@@ -72,18 +89,13 @@ export function StoreCatalog({ store, shopAllImageUrl }: StoreCatalogProps) {
         </div>
         <p className="visually-hidden" role="status">{products.length} products</p>
         {products.length > 0 ? (
-          <div className={styles.productGrid}>
+          <div className={`${styles.productGrid} ${isLoading ? styles.loadingGrid : ""}`} data-card-style={productCardStyle}>
             {products.map((product) => (
               <ProductCard key={product.id} product={product} width="100%" showsDiscountBadge />
             ))}
           </div>
-        ) : (
-          <div className={styles.emptyState}>
-            <p>No products match these filters.</p>
-            <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarButton}`} onClick={() => setFilters(defaultFilters)}>
-              Clear filters
-            </button>
-          </div>
+        ) : isLoading ? null : (
+          <EmptyState illustration="filters" title="Nothing matches these filters" body="Try another collection, a higher price, or clear the filters to see everything." action={{ label: "Clear filters", onClick: () => setFilters(defaultFilters) }} />
         )}
       </section>
     </>

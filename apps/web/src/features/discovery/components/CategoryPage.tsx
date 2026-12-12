@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/products/ProductCard";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
 import { SectionHeading } from "@/features/marketplace/components/SectionHeading";
 import type { CategoryPageData } from "@kobbi/api-contracts";
@@ -17,6 +18,9 @@ export function CategoryPage({ page }: CategoryPageProps) {
   return (
     <main className={styles.page}>
       <CategoryHeader categoryName={page.category.name} subcategoryPills={page.subcategoryPills} />
+      {page.topRatedProducts.length === 0 && page.bestsellerProducts.length === 0 ? (
+        <EmptyState illustration="search" title={`Nothing in ${page.category.name} yet`} body="Stores are still stocking this category. Check back soon, or explore what's trending today." action={{ label: "Explore the marketplace", href: "/" }} />
+      ) : null}
       <CategoryTileRail tiles={page.editorialTiles} ariaLabel={`${page.category.name} edits`} />
       <CategoryShelfPair shelves={[{ title: "Top rated", products: page.topRatedProducts }, { title: "New this week", products: page.newThisWeekProducts }]} />
       <CategoryCollectionTiles title="Shop by collection" tiles={page.collectionTiles} tileColor={page.category.tileColor} />

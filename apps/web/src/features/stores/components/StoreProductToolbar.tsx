@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { CheckCircleIcon, ChevronDownIcon, CloseIcon, SlidersIcon } from "@/components/ui/Icons";
 import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
-import type { StoreProductFilters, StoreProductSortOrder } from "../api/getMockStores";
+import type { StoreProductQuery, StoreProductSortOrder } from "@kobbi/api-contracts";
 import glassStyles from "./StoreGlass.module.css";
 import styles from "./StoreProductToolbar.module.css";
 
 type StoreProductToolbarProps = {
-  filters: StoreProductFilters;
-  onChange: (nextFilters: StoreProductFilters) => void;
+  filters: StoreProductQuery;
+  onChange: (nextFilters: StoreProductQuery) => void;
   onReset: () => void;
 };
 

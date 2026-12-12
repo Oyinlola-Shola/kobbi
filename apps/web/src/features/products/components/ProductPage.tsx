@@ -1,4 +1,5 @@
 import type { ProductPageData } from "@kobbi/api-contracts";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ProductAccordionSection } from "./ProductAccordionSection";
 import { ProductDeliveryAndReturns } from "./ProductDeliveryAndReturns";
 import { ProductDescription } from "./ProductDescription";
@@ -38,7 +39,11 @@ export function ProductPage({ page }: ProductPageProps) {
               <ProductAccordionSection sectionIdentifier="reviews" title="Reviews" trailing={<>{product.rating} ★ ({product.reviewCount})</>}>
                 <ProductReviews product={product} />
               </ProductAccordionSection>
-            ) : null}
+            ) : (
+              <ProductAccordionSection sectionIdentifier="reviews" title="Reviews">
+                <EmptyState illustration="reviews" size="compact" title="No reviews yet" body="Be the first to review this after your order arrives." />
+              </ProductAccordionSection>
+            )}
             <ProductAccordionSection sectionIdentifier="delivery-and-returns" title="Delivery & Returns">
               <ProductDeliveryAndReturns storeName={store.name} storeSlug={store.slug} />
             </ProductAccordionSection>
