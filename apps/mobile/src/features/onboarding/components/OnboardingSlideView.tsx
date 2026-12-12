@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { spacing, springConfiguration, typography } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
@@ -7,7 +7,7 @@ import { ParcelRouteIllustration } from '../illustrations/ParcelRouteIllustratio
 import { StoreFrontsIllustration } from '../illustrations/StoreFrontsIllustration';
 import type { OnboardingIllustrationKind, OnboardingSlide } from './onboardingSlides';
 
-const illustrations: Record<OnboardingIllustrationKind, () => React.JSX.Element> = {
+const illustrations: Record<OnboardingIllustrationKind, ComponentType> = {
   storeFronts: StoreFrontsIllustration,
   escrowShield: EscrowShieldIllustration,
   parcelRoute: ParcelRouteIllustration,
