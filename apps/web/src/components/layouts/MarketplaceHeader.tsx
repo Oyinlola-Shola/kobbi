@@ -2,67 +2,88 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { MarketplaceCategory } from "@/features/marketplace/types/marketplaceHomeTypes";
-import { CartIcon, PackageIcon } from "../ui/Icons";
+import { useState } from "react";
+import { useMockCartItemCount } from "@/features/carts/api/useMockCart";
+import type { MarketplaceCategory } from "@/features/discovery/types/discoveryTypes";
+import { findMockStore, toStoreSummary } from "@/features/stores/api/getMockStores";
+import { CartFilledIcon, HamburgerIcon, OrderFilledIcon, SearchIcon } from "../ui/Icons";
 import { KobbiLogo } from "../ui/KobbiLogo";
 import { ThemeToggle } from "../ui/ThemeToggle";
-import { CategoryRail } from "./CategoryRail";
-import { RotatingSearchField } from "./RotatingSearchField";
+import { HeaderSearch } from "./HeaderSearch";
+import { MobileNavigationDrawer, MobileSearchSheet } from "./MobileHeaderSheets";
 import styles from "./MarketplaceHeader.module.css";
 
 type MarketplaceHeaderProps = {
   categories: MarketplaceCategory[];
   searchHints: string[];
-  cartItemCount: number;
 };
 
 const primaryNavigationLinks = [
-  { href: "/categories", label: "Explore" },
+  { href: "/categories/home", label: "Explore" },
   { href: "/deals", label: "Deals" },
 ];
 
-export function MarketplaceHeader({ categories, searchHints, cartItemCount }: MarketplaceHeaderProps) {
+export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeaderProps) {
   const currentPathname = usePathname();
+  const cartItemCount = useMockCartItemCount();
+  const [openSheet, setOpenSheet] = useState<"navigation" | "search" | null>(null);
+  const storeSlug = currentPathname.startsWith("/stores/") ? currentPathname.split("/")[2] : undefined;
+  const scopedStoreProfile = storeSlug ? findMockStore(storeSlug) : undefined;
+  const scopedStore = scopedStoreProfile ? toStoreSummary(scopedStoreProfile) : null;
   const cartLabel = cartItemCount > 0 ? `View cart, ${cartItemCount} items` : "View cart";
 
   return (
-    <header className={styles.header}>
-      <div className={styles.topBar}>
-        <div className={styles.brandGroup}>
-          <Link href="/" className={styles.logo} aria-label="Kobbi home">
-            <KobbiLogo className={styles.logoMark} />
-          </Link>
-          <nav aria-label="Main" className={styles.primaryNavigation}>
-            {primaryNavigationLinks.map((navigationLink) => (
-              <Link
-                key={navigationLink.href}
-                href={navigationLink.href}
-                className={styles.primaryNavigationLink}
-                aria-current={currentPathname.startsWith(navigationLink.href) ? "page" : undefined}
-              >
-                {navigationLink.label}
-              </Link>
-            ))}
-          </nav>
+    <>
+      <header className={styles.header}>
+        <div className={styles.desktopBar}>
+          <div className={styles.brandGroup}>
+            <Link href="/" className={styles.logoLink} aria-label="Kobbi home">
+              <KobbiLogo className={styles.logo} />
+            </Link>
+            <nav aria-label="Main" className={styles.primaryNavigation}>
+              {primaryNavigationLinks.map((navigationLink) => (
+                <Link key={navigationLink.href} href={navigationLink.href} className={styles.primaryNavigationLink} aria-current={currentPathname === navigationLink.href ? "page" : undefined}>
+                  {navigationLink.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div className={styles.searchSlot}>
+            <HeaderSearch key={storeSlug ?? "marketplace"} searchHints={searchHints} scopedStore={scopedStore} />
+          </div>
+          <div className={styles.utilityGroup}>
+            <ThemeToggle className={styles.roundButton} />
+            <Link href="/orders" className={styles.roundButton} aria-label="Track your package">
+              <OrderFilledIcon />
+            </Link>
+            <Link href="/carts" className={`${styles.roundButton} ${cartItemCount > 0 ? styles.filledCartButton : ""}`} aria-label={cartLabel}>
+              <CartFilledIcon />
+              {cartItemCount > 0 ? <span aria-hidden="true">{cartItemCount}</span> : null}
+            </Link>
+            <Link href="/sign-in" className={styles.signInButton}>
+              Sign in
+            </Link>
+          </div>
         </div>
-        <div className={styles.searchSlot}>
-          <RotatingSearchField searchHints={searchHints} />
-        </div>
-        <div className={styles.utilityGroup}>
-          <ThemeToggle className={`${styles.iconButton} ${styles.themeToggle}`} />
-          <Link href="/orders" className={styles.iconButton} aria-label="Track your package">
-            <PackageIcon />
+        <div className={styles.mobileBar}>
+          <div className={styles.mobileLeading}>
+            <button type="button" className={styles.mobileIconButton} aria-label="Open menu" aria-expanded={openSheet === "navigation"} onClick={() => setOpenSheet("navigation")}>
+              <HamburgerIcon />
+            </button>
+            <button type="button" className={styles.mobileIconButton} aria-label="Search products and stores" aria-expanded={openSheet === "search"} onClick={() => setOpenSheet("search")}>
+              <SearchIcon />
+            </button>
+          </div>
+          <Link href="/" className={styles.mobileLogoLink} aria-label="Kobbi home">
+            <KobbiLogo className={styles.mobileLogo} />
           </Link>
-          <Link href="/carts" className={`${styles.iconButton} ${cartItemCount > 0 ? styles.filledCartButton : ""}`} aria-label={cartLabel}>
-            <CartIcon />
-            {cartItemCount > 0 ? <span aria-hidden="true">{cartItemCount}</span> : null}
-          </Link>
-          <Link href="/sign-in" className={styles.signInButton}>
+          <Link href="/sign-in" className={`${styles.signInButton} ${styles.mobileSignIn}`}>
             Sign in
           </Link>
         </div>
-      </div>
-      <CategoryRail categories={categories} />
-    </header>
+      </header>
+      {openSheet === "navigation" ? <MobileNavigationDrawer categories={categories} links={primaryNavigationLinks} onClose={() => setOpenSheet(null)} /> : null}
+      {openSheet === "search" ? <MobileSearchSheet searchHints={searchHints} scopedStore={scopedStore} onClose={() => setOpenSheet(null)} /> : null}
+    </>
   );
 }
