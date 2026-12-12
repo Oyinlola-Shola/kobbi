@@ -39,8 +39,33 @@ Product photos come from `cdn.dummyjson.com`, and lifestyle photos from `picsum.
 - **Brand.** Kobbi's emerald accent and Kobbi logo replace Shop's purple and wordmark. Everything else uses Shop's measured values.
 - **Typeface.** Shop uses GT Standard, a licensed typeface. Kobbi uses Inter through `next/font` with the same sizes, weights, and tracking.
 - **Store logos.** Shop shows each store's logo image. The mocks render the store name as a styled wordmark instead.
-- **Not built.** The "Ask" assistant, the "Download the app" prompt and QR code, and the App Store and Google Play badges are left out, because Kobbi has no assistant service and no published app yet. Links to pages that do not exist yet (orders, sign-in, help, legal) show the not-found page.
+- **Not built.** The "Ask" assistant, the "Download the app" prompt and QR code, and the App Store and Google Play badges are left out, because Kobbi has no assistant service and no published app yet. Links to pages that do not exist yet (orders, sign-in, help, legal) show the 404 page.
 - **Additions.** A theme toggle (light and dark), escrow notes in the cart and product page, and visible "Sponsored" labels.
+
+## Footer
+
+The footer takes its layout from [Lantern](https://www.footer.design/sites/lantern) on footer.design: a brand-colour gradient panel (Kobbi emerald, deeper in dark mode), a headline with an "Open a store" button, small-caps link columns, the full-width Kobbi wordmark, which rises into view when the footer scrolls in, and a centred copyright line. On mobile, the columns become a two-column grid under a divider. Code: `components/layouts/MarketplaceFooter.tsx` and `FooterWordmark.tsx`.
+
+## Error pages
+
+Error pages combine two designs from [404s.design](https://404s.design/):
+
+- [Crystal Quest](https://404s.design/sites/crystal-quest): the giant status code in the brand colour, a drifting dotted halftone field, and an eyebrow, headline, message, and two actions in the lower left.
+- [CloudX](https://404s.design/sites/cloudx): "There's not much to see here. But you can enjoy the scenery." above a gently drifting, fanned row of product tiles, and a "Take me home." link. It appears on 4xx pages where browsing is a useful next step.
+
+Every status has its own copy and actions in `components/errors/errorCatalog.ts`: 400, 401, 403, 404, 408, 409, 410, 422, 429, 500, 502, 503, 504, and offline.
+
+| File | When it shows |
+| --- | --- |
+| `app/not-found.tsx` | Unknown URLs and `notFound()` (404) |
+| `app/unauthorized.tsx` | `unauthorized()` (401) |
+| `app/forbidden.tsx` | `forbidden()` (403) |
+| `app/(marketplace)/error.tsx`, `app/(buyer)/error.tsx` | Errors thrown in a page. The header and footer stay. A `KobbiApiRequestError` shows the design for its HTTP status, no connection shows the offline design, and anything else shows 500 with the error reference |
+| `app/error.tsx` | Errors in a layout, with a minimal Kobbi brand bar |
+| `app/global-error.tsx` | Errors in the root layout |
+| `/errors/[errorKind]` | Review route for every design, for example `/errors/503`. It is excluded from search indexing |
+
+`forbidden()` and `unauthorized()` need `experimental.authInterrupts`, which is enabled in `next.config.ts`.
 
 ## Dynamic routes
 
