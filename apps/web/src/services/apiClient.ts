@@ -1,5 +1,5 @@
 import type { ApiErrorResponse, ApiSuccessResponse } from "@kobbi/api-contracts";
-import { versionedApiBaseUrl } from "@/config/apiConfiguration";
+import { readVersionedApiBaseUrl } from "@/config/apiConfiguration";
 
 export class KobbiApiRequestError extends Error {
   constructor(
@@ -14,7 +14,7 @@ export async function requestKobbiApi<ResponseData>(
   pathRelativeToVersionedApi: string,
   requestOptions: RequestInit = {},
 ): Promise<ApiSuccessResponse<ResponseData>> {
-  const response = await fetch(`${versionedApiBaseUrl}${pathRelativeToVersionedApi}`, {
+  const response = await fetch(`${readVersionedApiBaseUrl()}${pathRelativeToVersionedApi}`, {
     ...requestOptions,
     credentials: "include",
     headers: {

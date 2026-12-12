@@ -8,10 +8,8 @@ import { searchMockCatalog } from "./search";
 import { buildMockStoreCarts } from "./storeCarts";
 import { findMockStore, queryMockStoreProducts } from "./storeQueries";
 
-const simulatedLatencyMilliseconds = 0;
-
 function respond<ResponseData>(responseData: ResponseData): Promise<ResponseData> {
-  return new Promise((resolve) => setTimeout(() => resolve(responseData), simulatedLatencyMilliseconds));
+  return Promise.resolve(responseData);
 }
 
 export function createMockCatalogApi(appearanceOverrides: Map<string, StoreAppearance> = new Map()): KobbiCatalogApi {
