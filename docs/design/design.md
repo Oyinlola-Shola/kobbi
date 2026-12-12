@@ -23,7 +23,7 @@ All prices, discounts, stock, ratings, checkout eligibility, and sponsored flags
 | Data model and implementation | [shop-reference-data-and-implementation.md](shop-reference-data-and-implementation.md) |
 | Checklist, scope, and sources | [shop-reference-checklist.md](shop-reference-checklist.md) |
 
-The homepage is implemented in `apps/web` with mock data from `src/features/marketplace/mocks/`. Replace the mocks with discovery API calls when the backend endpoints exist.
+See [web-implementation.md](web-implementation.md) for how the replica is built, where its mock data lives, and how it was measured against shop.com.
 
 ## What Shop gets right
 
@@ -115,7 +115,7 @@ The Kobbi wordmark follows the same construction as Shop's logo: a heavy, lowerc
 | Iconography | Simple outline icons inside round, neutral icon buttons |
 | Imagery | Product cut-outs on neutral backgrounds in grids. Lifestyle photography only in heroes and editorial tiles |
 
-Define these as CSS custom properties in `apps/web/src/styles/globals.css` (colors, radii, spacing, typography), with a dark-mode set under `prefers-color-scheme: dark`. Mirror the same values in a theme module for mobile.
+These are CSS custom properties in `apps/web/src/styles/globals.css`, copied from the values shop.com exposes (`--shadow-s`, `--shadow-m`, `--radius-20`, `--color-border-image`, and so on), each with a `light-dark()` dark value. Mirror the same values in a theme module for mobile.
 
 ## Interaction and accessibility
 
