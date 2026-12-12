@@ -1,6 +1,6 @@
 .headlineArea {
   position: relative;
-  padding: 24px var(--page-gutter);
+  padding: 80px var(--page-edge) 50px;
   text-align: center;
 }
 
@@ -8,14 +8,13 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  column-gap: 0.28em;
-  max-width: 11ch;
+  column-gap: 0.23em;
+  max-width: 9.6em;
   margin: 0 auto;
-  font-family: var(--font-display);
-  font-size: clamp(56px, 10vw, 128px);
+  font-size: clamp(48px, 7.08vw, 120px);
   font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.05em;
+  line-height: 0.906;
+  letter-spacing: -0.0156em;
 }
 
 .word {

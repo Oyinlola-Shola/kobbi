@@ -4,10 +4,10 @@
   justify-content: space-between;
   width: 400px;
   height: 190px;
-  padding: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  padding: 20px;
+  border-radius: var(--radius-28);
+  background: var(--color-bg-fill);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-image);
 }
 
 .storeCartHeader {
@@ -21,8 +21,8 @@
   width: 32px;
   height: 32px;
   margin-bottom: 8px;
-  border-radius: 50%;
-  color: var(--color-text-inverse);
+  border-radius: var(--radius-max);
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -32,8 +32,10 @@
 }
 
 .subtotal {
-  font-size: 13px;
-  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.2px;
+  color: var(--color-text-tertiary);
 }
 
 .subtotal strong {
@@ -43,7 +45,6 @@
 
 .thumbnailStack {
   position: relative;
-  display: flex;
   width: 72px;
   height: 56px;
 }
@@ -54,15 +55,13 @@
   width: 56px;
   height: 56px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: var(--color-media);
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-image), var(--shadow-s);
 }
 
 .thumbnailImage {
-  object-fit: contain;
-  padding: 6px;
+  object-fit: cover;
 }
 
 .countBadge {
@@ -74,9 +73,10 @@
   place-items: center;
   min-width: 20px;
   height: 20px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  padding: 0 6px;
+  border-radius: var(--radius-max);
+  background: var(--color-brand);
+  color: var(--color-brand-contrast);
   font-size: 11px;
   font-weight: 700;
 }
@@ -85,14 +85,15 @@
   display: grid;
   place-items: center;
   height: 44px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
+  border-radius: var(--radius-max);
+  background: var(--color-bg-fill-secondary);
+  font-size: 14px;
   font-weight: 600;
-  transition: background var(--motion-fast);
+  transition: background 150ms ease;
 }
 
 .checkoutButton:hover {
-  background: var(--color-border);
+  background: var(--color-bg-fill-secondary-hover);
 }
 
 .cartProductTile {
@@ -100,9 +101,9 @@
   width: 190px;
   height: 190px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-28);
   background: var(--color-media);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-image);
 }
 
 @media (max-width: 767px) {

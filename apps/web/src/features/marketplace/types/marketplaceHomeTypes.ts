@@ -32,6 +32,7 @@ export type CategoryStoreRail = {
 
 export type SpotlightGroup = {
   curationSlug: string;
+  curationHref: string;
   curationTitle: string;
   curationImageUrl: string;
   products: ProductSummary[];
@@ -39,6 +40,7 @@ export type SpotlightGroup = {
 
 export type CuratedCollection = {
   slug: string;
+  href: string;
   title: string;
   description: string;
   imageUrl: string;

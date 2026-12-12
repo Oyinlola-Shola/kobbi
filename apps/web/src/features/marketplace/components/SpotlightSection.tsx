@@ -42,7 +42,7 @@ export function SpotlightSection({ groups }: SpotlightSectionProps) {
       <HorizontalRail gap={8}>
         {groups.map((group) => (
           <div key={group.curationSlug} className={styles.group}>
-            <Link href={`/categories/${group.curationSlug}`} className={styles.curationTile}>
+            <Link href={group.curationHref} className={styles.curationTile}>
               <Image src={group.curationImageUrl} alt="" fill sizes="300px" className={styles.curationImage} />
               <span className={styles.curationArrow} aria-hidden="true">
                 <ArrowRightIcon size={16} />

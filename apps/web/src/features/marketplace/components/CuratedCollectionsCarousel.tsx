@@ -16,7 +16,7 @@ export function CuratedCollectionsCarousel({ collections }: CuratedCollectionsCa
       <HorizontalRail loopsAtEnd gap={10}>
         {collections.map((collection, collectionIndex) => (
           <div key={collection.slug} role="group" aria-roledescription="slide" aria-label={`${collectionIndex + 1} / ${collections.length}`}>
-            <Link href={`/campaigns/${collection.slug}`} className={styles.collectionCard}>
+            <Link href={collection.href} className={styles.collectionCard}>
               <Image src={collection.imageUrl} alt="" fill sizes="330px" className={styles.collectionImage} />
               <span className={styles.thumbnailFan} aria-hidden="true">
                 {collection.thumbnailUrls.slice(0, 3).map((thumbnailUrl, thumbnailIndex) => (
