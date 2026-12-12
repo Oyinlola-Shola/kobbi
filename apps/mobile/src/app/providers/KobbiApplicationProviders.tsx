@@ -1,10 +1,35 @@
-import type { ReactNode } from 'react';
+import type { KobbiCatalogApi } from '@kobbi/api-contracts';
+import { createMockCatalogApi } from '@kobbi/mock-catalog';
+import { useState, type ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import type { AuthenticationService } from '../../features/authentication/api/authenticationService';
+import { createMockAuthenticationService } from '../../features/authentication/api/mockAuthenticationService';
+import { createCartLineStore, type CartLineStore } from '../../features/carts/api/cartLineStore';
+import { KobbiNavigationProvider } from '../navigation/NavigationContext';
+import { AuthenticationSessionProvider } from './AuthenticationSessionProvider';
+import { CartLineStoreProvider } from './CartLineStoreProvider';
+import { CatalogApiProvider } from './CatalogApiProvider';
 
 type KobbiApplicationProvidersProperties = {
   children: ReactNode;
+  catalogApi?: KobbiCatalogApi;
+  authenticationService?: AuthenticationService;
+  cartLineStore?: CartLineStore;
 };
 
-export function KobbiApplicationProviders({ children }: KobbiApplicationProvidersProperties) {
-  return <SafeAreaProvider>{children}</SafeAreaProvider>;
+export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore }: KobbiApplicationProvidersProperties) {
+  const [resolvedCatalogApi] = useState(() => catalogApi ?? createMockCatalogApi());
+  const [resolvedAuthenticationService] = useState(() => authenticationService ?? createMockAuthenticationService());
+  const [resolvedCartLineStore] = useState(() => cartLineStore ?? createCartLineStore());
+  return (
+    <SafeAreaProvider>
+      <CatalogApiProvider catalogApi={resolvedCatalogApi}>
+        <AuthenticationSessionProvider authenticationService={resolvedAuthenticationService}>
+          <CartLineStoreProvider cartLineStore={resolvedCartLineStore}>
+            <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
+          </CartLineStoreProvider>
+        </AuthenticationSessionProvider>
+      </CatalogApiProvider>
+    </SafeAreaProvider>
+  );
 }
