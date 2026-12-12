@@ -40,7 +40,7 @@
   display: grid;
   flex: 1;
   place-items: center;
-  height: min(672px, calc(100dvh - var(--header-height) - 48px));
+  height: min(672px, calc(100svh - var(--header-height) - 48px));
 }
 
 .mainImageFrame {

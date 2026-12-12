@@ -91,6 +91,7 @@
 
 .panelContent {
   --switcher-card-width: 192px;
+  overflow-x: clip;
   animation: panelIn 450ms var(--ease-out-next);
 }
 
