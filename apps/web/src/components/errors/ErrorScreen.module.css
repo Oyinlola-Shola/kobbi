@@ -23,7 +23,7 @@
   z-index: -1;
   background-image: radial-gradient(circle, var(--color-brand) 1.15px, transparent 1.7px);
   background-size: 13px 13px;
-  opacity: 0.42;
+  opacity: 0.55;
   mask-image:
     radial-gradient(closest-side at 22% 30%, #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 100%),
     radial-gradient(closest-side at 58% 62%, #000 0%, rgba(0, 0, 0, 0.55) 40%, transparent 100%),
