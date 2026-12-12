@@ -1,20 +1,22 @@
 .pill {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 8px;
+  left: 8px;
   z-index: 1;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-price-pill);
-  color: var(--color-text-inverse);
-  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: var(--radius-max);
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-size: 10px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 13px;
+  letter-spacing: -0.2px;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  pointer-events: none;
 }
 
-.discount {
-  background: var(--color-discount);
+.sale {
+  background: var(--color-critical);
 }

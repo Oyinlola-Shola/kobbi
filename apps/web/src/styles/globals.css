@@ -1,52 +1,59 @@
 :root {
   color-scheme: light dark;
-  --color-canvas: light-dark(#fafafa, #111113);
-  --color-surface: light-dark(#ffffff, #1b1b1f);
-  --color-surface-muted: light-dark(#f1f1f2, #29292f);
-  --color-media: light-dark(#ffffff, #f2f2f3);
-  --color-text: light-dark(#121212, #f5f5f6);
-  --color-text-secondary: light-dark(#55555a, #c4c4ca);
-  --color-text-muted: light-dark(#77777d, #96969f);
-  --color-text-inverse: #ffffff;
-  --color-border: light-dark(#e9e9eb, #303036);
-  --color-border-strong: light-dark(#d6d6da, #44444c);
-  --color-accent: light-dark(#0b8a6b, #2fbf91);
-  --color-accent-hover: light-dark(#08735a, #4fd4a8);
-  --color-accent-contrast: light-dark(#ffffff, #07261d);
-  --color-accent-glow: light-dark(rgba(11, 138, 107, 0.35), rgba(47, 191, 145, 0.3));
-  --color-campaign: light-dark(#c0262d, #ff6b6b);
-  --color-discount: #d9261c;
-  --color-star: light-dark(#121212, #f5f5f6);
-  --color-kinetic-word: light-dark(#c9c9cc, #3a3a40);
-  --color-kinetic-word-hover: light-dark(#9d9da2, #5c5c64);
-  --color-price-pill: rgba(70, 70, 74, 0.72);
-  --color-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(27, 27, 31, 0.72));
-  --color-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.55) 100%);
+  --color-page: light-dark(#fbfbfb, #0e0e10);
+  --color-bg: light-dark(#fcfcfc, #18181b);
+  --color-bg-fill: light-dark(#ffffff, #1f1f23);
+  --color-bg-fill-hover: light-dark(#f7f7f8, #26262b);
+  --color-bg-fill-secondary: light-dark(#f2f4f5, #26262b);
+  --color-bg-fill-secondary-hover: light-dark(#e1e4e5, #303036);
+  --color-bg-fill-subtle: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+  --color-bg-inverse: light-dark(#121212, #f5f5f6);
+  --color-media: light-dark(#ffffff, #f4f4f5);
+  --color-text: light-dark(#000000, #f5f5f6);
+  --color-text-secondary: light-dark(rgba(0, 0, 0, 0.75), rgba(255, 255, 255, 0.78));
+  --color-text-tertiary: light-dark(rgba(0, 0, 0, 0.56), rgba(255, 255, 255, 0.58));
+  --color-text-placeholder: light-dark(rgba(0, 0, 0, 0.4), rgba(255, 255, 255, 0.42));
+  --color-text-inverse: light-dark(#ffffff, #121212);
+  --color-text-fixed-light: #ffffff;
+  --color-text-fixed-light-secondary: #c9cbcc;
+  --color-border: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
+  --color-border-image: light-dark(rgba(5, 41, 77, 0.1), rgba(255, 255, 255, 0.1));
+  --color-border-secondary: light-dark(rgba(24, 59, 78, 0.06), rgba(255, 255, 255, 0.08));
+  --color-brand: light-dark(#0b8a6b, #2fbf91);
+  --color-brand-hover: light-dark(#08735a, #4fd4a8);
+  --color-brand-contrast: light-dark(#ffffff, #05231b);
+  --color-brand-glow: light-dark(rgba(11, 138, 107, 0.45), rgba(47, 191, 145, 0.35));
+  --color-campaign: light-dark(#9c1c28, #ff7a85);
+  --color-critical: #d92a0f;
+  --color-star: light-dark(#000000, #f5f5f6);
+  --color-kinetic-word: light-dark(#bdbdc0, #3a3a40);
+  --color-kinetic-word-hover: light-dark(#8e8e93, #5c5c64);
   --cutout-blend-mode: multiply;
   --cutout-backdrop: transparent;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;
+  --shadow-s: 0px 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-m: 0px 4px 24px rgba(0, 0, 0, 0.12);
+  --shadow-l: 0px 8px 40px rgba(0, 0, 0, 0.24);
+  --shadow-omnibox: inset 0 0 0 0.5px var(--color-border), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-control: inset 0 0 0 0.5px var(--color-border-secondary), 0 2px 8px rgba(0, 0, 0, 0.06);
 
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 28px;
-  --radius-pill: 999px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-20: 20px;
+  --radius-24: 24px;
+  --radius-28: 28px;
+  --radius-36: 36px;
+  --radius-max: 9999px;
 
-  --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.05);
-  --shadow-control: 0 2px 10px rgba(0, 0, 0, 0.12);
-  --shadow-popover: 0 12px 34px rgba(0, 0, 0, 0.12);
-
-  --motion-fast: 120ms;
-  --motion-standard: 200ms;
-  --motion-emphasis: 500ms;
+  --ease-out-next: cubic-bezier(0.2, 0.8, 0, 1);
+  --ease-in-out-next: cubic-bezier(0.2, 0.2, 0, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  --page-gutter: 32px;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif-wordmark: "Didot", "Bodoni 72", Georgia, "Times New Roman", serif;
+  --page-edge: 32px;
   --header-height: 80px;
-  --category-rail-height: 64px;
-  --section-gap: 56px;
 }
 
 :root[data-theme="light"] {
@@ -56,22 +63,20 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --cutout-blend-mode: normal;
-  --cutout-backdrop: #f2f2f3;
+  --cutout-backdrop: #f4f4f5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --cutout-blend-mode: normal;
-    --cutout-backdrop: #f2f2f3;
+    --cutout-backdrop: #f4f4f5;
   }
 }
 
 @media (max-width: 767px) {
   :root {
-    --page-gutter: 16px;
-    --header-height: 120px;
-    --category-rail-height: 56px;
-    --section-gap: 40px;
+    --page-edge: 16px;
+    --header-height: 72px;
   }
 }
 
@@ -82,23 +87,20 @@
 }
 
 html {
-  height: 100%;
-  scroll-padding-top: calc(var(--header-height) + var(--category-rail-height));
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  min-height: 100%;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
   color: var(--color-text);
-  background: var(--color-canvas);
+  background: var(--color-page);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.5px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -108,9 +110,15 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input,
+select {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
   background: none;
   border: 0;
   cursor: pointer;
@@ -127,7 +135,7 @@ img {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
@@ -136,7 +144,6 @@ img {
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
   clip-path: inset(50%);
   white-space: nowrap;
 }

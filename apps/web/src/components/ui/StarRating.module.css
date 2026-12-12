@@ -1,25 +1,26 @@
 .rating {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: -0.2px;
   color: var(--color-text);
 }
 
 .stars {
   display: inline-flex;
-  gap: 1px;
+  gap: 2px;
 }
 
 .star {
   position: relative;
   display: inline-block;
-  width: 14px;
-  height: 14px;
 }
 
 .starEmpty {
-  color: var(--color-border-strong);
+  color: var(--color-border);
 }
 
 .starFill {
@@ -27,8 +28,4 @@
   inset: 0 auto 0 0;
   overflow: hidden;
   color: var(--color-star);
-}
-
-.count {
-  color: var(--color-text);
 }

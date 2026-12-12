@@ -1,47 +1,41 @@
 .saveButton {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 8px;
+  bottom: 8px;
   z-index: 2;
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: var(--color-glass);
-  color: var(--color-text);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  box-shadow: var(--shadow-control);
-  opacity: 0;
-  transform: scale(0.9);
-  transition: opacity var(--motion-standard) var(--ease-standard), transform var(--motion-standard) var(--ease-standard);
+  border-radius: var(--radius-max);
+  background: rgba(40, 40, 40, 0.3);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  transition: opacity 150ms ease, transform 400ms var(--ease-out-next), background 150ms ease;
 }
 
 .saveButton:hover {
-  background: var(--color-surface);
+  background: rgba(40, 40, 40, 0.45);
 }
 
-.saveButton:focus-visible,
-.saved {
-  opacity: 1;
-  transform: scale(1);
+.saveButton:active {
+  transform: scale(0.92);
 }
 
 .saved {
-  color: var(--color-discount);
-  animation: savePop 320ms var(--ease-standard);
+  color: #ff4d5e;
+  animation: savePop 360ms var(--ease-out-next);
 }
 
 @keyframes savePop {
   40% {
-    transform: scale(1.25);
+    transform: scale(1.18);
   }
 }
 
-@media (hover: none) {
-  .saveButton {
-    opacity: 1;
-    transform: scale(1);
+@media (hover: hover) {
+  .saveButton:not(.saved):not(:focus-visible) {
+    opacity: 0;
   }
 }
