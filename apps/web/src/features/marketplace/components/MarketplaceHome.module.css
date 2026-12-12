@@ -1,10 +1,21 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: var(--section-gap);
-  padding-bottom: var(--section-gap);
+  gap: 40px;
+  padding-bottom: 80px;
 }
 
 .section {
   min-width: 0;
+}
+
+.headingRow {
+  padding: 0 var(--page-edge);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 767px) {
+  .home {
+    gap: 32px;
+  }
 }

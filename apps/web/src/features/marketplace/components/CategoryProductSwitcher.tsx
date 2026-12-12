@@ -133,6 +133,7 @@ export function CategoryProductSwitcher({ groups }: CategoryProductSwitcherProps
             );
           })}
         </div>
+        <span className={styles.flutedGlass} aria-hidden="true" />
         <span key={selectedIndex} className={styles.featuredImage} aria-hidden="true">
           <Image src={selectedGroup.featuredImageUrl} alt="" fill sizes="200px" className={styles.featuredImageInner} />
         </span>
@@ -140,9 +141,9 @@ export function CategoryProductSwitcher({ groups }: CategoryProductSwitcherProps
       <p role="status" className="visually-hidden">{announcement}</p>
       <div id="category-switcher-panel" role="tabpanel" aria-labelledby={`category-switcher-tab-${selectedIndex}`}>
         <div key={selectedGroup.categorySlug} className={styles.panelContent}>
-          <HorizontalRail resetKey={selectedGroup.categorySlug}>
+          <HorizontalRail resetKey={selectedGroup.categorySlug} controlsCenterTop={96}>
             {selectedGroup.products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} width="var(--switcher-card-width)" />
             ))}
           </HorizontalRail>
         </div>

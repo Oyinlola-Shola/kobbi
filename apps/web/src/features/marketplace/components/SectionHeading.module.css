@@ -1,21 +1,27 @@
 .heading {
-  padding: 0 var(--page-gutter);
-  margin-bottom: 16px;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 22px;
+  letter-spacing: -1px;
 }
 
 .headingLink {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+  width: fit-content;
 }
 
-.headingChevron {
-  transition: transform var(--motion-standard) var(--ease-standard);
+.arrowCircle {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-max);
+  background: var(--color-bg-fill-secondary);
+  transition: transform 300ms var(--ease-out-next);
 }
 
-.headingLink:hover .headingChevron {
+.headingLink:hover .arrowCircle {
   transform: translateX(3px);
 }

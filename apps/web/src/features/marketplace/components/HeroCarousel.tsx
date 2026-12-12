@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { PauseIcon, PlayIcon } from "@/components/ui/Icons";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHoverOrFocusPause } from "@/hooks/useHoverOrFocusPause";
@@ -17,57 +17,78 @@ type HeroCarouselProps = {
 const slideDurationMilliseconds = 6000;
 
 export function HeroCarousel({ slides }: HeroCarouselProps) {
+  const trackReference = useRef<HTMLUListElement>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [isPausedByBuyer, setIsPausedByBuyer] = useState(false);
   const { isInteracting, pauseHandlers } = useHoverOrFocusPause();
   const prefersReducedMotion = usePrefersReducedMotion();
   const isRotating = slides.length > 1 && !isPausedByBuyer && !isInteracting && !prefersReducedMotion;
-  const activeSlide = slides[activeSlideIndex];
 
-  useAutoAdvance(() => setActiveSlideIndex((previousIndex) => (previousIndex + 1) % slides.length), slideDurationMilliseconds, isRotating);
+  const scrollToSlide = useCallback((slideIndex: number) => {
+    const track = trackReference.current;
+    const slide = track?.children[slideIndex] as HTMLElement | undefined;
+    if (!track || !slide) {
+      return;
+    }
+    track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2, behavior: "smooth" });
+  }, []);
 
-  if (!activeSlide) {
-    return null;
+  useAutoAdvance(() => scrollToSlide((activeSlideIndex + 1) % slides.length), slideDurationMilliseconds, isRotating);
+
+  function updateActiveSlideFromScroll() {
+    const track = trackReference.current;
+    if (!track) {
+      return;
+    }
+    const trackCenter = track.scrollLeft + track.clientWidth / 2;
+    const distances = Array.from(track.children, (slide) => Math.abs((slide as HTMLElement).offsetLeft + (slide as HTMLElement).clientWidth / 2 - trackCenter));
+    setActiveSlideIndex(distances.indexOf(Math.min(...distances)));
   }
+
+  const slideControls = (
+    <div className={styles.dotsAndPause}>
+      <div role="group" aria-label="Choose a featured campaign" className={styles.dots}>
+        {slides.map((slide, slideIndex) => (
+          <button key={slide.id} type="button" aria-label={`Go to slide ${slideIndex + 1}`} aria-current={slideIndex === activeSlideIndex ? "true" : undefined} className={styles.dotButton} onClick={() => scrollToSlide(slideIndex)}>
+            <span className={`${styles.dot} ${slideIndex === activeSlideIndex ? styles.activeDot : ""}`}>
+              {slideIndex === activeSlideIndex ? <span key={activeSlideIndex} className={styles.dotProgress} style={{ animationDuration: `${slideDurationMilliseconds}ms`, animationPlayState: isRotating ? "running" : "paused" }} /> : null}
+            </span>
+          </button>
+        ))}
+      </div>
+      <button type="button" className={styles.pauseButton} aria-label={isPausedByBuyer ? "Play" : "Pause"} onClick={() => setIsPausedByBuyer((wasPaused) => !wasPaused)}>
+        {isPausedByBuyer ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
+      </button>
+    </div>
+  );
 
   return (
     <section className={styles.carousel} aria-roledescription="carousel" aria-label="Featured campaigns" {...pauseHandlers}>
-      <ul className={styles.slideList}>
+      <ul ref={trackReference} className={styles.track} onScroll={updateActiveSlideFromScroll}>
         {slides.map((slide, slideIndex) => {
           const isActive = slideIndex === activeSlideIndex;
           return (
-            <li key={slide.id} className={`${styles.slide} ${isActive ? styles.activeSlide : ""}`} aria-roledescription="slide" aria-label={`${slideIndex + 1} of ${slides.length}`} aria-hidden={!isActive} inert={!isActive}>
-              <Image src={slide.imageUrl} alt="" fill priority={slideIndex === 0} sizes="100vw" className={styles.slideImage} />
-              <Link href={slide.callToActionHref} className={styles.slideLink}>
-                <h2 className={styles.headline}>{slide.headline}</h2>
-                <p className={styles.supportingText}>{slide.supportingText}</p>
-              </Link>
+            <li key={slide.id} className={`${styles.slide} ${isActive ? styles.activeSlide : ""}`} aria-roledescription="slide" aria-label={`${slideIndex + 1} of ${slides.length}`} aria-hidden={!isActive}>
+              <div className={styles.slideFrame}>
+                <Image src={slide.imageUrl} alt="" fill priority={slideIndex === 0} sizes="(max-width: 767px) 300px, 1216px" className={styles.slideImage} />
+                <span className={styles.scrim} aria-hidden="true" />
+                <Link href={slide.callToActionHref} className={styles.slideLink} tabIndex={-1} aria-hidden="true" />
+                <div className={styles.slideContent}>
+                  <h2 className={styles.headline}>{slide.headline}</h2>
+                  <p className={styles.supportingText}>{slide.supportingText}</p>
+                  <div className={styles.actionRow}>
+                    <Link href={slide.callToActionHref} className={`${styles.callToAction} ${styles[slide.callToActionTone]}`} tabIndex={isActive ? 0 : -1}>
+                      {slide.callToActionLabel}
+                    </Link>
+                    {isActive ? <div className={styles.desktopControls}>{slideControls}</div> : null}
+                  </div>
+                </div>
+              </div>
             </li>
           );
         })}
       </ul>
-      <div className={styles.controls}>
-        <Link href={activeSlide.callToActionHref} className={styles.callToAction}>
-          {activeSlide.callToActionLabel}
-        </Link>
-        <div role="group" aria-label="Choose a featured campaign" className={styles.dots}>
-          {slides.map((slide, slideIndex) => (
-            <button
-              key={slide.id}
-              type="button"
-              aria-label={`Go to slide ${slideIndex + 1}`}
-              aria-current={slideIndex === activeSlideIndex ? "true" : undefined}
-              className={`${styles.dot} ${slideIndex === activeSlideIndex ? styles.activeDot : ""}`}
-              onClick={() => setActiveSlideIndex(slideIndex)}
-            >
-              {slideIndex === activeSlideIndex ? <span key={activeSlideIndex} className={styles.dotProgress} style={{ animationDuration: `${slideDurationMilliseconds}ms`, animationPlayState: isRotating ? "running" : "paused" }} /> : null}
-            </button>
-          ))}
-        </div>
-        <button type="button" className={styles.pauseButton} aria-label={isPausedByBuyer ? "Play" : "Pause"} onClick={() => setIsPausedByBuyer((wasPaused) => !wasPaused)}>
-          {isPausedByBuyer ? <PlayIcon width={14} height={14} /> : <PauseIcon width={14} height={14} />}
-        </button>
-      </div>
+      <div className={styles.mobileControls}>{slideControls}</div>
     </section>
   );
 }

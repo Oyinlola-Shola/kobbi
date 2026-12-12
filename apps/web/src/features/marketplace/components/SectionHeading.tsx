@@ -13,11 +13,11 @@ export function SectionHeading({ headingIdentifier, title, href }: SectionHeadin
     return <h2 id={headingIdentifier} className={styles.heading}>{title}</h2>;
   }
   return (
-    <h2 id={headingIdentifier} className={styles.heading}>
-      <Link href={href} className={styles.headingLink}>
-        {title}
-        <ChevronRightIcon width={18} height={18} className={styles.headingChevron} />
-      </Link>
-    </h2>
+    <Link href={href} className={styles.headingLink}>
+      <h2 id={headingIdentifier} className={styles.heading}>{title}</h2>
+      <span className={styles.arrowCircle} aria-hidden="true">
+        <ChevronRightIcon size={14} />
+      </span>
+    </Link>
   );
 }

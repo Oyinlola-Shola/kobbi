@@ -14,13 +14,14 @@ type StoreRailSectionProps = {
 
 export function StoreRailSection({ sectionIdentifier, title, titleHref, stores, showsPreviewPrices }: StoreRailSectionProps) {
   const headingIdentifier = `${sectionIdentifier}-heading`;
-
   return (
     <section className={styles.section} aria-labelledby={headingIdentifier}>
-      <SectionHeading headingIdentifier={headingIdentifier} title={title} href={titleHref} />
+      <div className={styles.headingRow}>
+        <SectionHeading headingIdentifier={headingIdentifier} title={title} href={titleHref} />
+      </div>
       <HorizontalRail>
-        {stores.map((storeWithPreviewProducts) => (
-          <StoreCard key={storeWithPreviewProducts.store.slug} storeWithPreviewProducts={storeWithPreviewProducts} showsPreviewPrices={showsPreviewPrices} />
+        {stores.map(({ store, previewProducts }) => (
+          <StoreCard key={store.slug} store={store} previewProducts={previewProducts} showsPreviewPrices={showsPreviewPrices} />
         ))}
       </HorizontalRail>
     </section>
