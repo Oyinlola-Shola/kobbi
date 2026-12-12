@@ -1,3 +1,5 @@
+import { CategoryRail } from "@/components/layouts/CategoryRail";
+import type { MarketplaceCategory } from "@/features/discovery/types/discoveryTypes";
 import type { MarketplaceHome as MarketplaceHomeData } from "../types/marketplaceHomeTypes";
 import { CategoryProductSwitcher } from "./CategoryProductSwitcher";
 import { ContinueSection } from "./ContinueSection";
@@ -10,28 +12,25 @@ import styles from "./MarketplaceHome.module.css";
 
 type MarketplaceHomeProps = {
   home: MarketplaceHomeData;
+  categories: MarketplaceCategory[];
 };
 
-export function MarketplaceHome({ home }: MarketplaceHomeProps) {
+export function MarketplaceHome({ home, categories }: MarketplaceHomeProps) {
   const { categoryStoreRail } = home;
-
   return (
-    <main className={styles.home}>
+    <main>
       <h1 className="visually-hidden">Kobbi marketplace</h1>
-      <HeroCarousel slides={home.heroSlides} />
-      <ContinueSection storeCarts={home.storeCarts} />
-      <StoreRailSection sectionIdentifier="trending-stores" title="Trending stores" stores={home.trendingStores} showsPreviewPrices />
-      <CategoryProductSwitcher groups={home.categoryProductGroups} />
-      <StoreRailSection
-        sectionIdentifier={`category-${categoryStoreRail.categorySlug}`}
-        title={categoryStoreRail.categoryName}
-        titleHref={`/categories/${categoryStoreRail.categorySlug}`}
-        stores={categoryStoreRail.stores}
-        showsPreviewPrices={false}
-      />
-      <SpotlightSection groups={home.spotlightGroups} />
-      <DiscoverHeadline images={home.discoverHeadlineImages} />
-      <CuratedCollectionsCarousel collections={home.curatedCollections} />
+      <CategoryRail categories={categories} />
+      <div className={styles.home}>
+        <HeroCarousel slides={home.heroSlides} />
+        <ContinueSection />
+        <StoreRailSection sectionIdentifier="trending-stores" title="Trending stores" stores={home.trendingStores} showsPreviewPrices />
+        <CategoryProductSwitcher groups={home.categoryProductGroups} />
+        <StoreRailSection sectionIdentifier={`category-${categoryStoreRail.categorySlug}`} title={categoryStoreRail.categoryName} titleHref={`/categories/${categoryStoreRail.categorySlug}`} stores={categoryStoreRail.stores} showsPreviewPrices={false} />
+        <SpotlightSection groups={home.spotlightGroups} />
+        <DiscoverHeadline images={home.discoverHeadlineImages} />
+        <CuratedCollectionsCarousel collections={home.curatedCollections} />
+      </div>
     </main>
   );
 }
