@@ -16,3 +16,34 @@ export type {
   VerifyEmailRequest,
 } from "./authentication";
 export type { MinorCurrencyAmount } from "@kobbi/shared-types";
+export type {
+  MarketplaceCategory,
+  ProductDetail,
+  ProductReview,
+  ProductSummary,
+  RatingDistribution,
+  StoreAppearance,
+  StoreCollection,
+  StoreProfile,
+  StoreSummary,
+  StoreThemeTemplateKey,
+  StoreWordmarkStyle,
+} from "./catalog";
+export type {
+  CategoryLinkTile,
+  CategoryPageData,
+  CategoryProductGroup,
+  CategoryStoreRail,
+  CuratedCollection,
+  DiscoverHeadlineImage,
+  HeroSlide,
+  MarketplaceHome,
+  ProductPageData,
+  SearchSuggestion,
+  SpotlightGroup,
+  StoreCart,
+  StoreCartLine,
+  StoreWithPreviewProducts,
+} from "./discovery";
+export { catalogEndpoints } from "./catalogApi";
+export type { CartLineInput, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";
