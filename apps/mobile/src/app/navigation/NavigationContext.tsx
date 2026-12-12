@@ -6,6 +6,7 @@ import { createInitialNavigationState, navigationReducer, type NavigationState }
 
 export type KobbiNavigation = {
   navigate: (route: KobbiRoute) => void;
+  replace: (route: KobbiRoute) => void;
   openHref: (href: string) => void;
   goBack: () => void;
   switchTab: (tabName: TabName) => void;
@@ -21,6 +22,7 @@ export function KobbiNavigationProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(navigationReducer, undefined, createInitialNavigationState);
   const canGoBack = state.stacks[state.activeTab].length > 1;
   const navigate = useCallback((route: KobbiRoute) => dispatch({ type: 'push', route }), []);
+  const replace = useCallback((route: KobbiRoute) => dispatch({ type: 'replace', route }), []);
   const goBack = useCallback(() => dispatch({ type: 'pop' }), []);
   const switchTab = useCallback((tabName: TabName) => dispatch({ type: 'switchTab', tabName }), []);
   const popToRoot = useCallback((tabName: TabName) => dispatch({ type: 'popToRoot', tabName }), []);
@@ -42,8 +44,8 @@ export function KobbiNavigationProvider({ children }: { children: ReactNode }) {
   }, [canGoBack, goBack, switchTab, state.activeTab]);
 
   const value = useMemo(
-    () => ({ navigation: { navigate, openHref, goBack, switchTab, popToRoot, canGoBack }, state }),
-    [navigate, openHref, goBack, switchTab, popToRoot, canGoBack, state],
+    () => ({ navigation: { navigate, replace, openHref, goBack, switchTab, popToRoot, canGoBack }, state }),
+    [navigate, replace, openHref, goBack, switchTab, popToRoot, canGoBack, state],
   );
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>;
 }

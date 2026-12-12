@@ -12,6 +12,7 @@ export type NavigationState = {
 export type NavigationAction =
   | { type: 'push'; route: KobbiRoute }
   | { type: 'pop' }
+  | { type: 'replace'; route: KobbiRoute }
   | { type: 'switchTab'; tabName: TabName }
   | { type: 'popToRoot'; tabName: TabName };
 
@@ -53,12 +54,27 @@ function popRoute(state: NavigationState): NavigationState {
   return { ...state, stacks: { ...state.stacks, [state.activeTab]: activeStack.slice(0, -1) } };
 }
 
+function replaceRoute(state: NavigationState, route: KobbiRoute): NavigationState {
+  const activeStack = state.stacks[state.activeTab];
+  if (activeStack.length <= 1) {
+    return pushRoute(state, route);
+  }
+  const entry: StackEntry = { key: `entry-${state.nextEntryNumber}`, route };
+  return {
+    ...state,
+    stacks: { ...state.stacks, [state.activeTab]: [...activeStack.slice(0, -1), entry] },
+    nextEntryNumber: state.nextEntryNumber + 1,
+  };
+}
+
 export function navigationReducer(state: NavigationState, action: NavigationAction): NavigationState {
   switch (action.type) {
     case 'push':
       return pushRoute(state, action.route);
     case 'pop':
       return popRoute(state);
+    case 'replace':
+      return replaceRoute(state, action.route);
     case 'switchTab':
       return activateTab(state, action.tabName);
     case 'popToRoot':
