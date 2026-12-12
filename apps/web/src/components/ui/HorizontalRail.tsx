@@ -1,21 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 import styles from "./HorizontalRail.module.css";
 
 type HorizontalRailProps = {
   children: ReactNode;
+  gap?: number;
+  controlsCenterTop?: number;
   resetKey?: string;
   loopsAtEnd?: boolean;
-  gap?: number;
+  edgePadding?: string;
   className?: string;
 };
 
 const scrollEdgeTolerance = 4;
 
-export function HorizontalRail({ children, resetKey, loopsAtEnd = false, gap = 8, className = "" }: HorizontalRailProps) {
+export function HorizontalRail({ children, gap = 8, controlsCenterTop, resetKey, loopsAtEnd = false, edgePadding = "var(--page-edge)", className = "" }: HorizontalRailProps) {
   const scrollerReference = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const [canScrollPrevious, setCanScrollPrevious] = useState(false);
@@ -26,9 +28,8 @@ export function HorizontalRail({ children, resetKey, loopsAtEnd = false, gap = 8
     if (!scroller) {
       return;
     }
-    const maximumScrollLeft = scroller.scrollWidth - scroller.clientWidth;
     setCanScrollPrevious(scroller.scrollLeft > scrollEdgeTolerance);
-    setCanScrollNext(scroller.scrollLeft < maximumScrollLeft - scrollEdgeTolerance);
+    setCanScrollNext(scroller.scrollLeft < scroller.scrollWidth - scroller.clientWidth - scrollEdgeTolerance);
   }, []);
 
   useEffect(() => {
@@ -55,23 +56,24 @@ export function HorizontalRail({ children, resetKey, loopsAtEnd = false, gap = 8
       scroller.scrollTo({ left: 0, behavior });
       return;
     }
-    scroller.scrollBy({ left: direction * scroller.clientWidth * 0.85, behavior });
+    scroller.scrollBy({ left: direction * (scroller.clientWidth - 160), behavior });
   }
 
-  const showsNextButton = canScrollNext || (loopsAtEnd && canScrollPrevious);
+  const controlStyle: CSSProperties = controlsCenterTop === undefined ? {} : { top: controlsCenterTop };
+  const scrollerStyle = { gap, "--rail-edge-padding": edgePadding } as CSSProperties;
 
   return (
     <div className={`${styles.rail} ${className}`}>
-      <div ref={scrollerReference} className={styles.scroller} style={{ gap }} onScroll={updateScrollAvailability}>
+      <div ref={scrollerReference} className={styles.scroller} style={scrollerStyle} onScroll={updateScrollAvailability}>
         {children}
       </div>
       {canScrollPrevious ? (
-        <button type="button" className={`${styles.control} ${styles.previous}`} aria-label="Go to the previous item" onClick={() => scrollByPage(-1)}>
+        <button type="button" className={`${styles.control} ${styles.previous}`} style={controlStyle} aria-label="Go to the previous item" onClick={() => scrollByPage(-1)}>
           <ChevronLeftIcon />
         </button>
       ) : null}
-      {showsNextButton ? (
-        <button type="button" className={`${styles.control} ${styles.next}`} aria-label="Go to the next item" onClick={() => scrollByPage(1)}>
+      {canScrollNext || (loopsAtEnd && canScrollPrevious) ? (
+        <button type="button" className={`${styles.control} ${styles.next}`} style={controlStyle} aria-label="Go to the next item" onClick={() => scrollByPage(1)}>
           <ChevronRightIcon />
         </button>
       ) : null}

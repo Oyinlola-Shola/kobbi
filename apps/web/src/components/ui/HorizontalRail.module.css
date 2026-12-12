@@ -7,8 +7,8 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--page-gutter);
-  padding: 4px var(--page-gutter) 8px;
+  scroll-padding-inline: var(--rail-edge-padding);
+  padding-inline: var(--rail-edge-padding);
   scrollbar-width: none;
 }
 
@@ -27,30 +27,33 @@
   z-index: 5;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--color-surface);
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border: 1px solid var(--color-border-image);
+  border-radius: var(--radius-max);
+  background: var(--color-bg-fill);
   color: var(--color-text);
-  box-shadow: var(--shadow-control);
+  box-shadow: var(--shadow-m);
   transform: translateY(-50%);
-  transition: transform var(--motion-fast) var(--ease-standard), background var(--motion-fast);
+  transition: transform 150ms var(--ease-standard), opacity 150ms ease, background 150ms ease;
 }
 
 .control:hover {
-  transform: translateY(-50%) scale(1.06);
+  background: var(--color-bg-fill-hover);
 }
 
 .control:active {
   transform: translateY(-50%) scale(0.96);
+  opacity: 0.6;
 }
 
 .previous {
-  left: calc(var(--page-gutter) / 2);
+  left: 16px;
 }
 
 .next {
-  right: calc(var(--page-gutter) / 2);
+  right: 16px;
 }
 
 @media (hover: none) {

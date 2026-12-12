@@ -38,4 +38,9 @@
   .saveButton:not(.saved):not(:focus-visible) {
     opacity: 0;
   }
+
+  :global([data-reveals-save-button]:hover) .saveButton,
+  :global([data-reveals-save-button]:focus-within) .saveButton {
+    opacity: 1;
+  }
 }
