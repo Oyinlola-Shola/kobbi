@@ -1,4 +1,4 @@
-import type { AuthenticatedUser, LoginRequest, RegistrationRequest, RequestPasswordReset } from "@kobbi/api-contracts";
+import type { AuthenticatedUser, AuthenticationDevices, LoginRequest, RegistrationRequest, RequestPasswordReset } from "@kobbi/api-contracts";
 import { readKobbiApiOrigin } from "@/config/apiOriginConfiguration";
 import { KobbiApiRequestError, requestKobbiApi } from "./apiClient";
 
@@ -19,10 +19,14 @@ async function prepareCrossSiteRequestForgeryCookie(): Promise<void> {
   }
 }
 
-async function sendStateChangingRequest<ResponseData>(pathRelativeToVersionedApi: string, requestBody?: object): Promise<ResponseData> {
+async function sendStateChangingRequest<ResponseData>(
+  pathRelativeToVersionedApi: string,
+  requestBody?: object,
+  method: "POST" | "DELETE" = "POST",
+): Promise<ResponseData> {
   await prepareCrossSiteRequestForgeryCookie();
   const response = await requestKobbiApi<ResponseData>(pathRelativeToVersionedApi, {
-    method: "POST",
+    method,
     body: requestBody ? JSON.stringify(requestBody) : undefined,
     headers: { "X-XSRF-TOKEN": readCrossSiteRequestForgeryToken(), "X-Requested-With": "XMLHttpRequest" },
   });
@@ -53,6 +57,17 @@ export function requestPasswordResetLink(passwordResetRequest: RequestPasswordRe
 
 export function signOut(): Promise<void> {
   return ignoreEmptySuccessBody(sendStateChangingRequest<null>("/auth/logout"));
+}
+
+export async function listAuthenticationDevices(): Promise<AuthenticationDevices> {
+  const response = await requestKobbiApi<AuthenticationDevices>("/auth/devices", { headers: { "X-Requested-With": "XMLHttpRequest" } });
+  return response.data;
+}
+
+export function revokeAuthenticationDevice(deviceKind: "sessions" | "tokens", deviceIdentifier: string): Promise<void> {
+  return ignoreEmptySuccessBody(
+    sendStateChangingRequest<null>(`/auth/devices/${deviceKind}/${encodeURIComponent(deviceIdentifier)}`, undefined, "DELETE"),
+  );
 }
 
 export async function readAuthenticatedUser(): Promise<AuthenticatedUser | null> {
