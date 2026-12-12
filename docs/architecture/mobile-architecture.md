@@ -52,8 +52,8 @@ Replace it with React Navigation once native builds are set up. Screens only use
 | Deals | `marketplace` | `listDeals` |
 | Explore, Category | `discovery` | `listMarketplaceCategories`, `getCategoryPage` |
 | Search with rotating hints | `discovery` | `searchSuggestions` |
-| Store, themed by the store's template and accent | `stores` | `getStore`, `listStoreProducts` |
-| Store appearance (seller) | `stores` | `getStore`, `listStoreProducts`, `updateStoreAppearance` |
+| Store, themed by the store's template and colour theme, with Customize for its owner | `stores` | `getStore`, `listStoreProducts`, `getEditableStoreAppearance` |
+| Store appearance (owner only) | `stores` | `getEditableStoreAppearance`, `getStore`, `listStoreProducts`, `listMarketplaceCategories`, `updateStoreAppearance` |
 | Product | `products` | `getProductPage` |
 | Cart, one card per store | `carts` | `priceStoreCarts` |
 | Account, Orders, Saved items | `account` | session only |
@@ -66,9 +66,17 @@ Screens never import mock data. They read through a `KobbiCatalogApi` (`@kobbi/a
 
 To switch to the real endpoints, add an HTTP adapter that implements `KobbiCatalogApi` with `catalogEndpoints` against `/api/v1`, and pass it to the provider. The API origin must come from the build-time configuration library that is still to be chosen, so no origin is hardcoded.
 
-Cart lines live in an in-memory store (`features/carts/api/cartLineStore.ts`) read with `useSyncExternalStore`. The API prices them (`priceStoreCarts`); the device never computes prices or subtotals. Search hints (`mockSearchHints`), the default store query, the template definitions, and the accent swatches are imported from `@kobbi/mock-catalog`, like the web app does.
+Cart lines live in an in-memory store (`features/carts/api/cartLineStore.ts`) read with `useSyncExternalStore`. The API prices them (`priceStoreCarts`); the device never computes prices or subtotals. Search hints (`mockSearchHints`), the default store query, the template definitions, and the colour themes are imported from `@kobbi/mock-catalog`, like the web app does.
 
 Metro watches the repository root and resolves `node_modules` from the app and the root, so the workspace packages (which export TypeScript source) bundle directly. Jest maps them to their source files.
+
+## Store themes and owner-only editing
+
+A store's appearance is `{ themeTemplate, colorTheme }`. `features/stores/api/storeThemeStyle.ts` combines the template's layout, typography, and radii with the plain hex colours from `resolveStoreThemeColors(appearance)` (`@kobbi/mock-catalog`), so the device does no colour maths of its own.
+
+Only the store owner can edit. The Store appearance screen loads the appearance through `getEditableStoreAppearance`. A 401 shows a sign-in prompt, and a 403 shows "Only the store owner can change its theme". A rejected save shows the same 403 message. While signed out, the app shows the sign-in prompt without calling the API, because the request needs a token. On a store page, the Customize button appears only when `getEditableStoreAppearance` succeeds for the signed-in user. The mock rejects with 403 unless the store is in `mockSignedInSellerStoreSlugs`, and the mock sign-in returns the same stores as the user's managed stores, which the Account tab lists.
+
+The editor keeps the template gallery and a live preview, and offers colour themes in two groups: "Recommended for {category}", using `listStoreColorThemesForCategory` with the store's main category (the most common `categorySlug` among its products), then "All themes", each with its name and mood.
 
 ## Onboarding
 
