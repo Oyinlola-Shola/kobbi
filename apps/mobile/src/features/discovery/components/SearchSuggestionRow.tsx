@@ -17,7 +17,7 @@ export function SearchSuggestionRow({ suggestion }: { suggestion: SearchSuggesti
       accessibilityLabel={`${suggestion.label}, ${suggestion.secondaryLabel}`}
       pressedScale={0.98}
       style={[styles.row, { backgroundColor: colors.surface }]}>
-      <View style={[styles.thumbnail, { backgroundColor: colors.mediaWell, borderRadius: isRoundThumbnail ? 24 : radii.small }]}>
+      <View style={[styles.thumbnail, isRoundThumbnail && styles.roundThumbnail, { backgroundColor: colors.mediaWell }]}>
         {suggestion.imageUrl ? <Image source={{ uri: suggestion.imageUrl }} style={styles.image} resizeMode={suggestion.kind === 'store' ? 'cover' : 'contain'} accessibilityIgnoresInvertColors /> : null}
       </View>
       <View style={styles.copy}>
@@ -35,7 +35,8 @@ export function SearchSuggestionRow({ suggestion }: { suggestion: SearchSuggesti
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: radii.medium },
-  thumbnail: { width: 48, height: 48, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  roundThumbnail: { borderRadius: 24 },
+  thumbnail: { width: 48, height: 48, borderRadius: radii.small, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
   copy: { flex: 1, gap: 2 },
   label: { fontSize: 15, fontWeight: '600' },

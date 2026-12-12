@@ -11,11 +11,13 @@ const wordmarkStyles: Record<StoreWordmarkStyle, TextStyle> = {
   light: { fontWeight: '300', letterSpacing: 1 },
 };
 
+const centeredText: TextStyle = { textAlign: 'center' };
+
 type StoreWordmarkProperties = { name: string; wordmarkStyle: StoreWordmarkStyle; color: string; size?: number; overrideStyle?: TextStyle };
 
 export function StoreWordmark({ name, wordmarkStyle, color, size = 22, overrideStyle }: StoreWordmarkProperties) {
   return (
-    <Text numberOfLines={2} style={[wordmarkStyles[wordmarkStyle], { color, fontSize: size, textAlign: 'center' }, overrideStyle]}>
+    <Text numberOfLines={2} style={[wordmarkStyles[wordmarkStyle], centeredText, { color, fontSize: size }, overrideStyle]}>
       {name}
     </Text>
   );

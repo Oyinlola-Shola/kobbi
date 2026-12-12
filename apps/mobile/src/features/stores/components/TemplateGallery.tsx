@@ -35,7 +35,7 @@ export function TemplateGallery({ store, appearance, onSelectTemplate }: Templat
                     styles.banner,
                     layout === 'split' && styles.splitBanner,
                     layout === 'fullBleed' && styles.fullBleedBanner,
-                    { borderRadius: Math.min(themeStyle.template.radii.card, 14), backgroundColor: layout === 'fullBleed' ? '#2a2a2d' : themeStyle.accentColor },
+                    { borderRadius: Math.min(themeStyle.template.radii.card, 14), backgroundColor: layout === 'fullBleed' ? themeStyle.surfaceColor : themeStyle.accentColor },
                   ]}
                 />
               )}

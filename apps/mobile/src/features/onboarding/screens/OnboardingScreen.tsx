@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KobbiWordmark } from '../../../components/ui/KobbiWordmark';
 import { PagingDots } from '../../../components/ui/PagingDots';
@@ -13,7 +13,7 @@ export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
   const { colors } = useKobbiTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const scrollViewReference = useRef<ScrollView>(null);
+  const scrollViewReference = useRef<ScrollViewInstance>(null);
   const [activePageIndex, setActivePageIndex] = useState(0);
   const isLastPage = activePageIndex === onboardingSlides.length - 1;
 

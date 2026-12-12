@@ -43,7 +43,8 @@ export function PillButton({ label, onPress, tone = 'brand', isLoading = false, 
       style={[
         styles.button,
         glow,
-        { minHeight: heights[size], backgroundColor: toneStyle.background, borderColor: toneStyle.border, opacity: isDisabled ? 0.5 : 1 },
+        isDisabled && styles.disabled,
+        { minHeight: heights[size], backgroundColor: toneStyle.background, borderColor: toneStyle.border },
         style,
       ]}>
       {isLoading ? (
@@ -60,6 +61,7 @@ export function PillButton({ label, onPress, tone = 'brand', isLoading = false, 
 
 const styles = StyleSheet.create({
   button: { borderRadius: radii.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
+  disabled: { opacity: 0.5 },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
   compactLabel: { fontSize: 14 },

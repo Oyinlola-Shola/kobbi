@@ -8,6 +8,8 @@ import { PriceLine } from './PriceLine';
 import { buildDefaultProductCardTheme, type ProductCardTheme } from './productCardTheme';
 import { SaveProductButton } from './SaveProductButton';
 
+const transparentColor = 'transparent';
+
 type ProductCardProperties = { product: ProductSummary; width: number; cardTheme?: ProductCardTheme; showsStoreName?: boolean };
 
 export function ProductCard({ product, width, cardTheme, showsStoreName = true }: ProductCardProperties) {
@@ -15,6 +17,7 @@ export function ProductCard({ product, width, cardTheme, showsStoreName = true }
   const navigation = useKobbiNavigation();
   const theme = cardTheme ?? buildDefaultProductCardTheme(colors);
   const isFramed = theme.cardStyle !== 'borderless';
+  const cardBorderColor = theme.cardStyle === 'framed' ? theme.borderColor : transparentColor;
   return (
     <View style={{ width }}>
       <PressableScale
@@ -24,7 +27,7 @@ export function ProductCard({ product, width, cardTheme, showsStoreName = true }
         style={[
           styles.card,
           isFramed && styles.framedCard,
-          { borderRadius: theme.cardRadius, backgroundColor: theme.surfaceColor, borderColor: theme.cardStyle === 'framed' ? theme.borderColor : 'transparent' },
+          { borderRadius: theme.cardRadius, backgroundColor: theme.surfaceColor, borderColor: cardBorderColor },
         ]}>
         <View style={[styles.media, { borderRadius: theme.imageRadius, backgroundColor: theme.mediaColor }]}>
           <Image source={{ uri: product.imageUrl }} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />

@@ -1,0 +1,82 @@
+import type { KobbiCatalogApi } from '@kobbi/api-contracts';
+import { createMockCatalogApi } from '@kobbi/mock-catalog';
+import type { ReactElement } from 'react';
+import { Text } from 'react-native';
+import ReactTestRenderer, { act, type ReactTestInstance, type ReactTestRenderer as Renderer } from 'react-test-renderer';
+import { KobbiApplicationProviders } from '../src/app/providers/KobbiApplicationProviders';
+import { createMockAuthenticationService } from '../src/features/authentication/api/mockAuthenticationService';
+import { createCartLineStore, type CartLineStore } from '../src/features/carts/api/cartLineStore';
+
+type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore };
+
+export async function flushPendingWork(): Promise<void> {
+  await act(async () => {
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+  });
+}
+
+export async function renderWithKobbiProviders(element: ReactElement, options: RenderOptions = {}): Promise<Renderer> {
+  let renderer: Renderer | undefined;
+  await act(async () => {
+    renderer = ReactTestRenderer.create(
+      <KobbiApplicationProviders
+        catalogApi={options.catalogApi ?? createMockCatalogApi()}
+        authenticationService={createMockAuthenticationService(0)}
+        cartLineStore={options.cartLineStore ?? createCartLineStore()}>
+        {element}
+      </KobbiApplicationProviders>,
+    );
+  });
+  await flushPendingWork();
+  if (!renderer) {
+    throw new Error('The component did not render.');
+  }
+  return renderer;
+}
+
+function flattenChildren(children: unknown): string {
+  if (typeof children === 'string' || typeof children === 'number') {
+    return String(children);
+  }
+  if (Array.isArray(children)) {
+    return children.map(flattenChildren).join('');
+  }
+  return '';
+}
+
+export function readAllText(renderer: Renderer): string[] {
+  return renderer.root.findAllByType(Text).map(textInstance => flattenChildren(textInstance.props.children));
+}
+
+export function hasText(renderer: Renderer, expectedText: string): boolean {
+  return readAllText(renderer).some(text => text.includes(expectedText));
+}
+
+export function findPressableByLabel(renderer: Renderer, accessibilityLabel: string): ReactTestInstance {
+  const matches = renderer.root.findAll(node => node.props.accessibilityLabel === accessibilityLabel && typeof node.props.onPress === 'function');
+  if (matches.length === 0) {
+    throw new Error(`No pressable element is labelled "${accessibilityLabel}".`);
+  }
+  return matches[0];
+}
+
+export function findByTestIdentifier(renderer: Renderer, testIdentifier: string): ReactTestInstance {
+  return renderer.root.findAll(node => node.props.testID === testIdentifier)[0];
+}
+
+export function hasTestIdentifier(renderer: Renderer, testIdentifier: string): boolean {
+  return renderer.root.findAll(node => node.props.testID === testIdentifier).length > 0;
+}
+
+export async function pressElement(element: ReactTestInstance): Promise<void> {
+  await act(async () => {
+    element.props.onPress();
+  });
+  await flushPendingWork();
+}
+
+export async function unmountRenderer(renderer: Renderer): Promise<void> {
+  await act(async () => {
+    renderer.unmount();
+  });
+}

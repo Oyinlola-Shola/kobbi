@@ -18,7 +18,7 @@ export function PagingDots({ pageCount, activePageIndex, onSelectPage, activeCol
             accessibilityRole="button"
             accessibilityLabel={`Go to slide ${pageIndex + 1}`}
             accessibilityState={{ selected: isActive }}>
-            <View style={[styles.dot, { width: isActive ? 22 : 8, backgroundColor: isActive ? activeColor ?? colors.brand : inactiveColor ?? colors.border }]} />
+            <View style={[styles.dot, isActive && styles.activeDot, { backgroundColor: isActive ? activeColor ?? colors.brand : inactiveColor ?? colors.border }]} />
           </Pressable>
         );
       })}
@@ -28,5 +28,6 @@ export function PagingDots({ pageCount, activePageIndex, onSelectPage, activeCol
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  dot: { height: 8, borderRadius: 4 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  activeDot: { width: 22 },
 });

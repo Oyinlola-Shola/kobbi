@@ -2,6 +2,8 @@ import { StyleSheet, View } from 'react-native';
 import { softShadow } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 
+const stripeColor = '#ffffff';
+
 type ShopFrontProperties = { awningColor: string; bodyColor: string; doorColor: string; width: number; rotation: string; offsetX: number; offsetY: number };
 
 function ShopFront({ awningColor, bodyColor, doorColor, width, rotation, offsetX, offsetY }: ShopFrontProperties) {
@@ -14,7 +16,7 @@ function ShopFront({ awningColor, bodyColor, doorColor, width, rotation, offsetX
         {Array.from({ length: scallopCount }, (_, scallopIndex) => (
           <View
             key={scallopIndex}
-            style={{ width: scallopSize, height: scallopSize, borderBottomLeftRadius: scallopSize / 2, borderBottomRightRadius: scallopSize / 2, backgroundColor: scallopIndex % 2 === 0 ? awningColor : '#ffffff' }}
+            style={{ width: scallopSize, height: scallopSize, borderBottomLeftRadius: scallopSize / 2, borderBottomRightRadius: scallopSize / 2, backgroundColor: scallopIndex % 2 === 0 ? awningColor : stripeColor }}
           />
         ))}
       </View>

@@ -26,7 +26,7 @@ export function ToggleChip({ label, isSelected, onPress, selectedColor, selected
         {
           borderRadius,
           backgroundColor: isSelected ? selectedColor ?? colors.strongAction : backgroundColor ?? colors.surface,
-          borderColor: isSelected ? 'transparent' : colors.border,
+          borderColor: isSelected ? selectedColor ?? colors.strongAction : colors.border,
         },
       ]}>
       <Text style={[styles.label, { color: isSelected ? selectedTextColor ?? colors.strongActionContrast : textColor ?? colors.text }]}>{label}</Text>

@@ -5,8 +5,8 @@ function parseHexColor(hexColor: string): RedGreenBlue | null {
   if (!match?.[1]) {
     return null;
   }
-  const value = Number.parseInt(match[1], 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  const hexDigits = match[1];
+  return [0, 2, 4].map(channelStart => Number.parseInt(hexDigits.slice(channelStart, channelStart + 2), 16)) as RedGreenBlue;
 }
 
 export function readableTextColor(backgroundHexColor: string): '#000000' | '#ffffff' {

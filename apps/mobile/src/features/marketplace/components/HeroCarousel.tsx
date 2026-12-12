@@ -1,6 +1,6 @@
 import type { HeroSlide } from '@kobbi/api-contracts';
 import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { useKobbiNavigation } from '../../../app/navigation/NavigationContext';
 import { PagingDots } from '../../../components/ui/PagingDots';
 import { PillButton } from '../../../components/ui/PillButton';
@@ -14,7 +14,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const { colors } = useKobbiTheme();
   const navigation = useKobbiNavigation();
   const { width } = useWindowDimensions();
-  const scrollViewReference = useRef<ScrollView>(null);
+  const scrollViewReference = useRef<ScrollViewInstance>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const activeSlideIndexReference = useRef(0);
   activeSlideIndexReference.current = activeSlideIndex;

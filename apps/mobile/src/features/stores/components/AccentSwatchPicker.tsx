@@ -20,7 +20,7 @@ export function AccentSwatchPicker({ accentColor, onSelectAccent }: { accentColo
             accessibilityLabel={`Accent colour ${swatch}`}
             accessibilityState={{ selected: isSelected }}
             pressedScale={0.86}
-            style={[styles.swatch, { backgroundColor: swatch, borderColor: isSelected ? colors.text : 'transparent' }]}>
+            style={[styles.swatch, { backgroundColor: swatch, borderColor: isSelected ? colors.text : swatch }]}>
             {isSelected ? <CheckIcon color={readableTextColor(swatch)} size={18} /> : null}
           </PressableScale>
         );

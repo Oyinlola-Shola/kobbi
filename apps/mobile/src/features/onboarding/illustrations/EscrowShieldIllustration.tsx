@@ -6,7 +6,7 @@ function CoinStack({ coinCount, offsetX, offsetY }: { coinCount: number; offsetX
   return (
     <View style={[styles.coinStack, { transform: [{ translateX: offsetX }, { translateY: offsetY }] }]}>
       {Array.from({ length: coinCount }, (_, coinIndex) => (
-        <View key={coinIndex} style={[styles.coin, { marginTop: coinIndex === 0 ? 0 : -16 }]}>
+        <View key={coinIndex} style={[styles.coin, coinIndex > 0 && styles.stackedCoin]}>
           <View style={styles.coinInner} />
         </View>
       ))}
@@ -49,5 +49,6 @@ const styles = StyleSheet.create({
   keyhole: { width: 10, height: 16, borderRadius: 5 },
   coinStack: { position: 'absolute', alignItems: 'center' },
   coin: { width: 58, height: 26, borderRadius: 13, backgroundColor: '#f6c453', borderWidth: 3, borderColor: '#e2a72e', alignItems: 'center', justifyContent: 'center' },
+  stackedCoin: { marginTop: -16 },
   coinInner: { width: 30, height: 8, borderRadius: 4, backgroundColor: '#fbe1a1' },
 });

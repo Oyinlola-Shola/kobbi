@@ -39,7 +39,7 @@ export function CategoryProductSwitcher({ groups }: { groups: CategoryProductGro
               accessibilityLabel={group.categoryName}
               accessibilityHint="Shows products from this category">
               <Text style={[styles.word, { color: isActive ? colors.text : colors.subtleText }]}>{group.categoryName}</Text>
-              <View style={[styles.underline, { backgroundColor: isActive ? colors.brand : 'transparent' }]} />
+              <View style={[styles.underline, isActive && { backgroundColor: colors.brand }]} />
             </Pressable>
           );
         })}

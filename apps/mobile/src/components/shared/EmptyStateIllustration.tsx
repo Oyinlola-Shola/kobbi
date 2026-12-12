@@ -29,8 +29,8 @@ export function EmptyStateIllustration({ iconKind }: { iconKind: EmptyStateIconK
         <View style={[styles.line, { backgroundColor: colors.surfaceMuted }]} />
         <View style={[styles.shortLine, { backgroundColor: colors.surfaceMuted }]} />
       </View>
-      <View style={[styles.sparkle, { top: 18, right: 34, backgroundColor: colors.pastelButter }]} />
-      <View style={[styles.sparkle, { bottom: 22, left: 30, width: 10, height: 10, backgroundColor: colors.pastelSky }]} />
+      <View style={[styles.sparkle, styles.topSparkle, { backgroundColor: colors.pastelButter }]} />
+      <View style={[styles.sparkle, styles.bottomSparkle, { backgroundColor: colors.pastelSky }]} />
     </View>
   );
 }
@@ -43,4 +43,6 @@ const styles = StyleSheet.create({
   line: { width: 48, height: 7, borderRadius: 4 },
   shortLine: { width: 30, height: 7, borderRadius: 4 },
   sparkle: { position: 'absolute', width: 16, height: 16, borderRadius: 8 },
+  topSparkle: { top: 18, right: 34 },
+  bottomSparkle: { bottom: 22, left: 30, width: 10, height: 10 },
 });

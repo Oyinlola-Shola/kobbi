@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { useKobbiTheme } from '../../styles/useKobbiTheme';
 
 type KobbiBrandMarkProperties = { size?: number; color?: string; isSpinning?: boolean };
@@ -23,18 +23,13 @@ export function KobbiBrandMark({ size = 48, color, isSpinning = false }: KobbiBr
 
   return (
     <Animated.View accessible={false} style={{ width: size, height: size, transform: [{ rotate }] }}>
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: ringWidth,
-          borderColor: markColor,
-          borderTopColor: 'transparent',
-          transform: [{ rotate: '-30deg' }],
-        }}
-      />
-      <View style={{ position: 'absolute', top: 0, left: size * 0.12, width: ringWidth, height: ringWidth, borderRadius: ringWidth / 2, backgroundColor: markColor }} />
+      <View style={[styles.ring, { width: size, height: size, borderRadius: size / 2, borderWidth: ringWidth, borderColor: markColor }]} />
+      <View style={[styles.tail, { left: size * 0.12, width: ringWidth, height: ringWidth, borderRadius: ringWidth / 2, backgroundColor: markColor }]} />
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  ring: { borderTopColor: 'transparent', transform: [{ rotate: '-30deg' }] },
+  tail: { position: 'absolute', top: 0 },
+});
