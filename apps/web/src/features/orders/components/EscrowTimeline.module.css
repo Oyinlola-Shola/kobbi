@@ -1,0 +1,92 @@
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 44px;
+  right: -12px;
+  height: 2px;
+  border-radius: var(--radius-max);
+  background: linear-gradient(90deg, var(--color-brand), color-mix(in srgb, var(--color-brand) 25%, transparent));
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-max);
+  background: color-mix(in srgb, var(--color-brand) 14%, var(--color-bg-fill));
+  color: var(--color-brand);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px var(--color-brand);
+}
+
+.stage:last-child .marker {
+  background: var(--color-brand);
+  color: var(--color-brand-contrast);
+}
+
+.stageText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stageTitle {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: -0.3px;
+}
+
+.stageDescription {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-tertiary);
+  letter-spacing: -0.2px;
+}
+
+@media (max-width: 1023px) {
+  .timeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .stage {
+    flex-direction: row;
+    padding-bottom: 20px;
+  }
+
+  .stage:not(:last-child)::after {
+    top: 40px;
+    bottom: 4px;
+    left: 17px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--color-brand), color-mix(in srgb, var(--color-brand) 25%, transparent));
+  }
+
+  .marker {
+    flex-shrink: 0;
+  }
+
+  .stageText {
+    padding-top: 7px;
+  }
+}
