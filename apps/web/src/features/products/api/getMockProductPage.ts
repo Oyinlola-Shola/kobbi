@@ -11,6 +11,7 @@ export type ProductPageData = {
   recommendations: ProductSummary[];
   categoryName: string;
   categoryHref: string;
+  categoryTileColor: string;
   categoryPreviewProducts: ProductSummary[];
 };
 
@@ -31,6 +32,7 @@ export function getMockProductPage(productSlug: string): ProductPageData | undef
     recommendations,
     categoryName: category?.name ?? "Explore",
     categoryHref: category?.href ?? "/categories/home",
+    categoryTileColor: category?.tileColor ?? "#121212",
     categoryPreviewProducts: listMockProductsForCategory(product.categorySlug).filter((candidate) => candidate.slug !== product.slug).slice(0, 4),
   };
 }

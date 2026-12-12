@@ -196,31 +196,33 @@
 .policies {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
-.policyTrigger {
+.policyButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.visitStoreButton {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 12px 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18px;
-}
-
-.policyChevron {
-  transition: transform 250ms var(--ease-out-next);
-}
-
-.policyChevronOpen {
-  transform: rotate(180deg);
-  transition: transform 250ms var(--ease-out-next);
+  justify-content: center;
+  gap: 6px;
 }
 
 .policyBody {
-  padding-bottom: 12px;
+  padding: 4px 4px 8px;
   font-size: 14px;
   line-height: 18px;
   color: var(--color-text-secondary);
+  animation: policyIn 200ms var(--ease-out-next);
+}
+
+@keyframes policyIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }

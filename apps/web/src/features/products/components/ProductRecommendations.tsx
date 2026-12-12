@@ -9,15 +9,16 @@ type ProductRecommendationsProps = {
   products: ProductSummary[];
   categoryName: string;
   categoryHref: string;
+  categoryTileColor: string;
   categoryPreviewProducts: ProductSummary[];
   storeName: string;
   storeHref: string;
   storeCoverImageUrl: string;
 };
 
-export function ProductRecommendations({ products, categoryName, categoryHref, categoryPreviewProducts, storeName, storeHref, storeCoverImageUrl }: ProductRecommendationsProps) {
+export function ProductRecommendations({ products, categoryName, categoryHref, categoryTileColor, categoryPreviewProducts, storeName, storeHref, storeCoverImageUrl }: ProductRecommendationsProps) {
   const categoryCard = (
-    <Link key="category-card" href={categoryHref} className={styles.categoryCard}>
+    <Link key="category-card" href={categoryHref} className={styles.categoryCard} style={{ backgroundColor: categoryTileColor }}>
       <span className={styles.categoryHeader}>
         <span className={styles.categoryEyebrow}>Shop all</span>
         <span className={styles.categoryAction} aria-hidden="true"><ArrowRightIcon size={16} /></span>

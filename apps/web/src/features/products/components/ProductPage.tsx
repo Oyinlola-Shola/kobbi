@@ -40,7 +40,7 @@ export function ProductPage({ page }: ProductPageProps) {
               </ProductAccordionSection>
             ) : null}
             <ProductAccordionSection sectionIdentifier="delivery-and-returns" title="Delivery & Returns">
-              <ProductDeliveryAndReturns storeName={store.name} />
+              <ProductDeliveryAndReturns storeName={store.name} storeSlug={store.slug} />
             </ProductAccordionSection>
           </div>
           <ProductStoreCard store={store} />
@@ -50,6 +50,7 @@ export function ProductPage({ page }: ProductPageProps) {
         products={page.recommendations}
         categoryName={page.categoryName}
         categoryHref={page.categoryHref}
+        categoryTileColor={page.categoryTileColor}
         categoryPreviewProducts={page.categoryPreviewProducts}
         storeName={store.name}
         storeHref={`/stores/${store.slug}`}

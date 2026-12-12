@@ -4,4 +4,5 @@ export type MarketplaceCategory = {
   thumbnailUrl: string;
   href: string;
   isCampaign: boolean;
+  tileColor: string;
 };
