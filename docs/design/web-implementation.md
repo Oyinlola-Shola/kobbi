@@ -12,27 +12,57 @@ Every page was captured from shop.com in a headless browser at 1280 × 800 and o
 | --- | --- | --- |
 | `/` | `features/marketplace` | Category rail, hero carousel (sliding on desktop, coverflow with swipe on mobile), Continue (per-store cart), Trending stores, kinetic category switcher, category store rail, In the spotlight, Discover headline, Curated collections |
 | `/categories/[categorySlug]` | `features/discovery` | Title and breadcrumb, glass subcategory pills, editorial tiles, Top rated and New this week shelves, collection tiles, spotlight store, Bestsellers, curation tiles |
-| `/stores/[storeSlug]` | `features/stores` | Store-tinted frame, banner with wordmark, rating, and Follow, collection chips and tiles, Sort by, On sale, Price, and In-stock filters, product grid |
-| `/products/[productSlug]` | `features/products` | Sticky gallery with thumbnails (swipe strip on mobile), purchase panel, quantity, Add to cart with confirmation, Buy now, Save, Share, More actions, accordions for Highlights, Description, Reviews, and Delivery & Returns, store card, You might also like masonry |
+| `/stores/[storeSlug]` | `features/stores` | The store's theme template (see below), banner with name, rating, and Follow, collection chips and tiles, Sort by, On sale, Price, and In-stock filters, product grid |
+| `/[storeSlug]/[productSlug]` | `features/products` | Sticky gallery with thumbnails (swipe strip on mobile), purchase panel, quantity, Add to cart with confirmation, Buy now, Save, Share, More actions, accordions for Highlights, Description, Reviews, and Delivery & Returns, store card, You might also like masonry |
 | `/carts` | `features/carts` | One cart per store, quantity changes, per-store checkout |
 | `/deals` | `features/discovery` | Discounted products |
+| `/seller/stores/[storeSlug]/appearance` | `features/stores/components/appearance` | Template gallery, accent colour, live preview, save |
 
 The header search works on every page. On a store page it is scoped to that store, with a removable store chip. On mobile, the header is the floating pill bar with a menu drawer and a search sheet, and the cart is the floating button.
 
-## Mock data
+## Product URLs
 
-| Data | Location |
-| --- | --- |
-| 145 products, generated from the free dummyjson catalogue (images, descriptions, reviews) | `features/products/mocks/` |
-| 12 stores, with colours, wordmark style, and collections | `features/stores/mocks/mockStores.ts` |
-| Categories and category edits | `features/discovery/mocks/` |
-| Homepage composition | `features/marketplace/mocks/marketplaceHomeMock.ts` |
+Products live at `/{store-slug}/{product-slug}`, for example `/adire-atelier/black-women-s-gown`. Product slugs are unique within a store. When a store has two products with the same name, the second gets a number: `/abuja-kitchen-co/spoon-2`. Build links with `utils/productPath.ts`.
 
-Components never read the mock files directly. They call the `getMock*`, `listMock*`, `findMock*`, and `queryMock*` functions in each feature's `api/` folder, which stand in for the API. Sorting, filtering, and cart subtotals live there, not in components. Replace those functions with `apiClient` calls when the backend endpoints exist.
+## Data layer
 
-The cart is a mock stored in `localStorage` (`features/carts/api/mockCartStore.ts`) and read through `useSyncExternalStore`, so the header badge, the Continue section, and the cart page update together. Saves and follows are local state only.
+Pages and components never import mock data. They read through `catalogApi` (`services/catalogApi.ts`), which implements `KobbiCatalogApi` from `@kobbi/api-contracts`:
+
+- **Mock mode (default):** the adapter from `@kobbi/mock-catalog`, which web and mobile share. It holds 145 products generated from the free dummyjson catalogue, 13 stores (one, `lagos-leather-co`, has no products, to show the empty state), categories, and the page builders.
+- **API mode:** set `NEXT_PUBLIC_KOBBI_CATALOG_DATA_SOURCE=api` and `NEXT_PUBLIC_KOBBI_API_ORIGIN`. `services/httpCatalogApi.ts` calls the endpoints listed in [api-overview.md](../api/api-overview.md#storefront-read-endpoints-used-by-the-web-and-mobile-apps).
+
+Server pages read through the `'use cache'` loaders in `services/cachedCatalog.ts`. Client components (search suggestions, store filters, cart pricing) use `hooks/useCatalogQuery.ts`. Prerendered paths come from `services/prerenderParameters.ts`.
+
+The cart lines are a mock kept in `localStorage` (`features/carts/api/mockCartStore.ts`). The API prices them (`priceStoreCarts`), so the header badge, the Continue section, and the cart page stay in step. Saves and follows are local state only.
 
 Product photos come from `cdn.dummyjson.com`, and lifestyle photos from `picsum.photos`. Both are allowed in `next.config.ts`.
+
+## Store themes
+
+Each store has an `appearance`: one of five templates and an accent colour. The templates are defined once in `packages/mock-catalog/src/storeThemes.ts` and used by web and mobile.
+
+| Template | Look |
+| --- | --- |
+| Classic | Shop's default: tinted frame, centred wordmark over a fading banner, glass chips |
+| Editorial | Cream pages, serif headline, split banner with the image on the right, square corners |
+| Bold | Dark canvas, full-bleed banner, oversized uppercase name, bright accent |
+| Minimal | White, no banner image, small centred name, underlined Follow, square corners |
+| Playful | Pastel page tinted from the accent, very round corners, sticker-style name |
+
+`features/stores/api/storeThemeStyle.ts` turns the appearance into CSS custom properties (`--store-*` and `--product-card-*`), and `StoreThemeFrame` applies them. Sellers change the template at `/seller/stores/{store}/appearance`. In mock mode the saved appearance persists in `localStorage`, so the store page shows it straight away.
+
+## Empty states
+
+`components/ui/EmptyState.tsx` shows a small layered illustration, a title, a message, and an optional action. It is used for an empty cart, a store with no products, store filters with no matches, a category with no products, no deals, a product with no reviews, and search with no matches.
+
+## Mobile web stability
+
+Two causes of the page shaking on phones were fixed:
+
+- The kinetic category switcher slid its product rail in from the right every four seconds, which briefly widened the page. `html`, `body`, and the page body now use `overflow-x: clip`.
+- `100dvh` changes as mobile browser toolbars show and hide, which resized the page while scrolling. Every full-height rule now uses `100svh`.
+
+The hero carousel on desktop slides with a transform. A programmatic scroll was also being applied to the hidden-overflow track, which doubled the offset and showed empty (black) space from the second slide on. The scroll now only runs on the mobile swipe track, and every hero image loads eagerly.
 
 ## Deliberate differences from shop.com
 

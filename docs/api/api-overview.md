@@ -103,6 +103,25 @@ Escrow release is not an open endpoint. It is triggered by buyer receipt confirm
 
 `POST /api/v1/stores/{storeId}/advertising/campaigns` (`advertising.manage`). A promoted product must belong to `storeId`. Campaigns go through payment and moderation before activation. See [advertising-lifecycle.md](../diagrams/advertising-lifecycle.md).
 
+### Storefront read endpoints used by the web and mobile apps
+
+The web and mobile storefronts read through the `KobbiCatalogApi` interface in `packages/api-contracts/src/catalogApi.ts`, and every path comes from `catalogEndpoints` in the same file. Until these endpoints exist, both apps use the mock adapter in `packages/mock-catalog`. The web app switches to the real API with `NEXT_PUBLIC_KOBBI_CATALOG_DATA_SOURCE=api` (`apps/web/src/services/catalogApi.ts`). Every response is wrapped in `{ data }` and uses the shapes in `packages/api-contracts/src/catalog.ts` and `discovery.ts`.
+
+| Method and path | Response `data` | Notes |
+| --- | --- | --- |
+| `GET /discovery/categories` | `MarketplaceCategory[]` | Category rail and Explore |
+| `GET /discovery/home` | `MarketplaceHome` | Hero, trending stores, category rails, spotlight, curated collections |
+| `GET /discovery/categories/{categorySlug}` | `CategoryPageData` | `404` for an unknown category |
+| `GET /discovery/deals` | `ProductSummary[]` | Products with a compare-at price |
+| `GET /search/suggestions?q=&store=` | `SearchSuggestion[]` | `store` scopes results to one store |
+| `GET /stores/{storeSlug}` | `StoreProfile` | Includes `appearance` (`themeTemplate`, `accentColor`) |
+| `GET /stores/{storeSlug}/products?sort=&collection=&on_sale=&in_stock=&max_price_minor=` | `ProductSummary[]` | Sorting and filtering happen on the server |
+| `GET /stores/{storeSlug}/products/{productSlug}` | `ProductPageData` | Product slugs are unique within a store; duplicates get a numeric suffix (`-2`) |
+| `POST /carts` with `{ lines: CartLineInput[] }` | `StoreCart[]` | Groups lines by store and prices them; the client never totals money |
+| `PUT /seller/stores/{storeSlug}/appearance` with `StoreAppearance` | `StoreAppearance` | Requires store settings permission |
+
+Public product URLs are `/{storeSlug}/{productSlug}`, so store slugs must not collide with top-level web routes (`categories`, `stores`, `deals`, `carts`, `orders`, `account`, `saved`, `help`, `about`, `legal`, `seller`, `sign-in`, `sign-up`, `errors`, `language`). Reserve these names when stores are created.
+
 ## Shared contracts
 
 TypeScript request and response types for web and mobile are in `packages/api-contracts`. Update them in the same change as the Laravel resource or request they describe.
