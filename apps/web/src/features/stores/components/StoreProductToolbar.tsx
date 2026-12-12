@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CheckCircleIcon, ChevronDownIcon, CloseIcon, SlidersIcon } from "@/components/ui/Icons";
 import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
 import type { StoreProductFilters, StoreProductSortOrder } from "../api/getMockStores";
-import styles from "./StorePage.module.css";
+import glassStyles from "./StoreGlass.module.css";
+import styles from "./StoreProductToolbar.module.css";
 
 type StoreProductToolbarProps = {
   filters: StoreProductFilters;
@@ -32,11 +33,11 @@ export function StoreProductToolbar({ filters, onChange, onReset }: StoreProduct
 
   return (
     <div className={styles.toolbar} onBlur={(event) => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOpenMenu(null)}>
-      <span className={`${styles.glassButton} ${styles.toolbarIcon}`} aria-hidden="true">
+      <span className={`${glassStyles.glassButton} ${glassStyles.toolbarIcon}`} aria-hidden="true">
         <SlidersIcon size={18} />
       </span>
       <div className={styles.menuAnchor}>
-        <button type="button" className={`${styles.glassButton} ${styles.toolbarButton}`} aria-expanded={openMenu === "sort"} onClick={() => toggleMenu("sort")}>
+        <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarButton}`} aria-expanded={openMenu === "sort"} onClick={() => toggleMenu("sort")}>
           Sort by
           <ChevronDownIcon size={16} />
         </button>
@@ -51,11 +52,11 @@ export function StoreProductToolbar({ filters, onChange, onReset }: StoreProduct
           </div>
         ) : null}
       </div>
-      <button type="button" className={`${styles.glassButton} ${styles.toolbarButton} ${filters.isOnSaleOnly ? styles.activeToolbarButton : ""}`} aria-pressed={filters.isOnSaleOnly} onClick={() => onChange({ ...filters, isOnSaleOnly: !filters.isOnSaleOnly })}>
+      <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarButton} ${filters.isOnSaleOnly ? glassStyles.activeToolbarButton : ""}`} aria-pressed={filters.isOnSaleOnly} onClick={() => onChange({ ...filters, isOnSaleOnly: !filters.isOnSaleOnly })}>
         On sale
       </button>
       <div className={styles.menuAnchor}>
-        <button type="button" className={`${styles.glassButton} ${styles.toolbarButton} ${filters.maximumPriceMinor !== null ? styles.activeToolbarButton : ""}`} aria-expanded={openMenu === "price"} onClick={() => toggleMenu("price")}>
+        <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarButton} ${filters.maximumPriceMinor !== null ? glassStyles.activeToolbarButton : ""}`} aria-expanded={openMenu === "price"} onClick={() => toggleMenu("price")}>
           Price
           <ChevronDownIcon size={16} />
         </button>
@@ -70,11 +71,11 @@ export function StoreProductToolbar({ filters, onChange, onReset }: StoreProduct
           </div>
         ) : null}
       </div>
-      <button type="button" className={`${styles.glassButton} ${styles.toolbarButton} ${filters.isInStockOnly ? styles.activeToolbarButton : ""}`} aria-pressed={filters.isInStockOnly} onClick={() => onChange({ ...filters, isInStockOnly: !filters.isInStockOnly })}>
+      <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarButton} ${filters.isInStockOnly ? glassStyles.activeToolbarButton : ""}`} aria-pressed={filters.isInStockOnly} onClick={() => onChange({ ...filters, isInStockOnly: !filters.isInStockOnly })}>
         In-stock
       </button>
       {hasActiveFilters ? (
-        <button type="button" className={`${styles.glassButton} ${styles.toolbarIcon}`} aria-label="Clear filters" onClick={onReset}>
+        <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarIcon}`} aria-label="Clear filters" onClick={onReset}>
           <CloseIcon size={16} />
         </button>
       ) : null}

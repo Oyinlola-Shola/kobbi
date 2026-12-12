@@ -1,0 +1,188 @@
+.chipRow {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -84px;
+  padding: 0 32px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chipRow::-webkit-scrollbar {
+  display: none;
+}
+
+.collectionChip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--radius-max);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.selectedChip,
+.selectedChip:hover {
+  border-color: #121212;
+  background: #121212;
+  color: #ffffff;
+}
+
+.chipImage {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--radius-max);
+  background: #ffffff;
+}
+
+.chipImage img {
+  object-fit: cover;
+}
+
+.collectionsSection {
+  padding: 40px 32px 0;
+}
+
+.collectionTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.collectionTileLink {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.collectionTile {
+  display: flex;
+  aspect-ratio: 16 / 9;
+  padding: 4px;
+  border: 1px solid var(--color-border-image);
+  border-radius: var(--radius-20);
+  background: rgba(24, 59, 78, 0.06);
+  box-shadow: var(--shadow-s);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.collectionTileLink:hover .collectionTile {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-m);
+}
+
+.collectionTileImage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  background: #ffffff;
+}
+
+.collectionTileImage img {
+  object-fit: cover;
+}
+
+.collectionTileName {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.2px;
+}
+
+.productsSection {
+  padding: 56px 32px 0;
+  scroll-margin-top: var(--header-height);
+}
+
+.productsHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -1px;
+}
+
+.mobileFilterButton {
+  display: none;
+}
+
+.toolbarSlot {
+  margin-top: 24px;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 24px 8px;
+  margin-top: 24px;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 64px 0;
+  font-size: 14px;
+}
+
+@media (max-width: 1023px) {
+  .productGrid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+  .chipRow {
+      justify-content: flex-start;
+      margin-top: -48px;
+      padding: 0 16px;
+    }
+
+  .collectionsSection {
+      padding: 32px 16px 0;
+    }
+
+  .collectionTiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+  .collectionTile {
+      aspect-ratio: 1;
+    }
+
+  .productsSection {
+      padding: 48px 16px 0;
+    }
+
+  .mobileFilterButton {
+      display: inline-flex;
+    }
+
+  .toolbarSlot {
+      display: none;
+    }
+
+  .toolbarSlotOpen {
+      display: block;
+      margin-top: 16px;
+    }
+
+  .productGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

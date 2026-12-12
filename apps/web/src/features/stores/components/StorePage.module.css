@@ -1,0 +1,12 @@
+.storeFrame {
+  --store-glass: color-mix(in srgb, var(--store-glass-color) 85%, transparent);
+  display: flex;
+  flex-direction: column;
+  margin: 8px 8px 0;
+  padding-bottom: 64px;
+  overflow-x: clip;
+  border-radius: var(--radius-28) var(--radius-28) 0 0;
+  background: var(--store-page-color);
+  color: #000000;
+  color-scheme: light;
+}

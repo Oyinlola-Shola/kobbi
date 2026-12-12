@@ -1,0 +1,112 @@
+.storeHeader {
+  position: relative;
+  height: 440px;
+  overflow: hidden;
+  border-radius: inherit;
+  isolation: isolate;
+}
+
+.bannerImage {
+  z-index: -2;
+  object-fit: cover;
+}
+
+.bannerScrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: color-mix(in srgb, var(--store-page-color) 20%, transparent);
+  background-image: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--store-page-color) 85%, transparent) 80%, color-mix(in srgb, var(--store-page-color) 85%, transparent) 100%);
+}
+
+.storeBadge {
+  display: none;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 96px;
+  text-align: center;
+}
+
+.storeName {
+  display: flex;
+  justify-content: center;
+}
+
+.bannerWordmark {
+  color: #ffffff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+}
+
+.storeRating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+}
+
+.followButton {
+  height: 40px;
+  margin-top: 4px;
+  padding: 10px 16px;
+  border-radius: var(--radius-max);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.following {
+  border-color: #121212;
+  background: #121212;
+  color: #ffffff;
+}
+
+@media (max-width: 767px) {
+  .storeHeader {
+      height: 260px;
+    }
+
+  .storeBadge {
+      position: absolute;
+      top: 20px;
+      left: 16px;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-max);
+      background: var(--store-glass);
+    }
+
+  .storeBadgeLogo {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-max);
+      background: #ffffff;
+      font-weight: 800;
+    }
+
+  .identity {
+      padding-top: 84px;
+      gap: 8px;
+    }
+
+  .followButton {
+      position: absolute;
+      top: 20px;
+      right: 16px;
+      margin: 0;
+    }
+
+  .bannerWordmark {
+      font-size: 40px;
+    }
+}

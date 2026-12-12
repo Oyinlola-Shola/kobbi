@@ -6,7 +6,8 @@ import { StoreWordmark } from "@/components/stores/StoreWordmark";
 import { StarIcon } from "@/components/ui/Icons";
 import { formatCompactCount } from "@/utils/formatCompactCount";
 import type { StoreProfile } from "../types/storeTypes";
-import styles from "./StorePage.module.css";
+import glassStyles from "./StoreGlass.module.css";
+import styles from "./StoreHeader.module.css";
 
 type StoreHeaderProps = {
   store: StoreProfile;
@@ -32,7 +33,7 @@ export function StoreHeader({ store }: StoreHeaderProps) {
             ({formatCompactCount(store.reviewCount).toUpperCase()})
           </p>
         ) : null}
-        <button type="button" className={`${styles.glassButton} ${styles.followButton} ${isFollowing ? styles.following : ""}`} aria-pressed={isFollowing} onClick={() => setIsFollowing((wasFollowing) => !wasFollowing)}>
+        <button type="button" className={`${glassStyles.glassButton} ${styles.followButton} ${isFollowing ? styles.following : ""}`} aria-pressed={isFollowing} onClick={() => setIsFollowing((wasFollowing) => !wasFollowing)}>
           {isFollowing ? "Following" : "Follow"}
         </button>
       </div>

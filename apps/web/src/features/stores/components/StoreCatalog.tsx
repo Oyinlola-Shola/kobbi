@@ -6,7 +6,8 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { SlidersIcon } from "@/components/ui/Icons";
 import { queryMockStoreProducts, type StoreProductFilters } from "../api/getMockStores";
 import type { StoreProfile } from "../types/storeTypes";
-import styles from "./StorePage.module.css";
+import glassStyles from "./StoreGlass.module.css";
+import styles from "./StoreCatalog.module.css";
 import { StoreProductToolbar } from "./StoreProductToolbar";
 
 type StoreCatalogProps = {
@@ -35,7 +36,7 @@ export function StoreCatalog({ store, shopAllImageUrl }: StoreCatalogProps) {
     <>
       <nav aria-label={`${store.name} collections`} className={styles.chipRow}>
         {chips.map((chip) => (
-          <button key={chip.name} type="button" className={`${styles.glassButton} ${styles.collectionChip} ${filters.collectionSlug === chip.slug ? styles.selectedChip : ""}`} aria-pressed={filters.collectionSlug === chip.slug} onClick={() => selectCollection(chip.slug, false)}>
+          <button key={chip.name} type="button" className={`${glassStyles.glassButton} ${styles.collectionChip} ${filters.collectionSlug === chip.slug ? styles.selectedChip : ""}`} aria-pressed={filters.collectionSlug === chip.slug} onClick={() => selectCollection(chip.slug, false)}>
             <span className={styles.chipImage}>
               <Image src={chip.imageUrl} alt="" fill sizes="32px" />
             </span>
@@ -62,7 +63,7 @@ export function StoreCatalog({ store, shopAllImageUrl }: StoreCatalogProps) {
       <section ref={productsReference} className={styles.productsSection} aria-labelledby="store-products-heading">
         <div className={styles.productsHeading}>
           <h2 id="store-products-heading">{selectedCollection ? selectedCollection.name : "Products"}</h2>
-          <button type="button" className={`${styles.glassButton} ${styles.toolbarIcon} ${styles.mobileFilterButton}`} aria-label="Filters" aria-expanded={isToolbarOpenOnMobile} onClick={() => setIsToolbarOpenOnMobile((wasOpen) => !wasOpen)}>
+          <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarIcon} ${styles.mobileFilterButton}`} aria-label="Filters" aria-expanded={isToolbarOpenOnMobile} onClick={() => setIsToolbarOpenOnMobile((wasOpen) => !wasOpen)}>
             <SlidersIcon size={18} />
           </button>
         </div>
@@ -79,7 +80,7 @@ export function StoreCatalog({ store, shopAllImageUrl }: StoreCatalogProps) {
         ) : (
           <div className={styles.emptyState}>
             <p>No products match these filters.</p>
-            <button type="button" className={`${styles.glassButton} ${styles.toolbarButton}`} onClick={() => setFilters(defaultFilters)}>
+            <button type="button" className={`${glassStyles.glassButton} ${glassStyles.toolbarButton}`} onClick={() => setFilters(defaultFilters)}>
               Clear filters
             </button>
           </div>

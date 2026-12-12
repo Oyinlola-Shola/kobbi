@@ -1,0 +1,47 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menuAnchor {
+  position: relative;
+}
+
+.menuPanel {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: var(--radius-20);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1), var(--shadow-l);
+  animation: menuIn 160ms var(--ease-out-next);
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-12);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.menuItem:hover {
+  background: #f2f4f5;
+}

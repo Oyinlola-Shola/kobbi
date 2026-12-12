@@ -1,0 +1,46 @@
+.glassButton {
+  border: 1px solid var(--store-glass-color);
+  background-color: var(--store-glass);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.02));
+  color: #000000;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 1px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.glassButton:hover {
+  background-color: color-mix(in srgb, var(--store-glass-color) 70%, rgba(0, 0, 0, 0.1));
+}
+
+.glassButton:active {
+  transform: scale(0.97);
+}
+
+.toolbarIcon,
+.toolbarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border-radius: var(--radius-max);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.toolbarIcon {
+  width: 40px;
+}
+
+.toolbarButton {
+  padding: 8px 16px;
+}
+
+.activeToolbarButton,
+.activeToolbarButton:hover {
+  border-color: #121212;
+  background: #121212;
+  color: #ffffff;
+}
