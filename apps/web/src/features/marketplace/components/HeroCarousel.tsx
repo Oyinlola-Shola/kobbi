@@ -17,6 +17,10 @@ type HeroCarouselProps = {
 
 const slideDurationMilliseconds = 6000;
 
+function isSwipeTrack(track: HTMLUListElement): boolean {
+  return getComputedStyle(track).overflowX !== "hidden";
+}
+
 export function HeroCarousel({ slides }: HeroCarouselProps) {
   const trackReference = useRef<HTMLUListElement>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
@@ -29,7 +33,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
     setActiveSlideIndex(slideIndex);
     const track = trackReference.current;
     const slide = track?.children[slideIndex] as HTMLElement | undefined;
-    if (!track || !slide || track.scrollWidth <= track.clientWidth) {
+    if (!track || !slide || !isSwipeTrack(track)) {
       return;
     }
     track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2, behavior: "smooth" });
@@ -39,7 +43,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
   function updateActiveSlideFromScroll() {
     const track = trackReference.current;
-    if (!track || track.scrollWidth <= track.clientWidth) {
+    if (!track || !isSwipeTrack(track)) {
       return;
     }
     const trackCenter = track.scrollLeft + track.clientWidth / 2;
@@ -72,7 +76,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
           return (
             <li key={slide.id} className={`${styles.slide} ${isActive ? styles.activeSlide : ""}`} aria-roledescription="slide" aria-label={`${slideIndex + 1} of ${slides.length}`} aria-hidden={!isActive}>
               <div className={styles.slideFrame}>
-                <Image src={slide.imageUrl} alt="" fill priority={slideIndex === 0} sizes="(max-width: 767px) 300px, 1216px" className={styles.slideImage} />
+                <Image src={slide.imageUrl} alt="" fill priority={slideIndex === 0} loading={slideIndex === 0 ? undefined : "eager"} sizes="(max-width: 767px) 300px, 1216px" className={styles.slideImage} />
                 <span className={styles.scrim} aria-hidden="true" />
                 <Link href={slide.callToActionHref} className={styles.slideLink} tabIndex={-1} aria-hidden="true" />
                 <div className={styles.slideContent}>
