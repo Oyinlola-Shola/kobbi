@@ -73,6 +73,47 @@ final class PasskeyConcurrencyTest extends TestCase
         $this->withToken($firstToken)->postJson('/api/v1/auth/passkeys/registration', $body)->assertNoContent();
     }
 
+    public function test_malformed_client_data_is_a_validation_failure_and_consumes_challenge(): void
+    {
+        config(['passkeys.rp_id' => 'example.test', 'passkeys.origins' => ['https://shop.example.test']]);
+        $user = User::factory()->create(['password' => 'a-strong-password']);
+        $token = $user->createToken('existing')->plainTextToken;
+        $authenticator = new PasskeyAuthenticator($user->id);
+        $options = $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration/options', [
+            'password' => 'a-strong-password',
+        ])->assertOk()->json('data');
+        $credential = $authenticator->registration($options['publicKey']);
+        $credential['response']['clientDataJSON'] = rtrim(strtr(base64_encode('{'), '+/', '-_'), '=');
+        $body = ['challengeId' => $options['challengeId'], 'label' => 'Device', 'credential' => $credential];
+        $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration', $body)->assertUnprocessable();
+        $this->assertDatabaseMissing('passkey_challenges', ['id' => $options['challengeId']]);
+        $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration', $body)->assertUnprocessable();
+    }
+
+    public function test_registration_started_before_mfa_enrollment_cannot_finish_with_new_token(): void
+    {
+        config(['passkeys.rp_id' => 'example.test', 'passkeys.origins' => ['https://shop.example.test']]);
+        $user = User::factory()->create(['password' => 'a-strong-password']);
+        $oldToken = $user->createToken('existing')->plainTextToken;
+        $authenticator = new PasskeyAuthenticator($user->id);
+        $options = $this->withToken($oldToken)->postJson('/api/v1/auth/passkeys/registration/options', [
+            'password' => 'a-strong-password',
+        ])->assertOk()->json('data');
+        $secret = $this->withToken($oldToken)->postJson('/api/v1/auth/authenticator/setup', [
+            'password' => 'a-strong-password',
+        ])->assertOk()->json('data.secret');
+        $this->withToken($oldToken)->postJson('/api/v1/auth/authenticator/confirm', [
+            'code' => app(Google2FA::class)->getCurrentOtp($secret),
+        ])->assertNoContent();
+        $newToken = $user->createToken('new')->plainTextToken;
+        $this->app['auth']->forgetGuards();
+        $this->withToken($newToken)->postJson('/api/v1/auth/passkeys/registration', [
+            'challengeId' => $options['challengeId'], 'label' => 'Device',
+            'credential' => $authenticator->registration($options['publicKey']),
+        ])->assertUnprocessable();
+        $this->assertDatabaseCount('passkeys', 0);
+    }
+
     public function test_browser_session_can_register_a_passkey(): void
     {
         config([
