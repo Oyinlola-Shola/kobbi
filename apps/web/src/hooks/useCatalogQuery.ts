@@ -1,24 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type CatalogQueryState<ResponseData> = { data: ResponseData; isLoading: boolean; hasFailed: boolean };
 
 export function useCatalogQuery<ResponseData>(queryKey: string | null, loadData: () => Promise<ResponseData>, fallbackData: ResponseData): CatalogQueryState<ResponseData> {
   const [settledQuery, setSettledQuery] = useState<{ queryKey: string; data: ResponseData; hasFailed: boolean } | null>(null);
+  const latestLoader = useRef({ loadData, fallbackData });
+
+  useEffect(() => {
+    latestLoader.current = { loadData, fallbackData };
+  });
+
   useEffect(() => {
     if (queryKey === null) {
       return;
     }
     let isCurrent = true;
-    loadData().then(
+    latestLoader.current.loadData().then(
       (data) => isCurrent && setSettledQuery({ queryKey, data, hasFailed: false }),
-      () => isCurrent && setSettledQuery({ queryKey, data: fallbackData, hasFailed: true }),
+      () => isCurrent && setSettledQuery({ queryKey, data: latestLoader.current.fallbackData, hasFailed: true }),
     );
     return () => {
       isCurrent = false;
     };
   }, [queryKey]);
+
   if (queryKey === null) {
     return { data: fallbackData, isLoading: false, hasFailed: false };
   }

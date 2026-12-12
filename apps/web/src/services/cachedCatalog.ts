@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { defaultStoreProductQuery } from "@kobbi/mock-catalog";
 import { catalogApi } from "./catalogApi";
 
 export async function loadMarketplaceCategories() {
@@ -35,4 +36,10 @@ export async function loadProductPage(storeSlug: string, productSlug: string) {
   "use cache";
   cacheLife("minutes");
   return catalogApi.getProductPage(storeSlug, productSlug);
+}
+
+export async function loadStoreProducts(storeSlug: string) {
+  "use cache";
+  cacheLife("minutes");
+  return catalogApi.listStoreProducts(storeSlug, defaultStoreProductQuery);
 }
