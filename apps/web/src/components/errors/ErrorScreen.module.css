@@ -161,8 +161,8 @@
 @media (max-width: 767px) {
   .hero {
     flex-direction: column;
-    justify-content: space-between;
-    min-height: calc(100dvh - var(--header-height) - 24px);
+    gap: 72px;
+    min-height: 0;
     padding: 24px 20px 32px;
   }
 
