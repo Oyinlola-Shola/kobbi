@@ -1,0 +1,211 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: min(100% - 2 * var(--page-edge), 1040px);
+  margin: 0 auto;
+  padding: 32px 0 96px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 38px;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-text-tertiary);
+}
+
+.breadcrumb {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+}
+
+.breadcrumb:hover {
+  color: var(--color-text);
+}
+
+.loadingCard {
+  height: 180px;
+  border-radius: var(--radius-28);
+  background: var(--color-bg-fill-secondary);
+  animation: pulse 1.4s var(--ease-in-out-next) infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.sectionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.sectionCard,
+.panelCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border-radius: var(--radius-28);
+  background: var(--color-bg-fill);
+  box-shadow: inset 0 0 0 0.5px var(--color-border-image), var(--shadow-s);
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.4px;
+}
+
+.sectionDescription {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+
+.sectionLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.sectionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-brand);
+}
+
+.sectionLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profileDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.profileDetails dt {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.profileDetails dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.secondaryButton {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-max);
+  background: var(--color-bg-fill-secondary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.secondaryButton:hover {
+  background: var(--color-bg-fill-secondary-hover);
+}
+
+.errorMessage {
+  padding: 12px 16px;
+  border-radius: var(--radius-16);
+  background: color-mix(in srgb, var(--color-critical) 10%, transparent);
+  color: var(--color-critical);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.deviceList {
+  display: flex;
+  flex-direction: column;
+}
+
+.deviceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.deviceRow + .deviceRow {
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.deviceName {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.deviceMeta {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-tertiary);
+}
+
+.currentDeviceLabel {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-max);
+  background: color-mix(in srgb, var(--color-brand) 14%, transparent);
+  color: var(--color-brand);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .page {
+    gap: 22px;
+    padding-top: 24px;
+  }
+
+  .title {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .sectionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sectionCard,
+  .panelCard {
+    padding: 20px;
+  }
+}
