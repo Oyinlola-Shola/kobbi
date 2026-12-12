@@ -1,0 +1,86 @@
+.dotsAndPause {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dots {
+  display: flex;
+}
+
+.dotButton {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  padding: 9px 2px;
+}
+
+.dot {
+  position: relative;
+  display: block;
+  width: 6px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-max);
+  background: rgba(255, 255, 255, 0.4);
+  transition: width 400ms var(--ease-out-next);
+}
+
+.activeDot {
+  width: 20px;
+}
+
+.dotProgress {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #ffffff;
+  transform-origin: left;
+  animation: dotProgress linear forwards;
+}
+
+@keyframes dotProgress {
+  from {
+    transform: scaleX(0.3);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pauseButton {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-max);
+  color: #ffffff;
+}
+
+.mobileControls {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .desktopControls {
+      display: none;
+    }
+
+  .mobileControls {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+  .mobileControls .dot {
+      background: var(--color-border);
+    }
+
+  .mobileControls .dotProgress {
+      background: var(--color-text);
+    }
+
+  .mobileControls .pauseButton {
+      color: var(--color-text);
+    }
+}

@@ -8,6 +8,7 @@ import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHoverOrFocusPause } from "@/hooks/useHoverOrFocusPause";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { HeroSlide } from "../types/marketplaceHomeTypes";
+import controlStyles from "./HeroCarouselControls.module.css";
 import styles from "./HeroCarousel.module.css";
 
 type HeroCarouselProps = {
@@ -47,17 +48,17 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   }
 
   const slideControls = (
-    <div className={styles.dotsAndPause}>
-      <div role="group" aria-label="Choose a featured campaign" className={styles.dots}>
+    <div className={controlStyles.dotsAndPause}>
+      <div role="group" aria-label="Choose a featured campaign" className={controlStyles.dots}>
         {slides.map((slide, slideIndex) => (
-          <button key={slide.id} type="button" aria-label={`Go to slide ${slideIndex + 1}`} aria-current={slideIndex === activeSlideIndex ? "true" : undefined} className={styles.dotButton} onClick={() => scrollToSlide(slideIndex)}>
-            <span className={`${styles.dot} ${slideIndex === activeSlideIndex ? styles.activeDot : ""}`}>
-              {slideIndex === activeSlideIndex ? <span key={activeSlideIndex} className={styles.dotProgress} style={{ animationDuration: `${slideDurationMilliseconds}ms`, animationPlayState: isRotating ? "running" : "paused" }} /> : null}
+          <button key={slide.id} type="button" aria-label={`Go to slide ${slideIndex + 1}`} aria-current={slideIndex === activeSlideIndex ? "true" : undefined} className={controlStyles.dotButton} onClick={() => scrollToSlide(slideIndex)}>
+            <span className={`${controlStyles.dot} ${slideIndex === activeSlideIndex ? controlStyles.activeDot : ""}`}>
+              {slideIndex === activeSlideIndex ? <span key={activeSlideIndex} className={controlStyles.dotProgress} style={{ animationDuration: `${slideDurationMilliseconds}ms`, animationPlayState: isRotating ? "running" : "paused" }} /> : null}
             </span>
           </button>
         ))}
       </div>
-      <button type="button" className={styles.pauseButton} aria-label={isPausedByBuyer ? "Play" : "Pause"} onClick={() => setIsPausedByBuyer((wasPaused) => !wasPaused)}>
+      <button type="button" className={controlStyles.pauseButton} aria-label={isPausedByBuyer ? "Play" : "Pause"} onClick={() => setIsPausedByBuyer((wasPaused) => !wasPaused)}>
         {isPausedByBuyer ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
       </button>
     </div>
@@ -81,7 +82,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                     <Link href={slide.callToActionHref} className={`${styles.callToAction} ${styles[slide.callToActionTone]}`} tabIndex={isActive ? 0 : -1}>
                       {slide.callToActionLabel}
                     </Link>
-                    {isActive ? <div className={styles.desktopControls}>{slideControls}</div> : null}
+                    {isActive ? <div className={controlStyles.desktopControls}>{slideControls}</div> : null}
                   </div>
                 </div>
               </div>
@@ -89,7 +90,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
           );
         })}
       </ul>
-      <div className={styles.mobileControls}>{slideControls}</div>
+      <div className={controlStyles.mobileControls}>{slideControls}</div>
     </section>
   );
 }

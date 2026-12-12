@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CheckCircleIcon, HeartFilledIcon, HeartIcon, MinusIcon, PlusIcon, ShareIcon } from "@/components/ui/Icons";
 import { addProductToMockCart } from "@/features/carts/api/mockCartStore";
-import styles from "./ProductPurchasePanel.module.css";
+import styles from "./ProductPurchaseActions.module.css";
 
 type ProductPurchaseActionsProps = {
   productSlug: string;
