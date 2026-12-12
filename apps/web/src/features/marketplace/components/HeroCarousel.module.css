@@ -5,9 +5,7 @@
 
 .track {
   display: flex;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
+  overflow: hidden;
   border-radius: var(--radius-36);
   scrollbar-width: none;
 }
@@ -20,6 +18,8 @@
   flex: 0 0 100%;
   height: 440px;
   scroll-snap-align: center;
+  transform: translateX(calc(var(--active-slide-index) * -100%));
+  transition: transform 700ms var(--ease-in-out-next);
 }
 
 .slideFrame {
@@ -194,6 +194,9 @@
 
   .track {
     gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
     padding: 0 calc((100% - 297px) / 2);
     border-radius: 0;
     scroll-padding-inline: calc((100% - 297px) / 2);
@@ -202,6 +205,7 @@
   .slide {
     flex-basis: 297px;
     height: 411px;
+    transform: none;
   }
 
   .slideFrame {

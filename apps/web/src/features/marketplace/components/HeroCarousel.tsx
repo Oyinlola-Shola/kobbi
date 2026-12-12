@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { PauseIcon, PlayIcon } from "@/components/ui/Icons";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHoverOrFocusPause } from "@/hooks/useHoverOrFocusPause";
@@ -25,9 +25,10 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const isRotating = slides.length > 1 && !isPausedByBuyer && !isInteracting && !prefersReducedMotion;
 
   const scrollToSlide = useCallback((slideIndex: number) => {
+    setActiveSlideIndex(slideIndex);
     const track = trackReference.current;
     const slide = track?.children[slideIndex] as HTMLElement | undefined;
-    if (!track || !slide) {
+    if (!track || !slide || track.scrollWidth <= track.clientWidth) {
       return;
     }
     track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2, behavior: "smooth" });
@@ -37,7 +38,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
   function updateActiveSlideFromScroll() {
     const track = trackReference.current;
-    if (!track) {
+    if (!track || track.scrollWidth <= track.clientWidth) {
       return;
     }
     const trackCenter = track.scrollLeft + track.clientWidth / 2;
@@ -64,7 +65,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
 
   return (
     <section className={styles.carousel} aria-roledescription="carousel" aria-label="Featured campaigns" {...pauseHandlers}>
-      <ul ref={trackReference} className={styles.track} onScroll={updateActiveSlideFromScroll}>
+      <ul ref={trackReference} className={styles.track} style={{ "--active-slide-index": activeSlideIndex } as CSSProperties} onScroll={updateActiveSlideFromScroll}>
         {slides.map((slide, slideIndex) => {
           const isActive = slideIndex === activeSlideIndex;
           return (

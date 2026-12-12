@@ -2,6 +2,13 @@
   padding: 14px 0 26px;
 }
 
+@media (hover: hover) {
+  .categoryRail:not(:hover) :global(button) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 .categoryPill {
   position: relative;
   display: flex;
@@ -34,7 +41,7 @@
 
 .image {
   object-fit: contain;
-  padding: 10px;
+  padding: 3px;
   border-radius: var(--radius-max);
   mix-blend-mode: var(--cutout-blend-mode);
 }

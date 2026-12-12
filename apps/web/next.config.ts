@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   transpilePackages: ["@kobbi/api-contracts", "@kobbi/shared-config", "@kobbi/shared-types"],
   images: {
     remotePatterns: [
