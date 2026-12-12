@@ -7,7 +7,7 @@ import { HorizontalRail } from "@/components/ui/HorizontalRail";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHoverOrFocusPause } from "@/hooks/useHoverOrFocusPause";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import type { CategoryProductGroup } from "../types/marketplaceHomeTypes";
+import type { CategoryProductGroup } from "@kobbi/api-contracts";
 import homeStyles from "./MarketplaceHome.module.css";
 import styles from "./CategoryProductSwitcher.module.css";
 

@@ -7,7 +7,7 @@ import { PauseIcon, PlayIcon } from "@/components/ui/Icons";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHoverOrFocusPause } from "@/hooks/useHoverOrFocusPause";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import type { HeroSlide } from "../types/marketplaceHomeTypes";
+import type { HeroSlide } from "@kobbi/api-contracts";
 import controlStyles from "./HeroCarouselControls.module.css";
 import styles from "./HeroCarousel.module.css";
 

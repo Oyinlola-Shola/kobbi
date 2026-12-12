@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { ProductCard } from "@/components/products/ProductCard";
 import { SlidersIcon } from "@/components/ui/Icons";
 import { queryMockStoreProducts, type StoreProductFilters } from "../api/getMockStores";
-import type { StoreProfile } from "../types/storeTypes";
+import type { StoreProfile } from "@kobbi/api-contracts";
 import glassStyles from "./StoreGlass.module.css";
 import styles from "./StoreCatalog.module.css";
 import { StoreProductToolbar } from "./StoreProductToolbar";

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/features/marketplace/components/SectionHeading";
-import type { CategoryLinkTile } from "../types/categoryPageTypes";
+import type { CategoryLinkTile } from "@kobbi/api-contracts";
 import styles from "./CategorySections.module.css";
 
 type CategoryCollectionTilesProps = {

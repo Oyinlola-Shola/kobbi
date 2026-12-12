@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ProductSummary } from "@/features/products/types/productTypes";
-import type { StoreSummary } from "@/features/stores/types/storeTypes";
+import type { ProductSummary, StoreSummary } from "@kobbi/api-contracts";
 import { formatCompactCount } from "@/utils/formatCompactCount";
 import { StarIcon } from "../ui/Icons";
 import { PricePill } from "../ui/PricePill";
 import { SaveProductButton } from "../ui/SaveProductButton";
 import { StoreWordmark } from "./StoreWordmark";
 import styles from "./StoreCard.module.css";
+import { productPath } from "@/utils/productPath";
 
 type StoreCardProps = {
   store: StoreSummary;
@@ -18,7 +18,7 @@ type StoreCardProps = {
 function StoreProductPreview({ product, showsPrice }: { product: ProductSummary; showsPrice: boolean }) {
   return (
     <div className={styles.preview} data-reveals-save-button>
-      <Link href={`/products/${product.slug}`} className={styles.previewLink} aria-label={`View ${product.title} details`}>
+      <Link href={productPath(product)} className={styles.previewLink} aria-label={`View ${product.title} details`}>
         <Image src={product.imageUrl} alt="" fill sizes="150px" className={styles.previewImage} />
         {showsPrice ? <PricePill product={product} /> : null}
       </Link>

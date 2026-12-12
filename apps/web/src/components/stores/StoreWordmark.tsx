@@ -1,4 +1,4 @@
-import type { StoreWordmarkStyle } from "@/features/stores/types/storeTypes";
+import type { StoreWordmarkStyle } from "@kobbi/api-contracts";
 import styles from "./StoreWordmark.module.css";
 
 type StoreWordmarkProps = {

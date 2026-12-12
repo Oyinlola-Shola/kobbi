@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CategoryLinkTile } from "../types/categoryPageTypes";
+import type { CategoryLinkTile } from "@kobbi/api-contracts";
 import styles from "./CategoryHeader.module.css";
 
 type CategoryHeaderProps = {

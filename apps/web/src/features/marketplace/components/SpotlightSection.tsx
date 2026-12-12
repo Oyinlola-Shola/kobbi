@@ -4,11 +4,11 @@ import { ArrowRightIcon } from "@/components/ui/Icons";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
 import { PricePill } from "@/components/ui/PricePill";
 import { SaveProductButton } from "@/components/ui/SaveProductButton";
-import type { ProductSummary } from "@/features/products/types/productTypes";
-import type { SpotlightGroup } from "../types/marketplaceHomeTypes";
+import type { ProductSummary, SpotlightGroup } from "@kobbi/api-contracts";
 import { SectionHeading } from "./SectionHeading";
 import homeStyles from "./MarketplaceHome.module.css";
 import styles from "./SpotlightSection.module.css";
+import { productPath } from "@/utils/productPath";
 
 type SpotlightSectionProps = {
   groups: SpotlightGroup[];
@@ -19,7 +19,7 @@ const productTilePlacements = [styles.smallBottomLeft, styles.smallBottomRight, 
 function SpotlightProductTile({ product, placementClassName }: { product: ProductSummary; placementClassName: string | undefined }) {
   return (
     <div className={`${styles.productTile} ${placementClassName ?? ""}`} data-reveals-save-button>
-      <Link href={`/products/${product.slug}`} className={styles.productLink} aria-label={`View ${product.title} details`}>
+      <Link href={productPath(product)} className={styles.productLink} aria-label={`View ${product.title} details`}>
         <Image src={product.imageUrl} alt="" fill sizes="300px" className={styles.productImage} />
         <PricePill product={product} prefersDiscountLabel />
         <span className={styles.productCaption}>

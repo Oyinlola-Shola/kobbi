@@ -1,6 +1,5 @@
 "use client";
 
-import { pickMockSceneryProducts } from "@/features/products/api/getMockProducts";
 import { errorKindForStatusCode, type ErrorKind } from "./errorCatalog";
 import { ErrorScreen } from "./ErrorScreen";
 
@@ -22,5 +21,5 @@ function resolveErrorKind(error: unknown): ErrorKind {
 
 export function RouteErrorView({ error, retry, reset }: RouteErrorViewProps) {
   const referenceCode = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : undefined;
-  return <ErrorScreen kind={resolveErrorKind(error)} sceneryProducts={pickMockSceneryProducts()} referenceCode={referenceCode} onRetry={retry ?? reset} />;
+  return <ErrorScreen kind={resolveErrorKind(error)} referenceCode={referenceCode} onRetry={retry ?? reset} />;
 }

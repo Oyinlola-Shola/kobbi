@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { errorCatalog, errorKinds, type ErrorKind } from "@/components/errors/errorCatalog";
 import { ErrorScreen } from "@/components/errors/ErrorScreen";
-import { pickMockSceneryProducts } from "@/features/products/api/getMockProducts";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 
 export const metadata: Metadata = { title: "Error", robots: { index: false, follow: false } };
@@ -17,7 +16,7 @@ async function ErrorPreviewContent({ params }: { params: PageProps<"/errors/[err
   if (!(errorKind in errorCatalog)) {
     notFound();
   }
-  return <ErrorScreen kind={errorKind as ErrorKind} sceneryProducts={pickMockSceneryProducts()} />;
+  return <ErrorScreen kind={errorKind as ErrorKind} />;
 }
 
 export default function ErrorPreviewPage({ params }: PageProps<"/errors/[errorKind]">) {

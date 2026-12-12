@@ -2,7 +2,7 @@ import Image from "next/image";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
 import { StarRating } from "@/components/ui/StarRating";
 import { formatCompactCount } from "@/utils/formatCompactCount";
-import type { ProductDetail } from "../types/productTypes";
+import type { ProductDetail } from "@kobbi/api-contracts";
 import { ReadAllReviews } from "./ReadAllReviews";
 import { ReviewCard } from "./ReviewCard";
 import styles from "./ProductDetailSections.module.css";

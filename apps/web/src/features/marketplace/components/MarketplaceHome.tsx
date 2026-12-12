@@ -1,6 +1,5 @@
 import { CategoryRail } from "@/components/layouts/CategoryRail";
-import type { MarketplaceCategory } from "@/features/discovery/types/discoveryTypes";
-import type { MarketplaceHome as MarketplaceHomeData } from "../types/marketplaceHomeTypes";
+import type { MarketplaceCategory, MarketplaceHome as MarketplaceHomeData } from "@kobbi/api-contracts";
 import { CategoryProductSwitcher } from "./CategoryProductSwitcher";
 import { ContinueSection } from "./ContinueSection";
 import { CuratedCollectionsCarousel } from "./CuratedCollectionsCarousel";

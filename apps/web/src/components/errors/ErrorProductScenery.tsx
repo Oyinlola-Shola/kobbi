@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import type { ProductSummary } from "@/features/products/types/productTypes";
+import type { ProductSummary } from "@kobbi/api-contracts";
 import styles from "./ErrorProductScenery.module.css";
+import { productPath } from "@/utils/productPath";
 
 type ErrorProductSceneryProps = {
   products: ProductSummary[];
@@ -23,7 +24,7 @@ export function ErrorProductScenery({ products }: ErrorProductSceneryProps) {
           const tileStyle = { "--tile-offset": offset, "--tile-distance": Math.abs(offset) } as CSSProperties;
           return (
             <li key={product.id} className={styles.tile} style={tileStyle}>
-              <Link href={`/products/${product.slug}`} className={styles.tileLink} aria-label={`${product.title} from ${product.storeName}`}>
+              <Link href={productPath(product)} className={styles.tileLink} aria-label={`${product.title} from ${product.storeName}`}>
                 <Image src={product.imageUrl} alt="" fill sizes="200px" className={styles.tileImage} />
               </Link>
             </li>

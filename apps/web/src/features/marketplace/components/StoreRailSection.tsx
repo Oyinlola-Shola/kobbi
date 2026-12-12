@@ -1,6 +1,6 @@
 import { StoreCard } from "@/components/stores/StoreCard";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
-import type { StoreWithPreviewProducts } from "../types/marketplaceHomeTypes";
+import type { StoreWithPreviewProducts } from "@kobbi/api-contracts";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./MarketplaceHome.module.css";
 

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { MarketplaceCategory } from "@/features/discovery/types/discoveryTypes";
+import type { MarketplaceCategory } from "@kobbi/api-contracts";
 import { HorizontalRail } from "../ui/HorizontalRail";
 import styles from "./CategoryRail.module.css";
 

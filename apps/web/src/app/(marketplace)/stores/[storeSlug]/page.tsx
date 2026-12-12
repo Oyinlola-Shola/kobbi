@@ -2,27 +2,26 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import { listMockProductsForStore } from "@/features/products/api/getMockProducts";
-import { findMockStore, listMockStores } from "@/features/stores/api/getMockStores";
 import { StorePage } from "@/features/stores/components/StorePage";
+import { loadStore } from "@/services/cachedCatalog";
+import { listPrerenderedStoreParameters } from "@/services/prerenderParameters";
 
 export function generateStaticParams() {
-  return listMockStores().map((store) => ({ storeSlug: store.slug }));
+  return listPrerenderedStoreParameters();
 }
 
 export async function generateMetadata({ params }: PageProps<"/stores/[storeSlug]">): Promise<Metadata> {
   const { storeSlug } = await params;
-  return { title: findMockStore(storeSlug)?.name ?? "Store not found" };
+  return { title: (await loadStore(storeSlug))?.name ?? "Store not found" };
 }
 
 async function StorePageContent({ params }: { params: PageProps<"/stores/[storeSlug]">["params"] }) {
   const { storeSlug } = await params;
-  const store = findMockStore(storeSlug);
+  const store = await loadStore(storeSlug);
   if (!store) {
     notFound();
   }
-  const shopAllImageUrl = listMockProductsForStore(store.slug)[0]?.imageUrl ?? store.coverImageUrl;
-  return <StorePage store={store} shopAllImageUrl={shopAllImageUrl} />;
+  return <StorePage store={store} />;
 }
 
 export default function StoreDetailPage({ params }: PageProps<"/stores/[storeSlug]">) {

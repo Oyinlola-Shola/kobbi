@@ -1,7 +1,7 @@
 import { ProductCard } from "@/components/products/ProductCard";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
-import type { ProductSummary } from "@/features/products/types/productTypes";
+import type { ProductSummary } from "@kobbi/api-contracts";
 import styles from "./CategorySections.module.css";
 
 type CategoryShelfPairProps = {

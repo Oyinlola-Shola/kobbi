@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useMockCartItemCount } from "@/features/carts/api/useMockCart";
-import type { MarketplaceCategory } from "@/features/discovery/types/discoveryTypes";
-import { findMockStore, toStoreSummary } from "@/features/stores/api/getMockStores";
+import type { MarketplaceCategory } from "@kobbi/api-contracts";
+import { useCatalogQuery } from "@/hooks/useCatalogQuery";
+import { catalogApi } from "@/services/catalogApi";
 import { CartFilledIcon, HamburgerIcon, OrderFilledIcon, SearchIcon } from "../ui/Icons";
 import { KobbiLogo } from "../ui/KobbiLogo";
 import { ThemeToggle } from "../ui/ThemeToggle";
@@ -29,8 +30,7 @@ export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeader
   const [openSheet, setOpenSheet] = useState<"navigation" | "search" | null>(null);
   const closeSheet = useCallback(() => setOpenSheet(null), []);
   const storeSlug = currentPathname.startsWith("/stores/") ? currentPathname.split("/")[2] : undefined;
-  const scopedStoreProfile = storeSlug ? findMockStore(storeSlug) : undefined;
-  const scopedStore = scopedStoreProfile ? toStoreSummary(scopedStoreProfile) : null;
+  const { data: scopedStore } = useCatalogQuery(storeSlug ?? null, () => catalogApi.getStore(storeSlug ?? ""), null);
   const cartLabel = cartItemCount > 0 ? `View cart, ${cartItemCount} items` : "View cart";
 
   return (

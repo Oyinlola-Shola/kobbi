@@ -1,4 +1,4 @@
-import type { ProductSummary } from "@/features/products/types/productTypes";
+import type { ProductSummary } from "@kobbi/api-contracts";
 import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
 import styles from "./PricePill.module.css";
 

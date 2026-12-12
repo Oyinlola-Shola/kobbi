@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useInViewOnce } from "@/hooks/useInViewOnce";
-import type { DiscoverHeadlineImage } from "../types/marketplaceHomeTypes";
+import type { DiscoverHeadlineImage } from "@kobbi/api-contracts";
 import styles from "./DiscoverHeadline.module.css";
 
 type DiscoverHeadlineProps = {

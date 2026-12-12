@@ -4,15 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
 import { PricePill } from "@/components/ui/PricePill";
-import { buildMockStoreCarts } from "@/features/carts/api/buildMockStoreCarts";
-import { useMockCart } from "@/features/carts/api/useMockCart";
+import { useStoreCarts } from "@/features/carts/api/useMockCart";
 import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
 import { SectionHeading } from "./SectionHeading";
 import homeStyles from "./MarketplaceHome.module.css";
 import styles from "./ContinueSection.module.css";
+import { productPath } from "@/utils/productPath";
 
 export function ContinueSection() {
-  const storeCarts = buildMockStoreCarts(useMockCart());
+  const { storeCarts } = useStoreCarts();
   if (storeCarts.length === 0) {
     return null;
   }
@@ -44,7 +44,7 @@ export function ContinueSection() {
             </Link>
           </div>,
           ...storeCart.lines.map((line) => (
-            <Link key={`${storeCart.store.slug}-${line.product.id}`} href={`/products/${line.product.slug}`} className={styles.cartProductTile} aria-label={`View ${line.product.title} details`}>
+            <Link key={`${storeCart.store.slug}-${line.product.id}`} href={productPath(line.product)} className={styles.cartProductTile} aria-label={`View ${line.product.title} details`}>
               <Image src={line.product.imageUrl} alt="" fill sizes="190px" className={styles.thumbnailImage} />
               <PricePill product={line.product} />
             </Link>

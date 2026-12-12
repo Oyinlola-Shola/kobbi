@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { StarIcon } from "@/components/ui/Icons";
 import { StarRating } from "@/components/ui/StarRating";
-import type { StoreSummary } from "@/features/stores/types/storeTypes";
+import type { ProductDetail, StoreSummary } from "@kobbi/api-contracts";
 import { formatCompactCount } from "@/utils/formatCompactCount";
 import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
-import type { ProductDetail } from "../types/productTypes";
 import { ProductPurchaseActions } from "./ProductPurchaseActions";
 import { ProductStoreMenu } from "./ProductStoreMenu";
 import styles from "./ProductPurchasePanel.module.css";

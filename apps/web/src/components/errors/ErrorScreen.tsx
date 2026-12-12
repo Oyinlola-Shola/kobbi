@@ -1,14 +1,15 @@
 "use client";
 
+import type { ProductSummary } from "@kobbi/api-contracts";
 import Link from "next/link";
-import type { ProductSummary } from "@/features/products/types/productTypes";
+import { useEffect, useState } from "react";
+import { catalogApi } from "@/services/catalogApi";
 import { errorCatalog, type ErrorAction, type ErrorKind } from "./errorCatalog";
 import { ErrorProductScenery } from "./ErrorProductScenery";
 import styles from "./ErrorScreen.module.css";
 
 type ErrorScreenProps = {
   kind: ErrorKind;
-  sceneryProducts: ProductSummary[];
   referenceCode?: string;
   onRetry?: () => void;
 };
@@ -38,8 +39,26 @@ function ErrorActionControl({ action, isPrimary, onRetry }: { action: ErrorActio
   );
 }
 
-export function ErrorScreen({ kind, sceneryProducts, referenceCode, onRetry }: ErrorScreenProps) {
+const sceneryProductCount = 9;
+
+function useSceneryProducts(isWanted: boolean): ProductSummary[] {
+  const [sceneryProducts, setSceneryProducts] = useState<ProductSummary[]>([]);
+  useEffect(() => {
+    if (!isWanted) {
+      return;
+    }
+    let isCurrent = true;
+    catalogApi.listDeals().then((products) => isCurrent && setSceneryProducts(products.slice(0, sceneryProductCount))).catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [isWanted]);
+  return sceneryProducts;
+}
+
+export function ErrorScreen({ kind, referenceCode, onRetry }: ErrorScreenProps) {
   const description = errorCatalog[kind];
+  const sceneryProducts = useSceneryProducts(description.showsProductScenery);
   const isWordCode = Number.isNaN(Number(description.displayCode));
   return (
     <main className={styles.screen}>

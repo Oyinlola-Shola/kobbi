@@ -3,10 +3,10 @@ import Link from "next/link";
 import { StoreWordmark } from "@/components/stores/StoreWordmark";
 import { StarIcon } from "@/components/ui/Icons";
 import { SectionHeading } from "@/features/marketplace/components/SectionHeading";
-import type { ProductSummary } from "@/features/products/types/productTypes";
-import type { StoreSummary } from "@/features/stores/types/storeTypes";
+import type { ProductSummary, StoreSummary } from "@kobbi/api-contracts";
 import { formatCompactCount } from "@/utils/formatCompactCount";
 import styles from "./CategorySections.module.css";
+import { productPath } from "@/utils/productPath";
 
 type CategorySpotlightStoreProps = {
   store: StoreSummary;
@@ -33,7 +33,7 @@ export function CategorySpotlightStore({ store, previewProducts }: CategorySpotl
         </Link>
         <div className={styles.spotlightPreviews}>
           {previewProducts.map((product) => (
-            <Link key={product.id} href={`/products/${product.slug}`} className={styles.spotlightPreview} aria-label={`View ${product.title} details`}>
+            <Link key={product.id} href={productPath(product)} className={styles.spotlightPreview} aria-label={`View ${product.title} details`}>
               <Image src={product.imageUrl} alt="" fill sizes="100px" />
             </Link>
           ))}

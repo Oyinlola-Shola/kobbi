@@ -1,7 +1,7 @@
-import { mockMarketplaceCategories } from "@/features/discovery/mocks/mockMarketplaceCategories";
 import { MarketplaceHome } from "@/features/marketplace/components/MarketplaceHome";
-import { marketplaceHomeMock } from "@/features/marketplace/mocks/marketplaceHomeMock";
+import { loadHomeFeed, loadMarketplaceCategories } from "@/services/cachedCatalog";
 
-export default function MarketplaceHomePage() {
-  return <MarketplaceHome home={marketplaceHomeMock} categories={mockMarketplaceCategories} />;
+export default async function MarketplaceHomePage() {
+  const [home, categories] = await Promise.all([loadHomeFeed(), loadMarketplaceCategories()]);
+  return <MarketplaceHome home={home} categories={categories} />;
 }

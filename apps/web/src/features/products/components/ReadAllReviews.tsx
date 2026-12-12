@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ProductReview } from "../types/productTypes";
+import type { ProductReview } from "@kobbi/api-contracts";
 import { ReviewCard } from "./ReviewCard";
 import styles from "./ProductDetailSections.module.css";
 

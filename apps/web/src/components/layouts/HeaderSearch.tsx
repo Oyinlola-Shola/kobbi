@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
-import { searchMockCatalog } from "@/features/discovery/api/searchMockCatalog";
-import type { StoreSummary } from "@/features/stores/types/storeTypes";
+import type { SearchSuggestion, StoreSummary } from "@kobbi/api-contracts";
+import { useCatalogQuery } from "@/hooks/useCatalogQuery";
+import { catalogApi } from "@/services/catalogApi";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { CloseIcon, SearchIcon } from "../ui/Icons";
@@ -29,7 +30,8 @@ export function HeaderSearch({ searchHints, scopedStore, autoFocus = false, onNa
   const [hintIndex, setHintIndex] = useState(0);
   const [removedScopeSlug, setRemovedScopeSlug] = useState<string | null>(null);
   const activeStore = scopedStore && scopedStore.slug !== removedScopeSlug ? scopedStore : null;
-  const suggestions = isExpanded ? searchMockCatalog(query, activeStore?.slug ?? null) : [];
+  const suggestionQueryKey = isExpanded ? `${activeStore?.slug ?? ""}|${query.trim().toLowerCase()}` : null;
+  const { data: suggestions, isLoading: isSearching } = useCatalogQuery<SearchSuggestion[]>(suggestionQueryKey, () => catalogApi.searchSuggestions(query, activeStore?.slug ?? null), []);
   const currentHint = activeStore ? `Search ${activeStore.name}` : (searchHints[hintIndex] ?? "");
 
   useAutoAdvance(() => setHintIndex((previousIndex) => (previousIndex + 1) % searchHints.length), hintRotationMilliseconds, query === "" && !activeStore && !prefersReducedMotion && searchHints.length > 1);
@@ -116,6 +118,8 @@ export function HeaderSearch({ searchHints, scopedStore, autoFocus = false, onNa
         <SearchSuggestionList
           listIdentifier={listIdentifier}
           suggestions={suggestions}
+          isSearching={isSearching}
+          query={query}
           activeIndex={activeIndex}
           heading={activeStore ? `In ${activeStore.name}` : query === "" ? "Popular right now" : "Suggestions"}
           onNavigate={() => closeAndNavigate(undefined)}

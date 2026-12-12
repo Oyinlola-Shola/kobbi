@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import type { ProductSummary } from "@/features/products/types/productTypes";
+import type { ProductSummary } from "@kobbi/api-contracts";
 import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
 import { PricePill } from "../ui/PricePill";
 import { SaveProductButton } from "../ui/SaveProductButton";
 import { StarRating } from "../ui/StarRating";
 import styles from "./ProductCard.module.css";
+import { productPath } from "@/utils/productPath";
 
 type ProductCardProps = {
   product: ProductSummary;
@@ -15,7 +16,7 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, width = 192, showsDiscountBadge = false }: ProductCardProps) {
-  const productHref = `/products/${product.slug}`;
+  const productHref = productPath(product);
   const cardStyle = { "--product-card-width": typeof width === "number" ? `${width}px` : width } as CSSProperties;
 
   return (

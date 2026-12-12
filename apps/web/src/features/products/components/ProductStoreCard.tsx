@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { StoreWordmark } from "@/components/stores/StoreWordmark";
 import { StarIcon } from "@/components/ui/Icons";
-import type { StoreSummary } from "@/features/stores/types/storeTypes";
+import type { StoreSummary } from "@kobbi/api-contracts";
 import { formatCompactCount } from "@/utils/formatCompactCount";
 import styles from "./ProductStoreCard.module.css";
 

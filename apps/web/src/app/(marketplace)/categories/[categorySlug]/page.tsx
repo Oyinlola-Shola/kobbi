@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import { getMockCategoryPage, listMockCategoryPageSlugs } from "@/features/discovery/api/getMockCategoryPage";
 import { CategoryPage } from "@/features/discovery/components/CategoryPage";
+import { loadCategoryPage } from "@/services/cachedCatalog";
+import { listPrerenderedCategoryParameters } from "@/services/prerenderParameters";
 
 export function generateStaticParams() {
-  return listMockCategoryPageSlugs().map((categorySlug) => ({ categorySlug }));
+  return listPrerenderedCategoryParameters();
 }
 
 export async function generateMetadata({ params }: PageProps<"/categories/[categorySlug]">): Promise<Metadata> {
   const { categorySlug } = await params;
-  return { title: getMockCategoryPage(categorySlug)?.category.name ?? "Category not found" };
+  return { title: (await loadCategoryPage(categorySlug))?.category.name ?? "Category not found" };
 }
 
 async function CategoryPageContent({ params }: { params: PageProps<"/categories/[categorySlug]">["params"] }) {
   const { categorySlug } = await params;
-  const page = getMockCategoryPage(categorySlug);
+  const page = await loadCategoryPage(categorySlug);
   if (!page) {
     notFound();
   }

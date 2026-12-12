@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
-import type { CuratedCollection } from "../types/marketplaceHomeTypes";
+import type { CuratedCollection } from "@kobbi/api-contracts";
 import homeStyles from "./MarketplaceHome.module.css";
 import styles from "./CuratedCollectionsCarousel.module.css";
 

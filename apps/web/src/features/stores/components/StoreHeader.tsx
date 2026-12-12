@@ -5,7 +5,7 @@ import { useState } from "react";
 import { StoreWordmark } from "@/components/stores/StoreWordmark";
 import { StarIcon } from "@/components/ui/Icons";
 import { formatCompactCount } from "@/utils/formatCompactCount";
-import type { StoreProfile } from "../types/storeTypes";
+import type { StoreProfile } from "@kobbi/api-contracts";
 import glassStyles from "./StoreGlass.module.css";
 import styles from "./StoreHeader.module.css";
 

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { StoreProfile } from "../types/storeTypes";
+import type { StoreProfile } from "@kobbi/api-contracts";
 import { StoreCatalog } from "./StoreCatalog";
 import { StoreHeader } from "./StoreHeader";
 import styles from "./StorePage.module.css";

@@ -1,7 +1,7 @@
 import { ProductCard } from "@/components/products/ProductCard";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
 import { SectionHeading } from "@/features/marketplace/components/SectionHeading";
-import type { CategoryPageData } from "../types/categoryPageTypes";
+import type { CategoryPageData } from "@kobbi/api-contracts";
 import { CategoryCollectionTiles } from "./CategoryCollectionTiles";
 import { CategoryHeader } from "./CategoryHeader";
 import { CategoryShelfPair } from "./CategoryShelfPair";

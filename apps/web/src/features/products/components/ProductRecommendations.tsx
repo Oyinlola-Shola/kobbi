@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ArrowRightIcon } from "@/components/ui/Icons";
-import type { ProductSummary } from "../types/productTypes";
+import type { ProductSummary } from "@kobbi/api-contracts";
 import styles from "./ProductRecommendations.module.css";
 
 type ProductRecommendationsProps = {

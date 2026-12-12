@@ -3,8 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
-import type { MarketplaceCategory } from "@/features/discovery/types/discoveryTypes";
-import type { StoreSummary } from "@/features/stores/types/storeTypes";
+import type { MarketplaceCategory, StoreSummary } from "@kobbi/api-contracts";
 import { CloseIcon } from "../ui/Icons";
 import { KobbiLogo } from "../ui/KobbiLogo";
 import { ThemeToggle } from "../ui/ThemeToggle";

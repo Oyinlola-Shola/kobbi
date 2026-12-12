@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
-import type { CategoryLinkTile } from "../types/categoryPageTypes";
+import type { CategoryLinkTile } from "@kobbi/api-contracts";
 import styles from "./CategorySections.module.css";
 
 type CategoryTileRailProps = {

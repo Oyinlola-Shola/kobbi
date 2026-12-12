@@ -1,5 +1,5 @@
 import { ProductCard } from "@/components/products/ProductCard";
-import type { ProductSummary } from "@/features/products/types/productTypes";
+import type { ProductSummary } from "@kobbi/api-contracts";
 import styles from "./DealsPage.module.css";
 
 type DealsPageProps = {

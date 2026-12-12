@@ -1,5 +1,5 @@
 import { StarRating } from "@/components/ui/StarRating";
-import type { ProductReview } from "../types/productTypes";
+import type { ProductReview } from "@kobbi/api-contracts";
 import styles from "./ProductDetailSections.module.css";
 
 const avatarColors = ["rgb(217, 123, 158)", "rgb(248, 219, 103)", "rgb(126, 186, 232)", "rgb(146, 214, 170)", "rgb(196, 160, 238)"];
