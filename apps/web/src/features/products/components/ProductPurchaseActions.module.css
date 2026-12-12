@@ -75,9 +75,9 @@
 
 .buyNowButton {
   height: 54px;
-  border: 1px solid #000000;
-  background: #121212;
-  color: #ffffff;
+  border: 1px solid var(--color-bg-inverse);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
 }
 
 .addToCartButton:active,
