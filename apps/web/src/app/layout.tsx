@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
+import { marketplaceDescription, siteUrl } from "@/features/seo/metadata";
 import { colorThemeInitializationScript } from "@/utils/colorTheme";
+import { readSiteOrigin } from "@/config/siteConfiguration";
 
 const interFont = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(readSiteOrigin()),
   title: {
-    default: "Kobbi",
+    default: "Kobbi | Discover independent stores",
     template: "%s | Kobbi",
   },
-  description: "Discover and buy products from independent stores on the Kobbi marketplace.",
+  description: marketplaceDescription,
+  openGraph: {
+    type: "website",
+    siteName: "Kobbi",
+    title: "Kobbi | Discover independent stores",
+    description: marketplaceDescription,
+    url: siteUrl("/"),
+    images: [{ url: siteUrl("/opengraph-image"), width: 1200, height: 630, alt: "Kobbi — find your next favourite store" }],
+  },
+  twitter: { card: "summary_large_image", title: "Kobbi | Discover independent stores", description: marketplaceDescription, images: [siteUrl("/opengraph-image")] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -34,14 +34,13 @@
 }
 
 .storeChipMark {
+  position: relative;
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
   border-radius: var(--radius-max);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
+  overflow: hidden;
 }
 
 .storeChipRemove {

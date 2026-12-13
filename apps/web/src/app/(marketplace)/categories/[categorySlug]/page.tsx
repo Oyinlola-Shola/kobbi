@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { CategoryPage } from "@/features/discovery/components/CategoryPage";
+import { categoryMetadata, missingMetadata } from "@/features/seo/metadata";
+import { CategoryStructuredData } from "@/features/seo/StructuredData";
 import { loadCategoryPage } from "@/services/cachedCatalog";
 import { listPrerenderedCategoryParameters } from "@/services/prerenderParameters";
 
@@ -12,7 +14,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/categories/[categorySlug]">): Promise<Metadata> {
   const { categorySlug } = await params;
-  return { title: (await loadCategoryPage(categorySlug))?.category.name ?? "Category not found" };
+  const page = await loadCategoryPage(categorySlug);
+  return page ? categoryMetadata(page) : missingMetadata;
 }
 
 async function CategoryPageContent({ params }: { params: PageProps<"/categories/[categorySlug]">["params"] }) {
@@ -21,7 +24,7 @@ async function CategoryPageContent({ params }: { params: PageProps<"/categories/
   if (!page) {
     notFound();
   }
-  return <CategoryPage page={page} />;
+  return <><CategoryStructuredData name={page.category.name} slug={page.category.slug} /><CategoryPage page={page} /></>;
 }
 
 export default function CategoryDetailPage({ params }: PageProps<"/categories/[categorySlug]">) {

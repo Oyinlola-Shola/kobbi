@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { StorePage } from "@/features/stores/components/StorePage";
+import { missingMetadata, storeMetadata } from "@/features/seo/metadata";
+import { StoreStructuredData } from "@/features/seo/StructuredData";
 import { loadStore, loadStoreProducts } from "@/services/cachedCatalog";
 import { listPrerenderedStoreParameters } from "@/services/prerenderParameters";
 
@@ -12,7 +14,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/stores/[storeSlug]">): Promise<Metadata> {
   const { storeSlug } = await params;
-  return { title: (await loadStore(storeSlug))?.name ?? "Store not found" };
+  const store = await loadStore(storeSlug);
+  return store ? storeMetadata(store) : missingMetadata;
 }
 
 async function StorePageContent({ params }: { params: PageProps<"/stores/[storeSlug]">["params"] }) {
@@ -21,7 +24,7 @@ async function StorePageContent({ params }: { params: PageProps<"/stores/[storeS
   if (!store) {
     notFound();
   }
-  return <StorePage store={store} initialProducts={await loadStoreProducts(store.slug)} />;
+  return <><StoreStructuredData store={store} /><StorePage store={store} initialProducts={await loadStoreProducts(store.slug)} /></>;
 }
 
 export default function StoreDetailPage({ params }: PageProps<"/stores/[storeSlug]">) {

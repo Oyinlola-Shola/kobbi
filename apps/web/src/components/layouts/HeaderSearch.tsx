@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { SearchSuggestion, StoreSummary } from "@kobbi/api-contracts";
 import { useCatalogQuery } from "@/hooks/useCatalogQuery";
@@ -77,7 +78,9 @@ export function HeaderSearch({ searchHints, scopedStore, autoFocus = false, onNa
         <SearchIcon className={styles.searchIcon} />
         {activeStore ? (
           <span className={styles.storeChip}>
-            <span className={styles.storeChipMark} style={{ backgroundColor: activeStore.cardColor }} aria-hidden="true">{activeStore.name.charAt(0)}</span>
+            <span className={styles.storeChipMark} style={{ backgroundColor: activeStore.cardColor }} aria-hidden="true">
+              <Image src={activeStore.coverImageUrl} alt="" fill sizes="28px" className={styles.suggestionImage} />
+            </span>
             <button type="button" className={styles.storeChipRemove} aria-label={`Search all of Kobbi instead of ${activeStore.name}`} onClick={() => setRemovedScopeSlug(activeStore.slug)}>
               <CloseIcon size={12} />
             </button>
