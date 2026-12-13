@@ -10,6 +10,7 @@ import { CustomizeStoreButton } from '../components/CustomizeStoreButton';
 import { StoreBanner } from '../components/StoreBanner';
 import { StoreProductsSection } from '../components/StoreProductsSection';
 import { StoreSkeleton } from '../components/StoreSkeleton';
+import { StoreMessageButton } from '../components/StoreMessageButton';
 
 export function StoreScreen({ storeSlug }: { storeSlug: string }) {
   const { colors } = useKobbiTheme();
@@ -38,6 +39,7 @@ export function StoreScreen({ storeSlug }: { storeSlug: string }) {
       <ScreenHeader title={store.name} backgroundColor={themeStyle.pageColor} textColor={themeStyle.textColor} trailingAccessory={<CustomizeStoreButton storeSlug={store.slug} />} />
       <ScrollView contentContainerStyle={styles.content}>
         <StoreBanner store={store} themeStyle={themeStyle} />
+        <StoreMessageButton storeSlug={store.slug} />
         <StoreProductsSection store={store} themeStyle={themeStyle} />
       </ScrollView>
     </View>

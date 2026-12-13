@@ -1,5 +1,5 @@
 import type { KobbiCatalogApi } from '@kobbi/api-contracts';
-import { createMockCatalogApi } from '@kobbi/mock-catalog';
+import { createMockCatalogApi, mockLoginAccounts, type MockLoginRole } from '@kobbi/mock-catalog';
 import { useEffect, type ReactElement } from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer, { act, type ReactTestInstance, type ReactTestRenderer as Renderer } from 'react-test-renderer';
@@ -9,13 +9,17 @@ import type { WorkspaceApis } from '../src/app/providers/WorkspaceApiProvider';
 import { createMockAuthenticationService } from '../src/features/authentication/api/mockAuthenticationService';
 import { createCartLineStore, type CartLineStore } from '../src/features/carts/api/cartLineStore';
 
-type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore; isSignedIn?: boolean; workspaceApis?: WorkspaceApis };
+type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore; isSignedIn?: boolean; signedInAs?: MockLoginRole; workspaceApis?: WorkspaceApis };
 
-function SignedInSession({ children }: { children: ReactElement }) {
+function SignedInSession({ children, role }: { children: ReactElement; role: MockLoginRole }) {
   const { session, signIn } = useAuthenticationSession();
   useEffect(() => {
-    signIn({ email: 'owner@demo.kobbi.test', password: 'KobbiDemo2026!', turnstileToken: '', deviceName: 'Kobbi test' });
-  }, [signIn]);
+    const account = mockLoginAccounts.find(candidate => candidate.role === role);
+    if (!account) {
+      throw new Error('The test account is not available.');
+    }
+    void signIn({ email: account.email, password: account.password, turnstileToken: '', deviceName: 'Kobbi test' });
+  }, [role, signIn]);
   return session ? children : null;
 }
 
@@ -34,7 +38,7 @@ export async function renderWithKobbiProviders(element: ReactElement, options: R
         authenticationService={createMockAuthenticationService(0)}
         workspaceApis={options.workspaceApis}
         cartLineStore={options.cartLineStore ?? createCartLineStore()}>
-        {options.isSignedIn ? <SignedInSession>{element}</SignedInSession> : element}
+        {options.isSignedIn || options.signedInAs ? <SignedInSession role={options.signedInAs ?? 'store_owner'}>{element}</SignedInSession> : element}
       </KobbiApplicationProviders>,
     );
   });

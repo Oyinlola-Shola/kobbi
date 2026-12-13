@@ -6,6 +6,7 @@ import type { KobbiRoute } from '../../../app/routes/routeDefinitions';
 import { AccountMenuRow } from '../../account/components/AccountMenuRow';
 import { useWorkspaceApis } from '../../../app/providers/WorkspaceApiProvider';
 import { workspaceStyles } from './DemoWorkspace';
+import { useAuthenticationSession } from '../../../app/providers/AuthenticationSessionProvider';
 
 const entries: { title: string; description: string; route: KobbiRoute }[] = [
   { title: 'Buyer dashboard', description: 'Demo orders, delivery tracking and activity', route: { name: 'BuyerDashboard' } },
@@ -20,11 +21,22 @@ export function AccountWorkspaceEntries() {
   const { colors } = useKobbiTheme();
   const navigation = useKobbiNavigation();
   const { mode } = useWorkspaceApis();
-  const visibleEntries = mode === 'demo' ? entries : entries.filter(entry => ['BuyerDashboard', 'Activity', 'Conversations'].includes(entry.route.name));
+  const { session } = useAuthenticationSession();
+  if (!session) {
+    return null;
+  }
+  const visibleEntries = entries.filter(entry => {
+    if (entry.route.name === 'SellerDashboard') {
+      return session.managedStoreSlugs.includes(entry.route.storeSlug);
+    }
+    if (entry.route.name === 'Administration') {
+      return mode === 'demo' && (entry.route.role === 'superadmin' ? session.demoRole === 'superadmin' : session.demoRole === 'admin' || session.demoRole === 'superadmin');
+    }
+    return true;
+  });
   return (
     <View style={workspaceStyles.actions}>
-      <Text style={[workspaceStyles.heading, { color: colors.text }]}>{mode === 'demo' ? 'Demo workspaces' : 'Workspaces'}</Text>
-      {mode === 'demo' ? <Text style={[workspaceStyles.body, { color: colors.mutedText }]}>All entries are available without signing in. These are not real access grants.</Text> : null}
+      <Text style={[workspaceStyles.heading, { color: colors.text }]}>Your workspaces</Text>
       {visibleEntries.map(entry => (
         <AccountMenuRow key={entry.title} title={entry.title} description={mode === 'demo' ? entry.description : 'Open your server-provided workspace'}
           icon={<HomeIcon color={colors.text} size={22} />} iconBackgroundColor={colors.pastelMint}

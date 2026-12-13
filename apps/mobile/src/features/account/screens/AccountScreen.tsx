@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKobbiNavigation } from '../../../app/navigation/NavigationContext';
 import { useAuthenticationSession } from '../../../app/providers/AuthenticationSessionProvider';
 import { HeartIcon } from '../../../components/ui/icons/ActionIcons';
-import { BagIcon, ExploreIcon, HomeIcon } from '../../../components/ui/icons/NavigationIcons';
+import { BagIcon, ExploreIcon } from '../../../components/ui/icons/NavigationIcons';
 import { KobbiBrandMark } from '../../../components/ui/KobbiBrandMark';
 import { PillButton } from '../../../components/ui/PillButton';
 import { radii, spacing, typography } from '../../../styles/designTokens';
@@ -45,20 +45,14 @@ export function AccountScreen() {
         />
         <AccountMenuRow title="Explore categories" description="Find new stores to follow" iconBackgroundColor={colors.pastelSky} icon={<ExploreIcon color={colors.text} size={22} />} onPress={() => navigation.switchTab('explore')} />
       </View>
-      <Text style={[styles.sectionLabel, { color: colors.mutedText }]}>Selling on Kobbi</Text>
-      <View style={styles.menu}>
-        {session && session.managedStoreSlugs.length > 0 ? (
-          session.managedStoreSlugs.map(storeSlug => <ManagedStoreRow key={storeSlug} storeSlug={storeSlug} />)
-        ) : (
-          <AccountMenuRow
-            title="Store appearance"
-            description="Sign in as a seller to style your store"
-            iconBackgroundColor={colors.pastelMint}
-            icon={<HomeIcon color={colors.text} size={22} />}
-            onPress={() => navigation.navigate({ name: 'SignIn' })}
-          />
-        )}
-      </View>
+      {session && session.managedStoreSlugs.length > 0 ? (
+        <>
+          <Text style={[styles.sectionLabel, { color: colors.mutedText }]}>Selling on Kobbi</Text>
+          <View style={styles.menu}>
+            {session.managedStoreSlugs.map(storeSlug => <ManagedStoreRow key={storeSlug} storeSlug={storeSlug} />)}
+          </View>
+        </>
+      ) : null}
       <AccountWorkspaceEntries />
       {session ? <PillButton label="Sign out" tone="outline" onPress={signOut} /> : null}
     </ScrollView>
