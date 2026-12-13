@@ -47,6 +47,7 @@ export function subscribeAuthenticatedUser(listener: () => void) {
     if (listeners.size === 0) {
       window.removeEventListener(authenticationChangedEvent, onAuthenticationChanged);
       requestSequence++;
+      snapshot = serverSnapshot;
     }
   };
 }

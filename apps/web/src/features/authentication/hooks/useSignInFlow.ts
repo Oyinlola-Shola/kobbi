@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { signInWithPassword } from "@/services/authenticationApi";
-import { authenticateMockAccount, MockAuthenticationError } from "@kobbi/mock-catalog";
-import { catalogDataSource } from "@/config/apiConfiguration";
+import { MockAuthenticationError } from "@kobbi/mock-catalog";
 import { describeAuthenticationFailure } from "../api/describeAuthenticationFailure";
 import { readRedirectPathAfterAuthentication } from "../api/readRedirectPathAfterAuthentication";
+import { readAuthenticatedUserDashboardPath } from "../api/readAuthenticatedUserDashboardPath";
 import { validateAuthenticatorCode, validateCurrentPassword, validateEmailAddress } from "../schemas/authenticationFormValidation";
 
 export type SignInStep = "email" | "password" | "authenticatorCode";
@@ -55,14 +55,13 @@ export function useSignInFlow() {
     showMessages({});
     setIsSubmitting(true);
     try {
-      await signInWithPassword({
+      const user = await signInWithPassword({
         email: emailAddress.trim(),
         password,
         turnstileToken,
         ...(isSendingAuthenticatorCode ? { code: authenticatorCode } : {}),
       });
-      const dashboardPath = catalogDataSource === "mock" ? authenticateMockAccount(emailAddress, password).dashboardPath : "/";
-      router.replace(readRedirectPathAfterAuthentication(dashboardPath));
+      router.replace(readRedirectPathAfterAuthentication(readAuthenticatedUserDashboardPath(user)));
     } catch (failure) {
       if (failure instanceof MockAuthenticationError) {
         setIsSubmitting(false);

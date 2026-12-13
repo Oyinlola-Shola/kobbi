@@ -27,14 +27,6 @@ export function AuthenticationShowcasePanel() {
           </div>
         ))}
       </div>
-      <p className={styles.badge}>
-        <span className={styles.badgeDot} aria-hidden="true" />
-        Escrow protected
-      </p>
-      <div className={styles.caption}>
-        <p className={styles.captionTitle}>Independent stores. One account.</p>
-        <p className={styles.captionBody}>Your payment is held safely until you confirm delivery.</p>
-      </div>
       <button
         type="button"
         className={styles.motionButton}

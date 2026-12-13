@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useState, type MouseEvent } from "react";
-import { mockLoginAccounts } from "@kobbi/mock-catalog";
-import { catalogDataSource } from "@/config/apiConfiguration";
+import { readAuthenticatedUserDashboardPath } from "@/features/authentication/api/readAuthenticatedUserDashboardPath";
 import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
 import { signOut } from "@/services/authenticationApi";
 import styles from "./AccountNavigation.module.css";
@@ -41,7 +40,7 @@ export function AccountNavigation({ className, inline = false, onClose }: { clas
     return <Link href="/sign-in" className={className} onClick={closeMenu}>Sign in</Link>;
   }
   const { user } = authenticatedUserState;
-  const dashboardPath = catalogDataSource === "mock" ? mockLoginAccounts.find(account => account.id === user.id)?.dashboardPath ?? "/account/dashboard" : "/account/dashboard";
+  const dashboardPath = readAuthenticatedUserDashboardPath(user);
   return (
     <details className={`${styles.menu} ${inline ? styles.inlineMenu : ""}`} key={user.id}>
       <summary className={`${className} ${styles.trigger}`} aria-label={`Account menu for ${user.name}`}>Account</summary>

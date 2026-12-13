@@ -77,51 +77,6 @@
   pointer-events: none;
 }
 
-.badge {
-  position: absolute;
-  top: 24px;
-  left: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: var(--radius-max);
-  background: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(12px);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 16px;
-}
-
-.badgeDot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-max);
-  background: #7ae9be;
-  box-shadow: 0 0 0 4px rgba(122, 233, 190, 0.3);
-}
-
-.caption {
-  position: absolute;
-  right: 80px;
-  bottom: 32px;
-  left: 32px;
-}
-
-.captionTitle {
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 36px;
-  letter-spacing: -1.2px;
-}
-
-.captionBody {
-  margin-top: 8px;
-  font-size: 16px;
-  line-height: 22px;
-  color: var(--color-text-fixed-light-secondary);
-}
-
 .motionButton {
   position: absolute;
   right: 16px;

@@ -3,5 +3,9 @@ export function readRedirectPathAfterAuthentication(fallbackPath = "/"): string 
   if (!requestedPath || !requestedPath.startsWith("/") || requestedPath.startsWith("//") || requestedPath.startsWith("/\\")) {
     return fallbackPath;
   }
+  const requestedUrl = new URL(requestedPath, window.location.origin);
+  if (requestedUrl.origin !== window.location.origin || ["/sign-in", "/sign-up"].includes(requestedUrl.pathname.replace(/\/+$/, ""))) {
+    return fallbackPath;
+  }
   return requestedPath;
 }
