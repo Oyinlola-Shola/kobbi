@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      api_test_filter:
+        description: Optional PHPUnit filter for a focused backend task; leave empty for a full phase gate
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -71,9 +77,37 @@ jobs:
           tools: composer:v2
           coverage: none
       - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer dump-autoload --no-interaction
       - run: cp .env.example .env
       - run: php artisan key:generate
-      - run: php artisan test
+      - name: Verify PostgreSQL and record backend baseline
+        run: |
+          php artisan migrate --force
+          php artisan db:show --no-ansi > "$RUNNER_TEMP/kobbi-api-database.txt"
+          grep -q 'PostgreSQL' "$RUNNER_TEMP/kobbi-api-database.txt" || { echo "API validation requires PostgreSQL." >&2; exit 1; }
+          php artisan migrate:status --no-ansi > "$RUNNER_TEMP/kobbi-api-migrations.txt"
+          php artisan route:list --path=api --json > "$RUNNER_TEMP/kobbi-api-routes.json"
+      - name: Run API tests
+        env:
+          API_TEST_FILTER: ${{ inputs.api_test_filter }}
+        run: |
+          arguments=(--fail-on-empty-test-suite --log-junit "$RUNNER_TEMP/kobbi-api-tests.xml")
+          if [ -n "$API_TEST_FILTER" ]; then
+            arguments+=(--filter "$API_TEST_FILTER")
+          fi
+          php artisan test "${arguments[@]}"
+      - name: Upload backend validation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: kobbi-api-validation-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/kobbi-api-database.txt
+            ${{ runner.temp }}/kobbi-api-migrations.txt
+            ${{ runner.temp }}/kobbi-api-routes.json
+            ${{ runner.temp }}/kobbi-api-tests.xml
+          if-no-files-found: warn
+          retention-days: 14
 
   web:
     runs-on: ubuntu-latest
