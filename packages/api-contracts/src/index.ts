@@ -82,4 +82,5 @@ export type {
   StoreWithPreviewProducts,
 } from "./discovery";
 export { catalogEndpoints } from "./catalogApi";
+export { isCatalogIndex, type CatalogIndex } from "./catalogIndex";
 export type { CartLineInput, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";

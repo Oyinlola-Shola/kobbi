@@ -14,6 +14,7 @@ export type StoreProductQuery = {
 export type CartLineInput = { productIdentifier: string; quantity: number };
 
 export const catalogEndpoints = {
+  catalogIndex: () => "/discovery/index",
   marketplaceCategories: () => "/discovery/categories",
   homeFeed: () => "/discovery/home",
   categoryPage: (categorySlug: string) => `/discovery/categories/${encodeURIComponent(categorySlug)}`,
