@@ -1,0 +1,28 @@
+.activityFilters {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 170px;
+  gap: 8px;
+}
+
+.activityFilters > div:last-child {
+  grid-column: 1 / -1;
+}
+
+.activityFilters input,
+.activityFilters select {
+  width: 100%;
+  max-width: none;
+}
+
+.stateMessage {
+  padding: 22px 4px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .activityFilters {
+    grid-template-columns: 1fr;
+  }
+}

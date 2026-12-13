@@ -1,0 +1,223 @@
+.workspace {
+  width: min(1440px, calc(100% - 48px));
+  min-height: 700px;
+  margin: 30px auto 64px;
+  overflow: hidden;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-24);
+}
+
+.topbar {
+  min-height: 74px;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand {
+  display: inline-flex;
+  color: var(--color-brand);
+}
+
+.brand svg {
+  width: 86px;
+  height: 34px;
+}
+
+.roleLabel {
+  padding-left: 18px;
+  border-left: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.storeSlug {
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+}
+
+.themeToggle {
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.themeToggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.layout {
+  min-height: 625px;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+
+.sidebar {
+  padding: 30px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg-fill-secondary);
+}
+
+.sidebarLabel {
+  margin: 0 10px 16px;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.navigation {
+  display: grid;
+  gap: 4px;
+}
+
+.navigationLink {
+  min-height: 42px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-8);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.navigationLink:hover,
+.navigationLink[aria-current="page"] {
+  color: var(--color-text);
+  background: var(--color-bg-fill);
+}
+
+.navigationLink[aria-current="page"] {
+  font-weight: 650;
+}
+
+.navigationLink[aria-current="page"] .navigationMark {
+  background: var(--color-brand);
+}
+
+.navigationMark {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: var(--radius-max);
+  background: var(--color-border);
+}
+
+.marketplaceLink {
+  margin: auto 10px 0;
+  padding-top: 20px;
+  color: var(--color-brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.messagePage {
+  width: min(1440px, calc(100% - 48px));
+  min-height: 300px;
+  margin: 30px auto 64px;
+  padding: 56px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-24);
+  font-size: 15px;
+}
+
+.messagePage h1 {
+  margin-bottom: 10px;
+  font-size: 26px;
+  font-weight: 650;
+}
+
+.messagePage p {
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .workspace,
+  .messagePage {
+    width: calc(100% - 20px);
+    margin: 12px auto 38px;
+    border-radius: var(--radius-16);
+  }
+
+  .topbar {
+    min-height: 62px;
+    padding: 10px 16px;
+    gap: 11px;
+  }
+
+  .brand,
+  .brand svg {
+    width: 76px;
+  }
+
+  .roleLabel {
+    padding-left: 11px;
+    font-size: 12px;
+  }
+
+  .storeSlug {
+    overflow: hidden;
+    max-width: 105px;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .sidebar {
+    padding: 12px 12px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebarLabel,
+  .marketplaceLink {
+    display: none;
+  }
+
+  .navigation {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+    scrollbar-width: thin;
+  }
+
+  .navigationLink {
+    min-height: 38px;
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 7px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .messagePage {
+    min-height: 250px;
+    padding: 30px 22px;
+  }
+}

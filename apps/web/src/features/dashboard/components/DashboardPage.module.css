@@ -1,0 +1,135 @@
+.main {
+  min-width: 0;
+  padding: 35px clamp(22px, 4vw, 56px) 42px;
+}
+
+.demoNotice {
+  margin: 0 0 28px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border-left: 3px solid var(--color-brand);
+  background: var(--color-bg-fill-secondary);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.demoNotice strong {
+  flex: 0 0 auto;
+  color: var(--color-brand);
+}
+
+.pageHeading {
+  margin-bottom: 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.pageContext {
+  margin-bottom: 8px;
+  color: var(--color-brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pageHeading h1 {
+  max-width: 760px;
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 650;
+  letter-spacing: -1.6px;
+  line-height: 1.15;
+}
+
+.pageDescription {
+  max-width: 620px;
+  margin-top: 10px;
+  color: var(--color-text-tertiary);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.metrics {
+  margin: 0 0 38px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-16);
+}
+
+.metric {
+  min-height: 126px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.metric + .metric {
+  border-left: 1px solid var(--color-border);
+}
+
+.metricLabel {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.metricValue {
+  margin: 7px 0 4px;
+  font-size: clamp(21px, 2.4vw, 28px);
+  font-weight: 650;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.metricDescription {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+@media (max-width: 680px) {
+  .main {
+    padding: 23px 15px 28px;
+  }
+
+  .demoNotice {
+    margin-bottom: 22px;
+    gap: 9px;
+    font-size: 12px;
+  }
+
+  .pageHeading {
+    margin-bottom: 21px;
+  }
+
+  .pageHeading h1 {
+    font-size: 28px;
+  }
+
+  .pageDescription {
+    font-size: 14px;
+  }
+
+  .metrics {
+    margin-bottom: 28px;
+    grid-template-columns: 1fr;
+  }
+
+  .metric {
+    min-height: auto;
+    padding: 13px 15px;
+  }
+
+  .metric + .metric {
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
+  .metricValue {
+    font-size: 23px;
+  }
+}
