@@ -1,10 +1,11 @@
 import type { AdministratorManagementApi, CommunicationApi, DashboardApi } from '@kobbi/api-contracts';
-import { createMockAdministratorManagementApi, createMockCommunicationWorkspace, demoCommunicationActors, mockDashboardApi } from '@kobbi/mock-catalog';
+import { createMockAdministratorManagementApi, createMockCommunicationWorkspace, createMockDashboardApi, demoCommunicationActors, mockDashboardApi } from '@kobbi/mock-catalog';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
 export type WorkspaceActor = 'buyer' | 'store' | 'admin' | 'superadmin';
 export type WorkspaceApis = {
   dashboardApi: DashboardApi;
+  administrationDashboardApis: Record<'admin' | 'superadmin', DashboardApi>;
   communicationApis: Record<WorkspaceActor, CommunicationApi>;
   administratorApis: Record<'admin' | 'superadmin', AdministratorManagementApi>;
 };
@@ -15,6 +16,10 @@ export function createDemoWorkspaceApis(): WorkspaceApis {
   const workspace = createMockCommunicationWorkspace();
   return {
     dashboardApi: mockDashboardApi,
+    administrationDashboardApis: {
+      admin: createMockDashboardApi('admin'),
+      superadmin: createMockDashboardApi('superadmin'),
+    },
     communicationApis: {
       buyer: workspace.forActor(demoCommunicationActors.buyer),
       store: workspace.forActor(demoCommunicationActors.seller),

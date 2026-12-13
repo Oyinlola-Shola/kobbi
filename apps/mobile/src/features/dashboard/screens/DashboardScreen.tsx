@@ -18,6 +18,12 @@ export function DashboardScreen({ initialRequest }: { initialRequest: DashboardR
   const query = useWorkspaceQuery(() => dashboardApi.readDashboard(request), JSON.stringify(request));
   const title = request.role === 'buyer' ? 'Buyer dashboard' : request.role === 'store' ? 'Seller dashboard' : 'Administration';
   const selectSection = (section: DashboardSection) => {
+    if (section === 'messages') {
+      navigation.navigate(request.role === 'store'
+        ? { name: 'Conversations', actor: 'store', storeSlug: request.storeSlug }
+        : { name: 'Conversations', actor: request.role });
+      return;
+    }
     setRequest(current => ({ ...current, section } as DashboardReadRequest));
   };
   return (

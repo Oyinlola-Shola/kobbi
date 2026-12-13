@@ -5,10 +5,11 @@ import { Text } from 'react-native';
 import ReactTestRenderer, { act, type ReactTestInstance, type ReactTestRenderer as Renderer } from 'react-test-renderer';
 import { useAuthenticationSession } from '../src/app/providers/AuthenticationSessionProvider';
 import { KobbiApplicationProviders } from '../src/app/providers/KobbiApplicationProviders';
+import type { WorkspaceApis } from '../src/app/providers/WorkspaceApiProvider';
 import { createMockAuthenticationService } from '../src/features/authentication/api/mockAuthenticationService';
 import { createCartLineStore, type CartLineStore } from '../src/features/carts/api/cartLineStore';
 
-type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore; isSignedIn?: boolean };
+type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore; isSignedIn?: boolean; workspaceApis?: WorkspaceApis };
 
 function SignedInSession({ children }: { children: ReactElement }) {
   const { session, signIn } = useAuthenticationSession();
@@ -31,6 +32,7 @@ export async function renderWithKobbiProviders(element: ReactElement, options: R
       <KobbiApplicationProviders
         catalogApi={options.catalogApi ?? createMockCatalogApi()}
         authenticationService={createMockAuthenticationService(0)}
+        workspaceApis={options.workspaceApis}
         cartLineStore={options.cartLineStore ?? createCartLineStore()}>
         {options.isSignedIn ? <SignedInSession>{element}</SignedInSession> : element}
       </KobbiApplicationProviders>,

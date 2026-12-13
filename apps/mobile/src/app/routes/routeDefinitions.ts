@@ -20,7 +20,7 @@ export type KobbiRoute =
   | { name: 'BuyerDashboard' }
   | { name: 'SellerDashboard'; storeSlug: string }
   | { name: 'Administration'; role: 'admin' | 'superadmin' }
-  | { name: 'Activity' }
+  | { name: 'Activity'; actor?: 'buyer' | 'store' | 'admin' | 'superadmin' }
   | { name: 'Conversations'; actor: 'buyer' | 'store' | 'admin' | 'superadmin'; storeSlug?: string }
   | { name: 'Conversation'; actor: 'buyer' | 'store' | 'admin' | 'superadmin'; storeSlug?: string; conversationId: string }
   | { name: 'Error'; errorKind: ErrorKind };

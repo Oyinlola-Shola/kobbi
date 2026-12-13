@@ -1,0 +1,82 @@
+import { createMockAdministratorManagementApi, createMockCommunicationWorkspace, demoCommunicationActors } from '@kobbi/mock-catalog';
+
+test('messages retain the individual sender and retries do not duplicate the conversation log', async () => {
+  const workspace = createMockCommunicationWorkspace();
+  const buyer = workspace.forActor(demoCommunicationActors.buyer);
+  const admin = workspace.forActor(demoCommunicationActors.admin);
+  const onMessage = jest.fn();
+  const unsubscribe = buyer.subscribe(onMessage);
+  const request = { conversationId: 'demo-buyer-support', body: 'I can help with this delivery.', clientMessageId: 'send-1' };
+  const first = await admin.sendMessage(request);
+  const repeated = await admin.sendMessage(request);
+  expect(repeated.id).toBe(first.id);
+  expect(first.sender.displayName).toBe(demoCommunicationActors.admin.displayName);
+  expect(first.sender.role).toBe('admin');
+  expect(first.sender.permissions).toBeUndefined();
+  expect(first.sequence).toBe(3);
+  expect(onMessage).toHaveBeenCalledTimes(1);
+  expect((await buyer.listMessages(request.conversationId)).filter(message => message.id === first.id)).toHaveLength(1);
+  await expect(admin.sendMessage({ ...request, body: 'A different reply' })).rejects.toMatchObject({ status: 409 });
+  unsubscribe();
+  await admin.sendMessage({ ...request, clientMessageId: 'send-2' });
+  expect(onMessage).toHaveBeenCalledTimes(1);
+});
+
+test('conversation membership and support permissions restrict reads, sends and events', async () => {
+  const workspace = createMockCommunicationWorkspace();
+  const buyer = workspace.forActor(demoCommunicationActors.buyer);
+  const seller = workspace.forActor(demoCommunicationActors.seller);
+  const admin = workspace.forActor({ ...demoCommunicationActors.admin, permissions: [] });
+  const onBuyerMessage = jest.fn();
+  const unsubscribe = buyer.subscribe(onBuyerMessage);
+  await expect(buyer.listMessages('demo-store-support')).rejects.toMatchObject({ status: 404 });
+  await expect(buyer.sendMessage({ conversationId: 'demo-store-support', body: 'Unauthorized', clientMessageId: 'unauthorized' })).rejects.toMatchObject({ status: 404 });
+  await expect(admin.sendMessage({ conversationId: 'demo-buyer-support', body: 'Denied', clientMessageId: 'denied' })).rejects.toMatchObject({ status: 403 });
+  expect((await admin.listConversations()).every(conversation => !conversation.canReply)).toBe(true);
+  await seller.sendMessage({ conversationId: 'demo-store-support', body: 'Verification question', clientMessageId: 'seller-support' });
+  expect(onBuyerMessage).not.toHaveBeenCalled();
+  unsubscribe();
+});
+
+test('activity is scoped and messages are copied rather than exposing mutable log records', async () => {
+  const workspace = createMockCommunicationWorkspace();
+  const buyer = workspace.forActor(demoCommunicationActors.buyer);
+  const admin = workspace.forActor(demoCommunicationActors.admin);
+  await buyer.sendMessage({ conversationId: 'demo-store-chat', body: 'My question', clientMessageId: 'buyer-question' });
+  const activity = await buyer.getActivity();
+  expect(activity.every(event => event.actorId === demoCommunicationActors.buyer.id)).toBe(true);
+  expect(activity[0].action).toBe('conversation.message_sent');
+  expect((await admin.getActivity()).some(event => event.actorId === demoCommunicationActors.seller.id)).toBe(true);
+  const messages = await buyer.listMessages('demo-store-chat');
+  messages[0].body = 'Changed locally';
+  messages[0].sender.displayName = 'Changed locally';
+  const persisted = await buyer.listMessages('demo-store-chat');
+  expect(persisted[0].body).not.toBe('Changed locally');
+  expect(persisted[0].sender.displayName).toBe(demoCommunicationActors.buyer.displayName);
+  await expect(buyer.sendMessage({ conversationId: 'demo-store-chat', body: ' ', clientMessageId: 'empty' })).rejects.toMatchObject({ status: 422 });
+});
+
+test('superadmin creates ordinary administrators with selected permissions and named audit history', async () => {
+  const api = createMockAdministratorManagementApi('superadmin');
+  const account = await api.createAdministrator({ displayName: 'Demo reviewer', email: 'reviewer@example.test', permissions: ['stores.view', 'moderation.manage'] });
+  expect(account.role).toBe('admin');
+  expect(account.permissions).toEqual(['stores.view', 'moderation.manage']);
+  const changed = await api.updateAdministratorPermissions(account.id, ['stores.view']);
+  expect(changed.permissions).toEqual(['stores.view']);
+  expect((await api.listAdministrators()).some(administrator => administrator.id === account.id)).toBe(true);
+  expect((await api.getAuditLog()).map(event => event.action)).toEqual(['administrator.permissions_updated', 'administrator.created']);
+  expect((await api.getAuditLog()).every(event => event.actorName === demoCommunicationActors.superadmin.displayName)).toBe(true);
+  await expect(api.createAdministrator({ displayName: 'Duplicate', email: 'reviewer@example.test', permissions: [] })).rejects.toMatchObject({ status: 409 });
+  await expect(api.updateAdministratorPermissions(demoCommunicationActors.superadmin.id, [])).rejects.toMatchObject({ status: 403 });
+});
+
+test('ordinary administrators cannot create administrators or grant permissions', async () => {
+  const api = createMockAdministratorManagementApi('admin');
+  expect((await api.getAccess()).canManageAdministrators).toBe(false);
+  await expect(api.listAdministrators()).rejects.toMatchObject({ status: 403 });
+  await expect(api.createAdministrator({ displayName: 'Denied', email: 'denied@example.test', permissions: ['finance.view'] })).rejects.toMatchObject({ status: 403 });
+  await expect(api.updateAdministratorPermissions(demoCommunicationActors.admin.id, ['finance.view'])).rejects.toMatchObject({ status: 403 });
+  const events = await api.getAuditLog();
+  expect(events).toHaveLength(3);
+  expect(events.every(event => event.outcome === 'denied' && event.actorName === demoCommunicationActors.admin.displayName)).toBe(true);
+});

@@ -13,6 +13,11 @@ import { HomeScreen } from '../../features/marketplace/screens/HomeScreen';
 import { ProductScreen } from '../../features/products/screens/ProductScreen';
 import { StoreAppearanceScreen } from '../../features/stores/screens/StoreAppearanceScreen';
 import { StoreScreen } from '../../features/stores/screens/StoreScreen';
+import { DashboardScreen } from '../../features/dashboard/screens/DashboardScreen';
+import { AdministrationScreen } from '../../features/dashboard/screens/AdministrationScreen';
+import { ActivityScreen } from '../../features/communication/screens/ActivityScreen';
+import { ConversationsScreen } from '../../features/communication/screens/ConversationsScreen';
+import { ConversationScreen } from '../../features/communication/screens/ConversationScreen';
 import type { KobbiRoute } from '../routes/routeDefinitions';
 
 export function RouteScreen({ route }: { route: KobbiRoute }) {
@@ -45,6 +50,18 @@ export function RouteScreen({ route }: { route: KobbiRoute }) {
       return <SavedItemsScreen />;
     case 'StoreAppearance':
       return <StoreAppearanceScreen storeSlug={route.storeSlug} />;
+    case 'BuyerDashboard':
+      return <DashboardScreen initialRequest={{ role: 'buyer', section: 'overview' }} />;
+    case 'SellerDashboard':
+      return <DashboardScreen key={route.storeSlug} initialRequest={{ role: 'store', storeSlug: route.storeSlug, section: 'overview' }} />;
+    case 'Administration':
+      return <AdministrationScreen key={route.role} role={route.role} />;
+    case 'Activity':
+      return <ActivityScreen actor={route.actor} />;
+    case 'Conversations':
+      return <ConversationsScreen actor={route.actor} storeSlug={route.storeSlug} />;
+    case 'Conversation':
+      return <ConversationScreen key={`${route.actor}:${route.conversationId}`} actor={route.actor} conversationId={route.conversationId} storeSlug={route.storeSlug} />;
     case 'Error':
       return <ErrorScreen errorKind={route.errorKind} />;
   }

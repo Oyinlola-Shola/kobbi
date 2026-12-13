@@ -11,8 +11,8 @@ export function DemoWorkspace({ title, children }: { title: string; children: Re
       <ScreenHeader title={title} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={[styles.banner, { backgroundColor: colors.brandSoft }]}>
-          <Text style={[typography.subtitle, { color: colors.text }]}>Demo data</Text>
-          <Text style={[typography.bodySmall, { color: colors.mutedText }]}>
+          <Text style={[typography.sectionTitle, { color: colors.text }]}>Demo data</Text>
+          <Text style={[typography.caption, { color: colors.mutedText }]}>
             Sample workspace only. No real authentication, server permissions or financial actions.
           </Text>
         </View>
