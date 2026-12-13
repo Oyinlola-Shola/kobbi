@@ -1,4 +1,4 @@
-import type { AdministratorRole, AdministrationPermission, DashboardApi, DashboardReadModel } from "@kobbi/api-contracts";
+import type { DashboardApi, DashboardReadModel } from "@kobbi/api-contracts";
 import { dashboardEndpoint } from "@kobbi/api-contracts";
 import { createMockDashboardApi, MockCatalogAccessError } from "@kobbi/mock-catalog";
 import { catalogDataSource } from "@/config/apiConfiguration";
@@ -12,7 +12,7 @@ const httpDashboardApi: DashboardApi = {
   },
 };
 
-export function createDashboardApi(_role: AdministratorRole = "admin", permissions?: AdministrationPermission[]): DashboardApi {
+export function createDashboardApi(): DashboardApi {
   return catalogDataSource === "mock" ? {
     async readDashboard(request) {
       const account = readMockSessionAccount();
@@ -23,7 +23,7 @@ export function createDashboardApi(_role: AdministratorRole = "admin", permissio
         (request.role === "admin" && account.role !== "admin" && account.role !== "superadmin")) {
         throw new MockCatalogAccessError(403);
       }
-      return createMockDashboardApi(account.role === "superadmin" ? "superadmin" : "admin", permissions).readDashboard(request);
+      return createMockDashboardApi(account.role === "superadmin" ? "superadmin" : "admin").readDashboard(request);
     },
   } : httpDashboardApi;
 }

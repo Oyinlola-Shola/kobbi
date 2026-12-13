@@ -36,7 +36,7 @@ export function DashboardPage({ request, demoAdminRole = "admin", conversationId
   const { authenticatedUserState, retry } = useAuthenticatedUser();
   const userId = authenticatedUserState.status === "signedIn" ? authenticatedUserState.user.id : null;
   const administratorRole = catalogDataSource === "mock" ? (readMockSessionAccount()?.role === "superadmin" ? "superadmin" : "admin") : demoAdminRole;
-  const api = useMemo(() => createDashboardApi(administratorRole), [administratorRole]);
+  const api = useMemo(() => createDashboardApi(), []);
   const [dashboardState, setDashboardState] = useState<
     | { requestKey: string; status: "loaded"; model: DashboardReadModel }
     | { requestKey: string; status: "failed"; error: unknown }

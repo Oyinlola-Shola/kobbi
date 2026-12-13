@@ -145,7 +145,7 @@ export function DashboardWorkspace({
               <div className={recordsStyles.recordsHeading}>
                 <div><h2>Administrator access</h2><p>Permission management and audit history.</p></div>
               </div>
-              <AdministratorAccessPanel role={administratorRole} />
+              <AdministratorAccessPanel />
             </section>
           ) : (
             <section className={recordsStyles.records} aria-labelledby="dashboard-records-heading">

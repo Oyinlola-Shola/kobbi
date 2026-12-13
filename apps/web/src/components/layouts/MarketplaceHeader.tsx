@@ -77,7 +77,9 @@ export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeader
           <Link href="/" className={styles.mobileLogoLink} aria-label="Kobbi home">
             <KobbiLogo className={styles.mobileLogo} />
           </Link>
-          <AccountNavigation className={`${styles.signInButton} ${styles.mobileSignIn}`} />
+          <div className={styles.mobileTrailing}>
+            <ThemeToggle className={styles.mobileIconButton} />
+          </div>
         </div>
       </header>
       {openSheet === "navigation" ? <MobileNavigationDrawer categories={categories} links={primaryNavigationLinks} onClose={closeSheet} /> : null}

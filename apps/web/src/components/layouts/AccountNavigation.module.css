@@ -43,3 +43,12 @@
 .links p {
   color: var(--color-critical);
 }
+
+.inlineMenu .links {
+  position: static;
+  width: 100%;
+  margin-top: 8px;
+  border: 0;
+  background: var(--color-bg-fill-secondary);
+  box-shadow: none;
+}

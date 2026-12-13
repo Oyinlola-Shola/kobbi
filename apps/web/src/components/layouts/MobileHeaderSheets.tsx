@@ -8,6 +8,7 @@ import { CloseIcon } from "../ui/Icons";
 import { KobbiLogo } from "../ui/KobbiLogo";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { HeaderSearch } from "./HeaderSearch";
+import { AccountNavigation } from "./AccountNavigation";
 import styles from "./MobileHeaderSheets.module.css";
 
 function useCloseOnEscape(onClose: () => void) {
@@ -53,6 +54,7 @@ export function MobileNavigationDrawer({ categories, links, onClose }: MobileNav
         </button>
       </div>
       <nav aria-label="Menu" className={styles.drawerNavigation}>
+        <AccountNavigation className={styles.drawerPrimaryLink} inline onClose={onClose} />
         {links.map((link) => (
           <Link key={link.href} href={link.href} className={styles.drawerPrimaryLink} onClick={onClose}>
             {link.label}

@@ -30,6 +30,9 @@ export function StoreAppearanceEditor({ store, products, categories }: StoreAppe
   if (authenticatedUserState.status === "signedOut") {
     return <SignInPrompt title="Sign in to customize your store" body="Only the store owner can change its appearance." returnPath={`/seller/stores/${store.slug}/appearance`} />;
   }
+  if (authenticatedUserState.status === "failed") {
+    return <ErrorScreen kind="503" />;
+  }
   if (!editableAppearance) {
     return <ErrorScreen kind={errorKindForStatusCode(readHttpStatusCode(error) ?? 403)} />;
   }

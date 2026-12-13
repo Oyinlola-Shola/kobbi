@@ -186,8 +186,8 @@
     height: 26px;
   }
 
-  .mobileSignIn {
-    justify-self: end;
-    height: 40px;
+  .mobileTrailing {
+    display: flex;
+    justify-content: flex-end;
   }
 }

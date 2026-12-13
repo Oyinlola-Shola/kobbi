@@ -29,7 +29,8 @@ const httpAdministratorManagementApi: AdministratorManagementApi = {
   },
 };
 
-export function createAdministratorManagementApi(_role: AdministratorRole): AdministratorManagementApi {
+export function createAdministratorManagementApi(): AdministratorManagementApi {
+  const mockApis = new Map<AdministratorRole, AdministratorManagementApi>();
   function authenticatedMockApi() {
     const account = readMockSessionAccount();
     if (!account) {
@@ -38,7 +39,13 @@ export function createAdministratorManagementApi(_role: AdministratorRole): Admi
     if (account.role !== "admin" && account.role !== "superadmin") {
       throw new MockCatalogAccessError(403);
     }
-    return createMockAdministratorManagementApi(account.role);
+    const existing = mockApis.get(account.role);
+    if (existing) {
+      return existing;
+    }
+    const api = createMockAdministratorManagementApi(account.role);
+    mockApis.set(account.role, api);
+    return api;
   }
   return catalogDataSource === "mock" ? {
     getAccess: async () => authenticatedMockApi().getAccess(),

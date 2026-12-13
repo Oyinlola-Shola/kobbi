@@ -1,6 +1,6 @@
 "use client";
 
-import type { ActivityEvent, AdministrationPermission, AdministratorAccount, AdministratorRole } from "@kobbi/api-contracts";
+import type { ActivityEvent, AdministrationPermission, AdministratorAccount } from "@kobbi/api-contracts";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { createAdministratorManagementApi } from "../api/administratorManagementApi";
@@ -19,8 +19,8 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : "The administrator access view could not load.";
 }
 
-export function AdministratorAccessPanel({ role }: { role: AdministratorRole }) {
-  const api = useMemo(() => createAdministratorManagementApi(role), [role]);
+export function AdministratorAccessPanel() {
+  const api = useMemo(() => createAdministratorManagementApi(), []);
   const [panelState, setPanelState] = useState<PanelState>(null);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
