@@ -8,9 +8,12 @@ import { EscrowTimeline } from "./EscrowTimeline";
 import styles from "./OrdersPage.module.css";
 
 function OrdersContent() {
-  const { authenticatedUserState } = useAuthenticatedUser();
+  const { authenticatedUserState, retry } = useAuthenticatedUser();
   if (authenticatedUserState.status === "checking") {
     return <div className={styles.loadingCard} role="status" aria-label="Checking your account" />;
+  }
+  if (authenticatedUserState.status === "failed") {
+    return <p role="alert">{authenticatedUserState.message} <button type="button" onClick={() => void retry()}>Try again</button></p>;
   }
   if (authenticatedUserState.status === "signedOut") {
     return (

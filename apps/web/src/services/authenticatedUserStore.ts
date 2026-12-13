@@ -9,7 +9,7 @@ export type AuthenticatedUserState =
 
 const serverSnapshot: AuthenticatedUserState = { status: "checking" };
 const listeners = new Set<() => void>();
-let snapshot = serverSnapshot;
+let snapshot: AuthenticatedUserState = serverSnapshot;
 let requestSequence = 0;
 
 function publish(state: AuthenticatedUserState) {
@@ -56,5 +56,5 @@ export function markAuthenticatedUserSignedOut() {
   publish({ status: "signedOut" });
 }
 
-export const getAuthenticatedUserSnapshot = () => snapshot;
-export const getServerAuthenticatedUserSnapshot = () => serverSnapshot;
+export const getAuthenticatedUserSnapshot = (): AuthenticatedUserState => snapshot;
+export const getServerAuthenticatedUserSnapshot = (): AuthenticatedUserState => serverSnapshot;

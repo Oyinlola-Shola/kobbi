@@ -12,7 +12,7 @@ const httpDashboardApi: DashboardApi = {
   },
 };
 
-export function createDashboardApi(role: AdministratorRole = "superadmin", permissions?: AdministrationPermission[]): DashboardApi {
+export function createDashboardApi(_role: AdministratorRole = "admin", permissions?: AdministrationPermission[]): DashboardApi {
   return catalogDataSource === "mock" ? {
     async readDashboard(request) {
       const account = readMockSessionAccount();
