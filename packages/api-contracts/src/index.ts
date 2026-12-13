@@ -36,6 +36,18 @@ export type {
 } from "./administration";
 export { applicationErrorCodes, type ApplicationErrorCode } from "./applicationErrorCodes";
 export type { AuthenticatedUser } from "./users";
+export { userAccountEndpoints } from "./constants";
+export type { UserDisplayTheme } from "./enums";
+export type {
+  CreateUserAddressRequest,
+  UpdateUserAddressRequest,
+  UpdateUserPreferencesRequest,
+  UpdateUserProfileRequest,
+  UserAccountApi,
+  UserAddress,
+  UserAddressPage,
+  UserPreferences,
+} from "./userAccount";
 export type { LoginRequest, MobileToken, MobileTokenRequest, RegistrationRequest } from "./authentication";
 export type {
   AuthenticationDevices,
