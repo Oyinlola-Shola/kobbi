@@ -40,8 +40,8 @@ export function StoreMessageButton({ storeSlug }: { storeSlug: string }) {
   return (
     <View style={styles.actions}>
       <PillButton label={isStarting ? 'Opening conversation…' : session ? 'Message store' : 'Sign in to message store'}
-        tone="soft" disabled={isStarting} onPress={() => void startConversation()} testID="message-store" />
-      {error ? <Text accessibilityRole="alert" style={{ color: colors.critical }}>{error}</Text> : null}
+        tone="soft" isDisabled={isStarting} onPress={startConversation} testID="message-store" />
+      {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
     </View>
   );
 }

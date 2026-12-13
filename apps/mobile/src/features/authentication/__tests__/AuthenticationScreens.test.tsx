@@ -7,6 +7,7 @@ import { act } from 'react-test-renderer';
 import { findByTestIdentifier, findPressableByLabel, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
 import type { ReactTestRenderer } from 'react-test-renderer';
 import { createHttpWorkspaceApis } from '../../dashboard/api/createHttpWorkspaceApis';
+import { AccountScreen } from '../../account/screens/AccountScreen';
 
 async function typeIntoField(renderer: ReactTestRenderer, fieldLabel: string, text: string) {
   const field = renderer.root.findAll(node => node.props.accessibilityLabel === fieldLabel && typeof node.props.onChangeText === 'function')[0];
@@ -57,6 +58,17 @@ test('rejects incorrect seeded credentials without entering a dashboard', async 
   await pressElement(findByTestIdentifier(renderer, 'sign-in-continue'));
   expect(hasText(renderer, 'The email or password you entered is incorrect.')).toBe(true);
   expect(hasText(renderer, 'Demo data')).toBe(false);
+  await unmountRenderer(renderer);
+});
+
+test('the signed-in buyer account shows buyer tools but no seller or administrator entries', async () => {
+  const renderer = await renderWithKobbiProviders(<AccountScreen />, { signedInAs: 'buyer' });
+  expect(hasText(renderer, 'Buyer dashboard')).toBe(true);
+  expect(hasText(renderer, 'Messages and support')).toBe(true);
+  expect(hasText(renderer, 'Seller dashboard')).toBe(false);
+  expect(hasText(renderer, 'Store appearance')).toBe(false);
+  expect(hasText(renderer, 'Admin workspace')).toBe(false);
+  expect(hasText(renderer, 'Superadmin workspace')).toBe(false);
   await unmountRenderer(renderer);
 });
 

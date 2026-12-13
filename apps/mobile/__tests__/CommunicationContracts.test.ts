@@ -1,4 +1,53 @@
-import { createMockAdministratorManagementApi, createMockCommunicationWorkspace, demoCommunicationActors } from '@kobbi/mock-catalog';
+import { createMockAdministratorManagementApi, createMockCatalogApi, createMockCommunicationWorkspace, demoCommunicationActors, findMockStoreCommunicationActor } from '@kobbi/mock-catalog';
+import { createHttpWorkspaceApis } from '../src/features/dashboard/api/createHttpWorkspaceApis';
+
+test('starting a store conversation is idempotent and preserves membership and named senders', async () => {
+  const workspace = createMockCommunicationWorkspace();
+  const buyer = workspace.forActor(demoCommunicationActors.buyer);
+  const recipient = findMockStoreCommunicationActor('glow-lagos');
+  if (!recipient) {
+    throw new Error('The test store owner is missing.');
+  }
+  const [first, repeated] = await Promise.all([
+    buyer.startStoreConversation({ storeSlug: 'glow-lagos' }),
+    buyer.startStoreConversation({ storeSlug: 'glow-lagos' }),
+  ]);
+  expect(first.id).toBe(repeated.id);
+  expect(first.storeSlug).toBe('glow-lagos');
+  expect((await buyer.listConversations()).filter(item => item.storeSlug === 'glow-lagos')).toHaveLength(1);
+  const message = await buyer.sendMessage({ conversationId: first.id, body: 'Do you have this in stock?', clientMessageId: 'first-question' });
+  expect(message.sender.displayName).toBe(demoCommunicationActors.buyer.displayName);
+  expect((await workspace.forActor(recipient).listMessages(first.id))[0].id).toBe(message.id);
+  await expect(workspace.forActor(demoCommunicationActors.seller).listMessages(first.id)).rejects.toMatchObject({ status: 404 });
+  expect((await buyer.getActivity()).filter(event => event.action === 'conversation.started')).toHaveLength(1);
+  expect((await buyer.startStoreConversation({ storeSlug: 'adire-atelier' })).id).toBe('demo-store-chat');
+  await expect(buyer.startStoreConversation({ storeSlug: 'missing-store' })).rejects.toMatchObject({ status: 404 });
+  await expect(workspace.forActor(recipient).startStoreConversation({ storeSlug: 'glow-lagos' })).rejects.toMatchObject({ status: 403 });
+});
+
+test('the HTTP conversation start uses authenticated store scope and validates the response', async () => {
+  const conversation = await createMockCommunicationWorkspace().forActor(demoCommunicationActors.buyer).startStoreConversation({ storeSlug: 'glow-lagos' });
+  const fetchImplementation = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: conversation }) });
+  const apis = createHttpWorkspaceApis({ apiOrigin: 'https://api.example.test', getAccessToken: async () => 'test-token', fetchImplementation });
+  expect(await apis.communicationApis.buyer.startStoreConversation({ storeSlug: 'glow-lagos' })).toEqual(conversation);
+  expect(fetchImplementation).toHaveBeenCalledWith('https://api.example.test/api/v1/stores/glow-lagos/conversations', expect.objectContaining({
+    method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
+  }));
+  fetchImplementation.mockResolvedValueOnce({ ok: true, json: async () => ({ data: {} }) });
+  await expect(apis.communicationApis.buyer.startStoreConversation({ storeSlug: 'glow-lagos' })).rejects.toThrow('invalid response');
+});
+
+test('mock appearance reads and writes enforce the current account owned-store scope', async () => {
+  let ownedStoreSlugs: string[] = [];
+  const api = createMockCatalogApi(new Map(), () => ownedStoreSlugs);
+  const appearance = { themeTemplate: 'minimal', colorTheme: 'sage' } as const;
+  await expect(api.getEditableStoreAppearance('adire-atelier')).rejects.toMatchObject({ httpStatusCode: 403 });
+  await expect(api.updateStoreAppearance('adire-atelier', appearance)).rejects.toMatchObject({ httpStatusCode: 403 });
+  ownedStoreSlugs = ['adire-atelier'];
+  expect(await api.updateStoreAppearance('adire-atelier', appearance)).toEqual(appearance);
+  ownedStoreSlugs = [];
+  await expect(api.updateStoreAppearance('adire-atelier', appearance)).rejects.toMatchObject({ httpStatusCode: 403 });
+});
 
 test('messages retain the individual sender and retries do not duplicate the conversation log', async () => {
   const workspace = createMockCommunicationWorkspace();

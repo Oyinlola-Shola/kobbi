@@ -40,7 +40,15 @@ export function AccountWorkspaceEntries() {
       {visibleEntries.map(entry => (
         <AccountMenuRow key={entry.title} title={entry.title} description={mode === 'demo' ? entry.description : 'Open your server-provided workspace'}
           icon={<HomeIcon color={colors.text} size={22} />} iconBackgroundColor={colors.pastelMint}
-          onPress={() => navigation.navigate(entry.route)} />
+          onPress={() => {
+            let route = entry.route;
+            if (route.name === 'Activity' || route.name === 'Conversations') {
+              const actor = session.demoRole === 'store_owner' ? 'store' :
+                session.demoRole === 'admin' || session.demoRole === 'superadmin' ? session.demoRole : 'buyer';
+              route = { ...route, actor };
+            }
+            navigation.navigate(route);
+          }} />
       ))}
     </View>
   );

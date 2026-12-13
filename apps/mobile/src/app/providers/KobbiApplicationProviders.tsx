@@ -1,12 +1,12 @@
-import type { KobbiCatalogApi } from '@kobbi/api-contracts';
+import type { KobbiCatalogApi, StoreAppearance } from '@kobbi/api-contracts';
 import { createMockCatalogApi } from '@kobbi/mock-catalog';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { AuthenticationService } from '../../features/authentication/api/authenticationService';
 import { createMockAuthenticationService } from '../../features/authentication/api/mockAuthenticationService';
 import { createCartLineStore, type CartLineStore } from '../../features/carts/api/cartLineStore';
 import { KobbiNavigationProvider } from '../navigation/NavigationContext';
-import { AuthenticationSessionProvider } from './AuthenticationSessionProvider';
+import { AuthenticationSessionProvider, useAuthenticationSession } from './AuthenticationSessionProvider';
 import { CartLineStoreProvider } from './CartLineStoreProvider';
 import { CatalogApiProvider } from './CatalogApiProvider';
 import { WorkspaceApiProvider, type WorkspaceApis } from './WorkspaceApiProvider';
@@ -19,8 +19,15 @@ type KobbiApplicationProvidersProperties = {
   workspaceApis?: WorkspaceApis;
 };
 
+function SessionCatalogApiProvider({ catalogApi, children }: { catalogApi?: KobbiCatalogApi; children: ReactNode }) {
+  const { session } = useAuthenticationSession();
+  const [appearanceOverrides] = useState(() => new Map<string, StoreAppearance>());
+  const resolvedCatalogApi = useMemo(() => catalogApi ?? createMockCatalogApi(appearanceOverrides,
+    () => session?.demoRole === 'store_owner' ? session.managedStoreSlugs : []), [catalogApi, appearanceOverrides, session]);
+  return <CatalogApiProvider catalogApi={resolvedCatalogApi}>{children}</CatalogApiProvider>;
+}
+
 export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis }: KobbiApplicationProvidersProperties) {
-  const [resolvedCatalogApi] = useState(() => catalogApi ?? createMockCatalogApi());
   const [resolvedAuthenticationService] = useState(() => {
     if (workspaceApis?.mode === 'http' && !authenticationService) {
       throw new Error('HTTP workspaces require an explicit authentication service.');
@@ -30,15 +37,15 @@ export function KobbiApplicationProviders({ children, catalogApi, authentication
   const [resolvedCartLineStore] = useState(() => cartLineStore ?? createCartLineStore());
   return (
     <SafeAreaProvider>
-      <CatalogApiProvider catalogApi={resolvedCatalogApi}>
-        <AuthenticationSessionProvider authenticationService={resolvedAuthenticationService}>
+      <AuthenticationSessionProvider authenticationService={resolvedAuthenticationService}>
+        <SessionCatalogApiProvider catalogApi={catalogApi}>
           <CartLineStoreProvider cartLineStore={resolvedCartLineStore}>
             <WorkspaceApiProvider apis={workspaceApis}>
               <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
             </WorkspaceApiProvider>
           </CartLineStoreProvider>
-        </AuthenticationSessionProvider>
-      </CatalogApiProvider>
+        </SessionCatalogApiProvider>
+      </AuthenticationSessionProvider>
     </SafeAreaProvider>
   );
 }

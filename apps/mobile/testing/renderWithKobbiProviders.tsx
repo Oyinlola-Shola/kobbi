@@ -1,5 +1,5 @@
 import type { KobbiCatalogApi } from '@kobbi/api-contracts';
-import { createMockCatalogApi, mockLoginAccounts, type MockLoginRole } from '@kobbi/mock-catalog';
+import { mockLoginAccounts, type MockLoginRole } from '@kobbi/mock-catalog';
 import { useEffect, type ReactElement } from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer, { act, type ReactTestInstance, type ReactTestRenderer as Renderer } from 'react-test-renderer';
@@ -18,7 +18,7 @@ function SignedInSession({ children, role }: { children: ReactElement; role: Moc
     if (!account) {
       throw new Error('The test account is not available.');
     }
-    void signIn({ email: account.email, password: account.password, turnstileToken: '', deviceName: 'Kobbi test' });
+    signIn({ email: account.email, password: account.password, turnstileToken: '', deviceName: 'Kobbi test' });
   }, [role, signIn]);
   return session ? children : null;
 }
@@ -34,7 +34,7 @@ export async function renderWithKobbiProviders(element: ReactElement, options: R
   await act(async () => {
     renderer = ReactTestRenderer.create(
       <KobbiApplicationProviders
-        catalogApi={options.catalogApi ?? createMockCatalogApi()}
+        catalogApi={options.catalogApi}
         authenticationService={createMockAuthenticationService(0)}
         workspaceApis={options.workspaceApis}
         cartLineStore={options.cartLineStore ?? createCartLineStore()}>

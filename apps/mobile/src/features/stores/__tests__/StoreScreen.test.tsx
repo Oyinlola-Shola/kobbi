@@ -1,6 +1,14 @@
 import { createMockCatalogApi, resolveStoreThemeColors } from '@kobbi/mock-catalog';
 import { findByTestIdentifier, findPressableByLabel, hasTestIdentifier, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
 import { StoreScreen } from '../screens/StoreScreen';
+import { Text } from 'react-native';
+import { useNavigationState } from '../../../app/navigation/NavigationContext';
+import { createDemoWorkspaceApis } from '../../../app/providers/WorkspaceApiProvider';
+
+function NavigationProbe() {
+  const { activeTab, stacks } = useNavigationState();
+  return <Text>{JSON.stringify(stacks[activeTab].at(-1))}</Text>;
+}
 
 test('renders the store in its saved template with products', async () => {
   const catalogApi = createMockCatalogApi();
@@ -26,6 +34,24 @@ test.each([
   const expectedColors = resolveStoreThemeColors({ themeTemplate, colorTheme: 'blush' });
   const screenStyle = findByTestIdentifier(renderer, `store-screen-${themeTemplate}`).props.style;
   expect(screenStyle).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: expectedColors.page })]));
+  await unmountRenderer(renderer);
+});
+
+test('a signed-in buyer cannot customize even a store owned by the seller fixture', async () => {
+  const renderer = await renderWithKobbiProviders(<StoreScreen storeSlug="adire-atelier" />, { signedInAs: 'buyer' });
+  expect(hasTestIdentifier(renderer, 'customize-store')).toBe(false);
+  expect(hasTestIdentifier(renderer, 'message-store')).toBe(true);
+  await unmountRenderer(renderer);
+});
+
+test('a buyer starts a new store conversation and is routed to that exact thread', async () => {
+  const workspaceApis = createDemoWorkspaceApis();
+  const renderer = await renderWithKobbiProviders(<><StoreScreen storeSlug="glow-lagos" /><NavigationProbe /></>, { signedInAs: 'buyer', workspaceApis });
+  await pressElement(findByTestIdentifier(renderer, 'message-store'));
+  const conversation = (await workspaceApis.communicationApis.buyer.listConversations()).find(item => item.storeSlug === 'glow-lagos');
+  expect(conversation).toBeDefined();
+  expect(hasText(renderer, `"conversationId":"${conversation?.id}"`)).toBe(true);
+  expect(hasText(renderer, '"name":"Conversation"')).toBe(true);
   await unmountRenderer(renderer);
 });
 
