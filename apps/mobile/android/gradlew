@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+application_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ -n "${JAVA_HOME:-}" ]]; then
+  java_command="$JAVA_HOME/bin/java"
+else
+  java_command="java"
+fi
+
+read -r -a java_options <<< "${JAVA_OPTS:-}"
+read -r -a gradle_options <<< "${GRADLE_OPTS:-}"
+
+exec "$java_command" -Xmx64m -Xms64m "${java_options[@]}" "${gradle_options[@]}" \
+  -Dorg.gradle.appname=gradlew -jar "$application_directory/gradle/wrapper/gradle-wrapper.jar" "$@"

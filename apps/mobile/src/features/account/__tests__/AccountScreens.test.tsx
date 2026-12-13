@@ -7,7 +7,7 @@ test('shows the signed-out account with sign in and create account actions', asy
   const renderer = await renderWithKobbiProviders(<AccountScreen />);
   expect(hasText(renderer, 'Sign in to track orders and check out')).toBe(true);
   expect(hasText(renderer, 'Create account')).toBe(true);
-  expect(hasText(renderer, 'Store appearance')).toBe(true);
+  expect(hasText(renderer, 'Store appearance')).toBe(false);
   await unmountRenderer(renderer);
 });
 

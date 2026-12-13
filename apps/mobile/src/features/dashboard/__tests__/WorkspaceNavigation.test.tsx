@@ -13,17 +13,27 @@ function DemoNavigation() {
 }
 
 test.each([
-  ['Buyer dashboard', 'Your account, at a glance'],
-  ['Seller dashboard', 'Store scope: adire-atelier'],
-  ['Admin workspace', 'Ordinary admins cannot create administrators'],
-  ['Superadmin workspace', 'Create demo administrator'],
-  ['Activity history', 'Amara Bello'],
-  ['Messages and support', 'ADIRE ATELIER order question'],
-])('signed-out Account opens %s without introducing an administration tab', async (label, expected) => {
-  const renderer = await renderWithKobbiProviders(<DemoNavigation />);
+  ['Buyer dashboard', 'Your account, at a glance', 'buyer'],
+  ['Seller dashboard', 'Store scope: adire-atelier', 'store_owner'],
+  ['Admin workspace', 'Ordinary admins cannot create administrators', 'admin'],
+  ['Superadmin workspace', 'Create demo administrator', 'superadmin'],
+  ['Activity history', 'Amara Bello', 'buyer'],
+  ['Messages and support', 'ADIRE ATELIER order question', 'buyer'],
+] as const)('eligible Account opens %s without introducing an administration tab', async (label, expected, signedInAs) => {
+  const renderer = await renderWithKobbiProviders(<DemoNavigation />, { signedInAs });
   await pressElement(findPressableByLabel(renderer, label));
   expect(hasText(renderer, expected)).toBe(true);
   expect(hasText(renderer, 'Demo data')).toBe(true);
+  await unmountRenderer(renderer);
+});
+
+test('signed-out Account does not expose private workspaces', async () => {
+  const renderer = await renderWithKobbiProviders(<DemoNavigation />);
+  expect(hasText(renderer, 'Buyer dashboard')).toBe(false);
+  expect(hasText(renderer, 'Seller dashboard')).toBe(false);
+  expect(hasText(renderer, 'Admin workspace')).toBe(false);
+  expect(hasText(renderer, 'Superadmin workspace')).toBe(false);
+  expect(hasText(renderer, 'Sign in')).toBe(true);
   await unmountRenderer(renderer);
 });
 
