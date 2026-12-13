@@ -17,3 +17,5 @@ export { MockCatalogAccessError, mockSignedInSellerStoreSlugs } from "./catalogA
 export { listStoreColorThemesForCategory, storeColorThemeKeys, storeColorThemes, type StoreColorTheme } from "./storeColorThemes";
 export { mixHexColors, readableTextColor, resolveStoreThemeColors, type StoreThemeColors } from "./storeThemeColors";
 export { storeThemeTemplateKeys, storeThemeTemplates, type StoreThemeTemplate } from "./storeThemes";
+export { authenticateMockAccount, mockLoginAccounts, MockAuthenticationError } from './mockLoginAccounts';
+export type { MockLoginAccount, MockLoginRole } from './mockLoginAccounts';

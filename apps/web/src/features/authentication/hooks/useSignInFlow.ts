@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { signInWithPassword } from "@/services/authenticationApi";
+import { authenticateMockAccount, MockAuthenticationError } from "@kobbi/mock-catalog";
+import { catalogDataSource } from "@/config/apiConfiguration";
 import { describeAuthenticationFailure } from "../api/describeAuthenticationFailure";
 import { readRedirectPathAfterAuthentication } from "../api/readRedirectPathAfterAuthentication";
 import { validateAuthenticatorCode, validateCurrentPassword, validateEmailAddress } from "../schemas/authenticationFormValidation";
@@ -59,8 +61,14 @@ export function useSignInFlow() {
         turnstileToken,
         ...(isSendingAuthenticatorCode ? { code: authenticatorCode } : {}),
       });
-      router.replace(readRedirectPathAfterAuthentication());
+      const dashboardPath = catalogDataSource === "mock" ? authenticateMockAccount(emailAddress, password).dashboardPath : "/";
+      router.replace(readRedirectPathAfterAuthentication(dashboardPath));
     } catch (failure) {
+      if (failure instanceof MockAuthenticationError) {
+        setIsSubmitting(false);
+        showMessages({ password: failure.message });
+        return;
+      }
       const authenticationFailure = describeAuthenticationFailure(failure, isSendingAuthenticatorCode);
       setTurnstileResetCount((resetCount) => resetCount + 1);
       setIsSubmitting(false);

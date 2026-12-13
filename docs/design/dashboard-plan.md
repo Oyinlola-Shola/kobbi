@@ -203,6 +203,25 @@ durable history or cross-device communication. Production needs private
 channel authorization, persisted messages, reconnection replay and receipts.
 See [Communication architecture](../architecture/communication-architecture.md).
 
+## Seeded mock sign-in accounts
+
+Use the normal `/sign-in` email/password form on web, or Sign in under Account
+on mobile. There are no "Continue as demo" buttons. All accounts below use
+the password `KobbiDemo2026!`.
+
+| Role | Email | Web destination |
+| --- | --- | --- |
+| Buyer | `buyer@demo.kobbi.test` | `/account/dashboard` |
+| Store owner | `owner@demo.kobbi.test` | `/seller/stores/adire-atelier/dashboard` |
+| Admin | `admin@demo.kobbi.test` | `/administration?demoRole=admin` |
+| Superadmin | `superadmin@demo.kobbi.test` | `/administration?demoRole=superadmin` |
+
+These are fictional frontend fixtures, not Laravel database users or production
+credentials. Unknown accounts and incorrect passwords are rejected. Web mock
+sessions retain only the fixture email in session storage; mobile mock sessions
+are in memory. No real token is issued. Web API mode and mobile HTTP mode do
+not use these accounts to bypass backend authentication or permissions.
+
 Dashboard request/response contracts must be added in `packages/api-contracts`
 alongside the corresponding Laravel requests/resources and route tests.
 Use queries for reads, commands for state changes, dependency injection,

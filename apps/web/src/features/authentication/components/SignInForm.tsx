@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { type SignInStep, useSignInFlow } from "../hooks/useSignInFlow";
 import { AuthenticationSubmitButton } from "./AuthenticationSubmitButton";
 import { AuthenticationTextField } from "./AuthenticationTextField";
+import { catalogDataSource } from "@/config/apiConfiguration";
 import { TurnstileChallenge } from "./TurnstileChallenge";
 import styles from "./AuthenticationForm.module.css";
 
@@ -97,7 +98,7 @@ export function SignInForm() {
           />
         ) : null}
       </div>
-      {step !== "email" ? (
+      {step !== "email" && catalogDataSource === "api" ? (
         <TurnstileChallenge action="login" resetCount={signInFlow.turnstileResetCount} onTokenChange={signInFlow.setTurnstileToken} />
       ) : null}
       {signInFlow.formMessage ? <p className={styles.formMessage} role="alert">{signInFlow.formMessage}</p> : null}

@@ -1,6 +1,8 @@
 import type { AuthenticatedUser, AuthenticationDevices, LoginRequest, RegistrationRequest, RequestPasswordReset } from "@kobbi/api-contracts";
 import { readKobbiApiOrigin } from "@/config/apiOriginConfiguration";
 import { KobbiApiRequestError, requestKobbiApi } from "./apiClient";
+import { catalogDataSource } from "@/config/apiConfiguration";
+import { readMockAuthenticatedUser, signInMockAccount, signOutMockAccount } from "./mockAuthenticationApi";
 
 const crossSiteRequestForgeryCookieName = "XSRF-TOKEN";
 
@@ -34,6 +36,9 @@ async function sendStateChangingRequest<ResponseData>(
 }
 
 export function signInWithPassword(loginRequest: LoginRequest): Promise<AuthenticatedUser> {
+  if (catalogDataSource === "mock") {
+    return signInMockAccount(loginRequest);
+  }
   return sendStateChangingRequest<AuthenticatedUser>("/auth/login", loginRequest);
 }
 
@@ -46,6 +51,10 @@ export function requestPasswordResetLink(passwordResetRequest: RequestPasswordRe
 }
 
 export function signOut(): Promise<void> {
+  if (catalogDataSource === "mock") {
+    signOutMockAccount();
+    return Promise.resolve();
+  }
   return sendStateChangingRequest<void>("/auth/logout");
 }
 
@@ -59,6 +68,9 @@ export function revokeAuthenticationDevice(deviceKind: "sessions" | "tokens", de
 }
 
 export async function readAuthenticatedUser(): Promise<AuthenticatedUser | null> {
+  if (catalogDataSource === "mock") {
+    return readMockAuthenticatedUser();
+  }
   try {
     const response = await requestKobbiApi<AuthenticatedUser>("/users/me", { headers: { "X-Requested-With": "XMLHttpRequest" } });
     return response.data;
