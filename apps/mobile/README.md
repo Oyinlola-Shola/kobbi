@@ -12,6 +12,12 @@ Rules: [`AGENTS.md`](AGENTS.md). Architecture: [`../../docs/architecture/mobile-
 
 ## Demo workspaces
 
+Use the normal Sign in form with `buyer@demo.kobbi.test`,
+`owner@demo.kobbi.test`, `admin@demo.kobbi.test` or
+`superadmin@demo.kobbi.test`, and password `KobbiDemo2026!`.
+The mock authentication service rejects incorrect credentials and opens the
+matching dashboard. These are frontend fixtures, not production accounts.
+
 Account contains explicit entries for the buyer dashboard, store-scoped seller dashboard
 (`adire-atelier`), admin and superadmin workspaces, activity history and messages.
 The five buyer tabs remain unchanged; administration is not a tab.
@@ -48,6 +54,8 @@ value as `workspaceApis` to `KobbiApplicationProviders`. The origin must not
 include `/api/v1`; the adapter adds that prefix using shared contract endpoints.
 No source API origin or token storage is configured. Supply tokens from
 Keychain/Keystore-backed secure storage; never AsyncStorage.
+HTTP workspaces also require an explicit `authenticationService`; the provider
+does not silently substitute seeded mock authentication for this configuration.
 
 HTTP mode has no mock fallback and no fictional actor/role selector. The server
 returns actors, capabilities, permissions and totals. Message requests contain

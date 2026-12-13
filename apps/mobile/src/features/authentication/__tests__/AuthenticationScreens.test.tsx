@@ -6,6 +6,7 @@ import { validateCreateAccountForm, validateSignInForm } from '../validation/aut
 import { act } from 'react-test-renderer';
 import { findByTestIdentifier, findPressableByLabel, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
 import type { ReactTestRenderer } from 'react-test-renderer';
+import { createHttpWorkspaceApis } from '../../dashboard/api/createHttpWorkspaceApis';
 
 async function typeIntoField(renderer: ReactTestRenderer, fieldLabel: string, text: string) {
   const field = renderer.root.findAll(node => node.props.accessibilityLabel === fieldLabel && typeof node.props.onChangeText === 'function')[0];
@@ -32,17 +33,37 @@ test('shows inline errors on the sign in screen', async () => {
   await unmountRenderer(renderer);
 });
 
-test('signs in from the account tab and shows the seller entry', async () => {
+test.each([
+  ['buyer', 'Your account, at a glance'],
+  ['owner', 'Store scope: adire-atelier'],
+  ['admin', 'Ordinary admins cannot create administrators'],
+  ['superadmin', 'Create demo administrator'],
+])('seeded %s credentials pass the normal sign-in form and open the matching dashboard', async (account, expected) => {
   const renderer = await renderWithKobbiProviders(<KobbiApplication hasSeenOnboarding authenticationService={createMockAuthenticationService(0)} />);
   await pressElement(findByTestIdentifier(renderer, 'tab-account'));
   await pressElement(findPressableByLabel(renderer, 'Sign in'));
-  await typeIntoField(renderer, 'Email', 'ada.lovelace@example.com');
-  await typeIntoField(renderer, 'Password', 'a long password');
+  expect(hasText(renderer, 'Continue as demo')).toBe(false);
+  await typeIntoField(renderer, 'Email', `${account}@demo.kobbi.test`);
+  await typeIntoField(renderer, 'Password', 'KobbiDemo2026!');
   await pressElement(findByTestIdentifier(renderer, 'sign-in-continue'));
-  expect(hasText(renderer, 'Hi, Ada')).toBe(true);
-  expect(hasText(renderer, 'Store appearance: ADIRE ATELIER')).toBe(true);
-  expect(hasText(renderer, 'Store appearance: Glow Lagos')).toBe(true);
+  expect(hasText(renderer, expected)).toBe(true);
   await unmountRenderer(renderer);
+});
+
+test('rejects incorrect seeded credentials without entering a dashboard', async () => {
+  const renderer = await renderWithKobbiProviders(<SignInScreen />);
+  await typeIntoField(renderer, 'Email', 'admin@demo.kobbi.test');
+  await typeIntoField(renderer, 'Password', 'incorrect-password');
+  await pressElement(findByTestIdentifier(renderer, 'sign-in-continue'));
+  expect(hasText(renderer, 'The email or password you entered is incorrect.')).toBe(true);
+  expect(hasText(renderer, 'Demo data')).toBe(false);
+  await unmountRenderer(renderer);
+});
+
+test('HTTP workspace configuration cannot silently use seeded mock authentication', async () => {
+  const workspaceApis = createHttpWorkspaceApis({ apiOrigin: 'https://api.example.test', getAccessToken: async () => null });
+  await expect(renderWithKobbiProviders(<KobbiApplication hasSeenOnboarding workspaceApis={workspaceApis} />))
+    .rejects.toThrow('HTTP workspaces require an explicit authentication service.');
 });
 
 test('creates an account and asks the user to verify their email', async () => {

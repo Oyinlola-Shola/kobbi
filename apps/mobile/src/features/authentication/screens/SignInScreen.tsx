@@ -6,14 +6,24 @@ import { PillButton } from '../../../components/ui/PillButton';
 import { PillTextField } from '../../../components/ui/PillTextField';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { AuthenticationLayout } from '../components/AuthenticationLayout';
+import { MockAuthenticationError, type MockLoginRole } from '@kobbi/mock-catalog';
+import type { KobbiRoute } from '../../../app/routes/routeDefinitions';
+import { useWorkspaceApis } from '../../../app/providers/WorkspaceApiProvider';
 import { hasFormErrors, validateSignInForm, type FormErrors, type SignInFormValues } from '../validation/authenticationFormValidation';
 
 const pendingTurnstileToken = '';
+const mockDashboardRoutes: Record<MockLoginRole, KobbiRoute> = {
+  buyer: { name: 'BuyerDashboard' },
+  store_owner: { name: 'SellerDashboard', storeSlug: 'adire-atelier' },
+  admin: { name: 'Administration', role: 'admin' },
+  superadmin: { name: 'Administration', role: 'superadmin' },
+};
 
 export function SignInScreen() {
   const { colors } = useKobbiTheme();
   const navigation = useKobbiNavigation();
   const { signIn } = useAuthenticationSession();
+  const { mode } = useWorkspaceApis();
   const [values, setValues] = useState<SignInFormValues>({ email: '', password: '' });
   const [errors, setErrors] = useState<FormErrors<keyof SignInFormValues>>({});
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -33,11 +43,15 @@ export function SignInScreen() {
     setSubmissionError(null);
     setIsSubmitting(true);
     try {
-      await signIn({ email: values.email.trim(), password: values.password, turnstileToken: pendingTurnstileToken, deviceName: `Kobbi ${Platform.OS}` });
-      navigation.goBack();
-    } catch {
+      const signedInSession = await signIn({ email: values.email.trim(), password: values.password, turnstileToken: pendingTurnstileToken, deviceName: `Kobbi ${Platform.OS}` });
+      if (mode === 'demo' && signedInSession.demoRole) {
+        navigation.replace(mockDashboardRoutes[signedInSession.demoRole]);
+      } else {
+        navigation.goBack();
+      }
+    } catch (error) {
       setIsSubmitting(false);
-      setSubmissionError('We could not sign you in. Check your details and try again.');
+      setSubmissionError(error instanceof MockAuthenticationError ? error.message : 'We could not sign you in. Check your details and try again.');
     }
   };
 

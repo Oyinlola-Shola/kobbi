@@ -14,7 +14,7 @@ type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineSto
 function SignedInSession({ children }: { children: ReactElement }) {
   const { session, signIn } = useAuthenticationSession();
   useEffect(() => {
-    signIn({ email: 'seller@example.com', password: 'a long password', turnstileToken: '', deviceName: 'Kobbi test' });
+    signIn({ email: 'owner@demo.kobbi.test', password: 'KobbiDemo2026!', turnstileToken: '', deviceName: 'Kobbi test' });
   }, [signIn]);
   return session ? children : null;
 }

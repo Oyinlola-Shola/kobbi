@@ -21,7 +21,12 @@ type KobbiApplicationProvidersProperties = {
 
 export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis }: KobbiApplicationProvidersProperties) {
   const [resolvedCatalogApi] = useState(() => catalogApi ?? createMockCatalogApi());
-  const [resolvedAuthenticationService] = useState(() => authenticationService ?? createMockAuthenticationService());
+  const [resolvedAuthenticationService] = useState(() => {
+    if (workspaceApis?.mode === 'http' && !authenticationService) {
+      throw new Error('HTTP workspaces require an explicit authentication service.');
+    }
+    return authenticationService ?? createMockAuthenticationService();
+  });
   const [resolvedCartLineStore] = useState(() => cartLineStore ?? createCartLineStore());
   return (
     <SafeAreaProvider>

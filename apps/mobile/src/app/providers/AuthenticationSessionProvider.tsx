@@ -4,7 +4,7 @@ import type { AuthenticatedSession, AuthenticationService } from '../../features
 
 type AuthenticationSessionContextValue = {
   session: AuthenticatedSession | null;
-  signIn: (request: MobileTokenRequest) => Promise<void>;
+  signIn: (request: MobileTokenRequest) => Promise<AuthenticatedSession>;
   register: (request: RegistrationRequest) => Promise<void>;
   signOut: () => void;
 };
@@ -17,7 +17,9 @@ export function AuthenticationSessionProvider({ authenticationService, children 
   const [session, setSession] = useState<AuthenticatedSession | null>(null);
   const signIn = useCallback(
     async (request: MobileTokenRequest) => {
-      setSession(await authenticationService.signIn(request));
+      const authenticatedSession = await authenticationService.signIn(request);
+      setSession(authenticatedSession);
+      return authenticatedSession;
     },
     [authenticationService],
   );
