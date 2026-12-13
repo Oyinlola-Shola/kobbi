@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChatMessage, CommunicationRole, ConversationSummary, DashboardRole } from "@kobbi/api-contracts";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { createCommunicationApi, getDemoActor } from "../api/communicationApi";
 import type { AdministratorRole } from "@kobbi/api-contracts";
@@ -50,7 +50,7 @@ export function DashboardChat({
   storeSlug?: string;
 }) {
   const [actorRole, setActorRole] = useState<CommunicationRole>(() => defaultActorRole(dashboardRole, administratorRole));
-  const actor = catalogDataSource === "mock" ? getDemoActor(actorRole, actorRole === "store_member" ? storeSlug : undefined) : undefined;
+  const actor = useMemo(() => catalogDataSource === "mock" ? getDemoActor(actorRole, actorRole === "store_member" ? storeSlug : undefined) : undefined, [actorRole, storeSlug]);
   const api = useMemo(() => createCommunicationApi(actor), [actor]);
   const actorKey = catalogDataSource === "mock" ? actor?.id ?? actorRole : "authenticated";
   const [conversationsState, setConversationsState] = useState<
@@ -62,6 +62,8 @@ export function DashboardChat({
   const [messagesState, setMessagesState] = useState<{ key: string; messages: ChatMessage[] } | { key: string; error: string } | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<{ key: string; message: string } | null>(null);
+  const pendingSend = useRef<{ key: string; body: string; clientMessageId: string } | null>(null);
   const conversations = conversationsState?.actorKey === actorKey && "conversations" in conversationsState ? conversationsState.conversations : [];
   const isConversationsLoading = !conversationsState || conversationsState.actorKey !== actorKey;
   const selectedConversation = conversations.find((conversation) => conversation.id === selectedConversationId) ?? conversations[0] ?? null;
@@ -94,19 +96,17 @@ export function DashboardChat({
     api.listMessages(conversationId)
       .then((result) => isCurrent && setMessagesState({ key: messagesKey, messages: result }))
       .catch((error: unknown) => isCurrent && setMessagesState({ key: messagesKey, error: readErrorMessage(error) }));
-    const unsubscribe = catalogDataSource === "mock"
-      ? api.subscribe((event) => {
+    const unsubscribe = api.subscribe?.((event) => {
           if (event.conversationId === conversationId) {
             setMessagesState((current) => {
               const prior = current?.key === messagesKey && "messages" in current ? current.messages : [];
               return { key: messagesKey, messages: prior.some((message) => message.id === event.message.id) ? prior : [...prior, event.message] };
             });
           }
-        })
-      : () => undefined;
+        });
     return () => {
       isCurrent = false;
-      unsubscribe();
+      unsubscribe?.();
     };
   }, [api, messagesKey, selectedConversation]);
 
@@ -116,19 +116,24 @@ export function DashboardChat({
       return;
     }
     setSending(true);
+    setSendError(null);
+    if (pendingSend.current?.key !== messagesKey || pendingSend.current.body !== draft) {
+      pendingSend.current = { key: messagesKey, body: draft, clientMessageId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}` };
+    }
     try {
       const message = await api.sendMessage({
         conversationId: selectedConversation.id,
         body: draft,
-        clientMessageId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        clientMessageId: pendingSend.current.clientMessageId,
       });
       setMessagesState((current) => {
         const prior = current?.key === messagesKey && "messages" in current ? current.messages : [];
         return { key: messagesKey, messages: prior.some((item) => item.id === message.id) ? prior : [...prior, message] };
       });
       setDraft("");
+      pendingSend.current = null;
     } catch (error) {
-      setMessagesState({ key: messagesKey, error: readErrorMessage(error) });
+      setSendError({ key: messagesKey, message: readErrorMessage(error) });
     } finally {
       setSending(false);
     }
@@ -157,7 +162,7 @@ export function DashboardChat({
         {catalogDataSource === "mock" ? (
           <label>
             Demo actor only
-            <select value={actorRole} onChange={(event) => setActorRole(event.target.value as CommunicationRole)}>
+            <select value={actorRole} disabled={sending} onChange={(event) => setActorRole(event.target.value as CommunicationRole)}>
               {roleOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
             </select>
           </label>
@@ -166,13 +171,14 @@ export function DashboardChat({
       </div>
       <div className={styles.conversationLayout}>
         <nav className={styles.conversationList} aria-label="Conversations">
-          {conversationsState && "error" in conversationsState ? <p role="alert">{conversationsState.error}</p> : null}
+          {conversationsState?.actorKey === actorKey && "error" in conversationsState ? <p role="alert">{conversationsState.error}</p> : null}
           {conversations.map((conversation) => (
             <button
               type="button"
               key={conversation.id}
               className={styles.conversationButton}
               aria-current={conversation.id === selectedConversation?.id ? "true" : undefined}
+              disabled={sending}
               onClick={() => setSelectedConversationId(conversation.id)}
             >
               <strong>{conversation.title}</strong>
@@ -180,7 +186,7 @@ export function DashboardChat({
             </button>
           ))}
           {isConversationsLoading ? <p className={styles.emptyState}>Loading conversations…</p> : null}
-          {conversations.length === 0 && !isConversationsLoading && !(conversationsState && "error" in conversationsState) ? <p className={styles.emptyState}>No conversations are available for this account.</p> : null}
+          {conversations.length === 0 && !isConversationsLoading && !(conversationsState?.actorKey === actorKey && "error" in conversationsState) ? <p className={styles.emptyState}>No conversations are available for this account.</p> : null}
         </nav>
         <div className={styles.thread}>
           {selectedConversation ? (
@@ -205,8 +211,9 @@ export function DashboardChat({
                 {messages.length === 0 && !isMessagesLoading && !(messagesState?.key === messagesKey && "error" in messagesState) ? <p className={styles.emptyState}>No messages in this conversation yet.</p> : null}
               </div>
               <form className={styles.replyForm} onSubmit={sendMessage}>
+                {sendError?.key === messagesKey ? <p role="alert">{sendError.message}</p> : null}
                 <label htmlFor="dashboard-message-draft">Write a reply</label>
-                <textarea id="dashboard-message-draft" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} rows={3} />
+                <textarea id="dashboard-message-draft" disabled={sending} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} rows={3} />
                 <div>
                   <span>{selectedConversation.canReply ? "Your name and role are attached by the service." : "This account can read but cannot reply."}</span>
                   <button type="submit" disabled={!selectedConversation.canReply || sending || !draft.trim()}>{sending ? "Sending…" : "Send reply"}</button>

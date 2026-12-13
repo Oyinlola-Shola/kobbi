@@ -14,13 +14,12 @@ const httpCommunicationApi: CommunicationApi = {
   async sendMessage(request) {
     return (await requestKobbiApi<Awaited<ReturnType<CommunicationApi["sendMessage"]>>>(
       communicationEndpoints.messages(request.conversationId),
-      { method: "POST", body: JSON.stringify(request) },
+      { method: "POST", body: JSON.stringify({ conversationId: request.conversationId, body: request.body, clientMessageId: request.clientMessageId }) },
     )).data;
   },
   async getActivity() {
     return (await requestKobbiApi<Awaited<ReturnType<CommunicationApi["getActivity"]>>>(communicationEndpoints.activity)).data;
   },
-  subscribe: () => () => undefined,
 };
 
 const demoActorForRole: Record<CommunicationRole, CommunicationActor> = {
