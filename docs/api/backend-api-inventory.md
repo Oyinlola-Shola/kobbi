@@ -17,6 +17,10 @@ See [Dashboard plan](../design/dashboard-plan.md) for sequencing and
 | POST | `/auth/token` | Mobile sign-in; token stored securely on device |
 | POST | `/auth/logout` | Revoke current session/token |
 | GET | `/users/me` | Current account |
+| PATCH | `/users/me` | Own name/email; rejects client roles, permissions and verification state |
+| GET, POST | `/users/me/addresses` | Own cursor-paginated delivery addresses and creation |
+| PATCH, DELETE | `/users/me/addresses/{addressId}` | Own partial address update/removal; other accounts' records return 404 |
+| GET, PATCH | `/users/me/preferences` | Own language, display theme and notification preferences |
 | POST | `/auth/password/reset/request`, `/auth/password/reset` | Password recovery |
 | POST | `/auth/password/change` | Authenticated password change |
 | POST | `/auth/email/verification/request`, `/auth/email/verification` | Email verification |
@@ -32,6 +36,16 @@ See [Dashboard plan](../design/dashboard-plan.md) for sequencing and
 Existing APIs still need integration testing against each actual client.
 Mobile currently needs a real HTTP auth adapter, secure token storage, API
 origin configuration and a supported Turnstile challenge flow.
+
+Account contracts are in `packages/api-contracts/src/userAccount.ts`.
+Address lists accept `perPage` (1–100) and validated opaque `cursor` values;
+pagination is returned in `meta.pagination`. Country codes are normalized to
+two uppercase letters; shipping eligibility is decided by the future shipping service.
+Preference reads do not create records. Defaults are `en`, `system` and enabled
+email/push notifications; partial writes preserve omitted fields, including false values.
+Preferences store choices only: translation and notification delivery remain separate
+implementation tasks. They must not suppress security/account-recovery messages.
+Changing profile email clears verification and pending account links.
 
 ## Storefront reads required by existing mock screens
 
@@ -70,10 +84,6 @@ catalogue/authentication endpoint is explicitly referenced.
 | Method | Path | Minimum behavior |
 | --- | --- | --- |
 | GET | `/users/me/dashboard` | Server-shaped overview, sections and allowed actions |
-| PATCH | `/users/me` | Update permitted profile fields |
-| GET, POST | `/users/me/addresses` | List and create delivery addresses |
-| PATCH, DELETE | `/users/me/addresses/{addressId}` | Modify/remove own address |
-| GET, PATCH | `/users/me/preferences` | Language, display and notification preferences |
 | GET, POST | `/users/me/wishlist` | List/save products |
 | DELETE | `/users/me/wishlist/{productId}` | Remove a saved product |
 | GET | `/users/me/carts` | Persistent carts grouped by store |

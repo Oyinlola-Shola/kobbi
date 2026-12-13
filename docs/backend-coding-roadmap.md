@@ -1,0 +1,249 @@
+# Backend coding roadmap
+
+Work through this checklist one item at a time. Complete phases **00–15 in order**.
+Phase 16 is optional and must not delay the core marketplace.
+Each checkbox represents a focused implementation task, not an empty scaffold.
+
+## Starting point
+
+At creation, Users reference operations, authentication/account routes, identity
+migrations, Money, BACHs adapters and associated tests already exist.
+Most commerce domains contain markers or documentation, not implementations.
+Registered routes cover authentication and account/profile/addresses/preferences, not catalogue,
+dashboards, messaging or payment webhooks.
+Frontend mocks and typed adapters are not proof that their backend endpoints exist.
+
+Reuse working code. Do not rebuild authentication or provider adapters from scratch.
+Keep Laravel 13.46.0, PHP 8.5, PostgreSQL, Redis and the existing modular monolith.
+Use the [API inventory](api/backend-api-inventory.md) for endpoint paths and contracts.
+
+## How to complete a task
+
+- Implement the needed migration, repository contract, command/query, policy and resource.
+- Keep database access in repositories and business rules out of controllers/frontends.
+- Use CQRS naming, dependency injection and Laravel's lifecycle; use `App\Types\Money` and PostgreSQL `*_minor` bigint columns.
+- Add `index.php` markers; write no source comments; keep every file at most 250 lines.
+- Add focused tests for the new behavior, authorization, invalid input and retries.
+- Update shared API types and affected documentation; do not silently fall back to mocks.
+- Mark an item complete only after its implementation and relevant tests pass.
+
+Run all tests/builds on GitHub using [Kobbi CI](deployment/github-ci.md); use targeted API filters during each task.
+Phase gates require an unfiltered successful run; run `composer dump-autoload` after service class changes before publishing.
+The gates below are acceptance criteria, not claims of current completion.
+
+## 00 — Confirm the baseline and contracts
+
+- [x] 00.01 Existing PostgreSQL API baseline passed: 130 tests; [GitHub run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49139965710), commit `11199c4`.
+- [ ] 00.02 Compare registered routes, migrations and real implementations with the API inventory.
+- [ ] 00.03 Confirm `{ data }` envelopes, pagination, validation errors and shared money types.
+- [ ] 00.04 Define consistent 401, 403, cross-store 404, 409, 422, 429 and retryable-error responses.
+- [ ] 00.05 Define idempotency storage, payload matching, retention and retry behavior for financial commands.
+- [ ] 00.06 Confirm configuration access, queue workers, scheduling and isolated test environments.
+
+**Gate:** Existing tests pass and the next implementation tasks have agreed contracts.
+
+## 01 — Connect existing authentication and account APIs
+
+- [ ] 01.01 Verify registration, cookie login, token login, logout and `/users/me` end to end.
+- [ ] 01.02 Test CSRF, Turnstile, rate limits, revoked sessions and invalid/expired credentials.
+- [ ] 01.03 Verify existing password reset/change, email verification, authenticators, passkeys and devices.
+- [ ] 01.04 Implement authorized profile updates without accepting platform roles from the client.
+- [ ] 01.05 Implement own-address CRUD and user preferences with validation and ownership tests.
+- [ ] 01.06 Connect web sessions and mobile HTTP authentication, secure token storage and logout/revocation.
+- [ ] 01.07 Verify signed-in users cannot reopen sign-in/sign-up forms and can do so after logout.
+
+**Gate:** Both clients use real authentication; failures never masquerade as signed-out success.
+
+## 02 — Establish audit, platform access and tenant isolation
+
+- [ ] 02.01 Implement append-only audit writes with authenticated actor, reason, subject and correlation ID.
+- [ ] 02.02 Implement separate platform `admin`/`superadmin` roles and an allowlisted permission matrix.
+- [ ] 02.03 Provide audited initial-superadmin provisioning; public registration never grants administration.
+- [ ] 02.04 Create store, role, permission and membership schema with uniqueness constraints.
+- [ ] 02.05 Implement `verifyStoreMemberHasPermission` and store-scoped repository access.
+- [ ] 02.06 Add composite tenant foreign keys where relationships cross store-owned tables.
+- [ ] 02.07 Test self-promotion denial, buyer/admin separation and cross-store record concealment.
+
+**Gate:** Store membership and platform administration are independent, enforced backend boundaries.
+
+## 03 — Stores, membership and appearance
+
+- [ ] 03.01 Create a store and its owner membership atomically; support multiple stores per User.
+- [ ] 03.02 Implement current-user memberships and server-returned store permissions.
+- [ ] 03.03 Implement private store settings and public profile queries with stable unique slugs.
+- [ ] 03.04 Implement member invitations, role changes, removal and audited ownership transfer.
+- [ ] 03.05 Persist supported theme templates and palettes; only the actual owner may change appearance.
+- [ ] 03.06 Enforce last-owner protection and inactive-member denial when managing stores.
+- [ ] 03.07 Test that managers and buyers cannot edit themes or another store's private settings.
+
+**Gate:** A real owner can create/manage a store; unauthorized accounts cannot customize it.
+
+## 04 — Media and Cloudflare R2
+
+- [ ] 04.01 Implement the storage abstraction and environment-based R2 configuration.
+- [ ] 04.02 Implement authorized signed uploads with size, type and object-key constraints.
+- [ ] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments.
+- [ ] 04.04 Separate public catalogue images from private verification/support evidence.
+- [ ] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal.
+- [ ] 04.06 Test ownership, invalid completion, private access and duplicate completion requests.
+- [ ] 04.07 Implement private store-verification evidence submission and review state with authorization tests.
+
+**Gate:** Store cover uploads and the reusable media pipeline work; private evidence stays private.
+
+## 05 — Catalogue, variants and inventory
+
+- [ ] 05.01 Implement categories, brands and attributes needed by the current catalogue.
+- [ ] 05.02 Implement scoped product creation and updates with integer minor-unit prices.
+- [ ] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects.
+- [ ] 05.04 Implement variants, media ordering, collections and publish/unpublish commands.
+- [ ] 05.05 Implement inventory quantities and append-only stock adjustments with reasons.
+- [ ] 05.06 Implement concurrency-safe reservation, consumption, release and expiry of stock.
+- [ ] 05.07 Preserve historical order references when products or variants are archived.
+- [ ] 05.08 Test overselling, negative stock, unauthorized publication and cross-store variants.
+
+**Gate:** Published products have valid variants, stock and images without leaking private inventory.
+
+## 06 — Public discovery, search and SEO data
+
+- [ ] 06.01 Implement public store/product reads, filters, sorting and pagination.
+- [ ] 06.02 Implement categories, home sections and deals using backend eligibility rules.
+- [ ] 06.03 Implement search suggestions with real thumbnails and optional store scoping.
+- [ ] 06.04 Exclude unpublished/restricted records and keep sponsored results labelled and distinct.
+- [ ] 06.05 Implement `/discovery/index` for the complete eligible catalogue, not trending samples.
+- [ ] 06.06 Return canonical slugs, covers, photos, prices and rating data for automatic SEO previews.
+- [ ] 06.07 Plan/test sitemap sharding before 50,000 URLs and correct removed/renamed-record handling.
+
+**Gate:** Public discovery returns eligible catalogue and SEO data without store-specific preview assets.
+
+## 07 — Wallets and the immutable ledger
+
+- [ ] 07.01 Create wallets, ledger accounts, transactions and entries with currency/tenant constraints.
+- [ ] 07.02 Provision each store's ledger accounts idempotently, including existing stores.
+- [ ] 07.03 Implement balanced `postLedgerTransaction` through Wallets only.
+- [ ] 07.04 Enforce immutable financial records; corrections use linked reversal postings.
+- [ ] 07.05 Implement ledger-derived locked, withdrawable, dispute and payout-reservation read models.
+- [ ] 07.06 Add transaction locking and financial-operation idempotency enforcement.
+- [ ] 07.07 Test unbalanced postings, currency mismatch, duplicate posting and concurrent debit protection.
+
+**Gate:** No service can directly edit balances or insert its own ledger entries.
+
+## 08 — Carts, checkout and orders
+
+- [ ] 08.01 Implement persistent carts grouped by store, variant quantities and own-cart authorization.
+- [ ] 08.02 Keep `/carts` server pricing distinct from paid-order creation and persistent cart mutations.
+- [ ] 08.03 Implement shipping options and server-calculated delivery quotes with address snapshots.
+- [ ] 08.04 Implement single-store checkout with server prices, stock reservation and atomic order creation.
+- [ ] 08.05 Persist immutable item/price snapshots and order state-transition history.
+- [ ] 08.06 Implement own-order/store-order reads, unpaid-order expiry and policy-controlled cancellation.
+- [ ] 08.07 Test mixed-store rejection, price tampering, expired quotes and same-key/different-payload conflicts.
+- [ ] 08.08 Test simultaneous checkout, failed-transaction rollback and reservation release.
+
+**Gate:** Checkout creates one unpaid order for one store, safely and idempotently.
+
+## 09 — BACHs Connect payments and verification
+
+Use the existing adapters and [payment architecture](payments/payment-architecture.md).
+Recheck official provider documentation before changing provider requests or fields.
+
+- [ ] 09.01 Persist connected-account IDs, capabilities and hosted onboarding; Kobbi covers losses and never stores BVN/card data.
+- [ ] 09.02 Enforce manual payouts and verified store eligibility before accepting payment.
+- [ ] 09.03 Initialize direct charges with `X-Account-Id`, `platform_fee` and stable idempotency keys.
+- [ ] 09.04 Expose recorded payment status; initialization and client redirects never credit wallets.
+- [ ] 09.05 Mount the webhook route; verify signatures/raw bodies and durably deduplicate events before acknowledgement.
+- [ ] 09.06 Process verified events after commit; verify account, reference, currency, amount and provider status.
+- [ ] 09.07 Post verified proceeds to locked ledger accounts and create the held escrow record atomically.
+- [ ] 09.08 Record provider-reported processing fees and recover fees paid by Kobbi from the store.
+- [ ] 09.09 Reconcile uncertain outcomes, unordered events, underpayments and unsettled funds without double charging.
+- [ ] 09.10 Test forged/duplicate events, queue retries and one ledger posting per verified payment.
+
+**Gate:** Only verified payments move money; fees are store-borne and conversion stays in `BachsAmountConverter`.
+
+## 10 — Fulfilment, receipts, escrow and settlements
+
+- [ ] 10.01 Implement authorized seller fulfilment transitions, deliveries and tracking history.
+- [ ] 10.02 Implement buyer receipt confirmation with ownership checks and idempotency.
+- [ ] 10.03 Implement dispute/risk-hold lookups and enforce delivery/receipt policy, settled fees and release eligibility.
+- [ ] 10.04 Move eligible net proceeds from locked to withdrawable through Wallets commands.
+- [ ] 10.05 Implement ledger-backed settlement statements without replacing ledger records.
+- [ ] 10.06 Keep automatic receipt confirmation off until explicitly approved and tested.
+- [ ] 10.07 Test repeated confirmations, premature release, seller-only delivery claims and open disputes.
+
+**Gate:** A paid order can be delivered and buyer-confirmed; only eligible funds become withdrawable.
+
+## 11 — Disputes, refunds, withdrawals and reconciliation
+
+- [ ] 11.01 Implement buyer disputes/evidence and financial holds that prevent escrow release.
+- [ ] 11.02 Implement authorized resolutions, partial/full refunds and linked ledger corrections.
+- [ ] 11.03 Reuse store-account refunds and platform-to-store commission funding; processing fees remain store-borne.
+- [ ] 11.04 Implement withdrawals with finance permission, verified destination, risk limits and locked-account checks.
+- [ ] 11.05 Reserve withdrawable funds atomically; reconcile payout success/failure before completion or reversal.
+- [ ] 11.06 Implement reconciliation records and operator queues for financial mismatches and uncertain outcomes.
+- [ ] 11.07 Test refund/release/payout races, provider retries and concurrent withdrawals; locked funds cannot be spent.
+
+**Gate:** Complete payment, release, refund and payout lifecycles reconcile to immutable ledger records.
+
+## 12 — Notifications, activity and real-time communication
+
+- [ ] 12.01 Implement persisted notifications, own read state and reliable queued delivery.
+- [ ] 12.02 Record meaningful account/commerce activity without passwords, tokens or private request bodies.
+- [ ] 12.03 Implement participant-scoped conversations and unique buyer/store thread creation/reuse.
+- [ ] 12.04 Persist messages with authenticated sender ID, immutable name/role snapshot and monotonic sequence.
+- [ ] 12.05 Enforce send idempotency and publish only after commit; implement cursor history and reconnect replay.
+- [ ] 12.06 Implement authenticated private broadcasting and separate persisted/delivered/read state.
+- [ ] 12.07 Implement staff assignment, internal notes, store support and escalation to superadmin.
+- [ ] 12.08 Add blocking/reporting, contact limits, private attachments and membership-revocation handling.
+- [ ] 12.09 Test named staff replies, cross-user/store/channel isolation, duplicate sends and restart recovery.
+
+**Gate:** Buyers, stores and authorized staff communicate durably; private notes and evidence stay private.
+
+## 13 — Buyer, store, admin and superadmin dashboards
+
+- [ ] 13.01 Implement buyer overview/history from owned orders, saved products, notifications and activity.
+- [ ] 13.02 Implement store dashboards with backend-calculated metrics and permission-scoped sections.
+- [ ] 13.03 Implement admin inspection, verification/moderation/support queues and read-only finance views.
+- [ ] 13.04 Implement superadmin-only normal-admin invitations/creation and selected permission grants.
+- [ ] 13.05 Audit grants/restrictions; require recent strong authentication and protect the last superadmin.
+- [ ] 13.06 Implement audited user/store restrictions and allowlisted non-secret platform settings.
+- [ ] 13.07 Return allowed actions from the backend; do not trust client role selectors or URL parameters.
+- [ ] 13.08 Test every role's allowed/denied actions, scoped totals and historical named audit records.
+
+**Gate:** Dashboard APIs return real read models and deny privilege escalation by buyers and normal admins.
+
+## 14 — Remaining marketplace functionality
+
+- [ ] 14.01 Implement wishlists, optional preference-controlled recently viewed history and comparisons.
+- [ ] 14.02 Implement verified-purchase reviews, rating aggregates and moderated product questions/answers.
+- [ ] 14.03 Implement approved discount/coupon rules with server-calculated totals and redemption limits.
+- [ ] 14.04 Implement ranking/recommendation inputs without mixing sponsored and organic placement.
+- [ ] 14.05 Test review eligibility, coupon races, restricted records and cross-currency totals.
+
+**Gate:** Enabled marketplace features have real rules and APIs; unsupported features remain explicitly disabled.
+
+## 15 — Integration, staging and release
+
+- [ ] 15.01 Connect remaining catalogue, commerce, dashboard and chat adapters to APIs; test empty/loading/denied/unavailable states.
+- [ ] 15.02 Exercise a real-account store setup → checkout → payment → delivery → receipt → withdrawal flow.
+- [ ] 15.03 Exercise refund/dispute flows and named buyer/store/admin/superadmin support conversations.
+- [ ] 15.04 Run PostgreSQL concurrency tests and provider-faked tests; use sandbox only in explicit staging checks.
+- [ ] 15.05 Configure workers, scheduler, private broadcasting, retry alerts and reconciliation monitoring.
+- [ ] 15.06 Verify HTTPS/CORS/CSRF, private-media access, backups/restores, retention and migration rollback plans.
+- [ ] 15.07 Pass GitHub API/web/mobile/structure/diagram checks and download a verified standalone test APK.
+- [ ] 15.08 Confirm BACHs production onboarding, webhook configuration, manual payouts and approved operational policies.
+
+**Gate:** No mock fallback or invented success; staging evidence proves the complete supported commerce lifecycle.
+
+## 16 — Optional SaaS expansion after the core works
+
+- [ ] 16.01 Approve paid store plans and entitlements before introducing subscription billing.
+- [ ] 16.02 Implement approved billing, invoices, renewal failures, cancellation and backend plan enforcement.
+- [ ] 16.03 Implement custom-domain verification, routing and TLS without weakening store isolation.
+- [ ] 16.04 Implement funded/moderated advertising, attribution and store analytics.
+- [ ] 16.05 Define limits/support policies and test subscription/domain/advertising edge cases.
+
+## Reference documents
+
+- [API implementation inventory](api/backend-api-inventory.md) and [API conventions](api/api-overview.md).
+- [Service boundaries](architecture/service-boundaries.md) and [CQRS conventions](architecture/cqrs-conventions.md).
+- [Tenant isolation](architecture/tenancy-architecture.md) and [database constraints](database/database-architecture.md).
+- [Payments](payments/payment-architecture.md), [ledger](payments/wallet-and-ledger.md) and [escrow](payments/escrow-and-settlement.md).
+- [Communication/administration](architecture/communication-architecture.md) and [required API tests](../apps/api/tests/index.md).

@@ -23,7 +23,7 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 
 ## Endpoint groups
 
-Except for the authentication and current-user routes described below, these
+Except for authentication and the current-user/profile/address/preference routes, these
 groups are proposed contracts, not currently registered commerce endpoints.
 See [Dashboard and launch-readiness plan](../design/dashboard-plan.md) for
 implementation order and production acceptance gates.

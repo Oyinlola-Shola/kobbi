@@ -9,7 +9,7 @@ Builds run on GitHub-hosted runners rather than this development machine.
 | Job | Output |
 | --- | --- |
 | validation | Structure, no-comments and Mermaid checks |
-| api | Laravel tests on PHP 8.5 against a disposable PostgreSQL database |
+| api | PHP 8.5/PostgreSQL tests, JUnit results and database/migration/API-route snapshots |
 | web | ESLint, Next route generation/typecheck and production build |
 | mobile | ESLint, TypeScript and Jest |
 | android-apk | Standalone Android APK uploaded as a workflow artifact |
@@ -25,6 +25,24 @@ Its package identifier must not be inferred from the integer compile SDK.
 Set the repository variable `KOBBI_SITE_ORIGIN` to the public web origin.
 CI-only builds use the reserved `https://kobbi.test` fixture when it is unset;
 configure `NEXT_PUBLIC_KOBBI_SITE_ORIGIN` separately for the deployed website.
+
+## Backend roadmap verification
+
+All backend tests and application builds run on GitHub. After publishing a focused
+change, run **Kobbi CI** with `api_test_filter` set to a PHPUnit class or method
+pattern, for example `UserCommandsTest`, to investigate that task. The value is
+passed as a quoted argument through an environment variable, never shell code.
+Other jobs still run; no filter is applied on pushes or pull requests.
+Filters that match no tests fail rather than reporting a successful empty suite.
+
+At every roadmap phase gate, run the workflow with the filter empty. A filtered
+success is not proof that the full API suite passes. Download
+`kobbi-api-validation-*` for the JUnit results, applied migrations, registered
+API routes and PostgreSQL database summary. These reports are uploaded even
+when tests fail, provided the preceding steps produced them.
+Only disposable CI databases are migrated; this workflow never deploys migrations.
+Record the successful run and tested commit before checking off a roadmap task.
+New workflow changes themselves require a successful run of their published commit.
 
 ## Download and test
 

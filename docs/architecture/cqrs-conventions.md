@@ -58,7 +58,43 @@ public function storeUser(CreateUserRequest $request, CreateUserCommand $createU
 }
 ```
 
-## Autoloading
+## Shared definitions and reuse
+
+| Layer | Responsibility |
+| --- | --- |
+| `app/Constants` | Shared limits, defaults, field maps, protocol values and validation text |
+| `app/Errors` | Reusable application failures and the existing `ApplicationErrorCode` registry |
+| `app/Enums` | Business enums, including `UserDisplayTheme` |
+| `app/Mappers` | Transport/database conversions |
+| `app/Interfaces` | Repository and integration contracts |
+| Service `dtos/` | Typed operation data, not mapping or database logic |
+
+Search the owning layer before adding a definition. Reuse existing errors,
+constants, enums and mappers instead of declaring copies inside commands,
+queries, controllers, repositories or DTOs.
+
+Reusable account defaults, field maps, limits and validation text live in
+`app/Constants`; business enums live in `app/Enums`. Concrete application errors live
+in `app/Errors`; domain failures extend `app/Exceptions/KobbiApplicationException`.
+Native HTTP failures retain their Symfony bases. HTTP statuses reuse Symfony constants.
+The existing `ApplicationErrorCode` remains the centralized error registry.
+Transport/database conversions belong in injected `app/Mappers` classes, not DTOs.
+DTOs carry data; repositories perform database access and use the shared mapper.
+Changing persisted enum values or schema-related constants requires a new migration
+for deployed databases, not merely changing the application value.
+TypeScript category folders use `index.ts` barrels re-exported by the package entry point.
+PHP directories use markers and Composer autoloading, not exporting/include barrels.
+BACHs protocol values, provider names/failure codes, money arithmetic constants
+and shared pagination limits also live in `app/Constants`; consumers import them.
+
+## Index files and autoloading
+
+Every application-owned PHP directory has an `index.php` marker. PHP does not
+have JavaScript-style exports: Composer exposes its classes through PSR-4 and
+the service classmap. Markers must not include files or implement another loader.
+Each TypeScript module folder has an `index.ts` exposing its public files;
+the package entry point re-exports its category barrels. Type-only definitions
+use `export type`; runtime values use normal exports.
 
 The `.command.php` and `.query.php` file names do not follow PSR-4. `apps/api/composer.json` therefore registers `app/Services/` in the Composer **classmap**:
 
