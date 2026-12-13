@@ -222,6 +222,14 @@ sessions retain only the fixture email in session storage; mobile mock sessions
 are in memory. No real token is issued. Web API mode and mobile HTTP mode do
 not use these accounts to bypass backend authentication or permissions.
 
+The signed-in desktop header shows the account menu instead of Sign in.
+Mobile web account controls live in the menu drawer, not the header.
+Buyer fixtures cannot customize stores, open seller workspaces or
+select an administrator/chat identity. Store owners can customize only their
+own stores. Mobile Account lists only eligible workspaces. Message store on
+either platform starts or reopens the current account's store conversation;
+web preserves the store return path when a visitor first needs to sign in.
+
 Dashboard request/response contracts must be added in `packages/api-contracts`
 alongside the corresponding Laravel requests/resources and route tests.
 Use queries for reads, commands for state changes, dependency injection,

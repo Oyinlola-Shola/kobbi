@@ -57,6 +57,19 @@ Sponsored items must always be rendered with a visible "Sponsored" label, driven
 
 The web app uses Sanctum's SPA cookie authentication against the API domain. The API and web app must share a parent domain, and `SANCTUM_STATEFUL_DOMAINS` must be configured. Route handlers in `src/app/api` are limited to session bridging, if it is needed at all.
 
+The header, account pages and store controls share a reactive authenticated-user
+store. Successful sign-in and sign-out refresh it; obsolete requests cannot
+overwrite a newer session. Connection failures show an explicit retry state,
+not a false signed-out state. The desktop header has an account menu containing
+dashboard, messages, settings and sign-out. On mobile web these controls live
+inside the menu drawer, never in the compact header.
+
+Store customization reads owner-authorized access for the current account and
+store. Mock catalogue reads and writes resolve owned stores from the actual
+seeded session rather than assuming the seller fixture is signed in. The API
+remains the permission authority in HTTP mode. Store-message actions start or
+reuse a scoped conversation and navigate to its returned identifier.
+
 ## Testing
 
 Tests live next to features in `__tests__` folders, or in `apps/web/tests`. No test runner is installed yet. When the first feature logic is written, add the runner the team chooses (for example Vitest with Testing Library) and a `test` script. Do not add a framework before there is code to test.

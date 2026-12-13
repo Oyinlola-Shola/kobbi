@@ -47,6 +47,7 @@ These paths follow the existing `catalogEndpoints` contract.
 | GET | `/stores/{storeSlug}` | Public store profile and appearance |
 | GET | `/stores/{storeSlug}/products` | Filtered/sorted product summaries |
 | GET | `/stores/{storeSlug}/products/{productSlug}` | Product detail, variants and related products |
+| POST | `/stores/{storeSlug}/conversations` | Start or reopen the authenticated customer's store conversation |
 | POST | `/carts` | Server-priced store carts from submitted product identifiers/quantities |
 | GET | `/seller/stores/{storeSlug}/appearance` | Owner-authorized editor access and current theme |
 | PUT | `/seller/stores/{storeSlug}/appearance` | Owner-authorized appearance update |

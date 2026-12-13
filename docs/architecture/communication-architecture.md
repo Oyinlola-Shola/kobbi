@@ -30,10 +30,28 @@ process; never default a new account to superadmin. Protect the last active
 superadmin from accidental removal. Require strong authentication and recent
 confirmation for grants and restrictions.
 
-The demo role selector is only a preview tool. It is not a production login,
-permission bypass or role-assignment endpoint.
+Web mock workspaces use the authenticated seeded account, not a selectable
+acting role. Buyer accounts cannot open store management or administration;
+ordinary admins cannot become superadmins through a URL parameter. Mobile
+account navigation exposes only workspaces eligible for its signed-in session.
 
 ## Conversation model
+
+Store pages offer a message action on web and mobile. Signed-out visitors must
+sign in; authenticated customers start or reopen a thread through
+`POST /api/v1/stores/{storeSlug}/conversations`, returning `ConversationSummary`
+in the standard data envelope. The request does not contain a sender or
+participant list. This is a required backend endpoint, not an implemented
+Laravel route. Web uses the session cookie and CSRF token; mobile uses its
+authenticated HTTP adapter.
+
+The backend resolves a public eligible store, verifies contact policy and
+derives the customer and authorized store recipients. Enforce a unique
+customer/store conversation key transactionally so retries and concurrent starts
+return the same thread. Reject contacts to one's own store and rate-limit new
+contacts. Starting a thread records a named activity event; sending the first
+message remains a separate idempotent operation. The clients open the returned
+thread directly, including new stores with no pre-existing conversation.
 
 Use one conversation model with kinds `store_customer` and `platform_support`.
 Participants carry User identity, membership state and read cursor.
