@@ -13,7 +13,10 @@ function respond<ResponseData>(responseData: ResponseData): Promise<ResponseData
   return Promise.resolve(responseData);
 }
 
-export function createMockCatalogApi(appearanceOverrides: Map<string, StoreAppearance> = new Map()): KobbiCatalogApi {
+export function createMockCatalogApi(
+  appearanceOverrides: Map<string, StoreAppearance> = new Map(),
+  readOwnedStoreSlugs: () => readonly string[] = () => mockSignedInSellerStoreSlugs,
+): KobbiCatalogApi {
   return {
     listMarketplaceCategories: () => respond(mockMarketplaceCategories),
     getHomeFeed: () => respond(marketplaceHomeMock),
@@ -33,13 +36,13 @@ export function createMockCatalogApi(appearanceOverrides: Map<string, StoreAppea
     priceStoreCarts: (cartLines) => respond(buildMockStoreCarts(cartLines)),
     getEditableStoreAppearance: (storeSlug) => {
       const store = findMockStore(storeSlug);
-      if (!store || !mockSignedInSellerStoreSlugs.includes(storeSlug)) {
+      if (!store || !readOwnedStoreSlugs().includes(storeSlug)) {
         return Promise.reject(new MockCatalogAccessError(403));
       }
       return respond(appearanceOverrides.get(storeSlug) ?? store.appearance);
     },
     updateStoreAppearance: (storeSlug, appearance) => {
-      if (!mockSignedInSellerStoreSlugs.includes(storeSlug)) {
+      if (!findMockStore(storeSlug) || !readOwnedStoreSlugs().includes(storeSlug)) {
         return Promise.reject(new MockCatalogAccessError(403));
       }
       appearanceOverrides.set(storeSlug, appearance);

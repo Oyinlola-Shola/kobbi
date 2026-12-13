@@ -37,6 +37,10 @@ export type SendChatMessageRequest = {
   clientMessageId: string;
 };
 
+export type StartStoreConversationRequest = {
+  storeSlug: string;
+};
+
 export type ActivityEvent = {
   id: string;
   actorId: string;
@@ -55,6 +59,7 @@ export type CommunicationEvent = {
 
 export interface CommunicationApi {
   listConversations(): Promise<ConversationSummary[]>;
+  startStoreConversation(request: StartStoreConversationRequest): Promise<ConversationSummary>;
   listMessages(conversationId: string): Promise<ChatMessage[]>;
   sendMessage(request: SendChatMessageRequest): Promise<ChatMessage>;
   getActivity(): Promise<ActivityEvent[]>;
@@ -67,6 +72,7 @@ export type RealtimeCommunicationApi = CommunicationApi & {
 
 export const communicationEndpoints = {
   conversations: '/conversations',
+  storeConversation: (storeSlug: string) => `/stores/${encodeURIComponent(storeSlug)}/conversations`,
   messages: (conversationId: string) => `/conversations/${encodeURIComponent(conversationId)}/messages`,
   activity: '/users/me/activity',
 } as const;

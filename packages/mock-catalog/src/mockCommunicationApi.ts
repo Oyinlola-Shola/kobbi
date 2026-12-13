@@ -1,6 +1,8 @@
 import type { CommunicationActor, CommunicationEvent, RealtimeCommunicationApi, SendChatMessageRequest } from '@kobbi/api-contracts';
 import { createCommunicationSeed, demoCommunicationActors } from './communicationSeed';
 import { copyChatMessage, copyCommunicationActor, copyConversation, copyPublicCommunicationActor } from './communicationCopies';
+import { findMockStoreCommunicationActor } from './storeCommunicationActor';
+import { findMockStore } from './storeQueries';
 
 export class CommunicationAccessError extends Error {
   constructor(public readonly status: 403 | 404 | 409 | 422, message: string) {
@@ -79,6 +81,37 @@ export function createMockCommunicationWorkspace() {
 
     return {
       listConversations: async () => state.conversations.filter(conversation => conversation.participants.some(participant => participant.id === currentActor.id)).map(conversation => copyConversation({ ...conversation, canReply: canReply() })),
+      startStoreConversation: async ({ storeSlug }) => {
+        const store = findMockStore(storeSlug);
+        const recipient = findMockStoreCommunicationActor(storeSlug);
+        if (!store || !recipient) {
+          throw new CommunicationAccessError(404, 'Store not found.');
+        }
+        if (currentActor.storeSlug === storeSlug) {
+          throw new CommunicationAccessError(403, 'You cannot start a customer conversation with your own store.');
+        }
+        const existing = state.conversations.find(conversation => conversation.kind === 'store_customer' && conversation.storeSlug === storeSlug &&
+          conversation.participants.some(participant => participant.id === currentActor.id));
+        if (existing) {
+          return copyConversation({ ...existing, canReply: canReply() });
+        }
+        const conversation = {
+          id: `demo-conversation-${nextIdentifier++}`,
+          kind: 'store_customer' as const,
+          title: `Message ${store.name}`,
+          storeSlug,
+          participants: [copyPublicCommunicationActor(currentActor), copyPublicCommunicationActor(recipient)],
+          unreadCount: 0,
+          lastMessageAt: new Date().toISOString(),
+          canReply: canReply(),
+        };
+        state.conversations.push(conversation);
+        state.activity.push({
+          id: `demo-activity-${nextIdentifier++}`, actorId: currentActor.id, actorName: currentActor.displayName,
+          action: 'conversation.started', subject: store.name, occurredAt: conversation.lastMessageAt, outcome: 'success',
+        });
+        return copyConversation(conversation);
+      },
       listMessages: async conversationId => {
         findConversation(conversationId);
         return state.messages.filter(message => message.conversationId === conversationId).sort((left, right) => left.sequence - right.sequence).map(copyChatMessage);

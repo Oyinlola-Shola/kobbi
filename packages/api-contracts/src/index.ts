@@ -23,6 +23,7 @@ export type {
   CommunicationRole,
   ConversationSummary,
   SendChatMessageRequest,
+  StartStoreConversationRequest,
 } from "./communication";
 export { administratorEndpoints, administrationPermissions } from "./administration";
 export type {

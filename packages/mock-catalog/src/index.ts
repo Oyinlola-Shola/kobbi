@@ -7,6 +7,7 @@ export { createMockDashboardApi, MockDashboardAccessError, mockDashboardApi } fr
 export { createMockCommunicationApi, createMockCommunicationWorkspace, CommunicationAccessError } from "./mockCommunicationApi";
 export { createMockAdministratorManagementApi } from "./mockAdministratorApi";
 export { demoCommunicationActors } from "./communicationSeed";
+export { findMockStoreCommunicationActor } from "./storeCommunicationActor";
 export { getMockProductDetail } from "./productDetail";
 export { getMockProductPage } from "./productPage";
 export { buildMockProductIdentifier, findMockProduct, findMockProductInStore, listAllMockProducts, listMockProductsForCategory, listMockProductsForStore, pickMockSceneryProducts } from "./products";
