@@ -51,7 +51,7 @@ export function ConversationScreen({ actor, conversationId, storeSlug }: {
       {query.status === 'success' ? (
         <FlatList data={query.data.messages} keyExtractor={message => message.id} contentContainerStyle={styles.messages}
           ListHeaderComponent={<Text style={[workspaceStyles.heading, { color: colors.text }]}>{query.data.conversation.title}</Text>}
-          ListEmptyComponent={<EmptyState title="No messages yet" message="Start this demo conversation." />}
+          ListEmptyComponent={<EmptyState title="No messages yet" message={mode === 'demo' ? 'Start this demo conversation.' : 'Messages will appear here when participants send them.'} />}
           renderItem={({ item: message }) => (
             <View style={[workspaceStyles.card, { backgroundColor: colors.surface }]}>
               <Text style={[workspaceStyles.body, { color: colors.text }]}>{message.sender.displayName} · {message.sender.role}</Text>
