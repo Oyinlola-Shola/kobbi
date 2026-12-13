@@ -19,6 +19,9 @@ repository permissions and does not deploy or access production secrets.
 Its database credentials are disposable test-only values.
 The lockfile supplies pnpm's version; Node 26 matches the development runtime.
 SDK components are read from the native project's Gradle settings.
+Set the repository variable `KOBBI_SITE_ORIGIN` to the public web origin.
+CI-only builds use the reserved `https://kobbi.test` fixture when it is unset;
+configure `NEXT_PUBLIC_KOBBI_SITE_ORIGIN` separately for the deployed website.
 
 ## Download and test
 
@@ -45,6 +48,15 @@ The tracked Android sources must exist in the commit being built. Deleting
 sources, not merely caches. The APK job fails explicitly when they are absent.
 Restore these files from a revision containing the native project.
 Gradle caches can be removed independently.
+
+The restored Android project resolves Gradle plugins, React Native, codegen
+and Hermes from the monorepo's hoisted root `node_modules`. Autolinking runs the
+installed CLI from the mobile directory, not a freshly downloaded CLI.
+The Bash wrapper passes JVM options as arguments without shell evaluation.
+`JAVA_OPTS` and `GRADLE_OPTS` accept whitespace-separated options; use
+`JAVA_TOOL_OPTIONS` or `gradle.properties` for options requiring quoted values.
+The APK job verifies bundled JavaScript and both requested architectures before
+uploading the artifact. It never reports an empty upload as success.
 
 Workflow validation is not proof of an APK build. Only a successful GitHub
 run with an uploaded APK verifies that result. New workflow files must be published before **Run workflow** can execute them.

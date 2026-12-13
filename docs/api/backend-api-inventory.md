@@ -41,6 +41,7 @@ These paths follow the existing `catalogEndpoints` contract.
 | --- | --- | --- |
 | GET | `/discovery/categories` | Category navigation |
 | GET | `/discovery/home` | Hero, stores, rails, spotlight and collections |
+| GET | `/discovery/index` | Complete public catalogue sitemap index: `CatalogIndex`, not homepage samples |
 | GET | `/discovery/categories/{categorySlug}` | Category landing data |
 | GET | `/discovery/deals` | Discounted product summaries |
 | GET | `/search/suggestions?q=&store=` | Search suggestions, optional store scope |
@@ -55,6 +56,11 @@ These paths follow the existing `catalogEndpoints` contract.
 Keep the catalogue cart-pricing request distinct from persistent cart commands.
 Price requests do not create paid orders. Public slug identifiers are unique
 within their store; private operations resolve to UUIDs and store-scoped records.
+
+The public index returns every eligible store slug, store/product slug pair and
+category slug. It excludes private or unpublished records. Its typed HTTP adapter
+rejects malformed responses and never substitutes mocks. This endpoint is required,
+not yet registered. Beyond 50,000 URLs, add sitemap shards; do not truncate inventory.
 
 ## Buyer dashboard and purchase APIs to implement
 
