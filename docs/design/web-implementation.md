@@ -80,7 +80,7 @@ The hero carousel on desktop slides with a transform. A programmatic scroll was 
 
 `/sign-in`, `/sign-up`, and `/forgot-password` live in the `(authentication)` route group, which has its own layout (a Kobbi logo linking home) instead of the marketplace header and footer. They mirror shop.com's sign-in page:
 
-- **Desktop (1024px and wider):** a split layout. The left half is a tall rounded media panel (radius 28px, 8px from the viewport edge) with a drifting collage of product cut-outs over the brand gradient, an "Escrow protected" badge, a caption, and a pause/play button in the bottom-right corner. The motion is CSS only, starts paused when the visitor prefers reduced motion, and the button toggles it. The right half is a centred 344px column.
+- **Desktop (1024px and wider):** a split layout. The left half is a tall rounded media panel (radius 28px, 8px from the viewport edge) with a drifting collage of product cut-outs over the brand gradient and a pause/play button in the bottom-right corner, without escrow badges or promotional captions. The motion is CSS only, starts paused when the visitor prefers reduced motion, and the button toggles it. The right half is a centred 344px column.
 - **Mobile:** the form column only, with generous top spacing.
 - **Form:** a heavy title, a muted "Or create an account" link, 52px pill inputs with a 1px border, a full-width brand "Continue" button with a spinner while busy, the legal note with Terms and Privacy Policy links, and a language link at the bottom.
 
@@ -94,7 +94,12 @@ Code lives in `features/authentication` (`components`, `hooks/useSignInFlow.ts`,
 | Turnstile | When `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set (`config/turnstileConfiguration.ts`), the official script is loaded and the widget is rendered explicitly on the password, code, and registration steps. Its token is sent as `turnstileToken` and the widget is reset after every attempt, because tokens are single use. Without a key no widget renders and the API rejects the request, as it fails closed |
 | Authenticator codes | A `422` with a `code` validation error, when no code was sent, moves to the code step. A `code` error after a code was sent is shown on the field |
 | Errors | Laravel validation errors map to the matching field. `EMAIL_ADDRESS_ALREADY_REGISTERED`, `419`, `429`, `503`, and network failures get plain-language messages |
-| Redirect | After sign in, the `next` search parameter is followed when it is a same-site path. Otherwise the buyer goes to `/` |
+| Redirect | Sign-in and sign-up are guest-only. While checking the session, forms stay hidden; signed-in visitors are redirected with history replacement. After sign-in, a same-site `next` path is followed, except authentication pages; otherwise the account's dashboard opens. Sign-out makes the forms available again. Session-read failures show a retry action instead of treating the visitor as signed out |
+
+The guest-page guard uses the shared reactive session store, which resets its
+snapshot when its last subscriber leaves so stale sessions cannot trigger
+redirects after logout. This is a browser navigation guard, not API authorization;
+the backend still validates sessions and permissions.
 
 Client-side checks (email format, 12-character minimum and 72-byte maximum for new passwords, matching confirmation, six-digit code) are for usability only. The API validates everything again.
 
