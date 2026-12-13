@@ -8,7 +8,6 @@ import type {
   DashboardSection,
 } from "@kobbi/api-contracts";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { KobbiLogo } from "@/components/ui/KobbiLogo";
@@ -21,7 +20,6 @@ import { DashboardEntries } from "./DashboardEntries";
 import chromeStyles from "./DashboardChrome.module.css";
 import styles from "./DashboardPage.module.css";
 import recordsStyles from "./DashboardRecords.module.css";
-import roleSwitchStyles from "./DashboardRoleSwitch.module.css";
 
 const roleLabels = { buyer: "Buyer space", store: "Store desk", admin: "Operations" } as const;
 const buyerSections: DashboardSection[] = ["overview", "orders", "tracking", "activity", "messages"];
@@ -77,25 +75,6 @@ function DashboardNavigation({
   );
 }
 
-export function DemoAdministratorRoleSelector({ role, section }: { role: AdministratorRole; section: DashboardSection }) {
-  const router = useRouter();
-
-  function changeRole(nextRole: AdministratorRole) {
-    const roleQuery = nextRole === "superadmin" ? "&demoRole=superadmin" : "";
-    router.push(`/administration?view=${encodeURIComponent(section)}${roleQuery}`);
-  }
-
-  return (
-    <label className={roleSwitchStyles.control}>
-      <span>Demo role</span>
-      <select value={role} onChange={(event) => changeRole(event.target.value as AdministratorRole)}>
-        <option value="admin">Standard admin</option>
-        <option value="superadmin">Superadmin</option>
-      </select>
-    </label>
-  );
-}
-
 function DashboardMetrics({ model }: { model: DashboardReadModel }) {
   return (
     <section className={styles.metrics} aria-label="Dashboard summary">
@@ -118,10 +97,12 @@ export function DashboardWorkspace({
   request,
   model,
   administratorRole,
+  conversationId,
 }: {
   request: DashboardReadRequest;
   model: DashboardReadModel;
   administratorRole: AdministratorRole;
+  conversationId?: string;
 }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -133,9 +114,6 @@ export function DashboardWorkspace({
         <Link className={chromeStyles.brand} href="/" aria-label="Kobbi home"><KobbiLogo /></Link>
         <span className={chromeStyles.roleLabel}>{roleLabels[request.role]}</span>
         {request.role === "store" ? <span className={chromeStyles.storeSlug}>{request.storeSlug}</span> : null}
-        {request.role === "admin" && catalogDataSource === "mock" ? (
-          <DemoAdministratorRoleSelector role={administratorRole} section={request.section} />
-        ) : null}
         <ThemeToggle className={chromeStyles.themeToggle} />
       </header>
       <div className={chromeStyles.layout}>
@@ -157,10 +135,10 @@ export function DashboardWorkspace({
           </div>
           <DashboardMetrics model={model} />
           {request.section === "activity" && (request.role === "buyer" || request.role === "admin") ? (
-            <DashboardActivity role={request.role} administratorRole={administratorRole} />
+            <DashboardActivity />
           ) : request.section === "messages" ? (
             <section className={recordsStyles.records}>
-              <DashboardChat dashboardRole={request.role} administratorRole={administratorRole} storeSlug={request.role === "store" ? request.storeSlug : undefined} />
+              <DashboardChat key={`${request.role}:${conversationId ?? ""}`} dashboardRole={request.role} administratorRole={administratorRole} storeSlug={request.role === "store" ? request.storeSlug : undefined} conversationId={conversationId} />
             </section>
           ) : request.role === "admin" && request.section === "access" ? (
             <section className={recordsStyles.records}>

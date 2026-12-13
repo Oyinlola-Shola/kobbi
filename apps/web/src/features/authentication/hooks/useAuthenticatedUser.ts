@@ -1,28 +1,15 @@
 "use client";
 
-import type { AuthenticatedUser } from "@kobbi/api-contracts";
-import { useCallback, useEffect, useState } from "react";
-import { readAuthenticatedUser } from "@/services/authenticationApi";
-
-export type AuthenticatedUserState =
-  | { status: "checking" }
-  | { status: "signedOut" }
-  | { status: "signedIn"; user: AuthenticatedUser };
+import { useSyncExternalStore } from "react";
+import {
+  getAuthenticatedUserSnapshot,
+  getServerAuthenticatedUserSnapshot,
+  markAuthenticatedUserSignedOut,
+  refreshAuthenticatedUser,
+  subscribeAuthenticatedUser,
+} from "@/services/authenticatedUserStore";
 
 export function useAuthenticatedUser() {
-  const [authenticatedUserState, setAuthenticatedUserState] = useState<AuthenticatedUserState>({ status: "checking" });
-
-  useEffect(() => {
-    let isCurrent = true;
-    readAuthenticatedUser()
-      .then((user) => isCurrent && setAuthenticatedUserState(user ? { status: "signedIn", user } : { status: "signedOut" }))
-      .catch(() => isCurrent && setAuthenticatedUserState({ status: "signedOut" }));
-    return () => {
-      isCurrent = false;
-    };
-  }, []);
-
-  const markSignedOut = useCallback(() => setAuthenticatedUserState({ status: "signedOut" }), []);
-
-  return { authenticatedUserState, markSignedOut };
+  const authenticatedUserState = useSyncExternalStore(subscribeAuthenticatedUser, getAuthenticatedUserSnapshot, getServerAuthenticatedUserSnapshot);
+  return { authenticatedUserState, markSignedOut: markAuthenticatedUserSignedOut, retry: refreshAuthenticatedUser };
 }

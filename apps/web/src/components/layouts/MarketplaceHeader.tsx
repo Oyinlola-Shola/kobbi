@@ -11,6 +11,7 @@ import { CartFilledIcon, HamburgerIcon, OrderFilledIcon, SearchIcon } from "../u
 import { KobbiLogo } from "../ui/KobbiLogo";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { HeaderSearch } from "./HeaderSearch";
+import { AccountNavigation } from "./AccountNavigation";
 import { MobileNavigationDrawer, MobileSearchSheet } from "./MobileHeaderSheets";
 import styles from "./MarketplaceHeader.module.css";
 
@@ -61,9 +62,7 @@ export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeader
               <CartFilledIcon />
               {cartItemCount > 0 ? <span aria-hidden="true">{cartItemCount}</span> : null}
             </Link>
-            <Link href="/sign-in" className={styles.signInButton}>
-              Sign in
-            </Link>
+            <AccountNavigation className={styles.signInButton} />
           </div>
         </div>
         <div className={styles.mobileBar}>
@@ -78,9 +77,7 @@ export function MarketplaceHeader({ categories, searchHints }: MarketplaceHeader
           <Link href="/" className={styles.mobileLogoLink} aria-label="Kobbi home">
             <KobbiLogo className={styles.mobileLogo} />
           </Link>
-          <Link href="/sign-in" className={`${styles.signInButton} ${styles.mobileSignIn}`}>
-            Sign in
-          </Link>
+          <AccountNavigation className={`${styles.signInButton} ${styles.mobileSignIn}`} />
         </div>
       </header>
       {openSheet === "navigation" ? <MobileNavigationDrawer categories={categories} links={primaryNavigationLinks} onClose={closeSheet} /> : null}

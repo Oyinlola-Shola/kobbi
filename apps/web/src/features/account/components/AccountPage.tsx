@@ -51,7 +51,7 @@ function AccountSectionCard({ section, user }: { section: AccountSection; user: 
 }
 
 export function AccountPage() {
-  const { authenticatedUserState, markSignedOut } = useAuthenticatedUser();
+  const { authenticatedUserState, markSignedOut, retry } = useAuthenticatedUser();
   const [signOutMessage, setSignOutMessage] = useState<string | null>(null);
   const user = authenticatedUserState.status === "signedIn" ? authenticatedUserState.user : null;
 
@@ -78,6 +78,7 @@ export function AccountPage() {
       </header>
       {signOutMessage ? <p className={styles.errorMessage} role="alert">{signOutMessage}</p> : null}
       {authenticatedUserState.status === "checking" ? <div className={styles.loadingCard} role="status" aria-label="Checking your account" /> : null}
+      {authenticatedUserState.status === "failed" ? <p role="alert">{authenticatedUserState.message} <button type="button" onClick={() => void retry()}>Try again</button></p> : null}
       {authenticatedUserState.status === "signedOut" ? (
         <SignInPrompt title="Sign in to your account" body="Sign in or create an account to manage your details, see your orders, and keep your account secure." returnPath="/account" />
       ) : null}

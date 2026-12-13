@@ -5,6 +5,7 @@ import { catalogDataSource } from "@/config/apiConfiguration";
 import { readMockAuthenticatedUser, signInMockAccount, signOutMockAccount } from "./mockAuthenticationApi";
 
 const crossSiteRequestForgeryCookieName = "XSRF-TOKEN";
+export const authenticationChangedEvent = "kobbi.authentication-changed";
 
 function readCrossSiteRequestForgeryToken(): string {
   const tokenCookie = document.cookie.split("; ").find((cookie) => cookie.startsWith(`${crossSiteRequestForgeryCookieName}=`));
@@ -21,7 +22,7 @@ async function prepareCrossSiteRequestForgeryCookie(): Promise<void> {
   }
 }
 
-async function sendStateChangingRequest<ResponseData>(
+export async function sendStateChangingRequest<ResponseData>(
   pathRelativeToVersionedApi: string,
   requestBody?: object,
   method: "POST" | "DELETE" = "POST",
@@ -35,11 +36,10 @@ async function sendStateChangingRequest<ResponseData>(
   return response.data;
 }
 
-export function signInWithPassword(loginRequest: LoginRequest): Promise<AuthenticatedUser> {
-  if (catalogDataSource === "mock") {
-    return signInMockAccount(loginRequest);
-  }
-  return sendStateChangingRequest<AuthenticatedUser>("/auth/login", loginRequest);
+export async function signInWithPassword(loginRequest: LoginRequest): Promise<AuthenticatedUser> {
+  const user = await (catalogDataSource === "mock" ? signInMockAccount(loginRequest) : sendStateChangingRequest<AuthenticatedUser>("/auth/login", loginRequest));
+  window.dispatchEvent(new Event(authenticationChangedEvent));
+  return user;
 }
 
 export function registerAccount(registrationRequest: RegistrationRequest): Promise<AuthenticatedUser> {
@@ -50,12 +50,13 @@ export function requestPasswordResetLink(passwordResetRequest: RequestPasswordRe
   return sendStateChangingRequest<void>("/auth/password/reset/request", passwordResetRequest);
 }
 
-export function signOut(): Promise<void> {
+export async function signOut(): Promise<void> {
   if (catalogDataSource === "mock") {
     signOutMockAccount();
-    return Promise.resolve();
+  } else {
+    await sendStateChangingRequest<void>("/auth/logout");
   }
-  return sendStateChangingRequest<void>("/auth/logout");
+  window.dispatchEvent(new Event(authenticationChangedEvent));
 }
 
 export async function listAuthenticationDevices(): Promise<AuthenticationDevices> {

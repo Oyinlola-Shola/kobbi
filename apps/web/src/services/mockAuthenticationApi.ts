@@ -13,9 +13,17 @@ export async function signInMockAccount(request: LoginRequest): Promise<Authenti
   return userFromAccount(account);
 }
 
-export function readMockAuthenticatedUser(): AuthenticatedUser | null {
+export function readMockSessionAccount(): MockLoginAccount | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
   const email = window.sessionStorage.getItem(mockSessionKey);
   const account = mockLoginAccounts.find(candidate => candidate.email === email);
+  return account ? { ...account, managedStoreSlugs: [...account.managedStoreSlugs] } : null;
+}
+
+export function readMockAuthenticatedUser(): AuthenticatedUser | null {
+  const account = readMockSessionAccount();
   return account ? userFromAccount(account) : null;
 }
 

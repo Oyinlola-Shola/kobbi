@@ -4,12 +4,16 @@ import type { AdministratorRole, DashboardReadModel, DashboardReadRequest } from
 import { useEffect, useMemo, useState } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { createDashboardApi } from "../api/dashboardApi";
-import { DemoAdministratorRoleSelector, DashboardWorkspace } from "./DashboardWorkspace";
+import { DashboardWorkspace } from "./DashboardWorkspace";
+import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
+import { SignInPrompt } from "@/features/authentication/components/SignInPrompt";
+import { readMockSessionAccount } from "@/services/mockAuthenticationApi";
 import chromeStyles from "./DashboardChrome.module.css";
 
 type DashboardPageProps = {
   request: DashboardReadRequest;
   demoAdminRole?: AdministratorRole;
+  conversationId?: string;
 };
 
 function requestHeading(request: DashboardReadRequest): string {
@@ -28,16 +32,22 @@ function errorMessage(error: unknown): string {
   return "The dashboard could not load. Check your connection and try again.";
 }
 
-export function DashboardPage({ request, demoAdminRole = "admin" }: DashboardPageProps) {
-  const api = useMemo(() => createDashboardApi(demoAdminRole), [demoAdminRole]);
+export function DashboardPage({ request, demoAdminRole = "admin", conversationId }: DashboardPageProps) {
+  const { authenticatedUserState, retry } = useAuthenticatedUser();
+  const userId = authenticatedUserState.status === "signedIn" ? authenticatedUserState.user.id : null;
+  const administratorRole = catalogDataSource === "mock" ? (readMockSessionAccount()?.role === "superadmin" ? "superadmin" : "admin") : demoAdminRole;
+  const api = useMemo(() => createDashboardApi(administratorRole), [administratorRole]);
   const [dashboardState, setDashboardState] = useState<
     | { requestKey: string; status: "loaded"; model: DashboardReadModel }
     | { requestKey: string; status: "failed"; error: unknown }
     | null
   >(null);
-  const requestKey = JSON.stringify([request, demoAdminRole]);
+  const requestKey = JSON.stringify([request, administratorRole, userId]);
 
   useEffect(() => {
+    if (!userId) {
+      return;
+    }
     let isCurrent = true;
     api.readDashboard(request)
       .then((model) => isCurrent && setDashboardState({ requestKey, status: "loaded", model }))
@@ -45,7 +55,14 @@ export function DashboardPage({ request, demoAdminRole = "admin" }: DashboardPag
     return () => {
       isCurrent = false;
     };
-  }, [api, request, requestKey]);
+  }, [api, request, requestKey, userId]);
+
+  if (authenticatedUserState.status === "signedOut") {
+    return <SignInPrompt title="Sign in to your dashboard" body="Your dashboard and messages are available after you sign in." returnPath={request.role === "store" ? `/seller/stores/${request.storeSlug}/dashboard` : request.role === "admin" ? "/administration" : "/account/dashboard"} />;
+  }
+  if (authenticatedUserState.status === "failed") {
+    return <div className={chromeStyles.messagePage} role="alert">{authenticatedUserState.message} <button type="button" onClick={() => void retry()}>Try again</button></div>;
+  }
 
   if (!dashboardState || dashboardState.requestKey !== requestKey) {
     return <div className={chromeStyles.messagePage} role="status">Loading {requestHeading(request).toLowerCase()}…</div>;
@@ -53,13 +70,10 @@ export function DashboardPage({ request, demoAdminRole = "admin" }: DashboardPag
   if (dashboardState.status === "failed") {
     return (
       <div className={chromeStyles.messagePage} role="alert">
-        {request.role === "admin" && catalogDataSource === "mock" ? (
-          <DemoAdministratorRoleSelector role={demoAdminRole} section={request.section} />
-        ) : null}
         <h1>{requestHeading(request)}</h1>
         <p>{errorMessage(dashboardState.error)}</p>
       </div>
     );
   }
-  return <DashboardWorkspace request={request} model={dashboardState.model} administratorRole={demoAdminRole} />;
+  return <DashboardWorkspace request={request} model={dashboardState.model} administratorRole={administratorRole} conversationId={conversationId} />;
 }

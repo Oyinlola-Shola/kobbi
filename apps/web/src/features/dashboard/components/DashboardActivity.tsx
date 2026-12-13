@@ -1,10 +1,10 @@
 "use client";
 
-import type { ActivityEvent, AdministratorRole, DashboardEntry } from "@kobbi/api-contracts";
+import type { ActivityEvent, DashboardEntry } from "@kobbi/api-contracts";
 import { useEffect, useMemo, useState } from "react";
 import { DashboardEntries } from "./DashboardEntries";
-import { createCommunicationApi, getDemoActor } from "../api/communicationApi";
-import { catalogDataSource } from "@/config/apiConfiguration";
+import { createCommunicationApi } from "../api/communicationApi";
+import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
 import recordsStyles from "./DashboardRecords.module.css";
 import styles from "./DashboardActivity.module.css";
 
@@ -23,16 +23,10 @@ function activityEntry(event: ActivityEvent): DashboardEntry {
   };
 }
 
-export function DashboardActivity({
-  role,
-  administratorRole,
-}: {
-  role: "buyer" | "admin";
-  administratorRole: AdministratorRole;
-}) {
-  const actor = catalogDataSource === "mock" ? getDemoActor(role === "admin" ? administratorRole : "buyer") : undefined;
-  const api = useMemo(() => createCommunicationApi(actor), [actor]);
-  const actorKey = actor?.id ?? "authenticated";
+export function DashboardActivity() {
+  const { authenticatedUserState } = useAuthenticatedUser();
+  const api = useMemo(() => createCommunicationApi(), []);
+  const actorKey = authenticatedUserState.status === "signedIn" ? authenticatedUserState.user.id : "signed-out";
   const [state, setState] = useState<{ actorKey: string; events: ActivityEvent[] } | { actorKey: string; error: string } | null>(null);
 
   useEffect(() => {

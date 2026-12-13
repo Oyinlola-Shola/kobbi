@@ -3,16 +3,10 @@
 import type { ChatMessage, CommunicationRole, ConversationSummary, DashboardRole } from "@kobbi/api-contracts";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
-import { createCommunicationApi, getDemoActor } from "../api/communicationApi";
+import { createCommunicationApi } from "../api/communicationApi";
+import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
 import type { AdministratorRole } from "@kobbi/api-contracts";
 import styles from "./DashboardChat.module.css";
-
-const roleOptions: { value: CommunicationRole; label: string }[] = [
-  { value: "buyer", label: "Buyer" },
-  { value: "store_member", label: "Store member" },
-  { value: "admin", label: "Support admin" },
-  { value: "superadmin", label: "Superadmin" },
-];
 
 const roleNames: Record<CommunicationRole, string> = {
   buyer: "Buyer",
@@ -20,16 +14,6 @@ const roleNames: Record<CommunicationRole, string> = {
   admin: "Admin",
   superadmin: "Superadmin",
 };
-
-function defaultActorRole(dashboardRole: DashboardRole, administratorRole: AdministratorRole): CommunicationRole {
-  if (dashboardRole === "store") {
-    return "store_member";
-  }
-  if (dashboardRole === "admin") {
-    return administratorRole;
-  }
-  return "buyer";
-}
 
 function readErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Messages could not load.";
@@ -42,23 +26,23 @@ function formatMessageDate(value: string): string {
 
 export function DashboardChat({
   dashboardRole,
-  administratorRole,
   storeSlug,
+  conversationId,
 }: {
   dashboardRole: DashboardRole;
   administratorRole: AdministratorRole;
   storeSlug?: string;
+  conversationId?: string;
 }) {
-  const [actorRole, setActorRole] = useState<CommunicationRole>(() => defaultActorRole(dashboardRole, administratorRole));
-  const actor = useMemo(() => catalogDataSource === "mock" ? getDemoActor(actorRole, actorRole === "store_member" ? storeSlug : undefined) : undefined, [actorRole, storeSlug]);
-  const api = useMemo(() => createCommunicationApi(actor), [actor]);
-  const actorKey = catalogDataSource === "mock" ? actor?.id ?? actorRole : "authenticated";
+  const { authenticatedUserState } = useAuthenticatedUser();
+  const actorKey = authenticatedUserState.status === "signedIn" ? authenticatedUserState.user.id : "signed-out";
+  const api = useMemo(() => createCommunicationApi(dashboardRole === "store" ? storeSlug : undefined), [dashboardRole, storeSlug]);
   const [conversationsState, setConversationsState] = useState<
     | { actorKey: string; conversations: ConversationSummary[] }
     | { actorKey: string; error: string }
     | null
   >(null);
-  const [selectedConversationId, setSelectedConversationId] = useState("");
+  const [selectedConversationId, setSelectedConversationId] = useState(conversationId ?? "");
   const [messagesState, setMessagesState] = useState<{ key: string; messages: ChatMessage[] } | { key: string; error: string } | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -159,14 +143,6 @@ export function DashboardChat({
     <section className={styles.chat} aria-label="Messages">
       <div className={styles.chatToolbar}>
         <p>{catalogDataSource === "mock" ? "Demo conversations share updates only inside the in-memory workspace." : "Messages load from the service. Refresh to check for replies."}</p>
-        {catalogDataSource === "mock" ? (
-          <label>
-            Demo actor only
-            <select value={actorRole} disabled={sending} onChange={(event) => setActorRole(event.target.value as CommunicationRole)}>
-              {roleOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
-            </select>
-          </label>
-        ) : null}
         <button type="button" onClick={refreshConversation} disabled={!selectedConversation}>Refresh</button>
       </div>
       <div className={styles.conversationLayout}>

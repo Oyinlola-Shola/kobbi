@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Buyer dashboard" };
 const sections: BuyerDashboardSection[] = ["overview", "orders", "tracking", "activity", "messages"];
 
 export default async function BuyerDashboardRoute({ searchParams }: PageProps<"/account/dashboard">) {
-  const { view } = await searchParams;
+  const { view, conversation } = await searchParams;
   const section = typeof view === "string" && sections.includes(view as BuyerDashboardSection) ? (view as BuyerDashboardSection) : "overview";
-  return <DashboardPage request={{ role: "buyer", section }} />;
+  return <DashboardPage request={{ role: "buyer", section }} conversationId={typeof conversation === "string" ? conversation : undefined} />;
 }

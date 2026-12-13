@@ -30,3 +30,26 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.storeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+
+.messageButton {
+  padding: 12px 18px;
+  border: 1px solid var(--store-text-color);
+  border-radius: var(--radius-max);
+  background: var(--store-page-color);
+  color: var(--store-text-color);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.messageButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}

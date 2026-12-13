@@ -6,6 +6,8 @@ import { ErrorScreen } from "@/components/errors/ErrorScreen";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { useCatalogQuery } from "@/hooks/useCatalogQuery";
 import { catalogApi } from "@/services/catalogApi";
+import { SignInPrompt } from "@/features/authentication/components/SignInPrompt";
+import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
 import { StoreAppearanceForm } from "./StoreAppearanceForm";
 
 type StoreAppearanceEditorProps = {
@@ -19,9 +21,14 @@ function readHttpStatusCode(error: unknown): number | undefined {
 }
 
 export function StoreAppearanceEditor({ store, products, categories }: StoreAppearanceEditorProps) {
-  const { data: editableAppearance, isLoading, error } = useCatalogQuery<StoreAppearance | null>(`editable-appearance|${store.slug}`, () => catalogApi.getEditableStoreAppearance(store.slug), null);
-  if (isLoading) {
+  const { authenticatedUserState } = useAuthenticatedUser();
+  const userId = authenticatedUserState.status === "signedIn" ? authenticatedUserState.user.id : null;
+  const { data: editableAppearance, isLoading, error } = useCatalogQuery<StoreAppearance | null>(userId ? `editable-appearance|${store.slug}|${userId}` : null, () => catalogApi.getEditableStoreAppearance(store.slug), null);
+  if (authenticatedUserState.status === "checking" || isLoading) {
     return <PageSkeleton label="Checking your access to this store" />;
+  }
+  if (authenticatedUserState.status === "signedOut") {
+    return <SignInPrompt title="Sign in to customize your store" body="Only the store owner can change its appearance." returnPath={`/seller/stores/${store.slug}/appearance`} />;
   }
   if (!editableAppearance) {
     return <ErrorScreen kind={errorKindForStatusCode(readHttpStatusCode(error) ?? 403)} />;
