@@ -18,11 +18,15 @@ export function useEditableStoreAppearance(storeSlug: string): EditableStoreAppe
   const { session } = useAuthenticationSession();
   const [state, setState] = useState<EditableStoreAppearanceState>({ status: 'loading' });
   const [attemptNumber, setAttemptNumber] = useState(0);
-  const isSignedIn = session !== null;
+  const sessionKey = session?.email ?? "";
 
   useEffect(() => {
-    if (!isSignedIn) {
+    if (!session) {
       setState({ status: 'signInRequired' });
+      return;
+    }
+    if (session.demoRole && (session.demoRole !== 'store_owner' || !session.managedStoreSlugs.includes(storeSlug))) {
+      setState({ status: 'ownerOnly' });
       return;
     }
     let isCurrent = true;
@@ -46,8 +50,14 @@ export function useEditableStoreAppearance(storeSlug: string): EditableStoreAppe
     return () => {
       isCurrent = false;
     };
-  }, [catalogApi, isSignedIn, storeSlug, attemptNumber]);
+  }, [catalogApi, session, sessionKey, storeSlug, attemptNumber]);
 
   const retry = useCallback(() => setAttemptNumber(currentAttempt => currentAttempt + 1), []);
+  if (!session) {
+    return { status: 'signInRequired', retry };
+  }
+  if (session.demoRole && (session.demoRole !== 'store_owner' || !session.managedStoreSlugs.includes(storeSlug))) {
+    return { status: 'ownerOnly', retry };
+  }
   return { ...state, retry };
 }

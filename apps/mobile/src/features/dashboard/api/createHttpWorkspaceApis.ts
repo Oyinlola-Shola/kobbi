@@ -22,6 +22,7 @@ export function createHttpWorkspaceApis(configuration: HttpWorkspaceConfiguratio
   };
   const communicationApi: CommunicationApi = {
     listConversations: () => request(communicationEndpoints.conversations, arrayOf(isConversation)),
+    startStoreConversation: ({ storeSlug }) => request(communicationEndpoints.storeConversation(storeSlug), isConversation, 'POST'),
     listMessages: conversationId => request(communicationEndpoints.messages(conversationId), arrayOf(isChatMessage)),
     sendMessage: ({ conversationId, body, clientMessageId }) => request(
       communicationEndpoints.messages(conversationId), isChatMessage, 'POST', { conversationId, body, clientMessageId },
