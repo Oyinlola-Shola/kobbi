@@ -58,8 +58,9 @@ installed CLI from the mobile directory, not a freshly downloaded CLI.
 The Bash wrapper passes JVM options as arguments without shell evaluation.
 `JAVA_OPTS` and `GRADLE_OPTS` accept whitespace-separated options; use
 `JAVA_TOOL_OPTIONS` or `gradle.properties` for options requiring quoted values.
-The APK job verifies bundled JavaScript and both requested architectures before
-uploading the artifact. It never reports an empty upload as success.
+The APK job verifies the APK signature, application package, bundled JavaScript
+and both requested architectures before uploading the artifact.
+It never reports an empty upload as success.
 
 Workflow validation is not proof of an APK build. Only a successful GitHub
 run with an uploaded APK verifies that result. New workflow files must be published before **Run workflow** can execute them.
