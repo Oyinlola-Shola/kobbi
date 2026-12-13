@@ -2,8 +2,6 @@ import type { MetadataRoute } from "next";
 import { categoryPath, productPath, siteUrl, storePath } from "@/features/seo/metadata";
 import { loadCatalogIndex } from "@/services/catalogIndex";
 
-export const revalidate = 3600;
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const index = await loadCatalogIndex();
   const paths = new Set([
