@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Apis\Bachs;
 
+use App\Constants\PaymentProviderConstants;
 use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\PaymentRefundData;
@@ -26,7 +27,7 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
 
     public function getPaymentProviderName(): string
     {
-        return BachsApiClient::PAYMENT_PROVIDER_NAME;
+        return PaymentProviderConstants::BACHS_PROVIDER_NAME;
     }
 
     public function initializePayment(PaymentInitializationData $paymentInitializationData): PaymentInitializationResult

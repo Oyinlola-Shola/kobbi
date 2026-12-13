@@ -6,6 +6,9 @@ use App\Controllers\Api\V1\Authentication\DeviceController;
 use App\Controllers\Api\V1\Authentication\AuthenticatorController;
 use App\Controllers\Api\V1\Authentication\PasskeyController;
 use App\Controllers\Api\V1\Users\AuthenticatedUserController;
+use App\Controllers\Api\V1\Users\UserAddressController;
+use App\Controllers\Api\V1\Users\UserProfileController;
+use App\Controllers\Api\V1\Users\UserPreferencesController;
 use App\Middlewares\VerifyTurnstile;
 use App\Middlewares\VerifyAuthenticationSession;
 use Illuminate\Support\Facades\Route;
@@ -45,5 +48,12 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         });
         Route::get('/users/me', [AuthenticatedUserController::class, 'showAuthenticatedUser'])
             ->name('users.me');
+        Route::patch('/users/me', [UserProfileController::class, 'update']);
+        Route::get('/users/me/addresses', [UserAddressController::class, 'index']);
+        Route::post('/users/me/addresses', [UserAddressController::class, 'store']);
+        Route::patch('/users/me/addresses/{addressId}', [UserAddressController::class, 'update'])->whereUuid('addressId');
+        Route::delete('/users/me/addresses/{addressId}', [UserAddressController::class, 'destroy'])->whereUuid('addressId');
+        Route::get('/users/me/preferences', [UserPreferencesController::class, 'show']);
+        Route::patch('/users/me/preferences', [UserPreferencesController::class, 'update']);
     });
 });

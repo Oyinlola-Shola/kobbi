@@ -6,7 +6,7 @@ namespace Tests\Feature\Apis\Bachs;
 
 use App\Dtos\FundsTransfers\StoreFundsTransferData;
 use App\Dtos\Payouts\ConnectedAccountPayoutData;
-use App\Exceptions\PaymentProviderFundsNotYetSettledException;
+use App\Errors\PaymentProviderFundsNotYetSettledException;
 use App\Interfaces\FundsTransferProviderInterface;
 use App\Interfaces\PayoutProviderInterface;
 use App\Types\Money;

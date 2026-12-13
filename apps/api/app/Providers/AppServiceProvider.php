@@ -21,9 +21,13 @@ use App\Interfaces\MediaStorageInterface;
 use App\Interfaces\PaymentProviderInterface;
 use App\Interfaces\PayoutProviderInterface;
 use App\Interfaces\UserRepositoryInterface;
+use App\Interfaces\UserAddressRepositoryInterface;
+use App\Interfaces\UserPreferenceRepositoryInterface;
 use App\Interfaces\TransactionalMailInterface;
 use App\Interfaces\VirtualAccountProviderInterface;
 use App\Repositories\EloquentUserRepository;
+use App\Repositories\EloquentUserAddressRepository;
+use App\Repositories\EloquentUserPreferenceRepository;
 use App\Repositories\DatabaseAccountCredentialRepository;
 use App\Repositories\LaravelTransactionalMail;
 use App\Repositories\DatabaseAuthenticationSessionRepository;
@@ -45,6 +49,8 @@ class AppServiceProvider extends ServiceProvider
         AuthenticatorRepositoryInterface::class => DatabaseAuthenticatorRepository::class,
         PasskeyRepositoryInterface::class => DatabasePasskeyRepository::class,
         UserRepositoryInterface::class => EloquentUserRepository::class,
+        UserAddressRepositoryInterface::class => EloquentUserAddressRepository::class,
+        UserPreferenceRepositoryInterface::class => EloquentUserPreferenceRepository::class,
         PaymentProviderInterface::class => BachsPaymentProvider::class,
         VirtualAccountProviderInterface::class => BachsVirtualAccountProvider::class,
         ConnectedAccountProviderInterface::class => BachsConnectedAccountProvider::class,

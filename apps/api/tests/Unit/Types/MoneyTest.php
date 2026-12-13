@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Types;
 
-use App\Exceptions\MoneyCurrencyMismatchException;
+use App\Errors\MoneyCurrencyMismatchException;
 use App\Types\Money;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;

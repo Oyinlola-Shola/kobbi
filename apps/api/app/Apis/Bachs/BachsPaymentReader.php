@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Apis\Bachs;
 
+use App\Constants\BachsProtocolConstants;
 use App\Dtos\Payments\VerifiedPaymentTransaction;
 use App\Enums\ProcessingFeePayer;
 use App\Types\Money;
 
 final readonly class BachsPaymentReader
 {
-    private const array SUCCESSFUL_PAYMENT_STATUSES = ['succeeded', 'accepted'];
-
     public function __construct(
         private BachsAmountConverter $bachsAmountConverter,
         private BachsResponseReader $bachsResponseReader,
@@ -28,7 +27,7 @@ final readonly class BachsPaymentReader
             $this->bachsResponseReader->readOptionalString($payment, 'checkout_id'),
             $this->bachsResponseReader->readOptionalString($payment, 'reference'),
             $paymentStatus,
-            in_array($paymentStatus, self::SUCCESSFUL_PAYMENT_STATUSES, true),
+            in_array($paymentStatus, BachsProtocolConstants::SUCCESSFUL_PAYMENT_STATUSES, true),
             $this->bachsAmountConverter->convertBachsAmountToMoney($payment['amount'] ?? null, $paymentCurrency),
             $this->bachsAmountConverter->convertBachsAmountToMoney($payment['amount_paid'] ?? null, $paymentCurrency),
             $this->readOptionalAmount($payment['platform_fee'] ?? null, $paymentCurrency),

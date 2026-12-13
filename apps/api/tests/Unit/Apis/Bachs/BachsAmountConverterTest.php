@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Apis\Bachs;
 
 use App\Apis\Bachs\BachsAmountConverter;
-use App\Exceptions\PaymentProviderResponseInvalidException;
-use App\Exceptions\UnsupportedCurrencyException;
+use App\Errors\PaymentProviderResponseInvalidException;
+use App\Errors\UnsupportedCurrencyException;
 use App\Types\Money;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;

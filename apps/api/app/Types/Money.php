@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Types;
 
-use App\Exceptions\MoneyCurrencyMismatchException;
+use App\Constants\MoneyConstants;
+use App\Errors\MoneyCurrencyMismatchException;
 use InvalidArgumentException;
 
 final readonly class Money
 {
-    private const int BASIS_POINTS_IN_ONE_HUNDRED_PERCENT = 10_000;
-
     private function __construct(
         public int $amountInMinorUnits,
         public string $currencyCode,
@@ -52,8 +51,8 @@ final readonly class Money
         }
 
         $roundedAmount = intdiv(
-            $this->amountInMinorUnits * $basisPoints + intdiv(self::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT, 2),
-            self::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT,
+            $this->amountInMinorUnits * $basisPoints + intdiv(MoneyConstants::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT, 2),
+            MoneyConstants::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT,
         );
 
         return new self($roundedAmount, $this->currencyCode);

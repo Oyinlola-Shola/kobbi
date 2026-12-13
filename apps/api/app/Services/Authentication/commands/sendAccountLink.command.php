@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
-use App\Exceptions\AccountMailUnavailableException;
+use App\Errors\AccountMailUnavailableException;
 use App\Interfaces\AccountCredentialRepositoryInterface;
 use App\Interfaces\TransactionalMailInterface;
 use App\Models\User;

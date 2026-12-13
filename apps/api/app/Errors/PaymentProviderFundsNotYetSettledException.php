@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Exceptions;
+namespace App\Errors;
 
-use App\Errors\ApplicationErrorCode;
+use App\Exceptions\KobbiApplicationException;
+use Symfony\Component\HttpFoundation\Response;
 
 final class PaymentProviderFundsNotYetSettledException extends KobbiApplicationException
 {
@@ -23,6 +24,6 @@ final class PaymentProviderFundsNotYetSettledException extends KobbiApplicationE
 
     public function httpStatusCode(): int
     {
-        return 409;
+        return Response::HTTP_CONFLICT;
     }
 }

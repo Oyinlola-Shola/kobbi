@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Exceptions;
+namespace App\Errors;
 
-use App\Errors\ApplicationErrorCode;
+use App\Exceptions\KobbiApplicationException;
+use Symfony\Component\HttpFoundation\Response;
 
 final class PaymentProviderNotConfiguredException extends KobbiApplicationException
 {
@@ -24,6 +25,6 @@ final class PaymentProviderNotConfiguredException extends KobbiApplicationExcept
 
     public function httpStatusCode(): int
     {
-        return 503;
+        return Response::HTTP_SERVICE_UNAVAILABLE;
     }
 }

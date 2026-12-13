@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Exceptions;
+namespace App\Errors;
 
-use App\Errors\ApplicationErrorCode;
+use App\Exceptions\KobbiApplicationException;
+use Symfony\Component\HttpFoundation\Response;
 
 final class PaymentProviderRequestFailedException extends KobbiApplicationException
 {
-    public const string CONNECTION_FAILED_ERROR_CODE = 'CONNECTION_FAILED';
-
     public function __construct(
         public readonly string $providerName,
         public readonly string $providerErrorCode,
@@ -26,7 +25,7 @@ final class PaymentProviderRequestFailedException extends KobbiApplicationExcept
 
     public function hasUncertainOutcome(): bool
     {
-        return $this->providerHttpStatusCode === null || $this->providerHttpStatusCode >= 500;
+        return $this->providerHttpStatusCode === null || $this->providerHttpStatusCode >= Response::HTTP_INTERNAL_SERVER_ERROR;
     }
 
     public function applicationErrorCode(): ApplicationErrorCode
@@ -36,7 +35,7 @@ final class PaymentProviderRequestFailedException extends KobbiApplicationExcept
 
     public function httpStatusCode(): int
     {
-        return 502;
+        return Response::HTTP_BAD_GATEWAY;
     }
 
     public function errorDetails(): array

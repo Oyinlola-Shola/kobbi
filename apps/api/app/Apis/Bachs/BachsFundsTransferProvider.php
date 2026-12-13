@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace App\Apis\Bachs;
 
+use App\Constants\BachsProtocolConstants;
+use App\Constants\PaymentProviderConstants;
 use App\Dtos\FundsTransfers\CompletedFundsTransfer;
 use App\Dtos\FundsTransfers\StoreFundsTransferData;
-use App\Exceptions\PaymentProviderFundsNotYetSettledException;
-use App\Exceptions\PaymentProviderRequestFailedException;
+use App\Errors\PaymentProviderFundsNotYetSettledException;
+use App\Errors\PaymentProviderRequestFailedException;
 use App\Interfaces\FundsTransferProviderInterface;
 
 final readonly class BachsFundsTransferProvider implements FundsTransferProviderInterface
 {
-    private const string INSUFFICIENT_BALANCE_ERROR_CODE = 'INSUFFICIENT_BALANCE';
-
-    private const string TRANSFER_TO_ACTING_ACCOUNT_PARENT = 'self';
-
     public function __construct(
         private BachsApiClient $bachsApiClient,
         private BachsAmountConverter $bachsAmountConverter,
@@ -27,7 +25,7 @@ final readonly class BachsFundsTransferProvider implements FundsTransferProvider
     {
         return $this->sendTransfer(
             $storeFundsTransferData,
-            self::TRANSFER_TO_ACTING_ACCOUNT_PARENT,
+            BachsProtocolConstants::TRANSFER_TO_ACTING_ACCOUNT_PARENT,
             $storeFundsTransferData->storeConnectedAccountReference,
         );
     }
@@ -52,8 +50,8 @@ final readonly class BachsFundsTransferProvider implements FundsTransferProvider
                 'metadata' => ['kobbi_transfer_reference' => $storeFundsTransferData->kobbiTransferReference],
             ], 'kobbi-transfer-'.$storeFundsTransferData->kobbiTransferReference, $actingConnectedAccountReference);
         } catch (PaymentProviderRequestFailedException $requestFailedException) {
-            if ($requestFailedException->providerErrorCode === self::INSUFFICIENT_BALANCE_ERROR_CODE) {
-                throw new PaymentProviderFundsNotYetSettledException(BachsApiClient::PAYMENT_PROVIDER_NAME);
+            if ($requestFailedException->providerErrorCode === BachsProtocolConstants::INSUFFICIENT_BALANCE_ERROR_CODE) {
+                throw new PaymentProviderFundsNotYetSettledException(PaymentProviderConstants::BACHS_PROVIDER_NAME);
             }
 
             throw $requestFailedException;

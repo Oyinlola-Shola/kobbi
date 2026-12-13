@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Services\Users;
 
-use App\Exceptions\EmailAddressAlreadyRegisteredException;
+use App\Errors\EmailAddressAlreadyRegisteredException;
 use App\Models\User;
 use App\Services\Users\Commands\CreateUserCommand;
 use App\Services\Users\Commands\DeleteUserCommand;

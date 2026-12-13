@@ -5,16 +5,11 @@ declare(strict_types=1);
 namespace App\Apis\Bachs;
 
 use App\Configs\PaymentConfiguration;
+use App\Constants\BachsProtocolConstants;
 use Illuminate\Support\Facades\Date;
 
 final readonly class BachsWebhookSignatureVerifier
 {
-    private const string SIGNATURE_VERSION_TWO_HEADER = 'x-bachs-signature-v2';
-
-    private const string SIGNATURE_HEADER = 'x-bachs-signature';
-
-    private const string TIMESTAMP_HEADER = 'x-bachs-timestamp';
-
     public function __construct(private PaymentConfiguration $paymentConfiguration)
     {
     }
@@ -47,14 +42,14 @@ final readonly class BachsWebhookSignatureVerifier
 
     private function extractTimestampAndSignatures(array $normalizedHeaders): array
     {
-        $versionTwoHeader = $normalizedHeaders[self::SIGNATURE_VERSION_TWO_HEADER] ?? null;
+        $versionTwoHeader = $normalizedHeaders[BachsProtocolConstants::SIGNATURE_VERSION_TWO_HEADER] ?? null;
 
         if ($versionTwoHeader !== null) {
             return $this->parseVersionTwoSignatureHeader($versionTwoHeader);
         }
 
-        $signatureHeader = $normalizedHeaders[self::SIGNATURE_HEADER] ?? null;
-        $timestampHeader = $normalizedHeaders[self::TIMESTAMP_HEADER] ?? null;
+        $signatureHeader = $normalizedHeaders[BachsProtocolConstants::SIGNATURE_HEADER] ?? null;
+        $timestampHeader = $normalizedHeaders[BachsProtocolConstants::TIMESTAMP_HEADER] ?? null;
 
         return [$timestampHeader, $signatureHeader === null ? [] : [$signatureHeader]];
     }

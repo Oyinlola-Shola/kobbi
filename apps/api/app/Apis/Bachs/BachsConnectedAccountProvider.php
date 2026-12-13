@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Apis\Bachs;
 
+use App\Constants\BachsProtocolConstants;
 use App\Dtos\ConnectedAccounts\ConnectedAccountCreationData;
 use App\Dtos\ConnectedAccounts\ConnectedAccountOnboardingLink;
 use App\Dtos\ConnectedAccounts\CreatedConnectedAccount;
@@ -12,12 +13,6 @@ use Illuminate\Support\Str;
 
 final readonly class BachsConnectedAccountProvider implements ConnectedAccountProviderInterface
 {
-    private const array STORE_CAPABILITIES = [
-        'ngn_card_payments',
-        'ngn_bank_transfer_payments',
-        'ngn_virtual_accounts',
-    ];
-
     public function __construct(
         private BachsApiClient $bachsApiClient,
         private BachsResponseReader $bachsResponseReader,
@@ -35,7 +30,7 @@ final readonly class BachsConnectedAccountProvider implements ConnectedAccountPr
                 'losses' => ['collector' => 'platform'],
                 'fees' => ['collector' => 'platform'],
             ],
-            'capabilities' => array_fill_keys(self::STORE_CAPABILITIES, ['requested' => true]),
+            'capabilities' => array_fill_keys(BachsProtocolConstants::STORE_CAPABILITIES, ['requested' => true]),
             'metadata' => ['kobbi_store_id' => $connectedAccountCreationData->storeId],
         ], 'kobbi-store-account-'.$connectedAccountCreationData->storeId);
 

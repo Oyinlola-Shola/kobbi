@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Exceptions;
+namespace App\Errors;
 
-use App\Errors\ApplicationErrorCode;
+use App\Constants\UserAccountValidation;
+use App\Exceptions\KobbiApplicationException;
+use Symfony\Component\HttpFoundation\Response;
 
 final class EmailAddressAlreadyRegisteredException extends KobbiApplicationException
 {
     public function __construct()
     {
-        parent::__construct('This email address is already registered.');
+        parent::__construct(UserAccountValidation::EMAIL_ALREADY_REGISTERED);
     }
 
     public function applicationErrorCode(): ApplicationErrorCode
@@ -20,6 +22,6 @@ final class EmailAddressAlreadyRegisteredException extends KobbiApplicationExcep
 
     public function httpStatusCode(): int
     {
-        return 422;
+        return Response::HTTP_UNPROCESSABLE_ENTITY;
     }
 }

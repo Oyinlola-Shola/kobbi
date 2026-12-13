@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Apis\Bachs;
 
 use App\Configs\PaymentConfiguration;
-use App\Exceptions\PaymentProviderNotConfiguredException;
-use App\Exceptions\PaymentProviderRequestFailedException;
+use App\Constants\PaymentProviderConstants;
+use App\Errors\PaymentProviderNotConfiguredException;
+use App\Errors\PaymentProviderRequestFailedException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpClientFactory;
 use Illuminate\Http\Client\PendingRequest;
@@ -14,8 +15,6 @@ use Illuminate\Http\Client\Response;
 
 final readonly class BachsApiClient
 {
-    public const string PAYMENT_PROVIDER_NAME = 'bachs';
-
     public function __construct(
         private HttpClientFactory $httpClientFactory,
         private PaymentConfiguration $paymentConfiguration,
@@ -49,7 +48,7 @@ final readonly class BachsApiClient
         $secretKey = $this->paymentConfiguration->getBachsSecretKey();
 
         if ($secretKey === null) {
-            throw new PaymentProviderNotConfiguredException(self::PAYMENT_PROVIDER_NAME, 'BACHS_SECRET_KEY');
+            throw new PaymentProviderNotConfiguredException(PaymentProviderConstants::BACHS_PROVIDER_NAME, 'BACHS_SECRET_KEY');
         }
 
         $pendingRequest = $this->httpClientFactory
@@ -72,8 +71,8 @@ final readonly class BachsApiClient
             $response = $sendRequest();
         } catch (ConnectionException $connectionException) {
             throw new PaymentProviderRequestFailedException(
-                self::PAYMENT_PROVIDER_NAME,
-                PaymentProviderRequestFailedException::CONNECTION_FAILED_ERROR_CODE,
+                PaymentProviderConstants::BACHS_PROVIDER_NAME,
+                PaymentProviderConstants::CONNECTION_FAILED_ERROR_CODE,
                 null,
                 $connectionException->getMessage(),
             );
@@ -84,7 +83,7 @@ final readonly class BachsApiClient
         }
 
         throw new PaymentProviderRequestFailedException(
-            self::PAYMENT_PROVIDER_NAME,
+            PaymentProviderConstants::BACHS_PROVIDER_NAME,
             (string) ($response->json('error_code') ?? 'HTTP_'.$response->status()),
             $response->status(),
             (string) ($response->json('detail') ?? 'No error detail was returned.'),

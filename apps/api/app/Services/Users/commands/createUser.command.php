@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Users\Commands;
 
-use App\Exceptions\EmailAddressAlreadyRegisteredException;
+use App\Errors\EmailAddressAlreadyRegisteredException;
 use App\Interfaces\UserRepositoryInterface;
 use App\Models\User;
 use App\Services\Users\Dtos\CreateUserData;

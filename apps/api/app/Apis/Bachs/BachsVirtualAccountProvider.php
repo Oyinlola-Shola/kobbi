@@ -6,7 +6,7 @@ namespace App\Apis\Bachs;
 
 use App\Dtos\VirtualAccounts\ProvisionedVirtualAccount;
 use App\Dtos\VirtualAccounts\VirtualAccountProvisioningData;
-use App\Exceptions\PaymentProviderRequestFailedException;
+use App\Errors\PaymentProviderRequestFailedException;
 use App\Interfaces\VirtualAccountProviderInterface;
 
 final readonly class BachsVirtualAccountProvider implements VirtualAccountProviderInterface
