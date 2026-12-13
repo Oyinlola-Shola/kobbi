@@ -28,7 +28,7 @@ receipts, push notifications or a production real-time connection. Failed sends
 retry the same client message identifier. Demo messages and role changes reset
 when the app restarts. Activity is a visible event timeline, not surveillance.
 
-All workspaces display **Demo data**. No financial action or server authorization
+All demo workspaces display **Demo data**. No financial action or server authorization
 is performed on-device. Production authentication, permission enforcement and
 real-time delivery remain backend work. `WorkspaceApiProvider` accepts complete
 API overrides for tests, without per-request mock fallbacks.
@@ -39,4 +39,29 @@ corepack pnpm --filter @kobbi/mobile test --runInBand
 corepack pnpm --filter @kobbi/mobile lint
 ```
 
-Native builds belong in GitHub CI, not local dashboard validation.
+## HTTP workspace integration
+
+`createHttpWorkspaceApis` in `src/features/dashboard/api/` accepts a configured
+HTTPS `apiOrigin`, an asynchronous `getAccessToken` provider and optional fetch
+and authenticated event transport implementations. Pass its complete return
+value as `workspaceApis` to `KobbiApplicationProviders`. The origin must not
+include `/api/v1`; the adapter adds that prefix using shared contract endpoints.
+No source API origin or token storage is configured. Supply tokens from
+Keychain/Keystore-backed secure storage; never AsyncStorage.
+
+HTTP mode has no mock fallback and no fictional actor/role selector. The server
+returns actors, capabilities, permissions and totals. Message requests contain
+only conversation ID, body and the stable client send identifier, never sender
+name or role. HTTP failures and invalid response envelopes fail visibly.
+Permission updates and admin creation remain subject to server authorization.
+
+Dashboard, conversation/message/activity, administrator/access/permission and
+administrator-audit endpoints are frontend contracts, not proof that these
+routes are deployed. Production implementations remain backend work. No socket
+endpoint or protocol is invented: provide a separately authenticated, scoped
+event transport to enable subscriptions, or use the explicit refresh actions.
+The transport must authenticate securely and return an unsubscribe function.
+No read receipts, presence or fake real-time delivery are provided.
+
+Native builds belong in GitHub CI, not local dashboard validation. APK builds
+remain blocked while the tracked Android project is absent.

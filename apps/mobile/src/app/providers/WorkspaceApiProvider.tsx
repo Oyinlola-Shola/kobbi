@@ -4,6 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 
 export type WorkspaceActor = 'buyer' | 'store' | 'admin' | 'superadmin';
 export type WorkspaceApis = {
+  mode: 'demo' | 'http';
   dashboardApi: DashboardApi;
   administrationDashboardApis: Record<'admin' | 'superadmin', DashboardApi>;
   communicationApis: Record<WorkspaceActor, CommunicationApi>;
@@ -15,6 +16,7 @@ const WorkspaceApiContext = createContext<WorkspaceApis | null>(null);
 export function createDemoWorkspaceApis(): WorkspaceApis {
   const workspace = createMockCommunicationWorkspace();
   return {
+    mode: 'demo',
     dashboardApi: mockDashboardApi,
     administrationDashboardApis: {
       admin: createMockDashboardApi('admin'),

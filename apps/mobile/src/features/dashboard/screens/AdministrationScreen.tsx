@@ -13,16 +13,18 @@ import { DemoWorkspace, workspaceStyles as styles } from '../components/DemoWork
 
 export function AdministrationScreen({ role }: { role: AdministratorRole }) {
   const navigation = useKobbiNavigation();
-  const { administrationDashboardApis } = useWorkspaceApis();
+  const { administrationDashboardApis, mode } = useWorkspaceApis();
   const { colors } = useKobbiTheme();
   const [request, setRequest] = useState<DashboardReadRequest>({ role: 'admin', section: 'overview' });
   const api = administrationDashboardApis[role];
   const query = useWorkspaceQuery(() => api.readDashboard(request), `${role}:${JSON.stringify(request)}`);
   return (
-    <DemoWorkspace title={role === 'superadmin' ? 'Superadmin workspace' : 'Admin workspace'}>
-      <Text style={[styles.body, { color: colors.text }]}>Demo-only role: {role}. Switching previews fictional access, not real privileges.</Text>
-      <PillButton label={`Preview demo ${role === 'admin' ? 'superadmin' : 'admin'}`} tone="outline"
-        onPress={() => navigation.replace({ name: 'Administration', role: role === 'admin' ? 'superadmin' : 'admin' })} />
+    <DemoWorkspace title={mode === 'http' ? 'Administration' : role === 'superadmin' ? 'Superadmin workspace' : 'Admin workspace'}>
+      {mode === 'demo' ? <>
+        <Text style={[styles.body, { color: colors.text }]}>Demo-only role: {role}. Switching previews fictional access, not real privileges.</Text>
+        <PillButton label={`Preview demo ${role === 'admin' ? 'superadmin' : 'admin'}`} tone="outline"
+          onPress={() => navigation.replace({ name: 'Administration', role: role === 'admin' ? 'superadmin' : 'admin' })} />
+      </> : null}
       {query.status === 'loading' ? <Text style={{ color: colors.mutedText }}>Loading operations…</Text> : null}
       {query.status === 'error' ? <ErrorScreen errorKind={query.errorKind} onRetry={query.retry} showsHeader={false} /> : null}
       {query.status === 'success' ? <DashboardReadView dashboard={query.data}
