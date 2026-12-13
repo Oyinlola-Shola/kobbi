@@ -137,10 +137,10 @@ jobs:
         working-directory: apps/mobile/android
         run: |
           build_tools="$(sed -n 's/.*buildToolsVersion = "\([^"]*\)".*/\1/p' build.gradle)"
-          compile_sdk="$(sed -n 's/.*compileSdkVersion = \([0-9]*\).*/\1/p' build.gradle)"
+          platform_package="$(sed -n 's/.*androidPlatformPackage = "\([^"]*\)".*/\1/p' build.gradle)"
           ndk_version="$(sed -n 's/.*ndkVersion = "\([^"]*\)".*/\1/p' build.gradle)"
-          test -n "$build_tools" && test -n "$compile_sdk" && test -n "$ndk_version"
-          sdkmanager "platforms;android-$compile_sdk" "build-tools;$build_tools" "ndk;$ndk_version"
+          test -n "$build_tools" && test -n "$platform_package" && test -n "$ndk_version"
+          sdkmanager "$platform_package" "build-tools;$build_tools" "ndk;$ndk_version"
       - name: Build standalone test APK
         working-directory: apps/mobile/android
         run: bash ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --stacktrace --max-workers=2

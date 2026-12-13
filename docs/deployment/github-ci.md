@@ -19,6 +19,9 @@ repository permissions and does not deploy or access production secrets.
 Its database credentials are disposable test-only values.
 The lockfile supplies pnpm's version; Node 26 matches the development runtime.
 SDK components are read from the native project's Gradle settings.
+The Android platform uses the exact published `androidPlatformPackage` value:
+API 37 is installed as `platforms;android-37.0`, not `platforms;android-37`.
+Its package identifier must not be inferred from the integer compile SDK.
 Set the repository variable `KOBBI_SITE_ORIGIN` to the public web origin.
 CI-only builds use the reserved `https://kobbi.test` fixture when it is unset;
 configure `NEXT_PUBLIC_KOBBI_SITE_ORIGIN` separately for the deployed website.
