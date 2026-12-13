@@ -15,8 +15,11 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Tenancy model | [architecture/tenancy-architecture.md](architecture/tenancy-architecture.md), [tenancy/multi-store-tenancy.md](tenancy/multi-store-tenancy.md) |
 | Next.js web application | [architecture/frontend-architecture.md](architecture/frontend-architecture.md) |
 | Visual and interaction design guide | [design/design.md](design/design.md) |
+| Buyer, store and admin dashboards and launch gates | [design/dashboard-plan.md](design/dashboard-plan.md) |
+| Support chat, platform roles and activity history | [architecture/communication-architecture.md](architecture/communication-architecture.md) |
 | React Native mobile application | [architecture/mobile-architecture.md](architecture/mobile-architecture.md) |
 | API conventions and endpoint groups | [api/api-overview.md](api/api-overview.md) |
+| Backend API implementation inventory | [api/backend-api-inventory.md](api/backend-api-inventory.md) |
 | PostgreSQL schema plan and constraints | [database/database-architecture.md](database/database-architecture.md) |
 | Payments, BACHs, and virtual accounts | [payments/payment-architecture.md](payments/payment-architecture.md) |
 | Ledger and wallet balances | [payments/wallet-and-ledger.md](payments/wallet-and-ledger.md) |
@@ -24,6 +27,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Security controls | [security/security-architecture.md](security/security-architecture.md) |
 | Account email and password flows | [security/account-email-and-password.md](security/account-email-and-password.md) |
 | Deployment on Cloudflare and the VPS | [deployment/deployment-architecture.md](deployment/deployment-architecture.md) |
+| GitHub CI and downloadable Android test APK | [deployment/github-ci.md](deployment/github-ci.md) |
 
 ## Diagrams
 

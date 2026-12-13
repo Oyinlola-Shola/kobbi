@@ -23,6 +23,13 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 
 ## Endpoint groups
 
+Except for the authentication and current-user routes described below, these
+groups are proposed contracts, not currently registered commerce endpoints.
+See [Dashboard and launch-readiness plan](../design/dashboard-plan.md) for
+implementation order and production acceptance gates.
+The [Backend API inventory](backend-api-inventory.md) lists the required
+buyer, seller, administration and integration operations.
+
 | Group | Prefix | Notes |
 | --- | --- | --- |
 | Authentication | `/auth` | register, login, logout, email verification, password reset, token management. Turnstile token on register and login. |
@@ -114,11 +121,12 @@ The web and mobile storefronts read through the `KobbiCatalogApi` interface in `
 | `GET /discovery/categories/{categorySlug}` | `CategoryPageData` | `404` for an unknown category |
 | `GET /discovery/deals` | `ProductSummary[]` | Products with a compare-at price |
 | `GET /search/suggestions?q=&store=` | `SearchSuggestion[]` | `store` scopes results to one store |
-| `GET /stores/{storeSlug}` | `StoreProfile` | Includes `appearance` (`themeTemplate`, `accentColor`) |
+| `GET /stores/{storeSlug}` | `StoreProfile` | Includes `appearance` (`themeTemplate`, `colorTheme`) |
 | `GET /stores/{storeSlug}/products?sort=&collection=&on_sale=&in_stock=&max_price_minor=` | `ProductSummary[]` | Sorting and filtering happen on the server |
 | `GET /stores/{storeSlug}/products/{productSlug}` | `ProductPageData` | Product slugs are unique within a store; duplicates get a numeric suffix (`-2`) |
 | `POST /carts` with `{ lines: CartLineInput[] }` | `StoreCart[]` | Groups lines by store and prices them; the client never totals money |
-| `PUT /seller/stores/{storeSlug}/appearance` with `StoreAppearance` | `StoreAppearance` | Requires store settings permission |
+| `GET /seller/stores/{storeSlug}/appearance` | `StoreAppearance` | Authenticated owner only; determines editor access |
+| `PUT /seller/stores/{storeSlug}/appearance` with `StoreAppearance` | `StoreAppearance` | Authenticated owner only; settings permission alone is insufficient |
 
 Public product URLs are `/{storeSlug}/{productSlug}`, so store slugs must not collide with top-level web routes (`categories`, `stores`, `deals`, `carts`, `orders`, `account`, `saved`, `help`, `about`, `legal`, `seller`, `sign-in`, `sign-up`, `errors`, `language`). Reserve these names when stores are created.
 

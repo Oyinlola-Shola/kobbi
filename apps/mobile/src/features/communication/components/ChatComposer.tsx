@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { PillButton } from '../../../components/ui/PillButton';
 import { radii, spacing } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
+import { useWorkspaceApis } from '../../../app/providers/WorkspaceApiProvider';
 
 export function ChatComposer({ conversationId, canReply, onSend }: {
   conversationId: string;
@@ -11,6 +12,7 @@ export function ChatComposer({ conversationId, canReply, onSend }: {
   onSend: (request: SendChatMessageRequest) => Promise<void>;
 }) {
   const { colors } = useKobbiTheme();
+  const { mode } = useWorkspaceApis();
   const [body, setBody] = useState('');
   const [pending, setPending] = useState<SendChatMessageRequest | null>(null);
   const [error, setError] = useState('');
@@ -30,7 +32,7 @@ export function ChatComposer({ conversationId, canReply, onSend }: {
     }
     const request = pending ?? {
       conversationId, body: body.trim(),
-      clientMessageId: `mobile-demo-${sessionIdentifier.current}-${++sequence.current}`,
+      clientMessageId: `mobile-${sessionIdentifier.current}-${++sequence.current}`,
     };
     inFlight.current = true;
     setPending(request);
@@ -44,7 +46,7 @@ export function ChatComposer({ conversationId, canReply, onSend }: {
       }
     } catch {
       if (mounted.current) {
-        setError('Not sent. Retry uses the same send identifier to avoid duplicates.');
+        setError(`${mode === 'demo' ? 'Not sent.' : 'Delivery not confirmed.'} Retry uses the same send identifier to avoid duplicates.`);
       }
     } finally {
       inFlight.current = false;
@@ -56,7 +58,9 @@ export function ChatComposer({ conversationId, canReply, onSend }: {
 
   return (
     <View style={styles.content}>
-      <Text style={[styles.note, { color: colors.mutedText }]}>In-memory demo delivery only. No read receipts or real-time server connection.</Text>
+      <Text style={[styles.note, { color: colors.mutedText }]}>{mode === 'demo'
+        ? 'In-memory demo delivery only. No read receipts or real-time server connection.'
+        : 'Server delivery. No read receipts. Live updates require a configured authenticated transport.'}</Text>
       {canReply ? (
         <>
           <TextInput accessibilityLabel="Message" placeholder="Write a message" placeholderTextColor={colors.subtleText}

@@ -22,7 +22,7 @@ src/
 │   ├── providers/            catalog API, authentication session, cart line store
 │   └── routes/               route definitions and web link mapping
 ├── components/               ui (buttons, fields, icons, wordmark), layouts, products, stores, marketplace, shared (EmptyState, ErrorScreen)
-├── features/<feature>/       onboarding, authentication, marketplace, discovery, stores, products, carts, account
+├── features/<feature>/       onboarding, authentication, marketplace, discovery, stores, products, carts, account, dashboard, communication
 ├── hooks/                    useCatalogQuery
 ├── styles/                   colour palettes, design tokens, useKobbiTheme
 └── utils/                    display formatting and colour contrast
@@ -36,11 +36,13 @@ React Navigation needs native modules (`react-native-screens`), and this reposit
 
 - A reducer (`navigationState.ts`) keeps one stack per tab: Home, Explore, Search, Cart, and Account. Actions are push, replace, pop, switch tab, and pop to root. Pushing a tab's root route (for example Cart from "Buy now") switches to that tab.
 - `StackNavigator` slides pushed screens in with an `Animated` spring and slides popped screens out before removing them. Hidden screens are excluded from accessibility.
-- `BottomTabBar` is a floating, rounded bar with a cart badge. Tapping the active tab pops it to its root.
+- `BottomTabBar` is a safe-area-aware rounded dock occupying layout space, with labelled tabs, contrasting selected icon pills, pressed feedback and a cart badge capped at `99+` (the accessibility label reads the full count). It hides while the keyboard is visible and removes its listeners on unmount. Tapping the active tab pops it to its root; switching tabs preserves each stack.
 - Android's hardware back button pops the active stack, then returns to Home, then exits.
 - `routeFromHref` maps the web-style links the API returns (`/categories/home`, `/stores/{store}`, `/{store}/{product}`, `/deals`) to mobile routes. Unknown links open the not-found screen.
 
 Replace it with React Navigation once native builds are set up. Screens only use `useKobbiNavigation()`, so the swap stays inside `src/app/navigation`.
+
+Buyer, seller and platform administration workspaces enter through Account rather than adding buyer tabs. Their full scope is in [Dashboard and launch-readiness plan](../design/dashboard-plan.md); communication and role boundaries are in [Communication architecture](communication-architecture.md).
 
 ## Screens
 
@@ -57,6 +59,8 @@ Replace it with React Navigation once native builds are set up. Screens only use
 | Product | `products` | `getProductPage` |
 | Cart, one card per store | `carts` | `priceStoreCarts` |
 | Account, Orders, Saved items | `account` | session only |
+| Buyer, seller and admin/superadmin workspaces | `dashboard` | `DashboardApi`, `AdministratorManagementApi` |
+| Activity, conversation list and named chat | `communication` | `CommunicationApi` |
 
 Every data screen has a skeleton, an empty state (`EmptyState`), and an error state (`ErrorScreen`: offline, server error, or not found, with retry). Light and dark mode follow the system through `useKobbiTheme`. Store pages use the template colours from `@kobbi/mock-catalog` in both modes, as on the web.
 
@@ -65,6 +69,14 @@ Every data screen has a skeleton, an empty state (`EmptyState`), and an error st
 Screens never import mock data. They read through a `KobbiCatalogApi` (`@kobbi/api-contracts`) from `CatalogApiProvider`, using `useCatalogQuery`. Today `KobbiApplicationProviders` creates it with `createMockCatalogApi()` from `@kobbi/mock-catalog`, which web and mobile share. The mock keeps saved store appearances in memory, and `markCatalogChanged` makes open store screens reload after a seller saves.
 
 To switch to the real endpoints, add an HTTP adapter that implements `KobbiCatalogApi` with `catalogEndpoints` against `/api/v1`, and pass it to the provider. The API origin must come from the build-time configuration library that is still to be chosen, so no origin is hardcoded.
+
+Dashboard, administrator and communication HTTP adapters already exist in
+`features/dashboard/api/createHttpWorkspaceApis.ts`. Supply a configured HTTPS
+origin, a secure token-provider callback and, optionally, an authenticated event
+transport. Inject the complete adapters through `workspaceApis`; HTTP mode
+does not enable demo role selectors or fall back to fixtures on errors.
+Without an event transport, live subscriptions are absent and messages use
+explicit refresh. See [mobile README](../../apps/mobile/README.md).
 
 Cart lines live in an in-memory store (`features/carts/api/cartLineStore.ts`) read with `useSyncExternalStore`. The API prices them (`priceStoreCarts`); the device never computes prices or subtotals. Search hints (`mockSearchHints`), the default store query, the template definitions, and the colour themes are imported from `@kobbi/mock-catalog`, like the web app does.
 

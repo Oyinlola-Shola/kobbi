@@ -1,4 +1,38 @@
 export type { ApiErrorResponse, ApiSuccessResponse } from "./responseEnvelopes";
+export { dashboardEndpoint, dashboardEndpoints, type DashboardApi } from "./dashboardApi";
+export type {
+  AdminDashboardSection,
+  BuyerDashboardSection,
+  DashboardCapability,
+  DashboardEntry,
+  DashboardMetric,
+  DashboardReadModel,
+  DashboardReadRequest,
+  DashboardRole,
+  DashboardSection,
+  StoreDashboardSection,
+} from "./dashboards";
+export { communicationEndpoints } from "./communication";
+export type {
+  ActivityEvent,
+  ChatMessage,
+  CommunicationActor,
+  CommunicationApi,
+  RealtimeCommunicationApi,
+  CommunicationEvent,
+  CommunicationRole,
+  ConversationSummary,
+  SendChatMessageRequest,
+} from "./communication";
+export { administratorEndpoints, administrationPermissions } from "./administration";
+export type {
+  AdministrationAccess,
+  AdministrationPermission,
+  AdministratorAccount,
+  AdministratorManagementApi,
+  AdministratorRole,
+  CreateAdministratorRequest,
+} from "./administration";
 export { applicationErrorCodes, type ApplicationErrorCode } from "./applicationErrorCodes";
 export type { AuthenticatedUser } from "./users";
 export type { LoginRequest, MobileToken, MobileTokenRequest, RegistrationRequest } from "./authentication";

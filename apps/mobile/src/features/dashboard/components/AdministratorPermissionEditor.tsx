@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { PillButton } from '../../../components/ui/PillButton';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { workspaceStyles as styles } from './DemoWorkspace';
+import { useWorkspaceApis } from '../../../app/providers/WorkspaceApiProvider';
 
 export function AdministratorPermissionEditor({ account, allowlist, onSave }: {
   account: AdministratorAccount;
@@ -11,6 +12,7 @@ export function AdministratorPermissionEditor({ account, allowlist, onSave }: {
   onSave: (permissions: AdministrationPermission[]) => Promise<void>;
 }) {
   const { colors } = useKobbiTheme();
+  const { mode } = useWorkspaceApis();
   const [permissions, setPermissions] = useState(account.permissions);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -20,7 +22,7 @@ export function AdministratorPermissionEditor({ account, allowlist, onSave }: {
     try {
       await onSave(permissions);
     } catch {
-      setError('Demo permissions were not saved. Try again.');
+      setError('Permission changes were not confirmed. Refresh before trying again.');
     } finally {
       setSaving(false);
     }
@@ -38,7 +40,7 @@ export function AdministratorPermissionEditor({ account, allowlist, onSave }: {
               tone={permissions.includes(permission) ? 'soft' : 'outline'} isDisabled={saving}
               onPress={() => setPermissions(current => current.includes(permission) ? current.filter(item => item !== permission) : [...current, permission])} />
           ))}
-          <PillButton label={`Save demo permissions for ${account.displayName}`} onPress={save} isLoading={saving} />
+          <PillButton label={`Save ${mode === 'demo' ? 'demo ' : ''}permissions for ${account.displayName}`} onPress={save} isLoading={saving} />
           {error ? <Text accessibilityRole="alert" style={[styles.body, { color: colors.text }]}>{error}</Text> : null}
         </>
       )}

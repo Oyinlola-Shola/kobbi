@@ -1,0 +1,190 @@
+.panel {
+  display: grid;
+  gap: 20px;
+}
+
+.permissionSummary,
+.deniedPanel,
+.createForm,
+.accountList,
+.auditList {
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  background: var(--color-bg-fill);
+}
+
+.permissionSummary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.permissionSummary h3,
+.deniedPanel h3,
+.createForm h3,
+.accountList h3,
+.auditList h3 {
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.permissionSummary p,
+.deniedPanel p,
+.createForm > p,
+.auditList > p {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.roleBadge {
+  padding: 4px 9px;
+  color: var(--color-brand);
+  background: var(--color-bg-fill-secondary);
+  border-radius: var(--radius-max);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.createForm {
+  display: grid;
+  gap: 16px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fields label {
+  display: grid;
+  gap: 5px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.fields input {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-8);
+  background: var(--color-bg);
+}
+
+.createForm fieldset {
+  border: 0;
+}
+
+.createForm legend {
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.permissionChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.permissionChoices label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.permissionChoices input {
+  accent-color: var(--color-brand);
+}
+
+.createForm button,
+.deniedPanel button {
+  width: fit-content;
+  min-height: 40px;
+  padding: 8px 14px;
+  color: var(--color-brand-contrast);
+  background: var(--color-brand);
+  border-radius: var(--radius-8);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.createForm button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.deniedPanel {
+  display: grid;
+  gap: 10px;
+}
+
+.deniedPanel button {
+  color: var(--color-text);
+  background: var(--color-bg-fill-secondary);
+}
+
+.accountList article,
+.auditList article {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.accountList article div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.accountList article span,
+.accountList article p,
+.auditList article span,
+.auditList article p {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.accountList article p,
+.auditList article p {
+  margin-top: 4px;
+}
+
+.auditList article strong {
+  margin-right: 8px;
+  font-size: 13px;
+}
+
+.stateMessage {
+  padding: 22px 4px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .permissionSummary,
+  .deniedPanel,
+  .createForm,
+  .accountList,
+  .auditList {
+    padding: 14px;
+  }
+
+  .fields,
+  .permissionChoices {
+    grid-template-columns: 1fr;
+  }
+
+  .accountList article div {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

@@ -1,0 +1,68 @@
+"use client";
+
+import type { DashboardEntry } from "@kobbi/api-contracts";
+import { useState } from "react";
+import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
+import styles from "./DashboardRecords.module.css";
+
+type DashboardEntriesProps = {
+  entries: DashboardEntry[];
+  search: string;
+  status: string;
+};
+
+function formatUpdatedAt(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(date);
+}
+
+export function DashboardEntries({ entries, search, status }: DashboardEntriesProps) {
+  const query = search.trim().toLocaleLowerCase();
+  const filteredEntries = entries.filter((entry) => {
+    const matchesSearch = !query || [entry.reference, entry.title, entry.subtitle, entry.statusLabel, entry.detail].some((value) => value.toLocaleLowerCase().includes(query));
+    return matchesSearch && (!status || entry.status === status);
+  });
+  if (filteredEntries.length === 0) {
+    return <p className={styles.emptyState}>{entries.length ? "No rows match these filters. Try a different search or status." : "Nothing to show in this view yet."}</p>;
+  }
+
+  return (
+    <ul className={styles.entryList}>
+      {filteredEntries.map((entry) => (
+        <DashboardEntryRow key={entry.id} entry={entry} />
+      ))}
+    </ul>
+  );
+}
+
+function DashboardEntryRow({ entry }: { entry: DashboardEntry }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <li className={styles.entry}>
+      <button
+        type="button"
+        className={styles.entryButton}
+        aria-expanded={isOpen}
+        aria-controls={`dashboard-entry-${entry.id}`}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <span className={styles.entryMain}>
+          <span className={styles.entryReference}>{entry.reference}</span>
+          <span className={styles.entryTitle}>{entry.title}</span>
+          <span className={styles.entrySubtitle}>{entry.subtitle}</span>
+        </span>
+        <span className={styles.entryMeta}>
+          <span className={styles.status} data-status={entry.status}>{entry.statusLabel}</span>
+          <span className={styles.entryAmount}>{entry.amount ? formatMinorCurrencyAmount(entry.amount) : formatUpdatedAt(entry.updatedAt)}</span>
+        </span>
+      </button>
+      {isOpen ? (
+        <div className={styles.entryDetail} id={`dashboard-entry-${entry.id}`}>
+          <p>{entry.detail}</p>
+          <span>Updated {formatUpdatedAt(entry.updatedAt)}</span>
+          {entry.amount ? <strong>{formatMinorCurrencyAmount(entry.amount)}</strong> : null}
+        </div>
+      ) : null}
+    </li>
+  );
+}
