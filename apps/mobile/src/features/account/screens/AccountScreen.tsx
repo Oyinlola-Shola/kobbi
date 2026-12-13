@@ -10,6 +10,7 @@ import { radii, spacing, typography } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { AccountMenuRow } from '../components/AccountMenuRow';
 import { ManagedStoreRow } from '../components/ManagedStoreRow';
+import { AccountWorkspaceEntries } from '../../dashboard/components/AccountWorkspaceEntries';
 
 export function AccountScreen() {
   const { colors } = useKobbiTheme();
@@ -58,6 +59,7 @@ export function AccountScreen() {
           />
         )}
       </View>
+      <AccountWorkspaceEntries />
       {session ? <PillButton label="Sign out" tone="outline" onPress={signOut} /> : null}
     </ScrollView>
   );

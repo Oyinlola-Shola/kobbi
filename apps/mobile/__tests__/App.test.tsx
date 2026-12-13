@@ -1,9 +1,11 @@
-import { Dimensions } from 'react-native';
+import { Dimensions, Keyboard, Platform, type KeyboardEvent } from 'react-native';
 import { act } from 'react-test-renderer';
 import { KobbiApplication } from '../src/app/KobbiApplication';
 import { flushPendingWork, hasTestIdentifier, hasText, findByTestIdentifier, findPressableByLabel, pressElement, renderWithKobbiProviders, unmountRenderer } from '../testing/renderWithKobbiProviders';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
+import { BottomTabBar } from '../src/app/navigation/BottomTabBar';
+import { createCartLineStore } from '../src/features/carts/api/cartLineStore';
 
 test('shows onboarding first and opens the marketplace after Get started', async () => {
   let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
@@ -47,5 +49,66 @@ test('switches tabs and returns home with the Android back button', async () => 
   await pressElement(findPressableByLabel(renderer, 'Go back'));
   await pressElement(findByTestIdentifier(renderer, 'tab-account'));
   expect(hasTestIdentifier(renderer, 'account-screen')).toBe(true);
+  await unmountRenderer(renderer);
+});
+
+test('preserves a tab stack when switching and resets it when reselected', async () => {
+  const renderer = await renderWithKobbiProviders(<KobbiApplication hasSeenOnboarding />);
+  await pressElement(findByTestIdentifier(renderer, 'tab-explore'));
+  await pressElement(findPressableByLabel(renderer, 'Beauty'));
+  await pressElement(findByTestIdentifier(renderer, 'tab-home'));
+  expect(findByTestIdentifier(renderer, 'tab-home').props.accessibilityState.selected).toBe(true);
+  await pressElement(findByTestIdentifier(renderer, 'tab-explore'));
+  expect(hasTestIdentifier(renderer, 'category-screen')).toBe(true);
+  expect(findByTestIdentifier(renderer, 'tab-explore').props.accessibilityState.selected).toBe(true);
+  await pressElement(findByTestIdentifier(renderer, 'tab-explore'));
+  expect(hasTestIdentifier(renderer, 'category-screen')).toBe(false);
+  expect(hasTestIdentifier(renderer, 'explore-screen')).toBe(true);
+  await unmountRenderer(renderer);
+});
+
+test('hides the dock for the keyboard, restores it and removes listeners on unmount', async () => {
+  const listenerSpy = jest.spyOn(Keyboard, 'addListener');
+  try {
+    const renderer = await renderWithKobbiProviders(<BottomTabBar />);
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showIndex = listenerSpy.mock.calls.findIndex(([eventName]) => eventName === showEvent);
+    const hideIndex = listenerSpy.mock.calls.findIndex(([eventName]) => eventName === hideEvent);
+    expect(showIndex).toBeGreaterThanOrEqual(0);
+    expect(hideIndex).toBeGreaterThanOrEqual(0);
+    const showSubscription = listenerSpy.mock.results[showIndex].value;
+    const hideSubscription = listenerSpy.mock.results[hideIndex].value;
+    const removeShowSpy = jest.spyOn(showSubscription, 'remove');
+    const removeHideSpy = jest.spyOn(hideSubscription, 'remove');
+    const keyboardEvent: KeyboardEvent = {
+      duration: 0,
+      easing: 'keyboard',
+      endCoordinates: { screenX: 0, screenY: 500, width: 390, height: 300 },
+    };
+    await act(async () => {
+      listenerSpy.mock.calls[showIndex][1](keyboardEvent);
+    });
+    expect(hasTestIdentifier(renderer, 'bottom-tab-bar')).toBe(false);
+    await act(async () => {
+      listenerSpy.mock.calls[hideIndex][1](keyboardEvent);
+    });
+    expect(hasTestIdentifier(renderer, 'bottom-tab-bar')).toBe(true);
+    await unmountRenderer(renderer);
+    expect(removeShowSpy).toHaveBeenCalledTimes(1);
+    expect(removeHideSpy).toHaveBeenCalledTimes(1);
+  } finally {
+    listenerSpy.mockRestore();
+  }
+});
+
+test('keeps the full cart count accessible while capping the badge and updates removals', async () => {
+  const cartLineStore = createCartLineStore([{ productIdentifier: 'adire-atelier/test-product', quantity: 120 }]);
+  const renderer = await renderWithKobbiProviders(<BottomTabBar />, { cartLineStore });
+  expect(hasText(renderer, '99+')).toBe(true);
+  expect(findByTestIdentifier(renderer, 'tab-cart').props.accessibilityLabel).toBe('Cart, 120 items');
+  await act(async () => cartLineStore.removeProduct('adire-atelier/test-product'));
+  expect(hasText(renderer, '99+')).toBe(false);
+  expect(findByTestIdentifier(renderer, 'tab-cart').props.accessibilityLabel).toBe('Cart');
   await unmountRenderer(renderer);
 });

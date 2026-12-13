@@ -9,15 +9,17 @@ import { KobbiNavigationProvider } from '../navigation/NavigationContext';
 import { AuthenticationSessionProvider } from './AuthenticationSessionProvider';
 import { CartLineStoreProvider } from './CartLineStoreProvider';
 import { CatalogApiProvider } from './CatalogApiProvider';
+import { WorkspaceApiProvider, type WorkspaceApis } from './WorkspaceApiProvider';
 
 type KobbiApplicationProvidersProperties = {
   children: ReactNode;
   catalogApi?: KobbiCatalogApi;
   authenticationService?: AuthenticationService;
   cartLineStore?: CartLineStore;
+  workspaceApis?: WorkspaceApis;
 };
 
-export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore }: KobbiApplicationProvidersProperties) {
+export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis }: KobbiApplicationProvidersProperties) {
   const [resolvedCatalogApi] = useState(() => catalogApi ?? createMockCatalogApi());
   const [resolvedAuthenticationService] = useState(() => authenticationService ?? createMockAuthenticationService());
   const [resolvedCartLineStore] = useState(() => cartLineStore ?? createCartLineStore());
@@ -26,7 +28,9 @@ export function KobbiApplicationProviders({ children, catalogApi, authentication
       <CatalogApiProvider catalogApi={resolvedCatalogApi}>
         <AuthenticationSessionProvider authenticationService={resolvedAuthenticationService}>
           <CartLineStoreProvider cartLineStore={resolvedCartLineStore}>
-            <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
+            <WorkspaceApiProvider apis={workspaceApis}>
+              <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
+            </WorkspaceApiProvider>
           </CartLineStoreProvider>
         </AuthenticationSessionProvider>
       </CatalogApiProvider>

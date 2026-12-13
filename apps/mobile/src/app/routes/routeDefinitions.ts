@@ -17,6 +17,12 @@ export type KobbiRoute =
   | { name: 'Orders' }
   | { name: 'SavedItems' }
   | { name: 'StoreAppearance'; storeSlug: string }
+  | { name: 'BuyerDashboard' }
+  | { name: 'SellerDashboard'; storeSlug: string }
+  | { name: 'Administration'; role: 'admin' | 'superadmin' }
+  | { name: 'Activity' }
+  | { name: 'Conversations'; actor: 'buyer' | 'store' | 'admin' | 'superadmin'; storeSlug?: string }
+  | { name: 'Conversation'; actor: 'buyer' | 'store' | 'admin' | 'superadmin'; storeSlug?: string; conversationId: string }
   | { name: 'Error'; errorKind: ErrorKind };
 
 export type KobbiRouteName = KobbiRoute['name'];
