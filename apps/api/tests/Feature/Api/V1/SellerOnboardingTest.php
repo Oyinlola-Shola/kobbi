@@ -46,6 +46,7 @@ final class SellerOnboardingTest extends TestCase
             && $request['dashboard_features'] === ['payout_schedule' => false, 'manual_payouts' => false]
             && ! isset($request['metadata']));
         Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/v1/balance_settings')
+            && $request->method() === 'POST'
             && $request->hasHeader('X-Account-Id', 'acct_seller')
             && $request['schedule_by_currency'] === ['NGN' => ['interval' => 'manual']]);
     }
