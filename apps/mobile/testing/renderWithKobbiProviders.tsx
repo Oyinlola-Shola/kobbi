@@ -1,4 +1,4 @@
-import type { KobbiCatalogApi } from '@kobbi/api-contracts';
+import type { KobbiCatalogApi, ReviewRemindersApi } from '@kobbi/api-contracts';
 import { mockLoginAccounts, type MockLoginRole } from '@kobbi/mock-catalog';
 import { useEffect, type ReactElement } from 'react';
 import { Text } from 'react-native';
@@ -9,7 +9,7 @@ import type { WorkspaceApis } from '../src/app/providers/WorkspaceApiProvider';
 import { createMockAuthenticationService } from '../src/features/authentication/api/mockAuthenticationService';
 import { createCartLineStore, type CartLineStore } from '../src/features/carts/api/cartLineStore';
 
-type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore; isSignedIn?: boolean; signedInAs?: MockLoginRole; workspaceApis?: WorkspaceApis };
+type RenderOptions = { catalogApi?: KobbiCatalogApi; cartLineStore?: CartLineStore; isSignedIn?: boolean; signedInAs?: MockLoginRole; workspaceApis?: WorkspaceApis; reviewRemindersApi?: ReviewRemindersApi };
 
 function SignedInSession({ children, role }: { children: ReactElement; role: MockLoginRole }) {
   const { session, signIn } = useAuthenticationSession();
@@ -36,6 +36,7 @@ export async function renderWithKobbiProviders(element: ReactElement, options: R
       <KobbiApplicationProviders
         catalogApi={options.catalogApi}
         authenticationService={createMockAuthenticationService(0)}
+        reviewRemindersApi={options.reviewRemindersApi}
         workspaceApis={options.workspaceApis}
         cartLineStore={options.cartLineStore ?? createCartLineStore()}>
         {options.isSignedIn || options.signedInAs ? <SignedInSession role={options.signedInAs ?? 'store_owner'}>{element}</SignedInSession> : element}

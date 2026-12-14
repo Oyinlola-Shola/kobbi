@@ -1,8 +1,11 @@
 "use client";
 
 import type { DashboardEntry } from "@kobbi/api-contracts";
+import Link from "next/link";
 import { useState } from "react";
 import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
+import { productPath } from "@/utils/productPath";
+import type { AdminInspectionGuidance } from "../types";
 import styles from "./DashboardRecords.module.css";
 
 type DashboardEntriesProps = {
@@ -10,6 +13,9 @@ type DashboardEntriesProps = {
   search: string;
   status: string;
   isOrderPreview?: boolean;
+  inspection?: AdminInspectionGuidance;
+  entryLinks?: Record<string, string>;
+  isPreview?: boolean;
 };
 
 function formatUpdatedAt(value: string): string {
@@ -17,7 +23,7 @@ function formatUpdatedAt(value: string): string {
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(date);
 }
 
-export function DashboardEntries({ entries, search, status, isOrderPreview = false }: DashboardEntriesProps) {
+export function DashboardEntries({ entries, search, status, isOrderPreview = false, inspection, entryLinks, isPreview = false }: DashboardEntriesProps) {
   const query = search.trim().toLocaleLowerCase();
   const filteredEntries = entries.filter((entry) => {
     const matchesSearch = !query || [entry.reference, entry.title, entry.subtitle, entry.statusLabel, entry.detail].some((value) => value.toLocaleLowerCase().includes(query));
@@ -30,13 +36,13 @@ export function DashboardEntries({ entries, search, status, isOrderPreview = fal
   return (
     <ul className={styles.entryList}>
       {filteredEntries.map((entry) => (
-        <DashboardEntryRow key={entry.id} entry={entry} isOrderPreview={isOrderPreview} />
+        <DashboardEntryRow key={entry.id} entry={entry} isOrderPreview={isOrderPreview} inspection={inspection} href={entryLinks?.[entry.id]} isPreview={isPreview} />
       ))}
     </ul>
   );
 }
 
-function DashboardEntryRow({ entry, isOrderPreview }: { entry: DashboardEntry; isOrderPreview: boolean }) {
+function DashboardEntryRow({ entry, isOrderPreview, inspection, href, isPreview }: { entry: DashboardEntry; isOrderPreview: boolean; inspection?: AdminInspectionGuidance; href?: string; isPreview: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <li className={styles.entry}>
@@ -60,12 +66,20 @@ function DashboardEntryRow({ entry, isOrderPreview }: { entry: DashboardEntry; i
       </button>
       {isOpen ? (
         <div className={styles.entryDetail} id={`dashboard-entry-${entry.id}`}>
-          {isOrderPreview ? <strong>Demo order preview · read only</strong> : null}
-          <p>{entry.detail}</p>
+          {isOrderPreview ? <strong>Order preview · read only</strong> : null}
+          <p>{isPreview ? entry.detail.replaceAll("demo", "preview").replaceAll("Demo", "Preview") : entry.detail}</p>
           <span>Updated {formatUpdatedAt(entry.updatedAt)}</span>
           {entry.amount ? <strong>{formatMinorCurrencyAmount(entry.amount)}</strong> : null}
           {isOrderPreview && !entry.amount ? <span>Amount unavailable</span> : null}
-          {isOrderPreview ? <p>Item breakdown, delivery address, payment details and receipt or review eligibility are not available in this preview.</p> : null}
+          {entry.orderItems?.length ? <ul>
+            {entry.orderItems.map((item) => <li key={item.productId}>
+              <Link href={productPath({ storeSlug: item.storeSlug, slug: item.productSlug })}>View product: {item.title}</Link>
+              <p>Qty {item.quantity} · {formatMinorCurrencyAmount(item.unitPrice)} each at purchase</p>
+            </li>)}
+          </ul> : null}
+          {isOrderPreview ? <p>Delivery address, payment details and receipt or review eligibility are not available in this preview.</p> : null}
+          {inspection ? <p>{inspection.detailLimit}</p> : null}
+          {href ? <Link href={href}>Open related workspace section</Link> : null}
         </div>
       ) : null}
     </li>

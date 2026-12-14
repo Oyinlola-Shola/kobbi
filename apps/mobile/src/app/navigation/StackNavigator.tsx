@@ -62,7 +62,7 @@ function LeavableStackScreen({ entry, isRoot, isTopScreen, isLeaving, onLeaveCom
   const completeLeave = useCallback(() => onLeaveComplete(entry.key), [entry.key, onLeaveComplete]);
   return (
     <AnimatedStackScreen isRoot={isRoot} isTopScreen={isTopScreen} isLeaving={isLeaving} onLeaveComplete={completeLeave}>
-      <StackScreenProvider isRootScreen={isRoot}>
+      <StackScreenProvider isRootScreen={isRoot} isTopScreen={isTopScreen}>
         <RouteScreen route={entry.route} />
       </StackScreenProvider>
     </AnimatedStackScreen>

@@ -1,4 +1,5 @@
 import type { MinorCurrencyAmount } from "@kobbi/shared-types";
+import type { DashboardOrderItem } from "./dashboardOrderItem";
 
 export type DashboardRole = "buyer" | "store" | "admin";
 
@@ -28,6 +29,7 @@ export type DashboardEntry = {
   updatedAt: string;
   amount: MinorCurrencyAmount | null;
   detail: string;
+  orderItems?: DashboardOrderItem[];
 };
 
 export type DashboardCapability = {

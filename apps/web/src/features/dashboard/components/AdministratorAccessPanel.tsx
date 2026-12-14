@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { createAdministratorManagementApi } from "../api/administratorManagementApi";
 import { readDashboardRequestErrorMessage } from "../errors";
+import { AdministratorAccounts, readablePermission } from "./AdministratorAccounts";
 import styles from "./AdministratorAccessPanel.module.css";
 
 type PanelState =
@@ -12,19 +13,15 @@ type PanelState =
   | { status: "failed"; message: string }
   | null;
 
-function readablePermission(permission: AdministrationPermission): string {
-  return permission.split(".").map((part) => part.replaceAll("_", " ")).join(" · ");
-}
-
 export function AdministratorAccessPanel() {
   const api = useMemo(() => createAdministratorManagementApi(), []);
   const [panelState, setPanelState] = useState<PanelState>(null);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
-  const [permissions, setPermissions] = useState<AdministrationPermission[]>(["stores.view", "support.reply"]);
+  const [permissions, setPermissions] = useState<AdministrationPermission[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formMessage, setFormMessage] = useState("");
-  const isDemo = catalogDataSource === "mock";
+  const isPreview = catalogDataSource === "mock";
 
   useEffect(() => {
     let isCurrent = true;
@@ -46,28 +43,34 @@ export function AdministratorAccessPanel() {
     setFormMessage("");
     try {
       const created = await api.createAdministrator({ displayName, email, permissions });
-      const [administrators, audit] = await Promise.all([api.listAdministrators(), api.getAuditLog()]);
-      setPanelState((current) => current?.status === "loaded" ? { ...current, administrators, audit } : current);
+      setPanelState((current) => current?.status === "loaded" ? { ...current, administrators: [...current.administrators, created] } : current);
       setDisplayName("");
       setEmail("");
-      setFormMessage(`${created.displayName} was added with ${created.permissions.length} selected permissions.`);
+      setPermissions([]);
+      setFormMessage(await refreshAudit(`${created.displayName} was added with ${created.permissions.length} selected permissions.`));
     } catch (error) {
-      setFormMessage(readDashboardRequestErrorMessage(error, "The administrator access view could not load."));
+      setFormMessage(readDashboardRequestErrorMessage(error, "The administrator could not be created."));
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  async function tryRestrictedDemoAction() {
-    setFormMessage("");
+  async function refreshAudit(successMessage: string): Promise<string> {
     try {
-      await api.listAdministrators();
-      setFormMessage("The service allowed this request.");
-    } catch (error) {
-      const audit = await api.getAuditLog().catch(() => []);
+      const audit = await api.getAuditLog();
       setPanelState((current) => current?.status === "loaded" ? { ...current, audit } : current);
-      setFormMessage(readDashboardRequestErrorMessage(error, "The administrator access view could not load."));
+      return successMessage;
+    } catch (error) {
+      return `${successMessage} ${readDashboardRequestErrorMessage(error, "Audit history could not be refreshed.")}`;
     }
+  }
+
+  async function updatePermissions(id: string, selected: AdministrationPermission[]): Promise<string> {
+    const updated = await api.updateAdministratorPermissions(id, selected);
+    setPanelState((current) => current?.status === "loaded" ? {
+      ...current, administrators: current.administrators.map((account) => account.id === updated.id ? updated : account),
+    } : current);
+    return refreshAudit(`Permissions for ${updated.displayName} were updated.`);
   }
 
   if (!panelState) {
@@ -85,9 +88,10 @@ export function AdministratorAccessPanel() {
           <h3>{access.canManageAdministrators ? "Superadmin access" : "Standard admin access"}</h3>
           <p>
             {access.canManageAdministrators
-              ? "Create administrator accounts with only the permissions they need."
-              : "This account cannot create administrators or grant permissions. The service enforces this boundary."}
+              ? "Create administrator accounts and manage their assigned permissions."
+              : "This account cannot create administrators or grant permissions."}
           </p>
+          {isPreview ? <p>Changes are in memory and reset when this access panel is reopened; they do not grant real access.</p> : null}
         </div>
         <span className={styles.roleBadge}>{access.actor.role}</span>
       </section>
@@ -121,32 +125,24 @@ export function AdministratorAccessPanel() {
         <div className={styles.deniedPanel}>
           <h3>Permission boundary</h3>
           <p>A standard admin may read only their assigned areas. Creating another admin or changing permissions requires a superadmin.</p>
-          {isDemo ? <button type="button" onClick={tryRestrictedDemoAction}>Try restricted action in demo</button> : null}
-          {formMessage ? <p role="status">{formMessage}</p> : null}
         </div>
       )}
 
       {access.canManageAdministrators ? (
-        <section className={styles.accountList}>
-          <h3>Administrator accounts</h3>
-          {administrators.map((administrator) => (
-            <article key={administrator.id}>
-              <div><strong>{administrator.displayName}</strong><span>{administrator.email}</span></div>
-              <p>{administrator.role} · {administrator.permissions.map(readablePermission).join(", ") || "No permissions"}</p>
-            </article>
-          ))}
-        </section>
+        <AdministratorAccounts administrators={administrators} grantablePermissions={access.grantablePermissions} onUpdate={updatePermissions} />
       ) : null}
 
       <section className={styles.auditList}>
         <h3>Administrator audit log</h3>
         {audit.length ? audit.map((event) => (
           <article key={event.id}>
-            <strong>{event.actorName}</strong>
-            <span>{event.action} · {event.outcome}</span>
-            <p>{event.subject}</p>
+            <details>
+              <summary><strong>{event.actorName}</strong> <span>{event.action} · {event.outcome}</span></summary>
+              <p>{event.subject}</p>
+              <p><time dateTime={event.occurredAt}>{event.occurredAt}</time> · Actor ID: {event.actorId} · Event ID: {event.id}</p>
+            </details>
           </article>
-        )) : <p>No administrator changes have been recorded in this demo session.</p>}
+        )) : <p>No administrator changes have been recorded in this session.</p>}
       </section>
     </div>
   );

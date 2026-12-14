@@ -3,6 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 
 import { MissingProviderError } from '../../errors';
 import type { WorkspaceApis } from '../../types';
+import { SellerProductsProvider } from '../../features/catalog/api';
 
 export type { WorkspaceActor, WorkspaceApis } from '../../types';
 
@@ -32,7 +33,7 @@ export function createDemoWorkspaceApis(): WorkspaceApis {
 
 export function WorkspaceApiProvider({ children, apis }: { children: ReactNode; apis?: WorkspaceApis }) {
   const [resolvedApis] = useState(() => apis ?? createDemoWorkspaceApis());
-  return <WorkspaceApiContext.Provider value={resolvedApis}>{children}</WorkspaceApiContext.Provider>;
+  return <WorkspaceApiContext.Provider value={resolvedApis}><SellerProductsProvider mode={resolvedApis.mode}>{children}</SellerProductsProvider></WorkspaceApiContext.Provider>;
 }
 
 export function useWorkspaceApis(): WorkspaceApis {

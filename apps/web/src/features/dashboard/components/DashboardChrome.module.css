@@ -117,9 +117,11 @@
   background: var(--color-border);
 }
 
-.marketplaceLink {
+.workspaceLinks {
   margin: auto 10px 0;
   padding-top: 20px;
+  display: grid;
+  gap: 12px;
   color: var(--color-brand);
   font-size: 13px;
   font-weight: 600;
@@ -195,9 +197,15 @@
     border-bottom: 1px solid var(--color-border);
   }
 
-  .sidebarLabel,
-  .marketplaceLink {
+  .sidebarLabel {
     display: none;
+  }
+
+  .workspaceLinks {
+    margin: 0 10px;
+    padding-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .navigation {

@@ -3,3 +3,5 @@ export { MockAdministratorDashboardAccessError } from "./mockAdministratorDashbo
 export { MockAuthenticationError } from "./mockAuthenticationError";
 export { MockCatalogAccessError } from "./mockCatalogAccessError";
 export { MockDashboardAccessError } from "./mockDashboardAccessError";
+export { MissingOrderProductError } from "./missingOrderProductError";
+export { SellerProductsError } from "./sellerProductsError";

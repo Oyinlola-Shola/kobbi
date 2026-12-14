@@ -105,6 +105,7 @@
 }
 
 .createForm button,
+.editForm button,
 .deniedPanel button {
   width: fit-content;
   min-height: 40px;
@@ -116,9 +117,32 @@
   font-weight: 600;
 }
 
-.createForm button:disabled {
+.createForm button:disabled,
+.editForm button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.editForm {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.editForm fieldset {
+  border: 0;
+}
+
+.editForm legend {
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.accountList summary,
+.auditList summary {
+  cursor: pointer;
+  font-size: 13px;
 }
 
 .deniedPanel {

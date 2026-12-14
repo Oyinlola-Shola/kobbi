@@ -19,4 +19,8 @@ interface ConnectedAccountProviderInterface
     ): ConnectedAccountOnboardingLink;
 
     public function disableAutomaticPayoutsForStore(string $storeConnectedAccountReference, array $currencyCodes): void;
+
+    public function getStoreAccountStatus(string $storeConnectedAccountReference): array;
+
+    public function getStorePayoutSchedule(string $storeConnectedAccountReference): array;
 }

@@ -4,6 +4,8 @@ import { Text } from 'react-native';
 import { findPressableByLabel, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
 import { OrdersScreen } from '../../account/screens/OrdersScreen';
 import { OrderPreviewScreen } from '../screens/OrderPreviewScreen';
+import { createMockDashboardApi, findMockProductInStore } from '@kobbi/mock-catalog';
+import { isDashboard } from '../../dashboard/api/workspaceResponseValidation';
 
 test('buyer orders expose labelled sample previews', async () => {
   function CurrentRoute() {
@@ -65,4 +67,47 @@ test('HTTP workspaces never display demo order details', async () => {
   expect(hasText(renderer, 'unavailable')).toBe(true);
   expect(readDashboard).not.toHaveBeenCalled();
   await unmountRenderer(renderer);
+});
+
+test('preview order product links open the exact ordered catalog product', async () => {
+  function CurrentRoute() {
+    const state = useNavigationState();
+    return <Text>{JSON.stringify(state.stacks[state.activeTab].at(-1)?.route)}</Text>;
+  }
+  const renderer = await renderWithKobbiProviders(<>
+    <OrderPreviewScreen route={{ name: 'OrderPreview', role: 'buyer', orderId: 'buyer-order-1' }} />
+    <CurrentRoute />
+  </>, { isSignedIn: true });
+  await pressElement(findPressableByLabel(renderer, 'View product: Blue Frock'));
+  expect(hasText(renderer, '"name":"Product","storeSlug":"adire-atelier","productSlug":"blue-frock"')).toBe(true);
+  await unmountRenderer(renderer);
+});
+
+test('all preview order items resolve to matching products with consistent totals and store scope', async () => {
+  const api = createMockDashboardApi();
+  const buyer = await api.readDashboard({ role: 'buyer', section: 'orders' });
+  const store = await api.readDashboard({ role: 'store', storeSlug: 'adire-atelier', section: 'orders' });
+  for (const dashboard of [buyer, store]) {
+    for (const entry of dashboard.entries) {
+      expect(entry.orderItems?.length).toBeGreaterThan(0);
+      let total = 0;
+      for (const item of entry.orderItems ?? []) {
+        const product = findMockProductInStore(item.storeSlug, item.productSlug);
+        expect(product?.id).toBe(item.productId);
+        expect(product?.title).toBe(item.title);
+        if (dashboard.role === 'store') expect(item.storeSlug).toBe('adire-atelier');
+        total += item.unitPrice.amountMinor * item.quantity;
+      }
+      expect(entry.amount?.amountMinor).toBe(total);
+    }
+  }
+});
+
+test('HTTP dashboard validation rejects malformed order items', async () => {
+  const dashboard = await createMockDashboardApi().readDashboard({ role: 'buyer', section: 'orders' });
+  expect(isDashboard(dashboard)).toBe(true);
+  for (const orderItems of [null, [{}], [{ ...dashboard.entries[0].orderItems?.[0], quantity: 0 }],
+    [{ ...dashboard.entries[0].orderItems?.[0], productSlug: 123 }]]) {
+    expect(isDashboard({ ...dashboard, entries: [{ ...dashboard.entries[0], orderItems }] })).toBe(false);
+  }
 });

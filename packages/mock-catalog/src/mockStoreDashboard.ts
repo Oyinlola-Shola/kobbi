@@ -3,6 +3,8 @@ import { findMockStore } from "./storeQueries";
 import { mockSignedInSellerStoreSlugs } from "./constants";
 import { countMetric, dashboardCapabilities, dashboardEntry, moneyMetric } from "./dashboardFixtures";
 import { MockDashboardAccessError } from "./errors";
+import { listMockProductsForStore } from "./products";
+import { withOrderProduct } from "./orderFixtureItems";
 
 export { MockDashboardAccessError } from "./errors";
 
@@ -67,6 +69,9 @@ export function readMockStoreDashboard(storeSlug: string, section: StoreDashboar
     throw new MockDashboardAccessError(404);
   }
   const content = sectionContent[section];
+  const products = listMockProductsForStore(storeSlug);
+  const entries = createStoreEntries(store.name)[section].map((entry, index) =>
+    entry.id.startsWith("store-order-") ? withOrderProduct(entry, products[index]) : entry);
   return {
     role: "store",
     section,
@@ -78,7 +83,7 @@ export function readMockStoreDashboard(storeSlug: string, section: StoreDashboar
       countMetric("Published items", 18, "Items in this demo catalog"),
       moneyMetric("Funds held", 3650000, "Held in escrow until delivery is confirmed"),
     ],
-    entries: createStoreEntries(store.name)[section],
+    entries,
     capabilities: dashboardCapabilities(sections),
   };
 }

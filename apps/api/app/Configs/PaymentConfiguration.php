@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Configs;
 
+use App\Constants\PaymentProviderConstants;
+use App\Errors\PaymentProviderNotConfiguredException;
 use Illuminate\Contracts\Config\Repository as ConfigurationRepository;
 
 final readonly class PaymentConfiguration
@@ -35,6 +37,20 @@ final readonly class PaymentConfiguration
     public function getBachsWebhookSignatureToleranceSeconds(): int
     {
         return (int) $this->configurationRepository->get('payments.providers.bachs.webhook_signature_tolerance_seconds');
+    }
+
+    public function getBachsOnboardingUrl(string $kind): string
+    {
+        $url = $this->getNonEmptyStringOrNull('payments.providers.bachs.onboarding_'.$kind.'_url');
+
+        if ($url === null || filter_var($url, FILTER_VALIDATE_URL) === false || parse_url($url, PHP_URL_SCHEME) !== 'https') {
+            throw new PaymentProviderNotConfiguredException(
+                PaymentProviderConstants::BACHS_PROVIDER_NAME,
+                'BACHS_ONBOARDING_'.strtoupper($kind).'_URL',
+            );
+        }
+
+        return $url;
     }
 
     private function getNonEmptyStringOrNull(string $configurationKey): ?string

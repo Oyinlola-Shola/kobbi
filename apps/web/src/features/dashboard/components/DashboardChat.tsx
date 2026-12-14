@@ -133,7 +133,7 @@ export function DashboardChat({
   return (
     <section className={styles.chat} aria-label="Messages">
       <div className={styles.chatToolbar}>
-        <p>{catalogDataSource === "mock" ? "Demo conversations share updates only inside the in-memory workspace." : "Messages load from the service. Refresh to check for replies."}</p>
+        <p>{catalogDataSource === "mock" ? "Preview conversations and replies remain in memory and are not sent to real users." : "Messages load from the service. Refresh to check for replies."}</p>
         <button type="button" onClick={refreshConversation} disabled={!selectedConversation}>Refresh</button>
       </div>
       <div className={styles.conversationLayout}>

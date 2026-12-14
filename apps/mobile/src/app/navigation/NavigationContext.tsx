@@ -15,7 +15,7 @@ export type KobbiNavigation = {
 
 const NavigationActionsContext = createContext<KobbiNavigation | null>(null);
 const NavigationStateContext = createContext<NavigationState | null>(null);
-const StackScreenContext = createContext<{ isRootScreen: boolean }>({ isRootScreen: true });
+const StackScreenContext = createContext<{ isRootScreen: boolean; isTopScreen: boolean }>({ isRootScreen: true, isTopScreen: true });
 
 export function KobbiNavigationProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(navigationReducer, undefined, createInitialNavigationState);
@@ -57,8 +57,8 @@ export function KobbiNavigationProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function StackScreenProvider({ isRootScreen, children }: { isRootScreen: boolean; children: ReactNode }) {
-  const value = useMemo(() => ({ isRootScreen }), [isRootScreen]);
+export function StackScreenProvider({ isRootScreen, isTopScreen = true, children }: { isRootScreen: boolean; isTopScreen?: boolean; children: ReactNode }) {
+  const value = useMemo(() => ({ isRootScreen, isTopScreen }), [isRootScreen, isTopScreen]);
   return <StackScreenContext.Provider value={value}>{children}</StackScreenContext.Provider>;
 }
 
@@ -80,4 +80,8 @@ export function useNavigationState(): NavigationState {
 
 export function useIsRootScreen(): boolean {
   return useContext(StackScreenContext).isRootScreen;
+}
+
+export function useIsTopScreen(): boolean {
+  return useContext(StackScreenContext).isTopScreen;
 }

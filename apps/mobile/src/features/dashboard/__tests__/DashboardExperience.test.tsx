@@ -32,8 +32,8 @@ test('personalizes account and seller dashboard while keeping buyer actions', as
   await unmountRenderer(seller);
 });
 
-test('menu opens and closes, switches catalog and explains that upload is unavailable', async () => {
-  const renderer = await renderWithKobbiProviders(<DashboardScreen initialRequest={{ role: 'store', storeSlug: 'adire-atelier', section: 'overview' }} />);
+test('menu opens and closes and switches to demo catalog management', async () => {
+  const renderer = await renderWithKobbiProviders(<DashboardScreen initialRequest={{ role: 'store', storeSlug: 'adire-atelier', section: 'overview' }} />, { signedInAs: 'store_owner' });
   expect(hasText(renderer, 'Dashboard menu')).toBe(false);
   await pressElement(findPressableByLabel(renderer, 'Open dashboard menu'));
   expect(hasText(renderer, 'Dashboard menu')).toBe(true);
@@ -42,8 +42,8 @@ test('menu opens and closes, switches catalog and explains that upload is unavai
   await pressElement(findPressableByLabel(renderer, 'Open dashboard menu'));
   await pressElement(findPressableByLabel(renderer, 'Catalog'));
   expect(hasText(renderer, 'Dashboard menu')).toBe(false);
-  expect(hasText(renderer, 'Product upload is not available here yet')).toBe(true);
-  expect(hasText(renderer, 'clear photos')).toBe(true);
+  expect(hasText(renderer, 'Create demo draft')).toBe(true);
+  expect(hasText(renderer, 'not published or visible to buyers')).toBe(true);
   await unmountRenderer(renderer);
 });
 

@@ -13,4 +13,7 @@ enum ApplicationErrorCode: string
     case PaymentProviderFundsNotYetSettled = 'PAYMENT_PROVIDER_FUNDS_NOT_YET_SETTLED';
     case MoneyCurrencyMismatch = 'MONEY_CURRENCY_MISMATCH';
     case UnsupportedCurrency = 'UNSUPPORTED_CURRENCY';
+    case StoreAccountProvisioningUnresolved = 'STORE_ACCOUNT_PROVISIONING_UNRESOLVED';
+    case StorePayoutScheduleNotManual = 'STORE_PAYOUT_SCHEDULE_NOT_MANUAL';
+    case StoreAccountConfigurationUnsafe = 'STORE_ACCOUNT_CONFIGURATION_UNSAFE';
 }

@@ -10,6 +10,7 @@ use App\Controllers\Api\V1\Users\UserAddressController;
 use App\Controllers\Api\V1\Users\UserProfileController;
 use App\Controllers\Api\V1\Users\UserPreferencesController;
 use App\Controllers\Api\V1\Stores\StoreController;
+use App\Controllers\Api\V1\Stores\SellerVerificationController;
 use App\Middlewares\VerifyTurnstile;
 use App\Middlewares\VerifyAuthenticationSession;
 use Illuminate\Support\Facades\Route;
@@ -58,5 +59,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::patch('/users/me/preferences', [UserPreferencesController::class, 'update']);
         Route::get('/users/me/stores', [StoreController::class, 'index']);
         Route::post('/stores', [StoreController::class, 'store']);
+        Route::get('/stores/{storeId}/verification', [SellerVerificationController::class, 'show'])->whereUuid('storeId');
+        Route::post('/stores/{storeId}/onboarding-links', [SellerVerificationController::class, 'store'])->whereUuid('storeId');
     });
 });

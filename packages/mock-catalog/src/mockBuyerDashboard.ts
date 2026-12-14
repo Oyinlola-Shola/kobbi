@@ -1,11 +1,13 @@
 import type { BuyerDashboardSection, DashboardReadModel } from "@kobbi/api-contracts";
 import { countMetric, dashboardCapabilities, dashboardEntry, moneyMetric } from "./dashboardFixtures";
+import { buyerOrderProductIdentifiers } from "./constants";
+import { withNamedOrderProduct } from "./orderFixtureItems";
 
 const entries = [
   dashboardEntry("buyer-order-1", "KB-2048", "Loomed indigo throw", "Adire Atelier · Lagos", "in_transit", "On the way", "2026-12-11T10:20:00Z", "The seller handed this parcel to the carrier. Its delivery is expected within the next two days.", 4850000),
   dashboardEntry("buyer-order-2", "KB-2031", "Palm fibre market tote", "Nia Objects · Ibadan", "awaiting_receipt", "Confirm delivery", "2026-12-09T14:10:00Z", "The carrier marked this parcel delivered. Review the delivery before the escrow period ends.", 2750000),
   dashboardEntry("buyer-order-3", "KB-1986", "Hand-painted tea set", "Clay & Form · Abuja", "delivered", "Delivered", "2026-12-04T08:30:00Z", "This order is complete. Its delivery record remains available here.", 6200000),
-];
+].map((entry, index) => withNamedOrderProduct(entry, buyerOrderProductIdentifiers[index]));
 
 const sections = [
   ["overview", "Overview"],
@@ -40,7 +42,7 @@ export function readMockBuyerDashboard(section: BuyerDashboardSection): Dashboar
     metrics: [
       countMetric("Open orders", 2, "Orders that are still moving or awaiting confirmation"),
       countMetric("Arriving soon", 1, "A delivery is currently in transit"),
-      moneyMetric("Recent order value", 12450000, "Combined value of the sample orders shown"),
+      moneyMetric("Recent order value", entries.reduce((total, entry) => total + (entry.amount?.amountMinor ?? 0), 0), "Combined value of the sample orders shown"),
     ],
     entries: content.entries,
     capabilities: dashboardCapabilities(sections),

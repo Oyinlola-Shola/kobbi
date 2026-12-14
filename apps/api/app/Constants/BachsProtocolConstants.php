@@ -10,6 +10,10 @@ final class BachsProtocolConstants
         'ngn_card_payments', 'ngn_bank_transfer_payments', 'ngn_virtual_accounts',
     ];
 
+    public const array SELLING_CAPABILITIES = ['ngn_card_payments', 'ngn_bank_transfer_payments', 'payouts'];
+
+    public const string STORE_CURRENCY = 'NGN';
+
     public const array MINOR_UNITS_PER_MAJOR_UNIT_BY_CURRENCY = ['NGN' => 100, 'USD' => 100];
 
     public const array SUCCESSFUL_PAYMENT_STATUSES = ['succeeded', 'accepted'];

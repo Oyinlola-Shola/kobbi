@@ -26,12 +26,12 @@ final readonly class BachsConnectedAccountProvider implements ConnectedAccountPr
             'display_name' => $connectedAccountCreationData->storeDisplayName,
             'country' => $connectedAccountCreationData->countryCode,
             'dashboard' => 'express',
+            'dashboard_features' => ['payout_schedule' => false, 'manual_payouts' => false],
             'responsibilities' => [
                 'losses' => ['collector' => 'platform'],
                 'fees' => ['collector' => 'platform'],
             ],
             'capabilities' => array_fill_keys(BachsProtocolConstants::STORE_CAPABILITIES, ['requested' => true]),
-            'metadata' => ['kobbi_store_id' => $connectedAccountCreationData->storeId],
         ], 'kobbi-store-account-'.$connectedAccountCreationData->storeId);
 
         return new CreatedConnectedAccount($this->bachsResponseReader->readRequiredString($connectedAccount, 'id'));
@@ -59,8 +59,18 @@ final readonly class BachsConnectedAccountProvider implements ConnectedAccountPr
         $this->bachsApiClient->sendPostRequest(
             '/v1/balance_settings',
             ['schedule_by_currency' => array_fill_keys($currencyCodes, ['interval' => 'manual'])],
-            'kobbi-manual-payouts-'.$storeConnectedAccountReference.'-'.implode('-', $currencyCodes),
+            'kobbi-manual-payouts-'.Str::uuid()->toString(),
             $storeConnectedAccountReference,
         );
+    }
+
+    public function getStoreAccountStatus(string $storeConnectedAccountReference): array
+    {
+        return $this->bachsApiClient->sendGetRequest('/v1/accounts/'.rawurlencode($storeConnectedAccountReference));
+    }
+
+    public function getStorePayoutSchedule(string $storeConnectedAccountReference): array
+    {
+        return $this->bachsApiClient->sendGetRequest('/v1/balance_settings', [], $storeConnectedAccountReference);
     }
 }

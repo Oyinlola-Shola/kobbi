@@ -1,4 +1,4 @@
-import type { ExploreFeedApi, KobbiCatalogApi, StoreAppearance } from '@kobbi/api-contracts';
+import type { ExploreFeedApi, KobbiCatalogApi, ReviewRemindersApi, StoreAppearance } from '@kobbi/api-contracts';
 import { createMockCatalogApi } from '@kobbi/mock-catalog';
 import { useMemo, useState, type ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { CartLineStoreProvider } from './CartLineStoreProvider';
 import { CatalogApiProvider } from './CatalogApiProvider';
 import { WorkspaceApiProvider, type WorkspaceApis } from './WorkspaceApiProvider';
 import { MissingAuthenticationServiceError } from '../../errors';
+import { ReviewRemindersProvider } from '../../features/reviews';
 
 type KobbiApplicationProvidersProperties = {
   children: ReactNode;
@@ -21,6 +22,7 @@ type KobbiApplicationProvidersProperties = {
   cartLineStore?: CartLineStore;
   workspaceApis?: WorkspaceApis;
   exploreFeedApi?: ExploreFeedApi;
+  reviewRemindersApi?: ReviewRemindersApi;
 };
 
 function SessionCatalogApiProvider({ catalogApi, children }: { catalogApi?: KobbiCatalogApi; children: ReactNode }) {
@@ -36,7 +38,7 @@ function SessionDiscoveryProvider({ children }: { children: ReactNode }) {
   return <DiscoveryPreferencesProvider scope={session?.email ?? 'guest'}>{children}</DiscoveryPreferencesProvider>;
 }
 
-export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis, exploreFeedApi }: KobbiApplicationProvidersProperties) {
+export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis, exploreFeedApi, reviewRemindersApi }: KobbiApplicationProvidersProperties) {
   const [resolvedAuthenticationService] = useState(() => {
     if (workspaceApis?.mode === 'http' && !authenticationService) {
       throw new MissingAuthenticationServiceError();
@@ -47,17 +49,19 @@ export function KobbiApplicationProviders({ children, catalogApi, authentication
   return (
     <SafeAreaProvider>
       <AuthenticationSessionProvider authenticationService={resolvedAuthenticationService}>
-        <SessionCatalogApiProvider catalogApi={catalogApi}>
-          <CartLineStoreProvider cartLineStore={resolvedCartLineStore}>
-            <WorkspaceApiProvider apis={workspaceApis}>
-              <SessionDiscoveryProvider>
-                <ExploreFeedProvider api={exploreFeedApi} isHttpMode={workspaceApis?.mode === 'http' || Boolean(catalogApi)}>
-                  <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
-                </ExploreFeedProvider>
-              </SessionDiscoveryProvider>
-            </WorkspaceApiProvider>
-          </CartLineStoreProvider>
-        </SessionCatalogApiProvider>
+        <ReviewRemindersProvider api={reviewRemindersApi}>
+          <SessionCatalogApiProvider catalogApi={catalogApi}>
+            <CartLineStoreProvider cartLineStore={resolvedCartLineStore}>
+              <WorkspaceApiProvider apis={workspaceApis}>
+                <SessionDiscoveryProvider>
+                  <ExploreFeedProvider api={exploreFeedApi} isHttpMode={workspaceApis?.mode === 'http' || Boolean(catalogApi)}>
+                    <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
+                  </ExploreFeedProvider>
+                </SessionDiscoveryProvider>
+              </WorkspaceApiProvider>
+            </CartLineStoreProvider>
+          </SessionCatalogApiProvider>
+        </ReviewRemindersProvider>
       </AuthenticationSessionProvider>
     </SafeAreaProvider>
   );

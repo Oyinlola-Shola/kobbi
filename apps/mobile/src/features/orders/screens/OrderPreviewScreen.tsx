@@ -8,6 +8,7 @@ import { useWorkspaceQuery } from '../../../hooks/useWorkspaceQuery';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { formatMinorCurrencyAmount } from '../../../utils/formatMinorCurrencyAmount';
 import { DemoWorkspace, workspaceStyles as styles } from '../../dashboard/components/DemoWorkspace';
+import { OrderProducts } from '../components';
 
 type OrderPreviewRoute = Extract<KobbiRoute, { name: 'OrderPreview' }>;
 
@@ -53,8 +54,9 @@ function OrderPreviewContent({ route }: { route: OrderPreviewRoute }) {
       <Text style={[styles.body, { color: colors.mutedText }]}>{entry.subtitle}</Text>
       <Text style={[styles.body, { color: colors.text }]}>{entry.amount ? formatMinorCurrencyAmount(entry.amount) : 'Amount unavailable'}</Text>
       <Text style={[styles.body, { color: colors.mutedText }]}>{entry.detail}</Text>
+      {entry.orderItems ? <OrderProducts items={entry.orderItems} /> : null}
       <Text style={[styles.caption, { color: colors.mutedText }]}>Updated {Number.isNaN(updatedAt.getTime()) ? entry.updatedAt : updatedAt.toLocaleString('en-NG')}</Text>
-      <Text style={[styles.body, { color: colors.mutedText }]}>Item breakdown, delivery address, payment details and receipt or review eligibility are not available in this preview.</Text>
+      <Text style={[styles.body, { color: colors.mutedText }]}>Delivery address, payment details and receipt or review eligibility are not available in this preview.</Text>
     </View>
   );
 }

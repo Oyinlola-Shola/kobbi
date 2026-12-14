@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useKobbiNavigation } from '../../../app/navigation/NavigationContext';
+import { useIsTopScreen, useKobbiNavigation } from '../../../app/navigation/NavigationContext';
 import { useAuthenticationSession } from '../../../app/providers/AuthenticationSessionProvider';
 import { HeartIcon } from '../../../components/ui/icons/ActionIcons';
 import { BagIcon, ExploreIcon } from '../../../components/ui/icons/NavigationIcons';
@@ -15,13 +15,16 @@ import { AccountWorkspaceEntries } from '../../dashboard/components/AccountWorks
 import { timeOfDayGreeting } from '../../dashboard/components/greeting';
 import { BuyerSettingsModal } from '../../settings/screens/BuyerSettingsModal';
 import type { InitialSettingsPage } from '../../../types';
+import { ReviewReminderModal, useReviewReminders } from '../../reviews';
 
 export function AccountScreen() {
   const { colors } = useKobbiTheme();
   const insets = useSafeAreaInsets();
   const navigation = useKobbiNavigation();
+  const isTopScreen = useIsTopScreen();
   const { session, signOut } = useAuthenticationSession();
   const [settingsPage, setSettingsPage] = useState<InitialSettingsPage | null>(null);
+  const reviewReminder = useReviewReminders();
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.large }]} testID="account-screen">
@@ -66,6 +69,7 @@ export function AccountScreen() {
       </View>
       {session ? <PillButton label="Sign out" tone="outline" onPress={signOut} /> : null}
       {settingsPage ? <BuyerSettingsModal initialPage={settingsPage} onClose={() => setSettingsPage(null)} /> : null}
+      {isTopScreen && !settingsPage && reviewReminder?.reminder ? <ReviewReminderModal key={reviewReminder.reminder.id} state={reviewReminder} /> : null}
     </ScrollView>
   );
 }

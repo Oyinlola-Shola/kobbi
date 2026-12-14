@@ -150,6 +150,13 @@
   font-size: 14px;
 }
 
+.actionNotice {
+  margin-bottom: 16px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
 .accessNote {
   margin-top: 24px;
   color: var(--color-text-tertiary);

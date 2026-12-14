@@ -8,7 +8,6 @@ import type {
   DashboardSection,
 } from "@kobbi/api-contracts";
 import Link from "next/link";
-import { useState } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { adminDashboardSections, buyerDashboardSections, dashboardRoleLabels, storeDashboardSections } from "../constants/dashboardNavigation";
 import { KobbiLogo } from "@/components/ui/KobbiLogo";
@@ -17,7 +16,7 @@ import { formatMinorCurrencyAmount } from "@/utils/formatMinorCurrencyAmount";
 import { DashboardActivity } from "./DashboardActivity";
 import { AdministratorAccessPanel } from "./AdministratorAccessPanel";
 import { DashboardChat } from "./DashboardChat";
-import { DashboardEntries } from "./DashboardEntries";
+import { DashboardRecords } from "./DashboardRecords";
 import chromeStyles from "./DashboardChrome.module.css";
 import styles from "./DashboardPage.module.css";
 import recordsStyles from "./DashboardRecords.module.css";
@@ -100,10 +99,6 @@ export function DashboardWorkspace({
   administratorRole: AdministratorRole;
   conversationId?: string;
 }) {
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const statuses = Array.from(new Map(model.entries.map((entry) => [entry.status, entry.statusLabel])).entries());
-
   return (
     <div className={chromeStyles.workspace}>
       <header className={chromeStyles.topbar}>
@@ -116,20 +111,35 @@ export function DashboardWorkspace({
         <aside className={chromeStyles.sidebar}>
           <p className={chromeStyles.sidebarLabel}>{dashboardRoleLabels[request.role]}</p>
           <DashboardNavigation request={request} capabilities={model.capabilities} administratorRole={administratorRole} />
-          <Link className={chromeStyles.marketplaceLink} href="/">Browse the marketplace</Link>
+          <div className={chromeStyles.workspaceLinks}>
+            <Link href="/">Browse the marketplace</Link>
+            {request.role === "admin" ? <Link href="/account/dashboard">Buyer dashboard</Link> : null}
+          </div>
         </aside>
         <main className={styles.main}>
           {model.dataMode === "demo" ? (
-            <p className={styles.demoNotice}><strong>Demo data</strong><span>Sample records only. Changes stay inside the demo workspace.</span></p>
+            <p className={styles.demoNotice}><strong>Preview environment</strong><span>Records are examples, not live operations. Preview changes are temporary.</span></p>
           ) : null}
           <div className={styles.pageHeading}>
             <div>
               <p className={styles.pageContext}>{dashboardRoleLabels[request.role]}</p>
               <h1>{model.heading}</h1>
-              <p className={styles.pageDescription}>{model.description}</p>
+              <p className={styles.pageDescription}>{request.role === "admin" && model.dataMode === "demo"
+                ? request.section === "access" ? "Manage preview administrator accounts and permissions." : model.description.replaceAll("demo", "preview").replaceAll("Demo", "Preview")
+                : model.description}</p>
             </div>
           </div>
           <DashboardMetrics model={model} />
+          {request.role === "admin" && request.section === "overview" ? (
+            <section className={styles.quickLinks} aria-labelledby="admin-sections-heading">
+              <h2 id="admin-sections-heading">Workspace sections</h2>
+              <p>Open an available area to inspect its records.</p>
+              <div>{model.capabilities.filter((capability) => capability.enabled && capability.section !== "overview").map((capability) => {
+                const href = dashboardPath(request, capability.section, administratorRole);
+                return href ? <Link key={capability.section} href={href}>{capability.label} <span aria-hidden="true">→</span></Link> : null;
+              })}</div>
+            </section>
+          ) : null}
           {request.section === "activity" && (request.role === "buyer" || request.role === "admin") ? (
             <DashboardActivity />
           ) : request.section === "messages" ? (
@@ -144,32 +154,9 @@ export function DashboardWorkspace({
               <AdministratorAccessPanel />
             </section>
           ) : (
-            <section className={recordsStyles.records} aria-labelledby="dashboard-records-heading">
-              <div className={recordsStyles.recordsHeading}>
-                <div>
-                  <h2 id="dashboard-records-heading">{request.section === "overview" ? "Recent activity" : model.heading}</h2>
-                  <p>Search, filter by status, or open a row to inspect details.</p>
-                </div>
-                <div className={recordsStyles.filters}>
-                  <label className={recordsStyles.filterControl}>
-                    <span className="visually-hidden">Search records</span>
-                    <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search records" type="search" />
-                  </label>
-                  <label className={recordsStyles.filterControl}>
-                    <span className="visually-hidden">Filter by status</span>
-                    <select value={status} onChange={(event) => setStatus(event.target.value)}>
-                      <option value="">All statuses</option>
-                      {statuses.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-                    </select>
-                  </label>
-                </div>
-              </div>
-              <DashboardEntries entries={model.entries} search={search} status={status}
-                isOrderPreview={request.section === "orders" &&
-                  model.dataMode === "demo" && model.role === request.role && model.section === "orders"} />
-            </section>
+            <DashboardRecords key={`${request.role}:${request.section}`} request={request} model={model} />
           )}
-          <p className={recordsStyles.accessNote}>The service checks account access and returns only records this account may read.</p>
+          <p className={recordsStyles.accessNote}>Available sections depend on the access returned by the service.</p>
         </main>
       </div>
     </div>

@@ -91,6 +91,39 @@
   line-height: 17px;
 }
 
+.quickLinks {
+  margin-bottom: 32px;
+}
+
+.quickLinks h2 {
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.quickLinks p {
+  margin: 4px 0 14px;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+}
+
+.quickLinks div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickLinks a {
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-8);
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.quickLinks a:hover {
+  background: var(--color-bg-fill-secondary);
+}
+
 @media (max-width: 680px) {
   .main {
     padding: 23px 15px 28px;

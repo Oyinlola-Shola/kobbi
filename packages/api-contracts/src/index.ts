@@ -1,4 +1,7 @@
 export type { ApiErrorResponse, ApiSuccessResponse } from "./responseEnvelopes";
+export type { DueReviewReminder, ReviewRemindersApi, SubmitReviewRequest } from "./reviewReminders";
+export type { SellerProductDraft, SellerProductDraftInput, SellerProductsApi } from "./sellerProducts";
+export type { DashboardOrderItem } from "./dashboardOrderItem";
 export { dashboardEndpoint, dashboardEndpoints, type DashboardApi } from "./dashboardApi";
 export type {
   AdminDashboardSection,

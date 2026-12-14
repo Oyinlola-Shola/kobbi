@@ -11,6 +11,7 @@ import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { DashboardReadView } from '../components/DashboardReadView';
 import { DemoWorkspace, workspaceStyles } from '../components/DemoWorkspace';
 import { timeOfDayGreeting } from '../components/greeting';
+import { SellerCatalog } from '../../catalog';
 
 export function DashboardScreen({ initialRequest }: { initialRequest: DashboardReadRequest }) {
   const navigation = useKobbiNavigation();
@@ -36,6 +37,11 @@ export function DashboardScreen({ initialRequest }: { initialRequest: DashboardR
       {query.status === 'loading' ? <Text accessibilityRole="progressbar" style={{ color: colors.mutedText }}>Loading workspace…</Text> : null}
       {query.status === 'error' ? <ErrorScreen errorKind={query.errorKind} onRetry={query.retry} showsHeader={false} /> : null}
       {query.status === 'success' ? <DashboardReadView dashboard={query.data} onSelectSection={selectSection}
+        catalogContent={request.role === 'store' && request.section === 'catalog' &&
+          query.data.role === 'store' && query.data.section === 'catalog' &&
+          query.data.capabilities.some(capability => capability.section === 'catalog' && capability.enabled) &&
+          (mode === 'http' || (query.data.dataMode === 'demo' && session?.demoRole === 'store_owner' && session.managedStoreSlugs.includes(request.storeSlug)))
+          ? <SellerCatalog key={`${session?.email}:${request.storeSlug}`} storeSlug={request.storeSlug} mode={mode} /> : null}
         onPreviewOrder={request.role === 'store' && request.section === 'orders' && query.data.role === 'store' &&
           query.data.section === 'orders' && query.data.dataMode === 'demo' && mode === 'demo' &&
           session?.managedStoreSlugs.includes(request.storeSlug) &&

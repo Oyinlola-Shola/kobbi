@@ -45,6 +45,10 @@ workspaces. These starters include read-model sections, named conversations and
 demo administrator grants, not complete production commerce workflows.
 Both clients use shared typed interfaces and separate mock/HTTP adapters.
 Production HTTP mode does not silently fall back to demo data or demo roles.
+Buyer and seller preview orders include explicit product identifiers, store-scoped
+product links, quantities and purchase prices. Their sample totals are derived
+from those lines. Seller order links resolve within the selected store; missing
+catalog fixtures fail explicitly instead of linking an unrelated product.
 An authenticated event transport can be supplied on mobile; without one,
 subscriptions are absent and the user explicitly refreshes messages.
 

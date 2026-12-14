@@ -55,6 +55,12 @@ function money(value: unknown) {
   return record(value) && Number.isSafeInteger(value.amountMinor) && typeof value.currency === 'string';
 }
 
+function orderItem(value: unknown) {
+  return record(value) && strings(value, ['productId', 'storeSlug', 'productSlug', 'title']) &&
+    typeof value.quantity === 'number' && Number.isSafeInteger(value.quantity) && value.quantity > 0 &&
+    money(value.unitPrice);
+}
+
 export function isDashboard(value: unknown): value is DashboardReadModel {
   if (!record(value) || !strings(value, ['section', 'heading', 'description']) ||
     !['buyer', 'store', 'admin'].includes(String(value.role)) || !['demo', 'live'].includes(String(value.dataMode))) {
@@ -65,7 +71,8 @@ export function isDashboard(value: unknown): value is DashboardReadModel {
     (metric.value.kind === 'count' ? Number.isSafeInteger(metric.value.count) : metric.value.kind === 'money' && money(metric.value.amount))
   )) && Array.isArray(value.entries) && value.entries.every(entry => (
     record(entry) && strings(entry, ['id', 'reference', 'title', 'subtitle', 'status', 'statusLabel', 'detail']) &&
-    timestamp(entry.updatedAt) && (entry.amount === null || money(entry.amount))
+    timestamp(entry.updatedAt) && (entry.amount === null || money(entry.amount)) &&
+    (entry.orderItems === undefined || (Array.isArray(entry.orderItems) && entry.orderItems.every(orderItem)))
   )) && Array.isArray(value.capabilities) && value.capabilities.every(capability => (
     record(capability) && strings(capability, ['section', 'label']) && typeof capability.enabled === 'boolean'
   ));

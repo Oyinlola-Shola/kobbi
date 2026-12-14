@@ -1,4 +1,5 @@
 import type { DashboardReadModel, DashboardSection } from '@kobbi/api-contracts';
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { EmptyState } from '../../../components/shared/EmptyState';
 import { PillButton } from '../../../components/ui/PillButton';
@@ -7,10 +8,11 @@ import { formatMinorCurrencyAmount } from '../../../utils/formatMinorCurrencyAmo
 import { DashboardMenu } from './DashboardMenu';
 import { workspaceStyles as styles } from './DemoWorkspace';
 
-export function DashboardReadView({ dashboard, onSelectSection, onPreviewOrder }: {
+export function DashboardReadView({ dashboard, onSelectSection, onPreviewOrder, catalogContent }: {
   dashboard: DashboardReadModel;
   onSelectSection: (section: DashboardSection) => void;
   onPreviewOrder?: (orderId: string) => void;
+  catalogContent?: ReactNode;
 }) {
   const { colors } = useKobbiTheme();
   return (
@@ -19,12 +21,7 @@ export function DashboardReadView({ dashboard, onSelectSection, onPreviewOrder }
       {dashboard.dataMode === 'demo' ? <Text style={[styles.caption, { color: colors.mutedText }]}>Preview: this dashboard shows sample data, not your live store or account.</Text> : null}
       <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>{dashboard.heading}</Text>
       <Text style={[styles.body, { color: colors.mutedText }]}>{dashboard.description}</Text>
-      {dashboard.role === 'store' && dashboard.section === 'catalog' ? (
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Preparing a product listing</Text>
-          <Text style={[styles.body, { color: colors.mutedText }]}>Product upload is not available here yet. Prepare clear photos, a product name and description, price, available quantity and delivery details for when listing is available.</Text>
-        </View>
-      ) : null}
+      {catalogContent}
       {dashboard.metrics.map(metric => (
         <View key={metric.label} style={[styles.card, { backgroundColor: colors.surface }]}>
           <Text style={[styles.body, { color: colors.mutedText }]}>{metric.label}</Text>
