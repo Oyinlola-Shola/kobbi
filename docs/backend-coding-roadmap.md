@@ -68,7 +68,7 @@ The gates below are acceptance criteria, not claims of current completion.
 
 ## 03 — Stores, membership and appearance
 
-- [ ] 03.01 Create a store and its owner membership atomically; support multiple stores per User.
+- [ ] 03.01 Create a draft store and its active owner membership atomically; defer settings, wallet and provider setup (implementation added; API tests await PHP 8.5).
 - [ ] 03.02 Implement current-user memberships and server-returned store permissions.
 - [ ] 03.03 Implement private store settings and public profile queries with stable unique slugs.
 - [ ] 03.04 Implement member invitations, role changes, removal and audited ownership transfer.
@@ -143,6 +143,7 @@ The gates below are acceptance criteria, not claims of current completion.
 ## 09 — BACHs Connect payments and verification
 
 Use the existing adapters and [payment architecture](payments/payment-architecture.md).
+See [seller onboarding and verification](payments/seller-onboarding.md) for provider behavior, blockers, and sequencing.
 Recheck official provider documentation before changing provider requests or fields.
 
 - [ ] 09.01 Persist connected-account IDs, capabilities and hosted onboarding; Kobbi covers losses and never stores BVN/card data.

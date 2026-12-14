@@ -36,6 +36,7 @@ export type {
 } from "./administration";
 export { applicationErrorCodes, type ApplicationErrorCode } from "./applicationErrorCodes";
 export type { AuthenticatedUser } from "./users";
+export { exploreFeedEndpoint, type ExploreFeedApi, type ExploreFeedPage, type ExploreFeedRequest } from "./exploreFeed";
 export { userAccountEndpoints } from "./constants";
 export type { UserDisplayTheme } from "./enums";
 export type {

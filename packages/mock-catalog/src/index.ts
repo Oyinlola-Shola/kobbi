@@ -3,6 +3,7 @@ export { getMockCategoryPage, listMockCategoryPageSlugs } from "./categoryPage";
 export { marketplaceHomeMock } from "./homeFeed";
 export { mockPhotographUrl, mockProductGalleryImageUrl, mockProductImageUrl } from "./imageUrls";
 export { createMockCatalogApi } from "./mockCatalogApi";
+export { createMockExploreFeedApi } from "./mockExploreFeed";
 export { createMockDashboardApi, MockDashboardAccessError, mockDashboardApi } from "./mockDashboards";
 export { createMockCommunicationApi, createMockCommunicationWorkspace, CommunicationAccessError } from "./mockCommunicationApi";
 export { createMockAdministratorManagementApi } from "./mockAdministratorApi";

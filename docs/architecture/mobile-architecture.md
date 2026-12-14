@@ -36,7 +36,7 @@ React Navigation needs native modules (`react-native-screens`), and this reposit
 
 - A reducer (`navigationState.ts`) keeps one stack per tab: Home, Explore, Search, Cart, and Account. Actions are push, replace, pop, switch tab, and pop to root. Pushing a tab's root route (for example Cart from "Buy now") switches to that tab.
 - `StackNavigator` slides pushed screens in with an `Animated` spring and slides popped screens out before removing them. Hidden screens are excluded from accessibility.
-- `BottomTabBar` is a safe-area-aware rounded dock occupying layout space, with labelled tabs, contrasting selected icon pills, pressed feedback and a cart badge capped at `99+` (the accessibility label reads the full count). It hides while the keyboard is visible and removes its listeners on unmount. Tapping the active tab pops it to its root; switching tabs preserves each stack.
+- `BottomTabBar` shows Home, Explore and Account. Search and Cart retain internal navigation stacks but are accessed from screen shortcuts, not the dock. The cart badge caps at `99+` visually and announces the full count. The dock hides for the keyboard and removes listeners on unmount. Tapping the active tab pops it to its root.
 - Android's hardware back button pops the active stack, then returns to Home, then exits.
 - `routeFromHref` maps the web-style links the API returns (`/categories/home`, `/stores/{store}`, `/{store}/{product}`, `/deals`) to mobile routes. Unknown links open the not-found screen.
 
@@ -52,7 +52,7 @@ Buyer, seller and platform administration workspaces enter through Account rathe
 | Sign in, Create account | `authentication` | `AuthenticationService` |
 | Home: category rail, hero carousel, trending stores, category switcher, category stores, spotlight, curated collections | `marketplace` | `getHomeFeed`, `listMarketplaceCategories` |
 | Deals | `marketplace` | `listDeals` |
-| Explore, Category | `discovery` | `listMarketplaceCategories`, `getCategoryPage` |
+| Explore, Category | `discovery` | paginated `ExploreFeedApi`, `listMarketplaceCategories`, `getCategoryPage` |
 | Search with rotating hints | `discovery` | `searchSuggestions` |
 | Store, themed by the store's template and colour theme, with Customize for its owner | `stores` | `getStore`, `listStoreProducts`, `getEditableStoreAppearance` |
 | Store appearance (owner only) | `stores` | `getEditableStoreAppearance`, `getStore`, `listStoreProducts`, `listMarketplaceCategories`, `updateStoreAppearance` |
@@ -81,6 +81,18 @@ explicit refresh. See [mobile README](../../apps/mobile/README.md).
 Cart lines live in an in-memory store (`features/carts/api/cartLineStore.ts`) read with `useSyncExternalStore`. The API prices them (`priceStoreCarts`); the device never computes prices or subtotals. Search hints (`mockSearchHints`), the default store query, the template definitions, and the colour themes are imported from `@kobbi/mock-catalog`, like the web app does.
 
 Metro watches the repository root and resolves `node_modules` from the app and the root, so the workspace packages (which export TypeScript source) bundle directly. Jest maps them to their source files.
+
+## Explore and privacy
+
+The Explore screen uses a virtualized, paginated product feed. The demo adapter
+ranks stores followed in the current session above others, then uses explicitly
+submitted searches. Store and product follow buttons share the same in-memory
+state, reset when the signed-in account changes. Search interests can be cleared.
+This is a demo only: follows and searches do not persist or cross devices.
+No microphone, private message or conversation content is used for ranking.
+`ExploreFeedApi` is injectable; HTTP mode does not silently fall back to fixtures
+when no feed adapter is configured. The feed endpoint, durable follows, consent,
+and production ranking need backend implementation before release.
 
 ## Store themes and owner-only editing
 

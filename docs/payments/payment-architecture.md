@@ -45,6 +45,12 @@ Kobbi never computes the processing fee. It reads the fee after settlement, beca
 
 Destination charges (`transfer_data`) are never used. They make Kobbi the merchant of record and take BACHs' fee out of Kobbi's cut.
 
+The connected-account adapter is not a seller onboarding feature by itself.
+Store persistence, owner authorization, capability synchronization, and Connect
+webhook processing are not implemented. See
+[seller onboarding and verification](seller-onboarding.md) for the current
+boundary and safe implementation sequence.
+
 ## Money at the provider boundary
 
 BACHs sends and expects decimal strings in the major unit (`"1500.50"`). Kobbi keeps integer minor units everywhere else. `BachsAmountConverter` is the only converter. It rejects malformed amounts and any currency other than the enabled `NGN` and `USD`.

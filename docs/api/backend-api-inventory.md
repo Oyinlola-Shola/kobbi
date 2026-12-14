@@ -55,6 +55,7 @@ These paths follow the existing `catalogEndpoints` contract.
 | --- | --- | --- |
 | GET | `/discovery/categories` | Category navigation |
 | GET | `/discovery/home` | Hero, stores, rails, spotlight and collections |
+| GET | `/discovery/feed` | Cursor-paginated eligible products ranked by server-side follows and opted-in search activity |
 | GET | `/discovery/index` | Complete public catalogue sitemap index: `CatalogIndex`, not homepage samples |
 | GET | `/discovery/categories/{categorySlug}` | Category landing data |
 | GET | `/discovery/deals` | Discounted product summaries |
@@ -75,6 +76,10 @@ The public index returns every eligible store slug, store/product slug pair and
 category slug. It excludes private or unpublished records. Its typed HTTP adapter
 rejects malformed responses and never substitutes mocks. This endpoint is required,
 not yet registered. Beyond 50,000 URLs, add sitemap shards; do not truncate inventory.
+The feed endpoint and persistent store-follow/search-preference APIs do not yet exist.
+The mobile demo ranks fixture products in memory; it never reads private chats or audio.
+Production ranking must enforce visibility and consent, include clear controls, stable
+pagination and explicit sponsored labeling, and must not expose another user's signals.
 
 ## Buyer dashboard and purchase APIs to implement
 
@@ -104,6 +109,10 @@ catalogue/authentication endpoint is explicitly referenced.
 | PATCH | `/notifications/{notificationId}` | Mark own notification read |
 
 ## Store dashboard APIs to implement
+
+Implemented foundation only: authenticated `POST /stores` creates a draft store
+and active owner membership atomically; `GET /users/me/stores` lists only active
+owner memberships. Neither route publishes a store or enables selling.
 
 Use store UUIDs for private resource routes. Public seller dashboard entry
 uses a slug for consistency with the existing appearance editor.

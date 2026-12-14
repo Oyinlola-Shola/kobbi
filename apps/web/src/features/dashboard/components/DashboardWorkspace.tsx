@@ -114,7 +114,7 @@ export function DashboardWorkspace({
         <Link className={chromeStyles.brand} href="/" aria-label="Kobbi home"><KobbiLogo /></Link>
         <span className={chromeStyles.roleLabel}>{roleLabels[request.role]}</span>
         {request.role === "store" ? <span className={chromeStyles.storeSlug}>{request.storeSlug}</span> : null}
-        <ThemeToggle className={chromeStyles.themeToggle} />
+        {request.role === "admin" ? <ThemeToggle className={chromeStyles.themeToggle} /> : null}
       </header>
       <div className={chromeStyles.layout}>
         <aside className={chromeStyles.sidebar}>

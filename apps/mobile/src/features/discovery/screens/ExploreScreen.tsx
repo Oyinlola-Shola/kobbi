@@ -46,7 +46,7 @@ export function ExploreScreen() {
               {categories.data.map(category => <Pressable key={category.slug} accessibilityRole="button"
                 accessibilityLabel={category.name} onPress={() => navigation.openHref(category.href)}
                 style={[styles.chip, { backgroundColor: colors.surfaceMuted }]}>
-                <Text style={{ color: colors.text, fontWeight: '700' }}>{category.name}</Text>
+                <Text style={[styles.chipLabel, { color: colors.text }]}>{category.name}</Text>
               </Pressable>)}
             </ScrollView>
           ) : null}
@@ -74,7 +74,7 @@ export function ExploreScreen() {
           : <EmptyState iconKind="search" title="No products yet" message="Check back when stores add products." />}
       ListFooterComponent={feed.products.length > 0 && feed.status === 'error' ? <Pressable accessibilityRole="button" onPress={feed.retry}>
         <Text style={[styles.clear, { color: colors.brand }]}>Could not load more. Try again.</Text>
-      </Pressable> : feed.status === 'loadingMore' ? <Text style={{ color: colors.mutedText }}>Loading more products...</Text> : null}
+      </Pressable> : feed.status === 'loadingMore' ? <Text style={{ color: colors.mutedText }}>Loading more products...</Text> : undefined}
     />
   );
 }
@@ -85,6 +85,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   categories: { gap: spacing.small },
   chip: { borderRadius: radii.pill, paddingHorizontal: spacing.large, paddingVertical: spacing.medium },
+  chipLabel: { fontWeight: '700' },
   heading: { fontSize: 22, fontWeight: '800' },
   caption: { fontSize: 13, lineHeight: 19 },
   clear: { fontWeight: '700', paddingVertical: spacing.small },

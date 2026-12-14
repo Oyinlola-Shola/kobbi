@@ -8,6 +8,7 @@ import { SignInPrompt } from "@/features/authentication/components/SignInPrompt"
 import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
 import { signOut } from "@/services/authenticationApi";
 import { type AccountSection, accountSections } from "../api/accountSections";
+import { BuyerSettings } from "./BuyerSettings";
 import styles from "./AccountPages.module.css";
 
 function ProfileDetails({ user }: { user: AuthenticatedUser }) {
@@ -83,6 +84,7 @@ export function AccountPage() {
         <SignInPrompt title="Sign in to your account" body="Sign in or create an account to manage your details, see your orders, and keep your account secure." returnPath="/account" />
       ) : null}
       <div className={styles.sectionGrid}>
+        <BuyerSettings />
         {accountSections.map((section) => (
           <AccountSectionCard key={section.identifier} section={section} user={user} />
         ))}

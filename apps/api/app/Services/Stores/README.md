@@ -1,38 +1,35 @@
 # Stores service
 
+The initial foundation creates draft stores for authenticated users and lists
+only stores where the requesting user has an active owner membership. Store
+and owner membership are written atomically. This does not enable publication,
+selling, BACHs onboarding, or verification.
+
 ## Responsibility
 
-Creates and manages stores, their public profiles, publication, and suspension. Store creation also creates the owner's `store_members` row (owner role), the store wallet, and default settings in one transaction.
+Creates draft store records and active owner memberships atomically. Store
+profiles, publication, suspension, wallets, and settings are not implemented.
 
 ## Data ownership
 
-`stores`
+`stores`, `store_members`
 
 ## Commands
 
-- `createStore`
-- `updateStore`
-- `publishStore`
-- `suspendStore` (administration)
-- `transferStoreOwnership`
+- `createStore` (draft store and owner membership)
 
 ## Queries
 
-- `getStore`
-- `getPublicStoreProfile`
-- `getUserOwnedStores`
-- `getUserStoreMemberships`
+- `listOwnedStores` (active owner memberships only)
 
 ## Dependencies
 
-StoreMembers (owner membership), Wallets (store wallet), StoreSettings, media storage for logo and cover, and `ConnectedAccountProviderInterface`. Each store gets a BACHs connected account with `payouts` and `ngn_virtual_accounts` requested. The owner completes identity and payout details on a BACHs hosted onboarding link, so Kobbi never stores a BVN.
+The implemented foundation uses `StoreRepositoryInterface` → `EloquentStoreRepository`. Wallets, settings, media, connected accounts, and verification remain future integrations and are not provisioned here.
 
 ## Events
 
-- `StoreCreated`
-- `StorePublished`
-- `StoreSuspended`
+- `StoreCreated` (planned)
 
 ## Authorization boundaries
 
-Any authenticated User can create a store. Updates need `settings.manage`, ownership transfer needs the owner, and suspension needs administration. Public profile queries return only public columns.
+Any authenticated User can create a draft store. The owner is derived from the authenticated request, not client input. The owner membership query is scoped in the repository; no public reads, member management, publication, or selling operations are exposed.

@@ -13,7 +13,7 @@ export function CartShortcut() {
     <IconButton accessibilityLabel={count ? `Cart, ${count} ${count === 1 ? 'item' : 'items'}` : 'Cart'} onPress={() => navigation.switchTab('cart')}>
       <BagIcon color={colors.text} size={23} />
       {count > 0 ? <View style={[styles.badge, { backgroundColor: colors.strongAction }]}>
-        <Text style={{ color: colors.strongActionContrast, fontSize: 10, fontWeight: '800' }}>{count > 99 ? '99+' : count}</Text>
+        <Text style={[styles.badgeText, { color: colors.strongActionContrast }]}>{count > 99 ? '99+' : count}</Text>
       </View> : null}
     </IconButton>
   );
@@ -21,4 +21,5 @@ export function CartShortcut() {
 
 const styles = StyleSheet.create({
   badge: { position: 'absolute', right: -9, top: -7, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  badgeText: { fontSize: 10, fontWeight: '800' },
 });

@@ -10,6 +10,7 @@
 
 - `Unit/Types/MoneyTest`: integer minor-unit arithmetic, currency mismatch, basis-point percentages.
 - `Feature/Services/Users/*`: Users reference commands and queries.
+- `Feature/Services/Stores/*`, `Feature/Api/V1/StoreTest`: authenticated draft-store creation, atomic owner membership, owner-scoped listing and spoofed ownership/status rejection; no selling or provider verification.
 - `Feature/Api/V1/AuthenticatedUserTest`: Sanctum authentication on `/api/v1/users/me`.
 - `Unit/Apis/Bachs/BachsAmountConverterTest`: minor units to and from BACHs decimal strings, malformed amounts and unsupported currencies rejected.
 - `Feature/Apis/Bachs/BachsWebhookSignatureVerifierTest`: V2 and legacy signatures, secret rotation, tampered bodies, and stale timestamps.

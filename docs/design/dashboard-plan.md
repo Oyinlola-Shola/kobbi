@@ -20,9 +20,8 @@ Mobile has onboarding, discovery, products, store themes, carts and account
 screens, but its default authentication and catalogue providers are mocks.
 Its onboarding flag and cart are in memory, and checkout is not implemented.
 
-The Android project files are currently missing. Restore
-the native sources before attempting Android builds; clearing Gradle
-caches does not require deleting `apps/mobile/android`.
+Android sources are tracked, and GitHub CI builds a test-signed APK.
+See [GitHub validation and test APK](../deployment/github-ci.md).
 
 ## Compact pre-mortem
 
@@ -86,6 +85,12 @@ Buyer APIs scope records to the authenticated User. Do not report "No orders"
 when an endpoint is missing or a request failed.
 Receipt confirmation explicitly explains its escrow consequence; the backend
 decides eligibility and handles retries idempotently.
+Review reminders must be determined server-side from the buyer's confirmed
+receipt time, no earlier than seven days later, and scoped to eligible purchased
+products. A dismissed reminder must not appear repeatedly; existing reviews,
+refunds and disputes must be checked before prompting. The client must not
+invent receipt dates, eligibility, or a successful review. Review submission
+and notification scheduling remain backend work.
 
 ## Store dashboard
 
@@ -139,7 +144,8 @@ Keep bulk financial actions and impersonation out of the first release.
 
 ## Mobile navigation
 
-Keep five buyer tabs: **Home, Explore, Search, Cart, Account**.
+Show **Home, Explore and Account** in the buyer dock; Search and Cart remain
+available from screen shortcuts, not as bottom tabs.
 Use a compact safe-area-aware dock with persistent labels, a contrasting
 selected icon pill, pressed feedback, and an accessible cart count.
 Hide the dock while the keyboard is open. Each tab retains its own stack;

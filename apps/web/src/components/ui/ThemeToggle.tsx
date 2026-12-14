@@ -2,13 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 import { MoonIcon, SunIcon } from "./Icons";
-import { applyColorTheme, type ColorTheme } from "@/utils/colorTheme";
+import { applyColorTheme, colorThemeChangeEvent, type ColorTheme } from "@/utils/colorTheme";
 
 type ThemeToggleProps = {
   className?: string;
 };
 
-const colorThemeChangeEvent = "kobbi-color-theme-change";
 const darkColorSchemeQuery = "(prefers-color-scheme: dark)";
 
 function subscribeToColorTheme(onChange: () => void): () => void {
@@ -39,7 +38,6 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
 
   function switchColorTheme() {
     applyColorTheme(nextColorTheme);
-    window.dispatchEvent(new Event(colorThemeChangeEvent));
   }
 
   return (
