@@ -10,6 +10,7 @@ import { DashboardScreen } from '../screens/DashboardScreen';
 test('buyer starter switches to delivery tracking with explicit demo data', async () => {
   const renderer = await renderWithKobbiProviders(<DashboardScreen initialRequest={{ role: 'buyer', section: 'overview' }} />);
   expect(hasText(renderer, 'Demo data')).toBe(true);
+  await pressElement(findPressableByLabel(renderer, 'Open dashboard menu'));
   await pressElement(findPressableByLabel(renderer, 'Delivery tracking'));
   expect(hasText(renderer, 'Delivery tracking')).toBe(true);
   expect(hasText(renderer, 'Your activity history')).toBe(true);
@@ -33,6 +34,7 @@ test('ordinary admin sees selected permissions without administrator creation or
   expect(hasText(renderer, 'Ordinary admins cannot create administrators')).toBe(true);
   expect(hasText(renderer, 'support.reply')).toBe(true);
   expect(hasText(renderer, 'Create demo admin')).toBe(false);
+  await pressElement(findPressableByLabel(renderer, 'Open dashboard menu'));
   const finance = findPressableByLabel(renderer, 'Finance');
   expect(finance.props.isDisabled ?? finance.props.accessibilityState?.disabled).toBe(true);
   await unmountRenderer(renderer);

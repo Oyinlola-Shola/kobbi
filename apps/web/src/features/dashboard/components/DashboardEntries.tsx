@@ -9,6 +9,7 @@ type DashboardEntriesProps = {
   entries: DashboardEntry[];
   search: string;
   status: string;
+  isOrderPreview?: boolean;
 };
 
 function formatUpdatedAt(value: string): string {
@@ -16,7 +17,7 @@ function formatUpdatedAt(value: string): string {
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(date);
 }
 
-export function DashboardEntries({ entries, search, status }: DashboardEntriesProps) {
+export function DashboardEntries({ entries, search, status, isOrderPreview = false }: DashboardEntriesProps) {
   const query = search.trim().toLocaleLowerCase();
   const filteredEntries = entries.filter((entry) => {
     const matchesSearch = !query || [entry.reference, entry.title, entry.subtitle, entry.statusLabel, entry.detail].some((value) => value.toLocaleLowerCase().includes(query));
@@ -29,13 +30,13 @@ export function DashboardEntries({ entries, search, status }: DashboardEntriesPr
   return (
     <ul className={styles.entryList}>
       {filteredEntries.map((entry) => (
-        <DashboardEntryRow key={entry.id} entry={entry} />
+        <DashboardEntryRow key={entry.id} entry={entry} isOrderPreview={isOrderPreview} />
       ))}
     </ul>
   );
 }
 
-function DashboardEntryRow({ entry }: { entry: DashboardEntry }) {
+function DashboardEntryRow({ entry, isOrderPreview }: { entry: DashboardEntry; isOrderPreview: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <li className={styles.entry}>
@@ -50,6 +51,7 @@ function DashboardEntryRow({ entry }: { entry: DashboardEntry }) {
           <span className={styles.entryReference}>{entry.reference}</span>
           <span className={styles.entryTitle}>{entry.title}</span>
           <span className={styles.entrySubtitle}>{entry.subtitle}</span>
+          {isOrderPreview ? <span className={styles.entrySubtitle}>Open order preview</span> : null}
         </span>
         <span className={styles.entryMeta}>
           <span className={styles.status} data-status={entry.status}>{entry.statusLabel}</span>
@@ -58,9 +60,12 @@ function DashboardEntryRow({ entry }: { entry: DashboardEntry }) {
       </button>
       {isOpen ? (
         <div className={styles.entryDetail} id={`dashboard-entry-${entry.id}`}>
+          {isOrderPreview ? <strong>Demo order preview · read only</strong> : null}
           <p>{entry.detail}</p>
           <span>Updated {formatUpdatedAt(entry.updatedAt)}</span>
           {entry.amount ? <strong>{formatMinorCurrencyAmount(entry.amount)}</strong> : null}
+          {isOrderPreview && !entry.amount ? <span>Amount unavailable</span> : null}
+          {isOrderPreview ? <p>Item breakdown, delivery address, payment details and receipt or review eligibility are not available in this preview.</p> : null}
         </div>
       ) : null}
     </li>

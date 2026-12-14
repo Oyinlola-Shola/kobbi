@@ -1,6 +1,7 @@
 import { ErrorScreen } from '../../components/shared/ErrorScreen';
 import { AccountScreen } from '../../features/account/screens/AccountScreen';
 import { OrdersScreen } from '../../features/account/screens/OrdersScreen';
+import { OrderPreviewScreen } from '../../features/orders';
 import { SavedItemsScreen } from '../../features/account/screens/SavedItemsScreen';
 import { CreateAccountScreen } from '../../features/authentication/screens/CreateAccountScreen';
 import { SignInScreen } from '../../features/authentication/screens/SignInScreen';
@@ -46,6 +47,8 @@ export function RouteScreen({ route }: { route: KobbiRoute }) {
       return <CreateAccountScreen />;
     case 'Orders':
       return <OrdersScreen />;
+    case 'OrderPreview':
+      return <OrderPreviewScreen route={route} />;
     case 'SavedItems':
       return <SavedItemsScreen />;
     case 'StoreAppearance':

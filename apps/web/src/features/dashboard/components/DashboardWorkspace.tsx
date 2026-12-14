@@ -168,7 +168,9 @@ export function DashboardWorkspace({
                   </label>
                 </div>
               </div>
-              <DashboardEntries entries={model.entries} search={search} status={status} />
+              <DashboardEntries entries={model.entries} search={search} status={status}
+                isOrderPreview={request.section === "orders" &&
+                  model.dataMode === "demo" && model.role === request.role && model.section === "orders"} />
             </section>
           )}
           <p className={recordsStyles.accessNote}>The service checks account access and returns only records this account may read.</p>

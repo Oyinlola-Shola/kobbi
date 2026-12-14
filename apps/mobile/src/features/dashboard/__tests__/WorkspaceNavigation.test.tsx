@@ -14,7 +14,7 @@ function DemoNavigation() {
 
 test.each([
   ['Buyer dashboard', 'Your account, at a glance', 'buyer'],
-  ['Seller dashboard', 'Store scope: adire-atelier', 'store_owner'],
+  ['Seller dashboard: adire-atelier', 'Store scope: adire-atelier', 'store_owner'],
   ['Admin workspace', 'Ordinary admins cannot create administrators', 'admin'],
   ['Superadmin workspace', 'Create demo administrator', 'superadmin'],
   ['Activity history', 'Amara Bello', 'buyer'],

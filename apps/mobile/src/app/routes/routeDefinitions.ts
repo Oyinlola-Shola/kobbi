@@ -15,6 +15,8 @@ export type KobbiRoute =
   | { name: 'SignIn' }
   | { name: 'CreateAccount' }
   | { name: 'Orders' }
+  | { name: 'OrderPreview'; role: 'buyer'; orderId: string }
+  | { name: 'OrderPreview'; role: 'store'; storeSlug: string; orderId: string }
   | { name: 'SavedItems' }
   | { name: 'StoreAppearance'; storeSlug: string }
   | { name: 'BuyerDashboard' }

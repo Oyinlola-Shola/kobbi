@@ -12,6 +12,7 @@ import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { AccountMenuRow } from '../components/AccountMenuRow';
 import { ManagedStoreRow } from '../components/ManagedStoreRow';
 import { AccountWorkspaceEntries } from '../../dashboard/components/AccountWorkspaceEntries';
+import { timeOfDayGreeting } from '../../dashboard/components/greeting';
 import { BuyerSettingsModal } from '../../settings/screens/BuyerSettingsModal';
 
 export function AccountScreen() {
@@ -24,7 +25,7 @@ export function AccountScreen() {
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.large }]} testID="account-screen">
       <Text accessibilityRole="header" style={[typography.display, { color: colors.text }]}>
-        {session ? `Hi, ${session.displayName}` : 'Account'}
+        {session ? timeOfDayGreeting(session.displayName) : 'Account'}
       </Text>
       {session ? (
         <Text style={[typography.body, { color: colors.mutedText }]}>Signed in as {session.email}</Text>

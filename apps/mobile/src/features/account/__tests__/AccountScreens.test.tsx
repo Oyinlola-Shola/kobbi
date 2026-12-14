@@ -11,9 +11,9 @@ test('shows the signed-out account with sign in and create account actions', asy
   await unmountRenderer(renderer);
 });
 
-test('shows empty orders and saved items', async () => {
+test('asks signed-out users to sign in for orders and shows empty saved items', async () => {
   const ordersRenderer = await renderWithKobbiProviders(<OrdersScreen />);
-  expect(hasText(ordersRenderer, 'No orders yet')).toBe(true);
+  expect(hasText(ordersRenderer, 'Sign in to see the order workspace')).toBe(true);
   await unmountRenderer(ordersRenderer);
   const savedRenderer = await renderWithKobbiProviders(<SavedItemsScreen />);
   expect(hasText(savedRenderer, 'Nothing saved yet')).toBe(true);
