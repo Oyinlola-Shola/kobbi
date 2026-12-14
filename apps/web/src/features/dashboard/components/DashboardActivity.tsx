@@ -2,6 +2,7 @@
 
 import type { ActivityEvent, DashboardEntry } from "@kobbi/api-contracts";
 import { useEffect, useMemo, useState } from "react";
+import { readDashboardRequestErrorMessage } from "../errors";
 import { DashboardEntries } from "./DashboardEntries";
 import { createCommunicationApi } from "../api/communicationApi";
 import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
@@ -33,7 +34,7 @@ export function DashboardActivity() {
     let isCurrent = true;
     api.getActivity()
       .then((events) => isCurrent && setState({ actorKey, events }))
-      .catch((error: unknown) => isCurrent && setState({ actorKey, error: error instanceof Error ? error.message : "Activity could not load." }));
+      .catch((error: unknown) => isCurrent && setState({ actorKey, error: readDashboardRequestErrorMessage(error, "Activity could not load.") }));
     return () => {
       isCurrent = false;
     };

@@ -12,6 +12,7 @@ import { AuthenticationSessionProvider, useAuthenticationSession } from './Authe
 import { CartLineStoreProvider } from './CartLineStoreProvider';
 import { CatalogApiProvider } from './CatalogApiProvider';
 import { WorkspaceApiProvider, type WorkspaceApis } from './WorkspaceApiProvider';
+import { MissingAuthenticationServiceError } from '../../errors';
 
 type KobbiApplicationProvidersProperties = {
   children: ReactNode;
@@ -38,7 +39,7 @@ function SessionDiscoveryProvider({ children }: { children: ReactNode }) {
 export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis, exploreFeedApi }: KobbiApplicationProvidersProperties) {
   const [resolvedAuthenticationService] = useState(() => {
     if (workspaceApis?.mode === 'http' && !authenticationService) {
-      throw new Error('HTTP workspaces require an explicit authentication service.');
+      throw new MissingAuthenticationServiceError();
     }
     return authenticationService ?? createMockAuthenticationService();
   });

@@ -1,15 +1,11 @@
 import type { CommunicationActor, CommunicationEvent, RealtimeCommunicationApi, SendChatMessageRequest } from '@kobbi/api-contracts';
 import { createCommunicationSeed, demoCommunicationActors } from './communicationSeed';
 import { copyChatMessage, copyCommunicationActor, copyConversation, copyPublicCommunicationActor } from './communicationCopies';
+import { CommunicationAccessError } from './errors';
 import { findMockStoreCommunicationActor } from './storeCommunicationActor';
 import { findMockStore } from './storeQueries';
 
-export class CommunicationAccessError extends Error {
-  constructor(public readonly status: 403 | 404 | 409 | 422, message: string) {
-    super(message);
-    this.name = 'CommunicationAccessError';
-  }
-}
+export { CommunicationAccessError } from './errors';
 
 export function createMockCommunicationWorkspace() {
   const state = createCommunicationSeed();

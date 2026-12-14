@@ -1,13 +1,7 @@
-import type { ProductSummary } from '@kobbi/api-contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDiscoveryPreferences } from '../api/DiscoveryPreferences';
 import { useExploreFeedApi } from '../api/ExploreFeedProvider';
-
-type FeedState = {
-  products: ProductSummary[];
-  nextCursor: string | null;
-  status: 'loading' | 'ready' | 'loadingMore' | 'error' | 'unavailable';
-};
+import type { FeedState } from '../../../types';
 
 export function useExploreFeed() {
   const api = useExploreFeedApi();

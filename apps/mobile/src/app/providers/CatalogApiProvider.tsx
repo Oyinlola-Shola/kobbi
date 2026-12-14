@@ -1,5 +1,6 @@
 import type { KobbiCatalogApi } from '@kobbi/api-contracts';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { MissingProviderError } from '../../errors';
 
 type CatalogApiContextValue = { catalogApi: KobbiCatalogApi; catalogRevision: number; markCatalogChanged: () => void };
 
@@ -15,7 +16,7 @@ export function CatalogApiProvider({ catalogApi, children }: { catalogApi: Kobbi
 function useCatalogApiContext(): CatalogApiContextValue {
   const value = useContext(CatalogApiContext);
   if (!value) {
-    throw new Error('Catalog hooks must be used inside CatalogApiProvider.');
+    throw new MissingProviderError('CatalogApiProvider');
   }
   return value;
 }

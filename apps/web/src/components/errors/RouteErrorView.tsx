@@ -1,6 +1,6 @@
 "use client";
 
-import { errorKindForStatusCode, type ErrorKind } from "./errorCatalog";
+import { errorKindForStatusCode, type ErrorKind } from "@/errors/errorCatalog";
 import { ErrorScreen } from "./ErrorScreen";
 
 type RouteErrorViewProps = {

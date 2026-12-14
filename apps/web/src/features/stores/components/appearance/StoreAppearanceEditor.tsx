@@ -1,7 +1,7 @@
 "use client";
 
 import type { MarketplaceCategory, ProductSummary, StoreAppearance, StoreProfile } from "@kobbi/api-contracts";
-import { errorKindForStatusCode } from "@/components/errors/errorCatalog";
+import { errorKindForStatusCode } from "@/errors";
 import { ErrorScreen } from "@/components/errors/ErrorScreen";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { useCatalogQuery } from "@/hooks/useCatalogQuery";

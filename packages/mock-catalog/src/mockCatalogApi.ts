@@ -1,5 +1,6 @@
 import type { KobbiCatalogApi, StoreAppearance } from "@kobbi/api-contracts";
-import { MockCatalogAccessError, mockSignedInSellerStoreSlugs } from "./catalogAccessError";
+import { mockSignedInSellerStoreSlugs } from "./constants";
+import { MockCatalogAccessError } from "./errors";
 import { mockMarketplaceCategories } from "./categories";
 import { getMockCategoryPage } from "./categoryPage";
 import { marketplaceHomeMock } from "./homeFeed";

@@ -4,36 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronIcon, CrossIcon } from '../../../components/ui/icons/ActionIcons';
 import { radii, spacing, typography } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
-import { updateBuyerSettings, useBuyerSettings, type BuyerSettings } from '../api/buyerSettings';
+import { currencyOptions, displayModeOptions, languageOptions, settingsPageTitles } from '../../../constants';
+import type { InitialSettingsPage, SettingsPage } from '../../../types';
+import { updateBuyerSettings, useBuyerSettings } from '../api';
 import { HelpCentre } from '../components/HelpCentre';
 import { SettingsOption } from '../components/SettingsOption';
 
-type SettingsPage = 'settings' | 'help' | 'currency' | 'language' | 'displayMode';
-type InitialPage = 'settings' | 'help';
-
-const pageTitles: Record<SettingsPage, string> = {
-  settings: 'Settings',
-  help: 'Help centre',
-  currency: 'Currency',
-  language: 'Language',
-  displayMode: 'Display mode',
-};
-
-const currencies: { value: BuyerSettings['currency']; label: string }[] = [
-  { value: 'NGN', label: 'Nigerian naira (NGN)' },
-  { value: 'USD', label: 'US dollar (USD)' },
-  { value: 'GBP', label: 'British pound (GBP)' },
-  { value: 'EUR', label: 'Euro (EUR)' },
-];
-
-const languages: BuyerSettings['language'][] = ['English (Nigeria)', 'Yoruba', 'Igbo', 'Hausa', 'Nigerian Pidgin', 'French'];
-const modes: { value: BuyerSettings['displayMode']; label: string; description: string }[] = [
-  { value: 'system', label: 'System default', description: 'Follow your device settings' },
-  { value: 'light', label: 'Light', description: 'Use a light appearance' },
-  { value: 'dark', label: 'Dark', description: 'Use a dark appearance' },
-];
-
-export function BuyerSettingsModal({ initialPage, onClose }: { initialPage: InitialPage; onClose: () => void }) {
+export function BuyerSettingsModal({ initialPage, onClose }: { initialPage: InitialSettingsPage; onClose: () => void }) {
   const [page, setPage] = useState<SettingsPage>(initialPage);
   const { colors } = useKobbiTheme();
   const insets = useSafeAreaInsets();
@@ -48,7 +25,7 @@ export function BuyerSettingsModal({ initialPage, onClose }: { initialPage: Init
             onPress={goBack} style={styles.headerButton}>
             {page === initialPage ? <CrossIcon color={colors.text} size={22} /> : <ChevronIcon direction="left" color={colors.text} size={22} />}
           </Pressable>
-          <Text accessibilityRole="header" style={[styles.headerTitle, { color: colors.text }]}>{pageTitles[page]}</Text>
+          <Text accessibilityRole="header" style={[styles.headerTitle, { color: colors.text }]}>{settingsPageTitles[page]}</Text>
           <View style={styles.headerButton} />
         </View>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.huge }]}>
@@ -57,26 +34,26 @@ export function BuyerSettingsModal({ initialPage, onClose }: { initialPage: Init
               <Text style={[typography.body, { color: colors.mutedText }]}>Your choices last for this app session and are not saved to your account.</Text>
               <SettingsLink label="Currency" value={settings.currency} onPress={() => setPage('currency')} />
               <SettingsLink label="Language" value={settings.language} onPress={() => setPage('language')} />
-              <SettingsLink label="Display mode" value={modes.find(mode => mode.value === settings.displayMode)?.label ?? 'System default'} onPress={() => setPage('displayMode')} />
+              <SettingsLink label="Display mode" value={displayModeOptions.find(mode => mode.value === settings.displayMode)?.label ?? 'System default'} onPress={() => setPage('displayMode')} />
               <SettingsLink label="Help centre" value="Common questions" onPress={() => setPage('help')} />
             </>
           ) : null}
           {page === 'currency' ? (
             <>
               <Text style={[styles.explanation, { color: colors.mutedText }]}>Choose a preference for this session. Prices are shown in their original currency; conversion is not available.</Text>
-              {currencies.map(currency => <SettingsOption key={currency.value} label={currency.label} selected={settings.currency === currency.value} onPress={() => updateBuyerSettings({ currency: currency.value })} />)}
+              {currencyOptions.map(currency => <SettingsOption key={currency.value} label={currency.label} selected={settings.currency === currency.value} onPress={() => updateBuyerSettings({ currency: currency.value })} />)}
             </>
           ) : null}
           {page === 'language' ? (
             <>
               <Text style={[styles.explanation, { color: colors.mutedText }]}>Choose a preference for this session. The app remains in English; translations are not available.</Text>
-              {languages.map(language => <SettingsOption key={language} label={language} selected={settings.language === language} onPress={() => updateBuyerSettings({ language })} />)}
+              {languageOptions.map(language => <SettingsOption key={language} label={language} selected={settings.language === language} onPress={() => updateBuyerSettings({ language })} />)}
             </>
           ) : null}
           {page === 'displayMode' ? (
             <>
               <Text style={[styles.explanation, { color: colors.mutedText }]}>Choose how Kobbi looks on this device for this app session.</Text>
-              {modes.map(mode => <SettingsOption key={mode.value} label={mode.label} description={mode.description} selected={settings.displayMode === mode.value} onPress={() => updateBuyerSettings({ displayMode: mode.value })} />)}
+              {displayModeOptions.map(mode => <SettingsOption key={mode.value} label={mode.label} description={mode.description} selected={settings.displayMode === mode.value} onPress={() => updateBuyerSettings({ displayMode: mode.value })} />)}
             </>
           ) : null}
           {page === 'help' ? <HelpCentre /> : null}

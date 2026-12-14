@@ -1,15 +1,10 @@
-import type { AdministratorManagementApi, CommunicationApi, DashboardApi } from '@kobbi/api-contracts';
 import { createMockAdministratorManagementApi, createMockCommunicationWorkspace, createMockDashboardApi, demoCommunicationActors, mockDashboardApi } from '@kobbi/mock-catalog';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-export type WorkspaceActor = 'buyer' | 'store' | 'admin' | 'superadmin';
-export type WorkspaceApis = {
-  mode: 'demo' | 'http';
-  dashboardApi: DashboardApi;
-  administrationDashboardApis: Record<'admin' | 'superadmin', DashboardApi>;
-  communicationApis: Record<WorkspaceActor, CommunicationApi>;
-  administratorApis: Record<'admin' | 'superadmin', AdministratorManagementApi>;
-};
+import { MissingProviderError } from '../../errors';
+import type { WorkspaceApis } from '../../types';
+
+export type { WorkspaceActor, WorkspaceApis } from '../../types';
 
 const WorkspaceApiContext = createContext<WorkspaceApis | null>(null);
 
@@ -43,7 +38,7 @@ export function WorkspaceApiProvider({ children, apis }: { children: ReactNode; 
 export function useWorkspaceApis(): WorkspaceApis {
   const apis = useContext(WorkspaceApiContext);
   if (!apis) {
-    throw new Error('Workspace screens require WorkspaceApiProvider.');
+    throw new MissingProviderError('WorkspaceApiProvider');
   }
   return apis;
 }

@@ -1,6 +1,7 @@
 import type { MobileTokenRequest, RegistrationRequest } from '@kobbi/api-contracts';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { AuthenticatedSession, AuthenticationService } from '../../features/authentication/api/authenticationService';
+import { MissingProviderError } from '../../errors';
 
 type AuthenticationSessionContextValue = {
   session: AuthenticatedSession | null;
@@ -32,7 +33,7 @@ export function AuthenticationSessionProvider({ authenticationService, children 
 export function useAuthenticationSession(): AuthenticationSessionContextValue {
   const value = useContext(AuthenticationSessionContext);
   if (!value) {
-    throw new Error('useAuthenticationSession must be used inside AuthenticationSessionProvider.');
+    throw new MissingProviderError('AuthenticationSessionProvider');
   }
   return value;
 }

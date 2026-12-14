@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { CartLineStore } from '../../features/carts/api/cartLineStore';
+import { MissingProviderError } from '../../errors';
 
 const CartLineStoreContext = createContext<CartLineStore | null>(null);
 
@@ -10,7 +11,7 @@ export function CartLineStoreProvider({ cartLineStore, children }: { cartLineSto
 export function useCartLineStore(): CartLineStore {
   const cartLineStore = useContext(CartLineStoreContext);
   if (!cartLineStore) {
-    throw new Error('useCartLineStore must be used inside CartLineStoreProvider.');
+    throw new MissingProviderError('CartLineStoreProvider');
   }
   return cartLineStore;
 }

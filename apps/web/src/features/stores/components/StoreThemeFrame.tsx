@@ -8,7 +8,7 @@ import { KobbiApiRequestError } from "@/services/apiClient";
 import { MockCatalogAccessError } from "@kobbi/mock-catalog";
 import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
 import { useResolvedStoreAppearance } from "../api/mockStoreAppearanceStore";
-import { buildStoreThemeStyle, resolveStoreTheme } from "../api/storeThemeStyle";
+import { buildStoreThemeStyle, resolveStoreTheme } from "../utils/storeThemeStyle";
 import { StoreCatalog } from "./StoreCatalog";
 import { StoreHeader } from "./StoreHeader";
 import { StoreMessageButton } from "./StoreMessageButton";

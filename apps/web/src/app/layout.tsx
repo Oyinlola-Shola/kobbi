@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
 import { marketplaceDescription, siteUrl } from "@/features/seo/metadata";
-import { colorThemeInitializationScript } from "@/utils/colorTheme";
+import { colorThemeInitializationScript } from "@/constants/colorTheme";
 import { readSiteOrigin } from "@/config/siteConfiguration";
 
 const interFont = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-inter", display: "swap" });

@@ -1,12 +1,7 @@
 import type { StoreAppearance } from "@kobbi/api-contracts";
 import { resolveStoreThemeColors, storeThemeTemplates, type StoreThemeTemplate } from "@kobbi/mock-catalog";
 import type { CSSProperties } from "react";
-
-const headingFamilies: Record<StoreThemeTemplate["typography"]["headingFamily"], string> = {
-  sans: "var(--font-sans)",
-  serif: "var(--font-serif-wordmark)",
-  rounded: '"SF Pro Rounded", ui-rounded, "Nunito", var(--font-sans)',
-};
+import { storeHeadingFamilies } from "../constants/storeTheme";
 
 export function resolveStoreTheme(appearance: StoreAppearance): StoreThemeTemplate {
   return storeThemeTemplates[appearance.themeTemplate] ?? storeThemeTemplates.classic;
@@ -27,7 +22,7 @@ export function buildStoreThemeStyle(appearance: StoreAppearance): CSSProperties
     "--store-card-radius": `${theme.radii.card}px`,
     "--store-image-radius": `${theme.radii.image}px`,
     "--store-chip-radius": `${theme.radii.chip}px`,
-    "--store-heading-family": headingFamilies[theme.typography.headingFamily],
+    "--store-heading-family": storeHeadingFamilies[theme.typography.headingFamily],
     "--store-heading-weight": theme.typography.headingWeight,
     "--store-heading-transform": theme.typography.isUppercase ? "uppercase" : "none",
     "--store-heading-letter-spacing": `${theme.typography.headingLetterSpacing}px`,

@@ -3,8 +3,10 @@
 import type { ProductSummary } from "@kobbi/api-contracts";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { errorActionHrefs, errorActionLabels } from "@/constants/errorActions";
+import { errorSceneryProductCount } from "@/constants/errorScreen";
+import { errorCatalog, type ErrorAction, type ErrorKind } from "@/errors/errorCatalog";
 import { catalogApi } from "@/services/catalogApi";
-import { errorCatalog, type ErrorAction, type ErrorKind } from "./errorCatalog";
 import { ErrorProductScenery } from "./ErrorProductScenery";
 import styles from "./ErrorScreen.module.css";
 
@@ -14,32 +16,19 @@ type ErrorScreenProps = {
   onRetry?: () => void;
 };
 
-const actionLabels: Record<ErrorAction, string> = {
-  home: "Back to the homepage",
-  retry: "Try again",
-  signIn: "Sign in",
-  back: "Go back",
-  cart: "View your cart",
-  help: "Visit the help center",
-};
-
-const actionHrefs: Partial<Record<ErrorAction, string>> = { home: "/", signIn: "/sign-in", cart: "/carts", help: "/help" };
-
 function ErrorActionControl({ action, isPrimary, onRetry }: { action: ErrorAction; isPrimary: boolean; onRetry?: () => void }) {
   const className = isPrimary ? styles.primaryAction : styles.secondaryAction;
-  const href = actionHrefs[action];
+  const href = errorActionHrefs[action];
   if (href) {
-    return <Link href={href} className={className}>{actionLabels[action]}</Link>;
+    return <Link href={href} className={className}>{errorActionLabels[action]}</Link>;
   }
   const handleClick = action === "back" ? () => window.history.back() : () => (onRetry ? onRetry() : window.location.reload());
   return (
     <button type="button" className={className} onClick={handleClick}>
-      {actionLabels[action]}
+      {errorActionLabels[action]}
     </button>
   );
 }
-
-const sceneryProductCount = 9;
 
 function useSceneryProducts(isWanted: boolean): ProductSummary[] {
   const [sceneryProducts, setSceneryProducts] = useState<ProductSummary[]>([]);
@@ -48,7 +37,7 @@ function useSceneryProducts(isWanted: boolean): ProductSummary[] {
       return;
     }
     let isCurrent = true;
-    catalogApi.listDeals().then((products) => isCurrent && setSceneryProducts(products.slice(0, sceneryProductCount))).catch(() => undefined);
+    catalogApi.listDeals().then((products) => isCurrent && setSceneryProducts(products.slice(0, errorSceneryProductCount))).catch(() => undefined);
     return () => {
       isCurrent = false;
     };

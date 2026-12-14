@@ -1,12 +1,7 @@
-export type ColorTheme = "light" | "dark";
-export type DisplayMode = ColorTheme | "system";
+import type { UserDisplayTheme } from "@kobbi/api-contracts";
+import { colorThemeChangeEvent, colorThemeStorageKey } from "@/constants/colorTheme";
 
-export const colorThemeStorageKey = "kobbi-color-theme";
-export const colorThemeChangeEvent = "kobbi-color-theme-change";
-
-export const colorThemeInitializationScript = `try{var t=localStorage.getItem("${colorThemeStorageKey}");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t}}catch(e){}`;
-
-export function applyColorTheme(colorTheme: DisplayMode): void {
+export function applyColorTheme(colorTheme: UserDisplayTheme): void {
   if (colorTheme === "system") {
     delete document.documentElement.dataset.theme;
   } else {

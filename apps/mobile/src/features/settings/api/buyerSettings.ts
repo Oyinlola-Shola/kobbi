@@ -1,20 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
+import { initialBuyerSettings } from '../../../constants';
+import type { BuyerSettings } from '../../../types';
 
-export type DisplayMode = 'system' | 'light' | 'dark';
-export type BuyerSettings = {
-  currency: 'NGN' | 'USD' | 'GBP' | 'EUR';
-  language: 'English (Nigeria)' | 'Yoruba' | 'Igbo' | 'Hausa' | 'Nigerian Pidgin' | 'French';
-  displayMode: DisplayMode;
-};
-
-const initialSettings: BuyerSettings = {
-  currency: 'NGN',
-  language: 'English (Nigeria)',
-  displayMode: 'system',
-};
-
-let settings = initialSettings;
+let settings = initialBuyerSettings;
 const listeners = new Set<() => void>();
 
 export function updateBuyerSettings(update: Partial<BuyerSettings>) {

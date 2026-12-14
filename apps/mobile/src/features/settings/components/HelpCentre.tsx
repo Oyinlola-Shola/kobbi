@@ -3,14 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronIcon } from '../../../components/ui/icons/ActionIcons';
 import { radii, spacing } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
-
-const questions = [
-  { question: 'What is escrow?', answer: 'Payments are held in escrow until the buyer confirms receipt. Locked funds cannot be withdrawn by the store.' },
-  { question: 'Can I check out from multiple stores?', answer: 'Each checkout contains products from one store. Products from different stores require separate checkouts.' },
-  { question: 'When should I confirm receipt?', answer: 'Only confirm receipt after your order has arrived and you have checked the items.' },
-  { question: 'What if an item is damaged or wrong?', answer: 'Do not confirm receipt until the issue is resolved. Contact the store about the problem.' },
-  { question: 'Where are my orders and saved items?', answer: 'Open Account and select Orders or Saved items. These screens currently show empty states.' },
-];
+import { helpCentreQuestions } from '../../../constants';
 
 export function HelpCentre() {
   const { colors } = useKobbiTheme();
@@ -18,7 +11,7 @@ export function HelpCentre() {
   return (
     <View style={styles.list}>
       <Text style={[styles.intro, { color: colors.mutedText }]}>Find answers to common questions about shopping on Kobbi.</Text>
-      {questions.map(({ question, answer }) => {
+      {helpCentreQuestions.map(({ question, answer }) => {
         const isExpanded = expanded === question;
         return (
           <View key={question} style={[styles.card, { backgroundColor: colors.surface }]}>

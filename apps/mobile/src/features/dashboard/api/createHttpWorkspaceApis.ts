@@ -1,18 +1,12 @@
 import { administratorEndpoints, communicationEndpoints, dashboardEndpoint } from '@kobbi/api-contracts';
 import type { AdministratorManagementApi, CommunicationApi, CommunicationEvent, DashboardApi } from '@kobbi/api-contracts';
-import type { WorkspaceApis } from '../../../app/providers/WorkspaceApiProvider';
-import { createWorkspaceHttpClient, type WorkspaceHttpConfiguration } from './workspaceHttpClient';
+import type { HttpWorkspaceConfiguration, WorkspaceApis } from '../../../types';
+import { createWorkspaceHttpClient } from './workspaceHttpClient';
 import {
   arrayOf, isActivity, isAdministrationAccess, isAdministrator, isChatMessage, isConversation, isDashboard,
 } from './workspaceResponseValidation';
 
-export type AuthenticatedCommunicationTransport = {
-  subscribe: (listener: (event: CommunicationEvent) => void) => () => void;
-};
-
-export type HttpWorkspaceConfiguration = WorkspaceHttpConfiguration & {
-  authenticatedEvents?: AuthenticatedCommunicationTransport;
-};
+export type { AuthenticatedCommunicationTransport, HttpWorkspaceConfiguration } from '../../../types';
 
 export function createHttpWorkspaceApis(configuration: HttpWorkspaceConfiguration): WorkspaceApis {
   const request = createWorkspaceHttpClient(configuration);

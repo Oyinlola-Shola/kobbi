@@ -14,13 +14,14 @@ import { ManagedStoreRow } from '../components/ManagedStoreRow';
 import { AccountWorkspaceEntries } from '../../dashboard/components/AccountWorkspaceEntries';
 import { timeOfDayGreeting } from '../../dashboard/components/greeting';
 import { BuyerSettingsModal } from '../../settings/screens/BuyerSettingsModal';
+import type { InitialSettingsPage } from '../../../types';
 
 export function AccountScreen() {
   const { colors } = useKobbiTheme();
   const insets = useSafeAreaInsets();
   const navigation = useKobbiNavigation();
   const { session, signOut } = useAuthenticationSession();
-  const [settingsPage, setSettingsPage] = useState<'settings' | 'help' | null>(null);
+  const [settingsPage, setSettingsPage] = useState<InitialSettingsPage | null>(null);
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.large }]} testID="account-screen">

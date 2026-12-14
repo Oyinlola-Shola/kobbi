@@ -7,6 +7,9 @@ import type {
 } from "@kobbi/api-contracts";
 import { countMetric, dashboardCapabilities, dashboardEntry, moneyMetric } from "./dashboardFixtures";
 import { demoCommunicationActors } from "./communicationSeed";
+import { MockAdministratorDashboardAccessError } from "./errors";
+
+export { MockAdministratorDashboardAccessError } from "./errors";
 
 const sections = [
   ["overview", "Overview"],
@@ -69,14 +72,6 @@ const sectionContent: Record<AdminDashboardSection, { heading: string; descripti
   access: { heading: "Roles and permissions", description: "Demo superadmin view. Role management is read-only; only superadmins can create admins or assign selected permissions." },
   messages: { heading: "Messages", description: "Reply as your selected demo administrator. Each message displays its sender's name and role." },
 };
-
-export class MockAdministratorDashboardAccessError extends Error {
-  readonly httpStatusCode = 403;
-
-  constructor() {
-    super("This demo administrator does not have permission to read this dashboard section.");
-  }
-}
 
 const sectionPermissions: Partial<Record<AdminDashboardSection, AdministrationPermission>> = {
   verification: "stores.view",

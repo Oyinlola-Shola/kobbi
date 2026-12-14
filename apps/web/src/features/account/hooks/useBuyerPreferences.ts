@@ -1,12 +1,8 @@
 import { useSyncExternalStore } from "react";
+import type { BuyerPreferences } from "../types";
+import { initialBuyerPreferences } from "../constants";
 
-export type BuyerPreferences = {
-  currency: "NGN" | "USD" | "GBP" | "EUR";
-  language: "English (Nigeria)" | "Yoruba" | "Igbo" | "Hausa" | "Nigerian Pidgin" | "French";
-};
-
-const initialPreferences: BuyerPreferences = { currency: "NGN", language: "English (Nigeria)" };
-let preferences = initialPreferences;
+let preferences = initialBuyerPreferences;
 const listeners = new Set<() => void>();
 
 export function updateBuyerPreferences(update: Partial<BuyerPreferences>) {
@@ -20,5 +16,5 @@ function subscribe(listener: () => void) {
 }
 
 export function useBuyerPreferences() {
-  return useSyncExternalStore(subscribe, () => preferences, () => initialPreferences);
+  return useSyncExternalStore(subscribe, () => preferences, () => initialBuyerPreferences);
 }

@@ -2,7 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import { MoonIcon, SunIcon } from "./Icons";
-import { applyColorTheme, colorThemeChangeEvent, type ColorTheme } from "@/utils/colorTheme";
+import { colorThemeChangeEvent } from "@/constants/colorTheme";
+import type { ColorTheme } from "@/types";
+import { applyColorTheme } from "@/utils/colorTheme";
 
 type ThemeToggleProps = {
   className?: string;

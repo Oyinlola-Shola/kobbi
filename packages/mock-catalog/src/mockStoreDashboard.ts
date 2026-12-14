@@ -1,13 +1,10 @@
 import type { DashboardEntry, DashboardReadModel, StoreDashboardSection } from "@kobbi/api-contracts";
 import { findMockStore } from "./storeQueries";
-import { mockSignedInSellerStoreSlugs } from "./catalogAccessError";
+import { mockSignedInSellerStoreSlugs } from "./constants";
 import { countMetric, dashboardCapabilities, dashboardEntry, moneyMetric } from "./dashboardFixtures";
+import { MockDashboardAccessError } from "./errors";
 
-export class MockDashboardAccessError extends Error {
-  constructor(readonly httpStatusCode: 403 | 404) {
-    super(httpStatusCode === 404 ? "This demo store does not exist." : "This demo store is not available to the signed-in seller.");
-  }
-}
+export { MockDashboardAccessError } from "./errors";
 
 const sections = [
   ["overview", "Overview"],

@@ -1,17 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-
-type DiscoveryPreferences = {
-  followedStoreSlugs: string[];
-  recentSearches: string[];
-  toggleFollow: (storeSlug: string) => void;
-  recordSearch: (search: string) => void;
-  clearSearches: () => void;
-};
+import { emptyDiscoveryItems, maximumSearchInterests, minimumSearchInterestLength } from '../../../constants';
+import { MissingProviderError } from '../../../errors';
+import type { DiscoveryPreferences, DiscoveryState } from '../../../types';
 
 const DiscoveryPreferencesContext = createContext<DiscoveryPreferences | null>(null);
-
-type DiscoveryState = { scope: string; followedStoreSlugs: string[]; recentSearches: string[] };
-const emptyItems: string[] = [];
 
 function emptyDiscoveryState(scope: string): DiscoveryState {
   return { scope, followedStoreSlugs: [], recentSearches: [] };
@@ -19,8 +11,8 @@ function emptyDiscoveryState(scope: string): DiscoveryState {
 
 export function DiscoveryPreferencesProvider({ children, scope }: { children: ReactNode; scope: string }) {
   const [state, setState] = useState(() => emptyDiscoveryState(scope));
-  const followedStoreSlugs = state.scope === scope ? state.followedStoreSlugs : emptyItems;
-  const recentSearches = state.scope === scope ? state.recentSearches : emptyItems;
+  const followedStoreSlugs = state.scope === scope ? state.followedStoreSlugs : emptyDiscoveryItems;
+  const recentSearches = state.scope === scope ? state.recentSearches : emptyDiscoveryItems;
   useEffect(() => {
     setState(current => current.scope === scope ? current : emptyDiscoveryState(scope));
   }, [scope]);
@@ -31,12 +23,12 @@ export function DiscoveryPreferencesProvider({ children, scope }: { children: Re
   }), [scope]);
   const recordSearch = useCallback((search: string) => {
     const normalized = search.trim().toLowerCase();
-    if (normalized.length < 2) {
+    if (normalized.length < minimumSearchInterestLength) {
       return;
     }
     setState(current => {
       const active = current.scope === scope ? current : emptyDiscoveryState(scope);
-      return { ...active, recentSearches: [normalized, ...active.recentSearches.filter(item => item !== normalized)].slice(0, 10) };
+      return { ...active, recentSearches: [normalized, ...active.recentSearches.filter(item => item !== normalized)].slice(0, maximumSearchInterests) };
     });
   }, [scope]);
   const clearSearches = useCallback(() => setState(current => ({
@@ -50,7 +42,7 @@ export function DiscoveryPreferencesProvider({ children, scope }: { children: Re
 export function useDiscoveryPreferences(): DiscoveryPreferences {
   const value = useContext(DiscoveryPreferencesContext);
   if (!value) {
-    throw new Error('Discovery preferences require DiscoveryPreferencesProvider.');
+    throw new MissingProviderError('DiscoveryPreferencesProvider');
   }
   return value;
 }

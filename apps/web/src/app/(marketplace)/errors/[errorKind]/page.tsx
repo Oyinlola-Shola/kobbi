@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { errorCatalog, errorKinds, type ErrorKind } from "@/components/errors/errorCatalog";
+import { errorCatalog, errorKinds, type ErrorKind } from "@/errors";
 import { ErrorScreen } from "@/components/errors/ErrorScreen";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 

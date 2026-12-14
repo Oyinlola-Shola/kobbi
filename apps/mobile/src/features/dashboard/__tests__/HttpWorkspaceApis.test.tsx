@@ -3,6 +3,8 @@ import { createDemoWorkspaceApis } from '../../../app/providers/WorkspaceApiProv
 import { hasText, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
 import { createHttpWorkspaceApis } from '../api/createHttpWorkspaceApis';
 import { AdministrationScreen } from '../screens/AdministrationScreen';
+import { InvalidWorkspaceResponseError, WorkspaceConfigurationError, WorkspaceHttpError } from '../../../errors';
+import { WorkspaceHttpError as ExportedWorkspaceHttpError } from '../api';
 
 function response(data: unknown, status = 200): Response {
   return { ok: status >= 200 && status < 300, status, json: async () => ({ data }) } as Response;
@@ -38,16 +40,25 @@ test('configured HTTP adapters use authenticated shared endpoints and never subm
 });
 
 test('HTTP status and malformed responses reject rather than falling back to mock records', async () => {
+  expect(ExportedWorkspaceHttpError).toBe(WorkspaceHttpError);
   const { apis, fetchImplementation } = setup();
   fetchImplementation.mockResolvedValueOnce(response(null, 403)).mockResolvedValueOnce(response({ invalid: true }));
-  await expect(apis.dashboardApi.readDashboard({ role: 'buyer', section: 'overview' })).rejects.toMatchObject({ httpStatusCode: 403 });
-  await expect(apis.communicationApis.buyer.listConversations()).rejects.toThrow('invalid response');
+  await expect(apis.dashboardApi.readDashboard({ role: 'buyer', section: 'overview' })).rejects.toBeInstanceOf(WorkspaceHttpError);
+  await expect(apis.communicationApis.buyer.listConversations()).rejects.toBeInstanceOf(InvalidWorkspaceResponseError);
   const noTokenFetch = jest.fn();
   const noToken = createHttpWorkspaceApis({
     apiOrigin: 'https://api.example.test', getAccessToken: async () => null, fetchImplementation: noTokenFetch,
   });
+
   await expect(noToken.administratorApis.admin.getAccess()).rejects.toMatchObject({ httpStatusCode: 401 });
   expect(noTokenFetch).not.toHaveBeenCalled();
+});
+
+test('invalid workspace configuration uses the shared error class', () => {
+  expect(() => createHttpWorkspaceApis({
+    apiOrigin: 'http://api.example.test',
+    getAccessToken: async () => null,
+  })).toThrow(WorkspaceConfigurationError);
 });
 
 test('administrator mutation and audit endpoints keep grants server-owned', async () => {

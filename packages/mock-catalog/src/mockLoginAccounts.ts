@@ -1,3 +1,7 @@
+import { MockAuthenticationError } from './errors';
+
+export { MockAuthenticationError } from './errors';
+
 export type MockLoginRole = 'buyer' | 'store_owner' | 'admin' | 'superadmin';
 
 export type MockLoginAccount = {
@@ -16,13 +20,6 @@ export const mockLoginAccounts: readonly MockLoginAccount[] = [
   { id: '00000000-0000-4000-8000-000000000003', name: 'Tomi Adewale', email: 'admin@demo.kobbi.test', password: 'KobbiDemo2026!', role: 'admin', managedStoreSlugs: [], dashboardPath: '/administration?demoRole=admin' },
   { id: '00000000-0000-4000-8000-000000000004', name: 'Nneka Obi', email: 'superadmin@demo.kobbi.test', password: 'KobbiDemo2026!', role: 'superadmin', managedStoreSlugs: [], dashboardPath: '/administration?demoRole=superadmin' },
 ];
-
-export class MockAuthenticationError extends Error {
-  constructor() {
-    super('The email or password you entered is incorrect.');
-    this.name = 'MockAuthenticationError';
-  }
-}
 
 export function authenticateMockAccount(email: string, password: string): MockLoginAccount {
   const account = mockLoginAccounts.find(candidate => candidate.email === email.trim().toLowerCase() && candidate.password === password);

@@ -4,6 +4,7 @@ import type { ActivityEvent, AdministrationPermission, AdministratorAccount } fr
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { createAdministratorManagementApi } from "../api/administratorManagementApi";
+import { readDashboardRequestErrorMessage } from "../errors";
 import styles from "./AdministratorAccessPanel.module.css";
 
 type PanelState =
@@ -13,10 +14,6 @@ type PanelState =
 
 function readablePermission(permission: AdministrationPermission): string {
   return permission.split(".").map((part) => part.replaceAll("_", " ")).join(" · ");
-}
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : "The administrator access view could not load.";
 }
 
 export function AdministratorAccessPanel() {
@@ -37,7 +34,7 @@ export function AdministratorAccessPanel() {
         return { access, administrators, audit };
       })
       .then((result) => isCurrent && setPanelState({ status: "loaded", ...result }))
-      .catch((error: unknown) => isCurrent && setPanelState({ status: "failed", message: describeError(error) }));
+      .catch((error: unknown) => isCurrent && setPanelState({ status: "failed", message: readDashboardRequestErrorMessage(error, "The administrator access view could not load.") }));
     return () => {
       isCurrent = false;
     };
@@ -55,7 +52,7 @@ export function AdministratorAccessPanel() {
       setEmail("");
       setFormMessage(`${created.displayName} was added with ${created.permissions.length} selected permissions.`);
     } catch (error) {
-      setFormMessage(describeError(error));
+      setFormMessage(readDashboardRequestErrorMessage(error, "The administrator access view could not load."));
     } finally {
       setIsSubmitting(false);
     }
@@ -69,7 +66,7 @@ export function AdministratorAccessPanel() {
     } catch (error) {
       const audit = await api.getAuditLog().catch(() => []);
       setPanelState((current) => current?.status === "loaded" ? { ...current, audit } : current);
-      setFormMessage(describeError(error));
+      setFormMessage(readDashboardRequestErrorMessage(error, "The administrator access view could not load."));
     }
   }
 

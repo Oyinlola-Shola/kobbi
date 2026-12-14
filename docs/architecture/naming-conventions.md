@@ -64,3 +64,11 @@ Keep functions focused, aiming for under 40 lines. No file may exceed 250 lines 
 - Components are PascalCase files (`ProductCard.tsx`). Hooks are `useSomething.ts`. Other modules are camelCase (`getMarketplaceHomepage.ts`).
 - Feature folders are kebab-case or lowercase plural nouns matching the business domain (`carts`, `wallets`, `advertising`).
 - API client functions mirror backend operations (`getStoreProducts`, `createCheckout`).
+
+## Reusable declarations and directory exports
+
+- Put reusable error classes in `errors/`, named constants and option lists in `constants/`, runtime enums in `enums/`, and reusable TypeScript shapes in `types/`. Reuse existing API-contract enums instead of redeclaring them in a frontend.
+- Keep mutable state, React contexts and component-specific rendering styles with their implementation. They are not reusable constants.
+- TypeScript source-module folders expose their public modules through `index.ts`. Export types with `export type`; do not export tests, generated files, native entry points or framework route files.
+- Keep imports directed at the owning layer. A leaf implementation must not import its own feature's root barrel, which would introduce cycles through its screens.
+- PHP directories retain `index.php` markers only. Composer owns PHP class loading; markers must not include, require or export application classes.

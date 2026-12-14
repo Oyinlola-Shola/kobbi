@@ -1,6 +1,6 @@
 import { administrationPermissions } from '@kobbi/api-contracts';
 import type { ActivityEvent, AdministratorAccount, AdministratorManagementApi, AdministratorRole, AdministrationPermission, CreateAdministratorRequest } from '@kobbi/api-contracts';
-import { CommunicationAccessError } from './mockCommunicationApi';
+import { CommunicationAccessError } from './errors';
 import { demoCommunicationActors } from './communicationSeed';
 
 function copyAdministrator(account: AdministratorAccount): AdministratorAccount {

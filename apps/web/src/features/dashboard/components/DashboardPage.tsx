@@ -3,6 +3,7 @@
 import type { AdministratorRole, DashboardReadModel, DashboardReadRequest } from "@kobbi/api-contracts";
 import { useEffect, useMemo, useState } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
+import { readDashboardPageErrorMessage } from "../errors";
 import { createDashboardApi } from "../api/dashboardApi";
 import { DashboardWorkspace } from "./DashboardWorkspace";
 import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
@@ -18,18 +19,6 @@ type DashboardPageProps = {
 
 function requestHeading(request: DashboardReadRequest): string {
   return request.role === "store" ? "Store dashboard" : request.role === "admin" ? "Admin dashboard" : "Buyer dashboard";
-}
-
-function errorMessage(error: unknown): string {
-  if (typeof error === "object" && error !== null && "httpStatusCode" in error) {
-    if (error.httpStatusCode === 401 || error.httpStatusCode === 403) {
-      return "This account cannot read this dashboard. Sign in with an eligible account or contact an administrator.";
-    }
-    if (error.httpStatusCode === 404) {
-      return "This dashboard or store could not be found.";
-    }
-  }
-  return "The dashboard could not load. Check your connection and try again.";
 }
 
 export function DashboardPage({ request, demoAdminRole = "admin", conversationId }: DashboardPageProps) {
@@ -71,7 +60,7 @@ export function DashboardPage({ request, demoAdminRole = "admin", conversationId
     return (
       <div className={chromeStyles.messagePage} role="alert">
         <h1>{requestHeading(request)}</h1>
-        <p>{errorMessage(dashboardState.error)}</p>
+        <p>{readDashboardPageErrorMessage(dashboardState.error)}</p>
       </div>
     );
   }

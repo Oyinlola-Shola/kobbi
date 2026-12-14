@@ -1,23 +1,14 @@
 "use client";
 
-import type { ChatMessage, CommunicationRole, ConversationSummary, DashboardRole } from "@kobbi/api-contracts";
+import type { ChatMessage, ConversationSummary, DashboardRole } from "@kobbi/api-contracts";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { catalogDataSource } from "@/config/apiConfiguration";
+import { communicationRoleLabels } from "../constants/communication";
+import { readDashboardRequestErrorMessage } from "../errors";
 import { createCommunicationApi } from "../api/communicationApi";
 import { useAuthenticatedUser } from "@/features/authentication/hooks/useAuthenticatedUser";
 import type { AdministratorRole } from "@kobbi/api-contracts";
 import styles from "./DashboardChat.module.css";
-
-const roleNames: Record<CommunicationRole, string> = {
-  buyer: "Buyer",
-  store_member: "Store member",
-  admin: "Admin",
-  superadmin: "Superadmin",
-};
-
-function readErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Messages could not load.";
-}
 
 function formatMessageDate(value: string): string {
   const date = new Date(value);
@@ -65,7 +56,7 @@ export function DashboardChat({
         setConversationsState({ actorKey, conversations: result });
         setSelectedConversationId((current) => result.some((conversation) => conversation.id === current) ? current : result[0]?.id ?? "");
       })
-      .catch((error: unknown) => isCurrent && setConversationsState({ actorKey, error: readErrorMessage(error) }));
+      .catch((error: unknown) => isCurrent && setConversationsState({ actorKey, error: readDashboardRequestErrorMessage(error, "Messages could not load.") }));
     return () => {
       isCurrent = false;
     };
@@ -79,7 +70,7 @@ export function DashboardChat({
     const conversationId = selectedConversation.id;
     api.listMessages(conversationId)
       .then((result) => isCurrent && setMessagesState({ key: messagesKey, messages: result }))
-      .catch((error: unknown) => isCurrent && setMessagesState({ key: messagesKey, error: readErrorMessage(error) }));
+      .catch((error: unknown) => isCurrent && setMessagesState({ key: messagesKey, error: readDashboardRequestErrorMessage(error, "Messages could not load.") }));
     const unsubscribe = api.subscribe?.((event) => {
           if (event.conversationId === conversationId) {
             setMessagesState((current) => {
@@ -117,7 +108,7 @@ export function DashboardChat({
       setDraft("");
       pendingSend.current = null;
     } catch (error) {
-      setSendError({ key: messagesKey, message: readErrorMessage(error) });
+      setSendError({ key: messagesKey, message: readDashboardRequestErrorMessage(error, "Messages could not load.") });
     } finally {
       setSending(false);
     }
@@ -135,7 +126,7 @@ export function DashboardChat({
       setConversationsState({ actorKey, conversations: conversationList });
       setMessagesState({ key: messagesKey, messages: messageList });
     } catch (error) {
-      setMessagesState({ key: messagesKey, error: readErrorMessage(error) });
+      setMessagesState({ key: messagesKey, error: readDashboardRequestErrorMessage(error, "Messages could not load.") });
     }
   }
 
@@ -169,7 +160,7 @@ export function DashboardChat({
             <>
               <header className={styles.threadHeading}>
                 <h3>{selectedConversation.title}</h3>
-                <p>{selectedConversation.participants.map((participant) => `${participant.displayName} · ${roleNames[participant.role]}`).join(" / ")}</p>
+                <p>{selectedConversation.participants.map((participant) => `${participant.displayName} · ${communicationRoleLabels[participant.role]}`).join(" / ")}</p>
               </header>
               <div className={styles.messages} aria-live={catalogDataSource === "mock" ? "polite" : undefined}>
                 {messagesState?.key === messagesKey && "error" in messagesState ? <p role="alert">{messagesState.error}</p> : null}
@@ -178,7 +169,7 @@ export function DashboardChat({
                   <article className={styles.message} key={message.id}>
                     <div className={styles.messageMeta}>
                       <strong>{message.sender.displayName}</strong>
-                      <span>{roleNames[message.sender.role]}</span>
+                      <span>{communicationRoleLabels[message.sender.role]}</span>
                       <time dateTime={message.sentAt}>{formatMessageDate(message.sentAt)}</time>
                     </div>
                     <p>{message.body}</p>

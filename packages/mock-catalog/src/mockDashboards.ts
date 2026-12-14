@@ -5,7 +5,7 @@ import { readMockStoreDashboard } from "./mockStoreDashboard";
 import { demoCommunicationActors } from "./communicationSeed";
 import { administrationPermissions } from "@kobbi/api-contracts";
 
-export { MockDashboardAccessError } from "./mockStoreDashboard";
+export { MockDashboardAccessError } from "./errors";
 
 export function createMockDashboardApi(
   role: AdministratorRole = "superadmin",

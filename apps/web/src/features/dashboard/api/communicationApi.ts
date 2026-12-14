@@ -1,10 +1,11 @@
-import type { CommunicationActor, CommunicationApi } from "@kobbi/api-contracts";
+import type { CommunicationApi } from "@kobbi/api-contracts";
 import { communicationEndpoints } from "@kobbi/api-contracts";
-import { CommunicationAccessError, createMockCommunicationApi, demoCommunicationActors, findMockStoreCommunicationActor } from "@kobbi/mock-catalog";
+import { CommunicationAccessError, createMockCommunicationApi, findMockStoreCommunicationActor } from "@kobbi/mock-catalog";
 import { catalogDataSource } from "@/config/apiConfiguration";
 import { requestKobbiApi } from "@/services/apiClient";
 import { sendStateChangingRequest } from "@/services/authenticationApi";
 import { readMockSessionAccount } from "@/services/mockAuthenticationApi";
+import { demoActorByAccountRole } from "../constants/communication";
 
 const httpCommunicationApi: CommunicationApi = {
   async listConversations() {
@@ -27,20 +28,13 @@ const httpCommunicationApi: CommunicationApi = {
   },
 };
 
-const demoActorForRole: Record<"buyer" | "store_owner" | "admin" | "superadmin", CommunicationActor> = {
-  buyer: demoCommunicationActors.buyer,
-  store_owner: demoCommunicationActors.seller,
-  admin: demoCommunicationActors.admin,
-  superadmin: demoCommunicationActors.superadmin,
-};
-
 export function createCommunicationApi(storeSlug?: string): CommunicationApi {
   function authenticatedMockApi() {
     const account = readMockSessionAccount();
     if (!account) {
       throw new CommunicationAccessError(403, "Sign in to read or send messages.");
     }
-    let actor = demoActorForRole[account.role];
+    let actor = demoActorByAccountRole[account.role];
     if (account.role === "store_owner") {
       const ownedStoreSlug = storeSlug ?? account.managedStoreSlugs[0];
       if (!ownedStoreSlug || !account.managedStoreSlugs.includes(ownedStoreSlug)) {

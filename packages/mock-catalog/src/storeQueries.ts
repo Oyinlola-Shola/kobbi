@@ -2,7 +2,7 @@ import type { ProductSummary, StoreAppearance, StoreProductQuery, StoreProductSo
 import { findMockProductImageFolder, listMockProductsForStore } from "./products";
 import { mockStoreProfiles } from "./stores";
 
-export const defaultStoreProductQuery: StoreProductQuery = { collectionSlug: null, isOnSaleOnly: false, isInStockOnly: false, maximumPriceMinor: null, sortOrder: "featured" };
+export { defaultStoreProductQuery } from "./constants";
 
 export function listMockStores(): StoreProfile[] {
   return mockStoreProfiles;
