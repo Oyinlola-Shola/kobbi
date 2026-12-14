@@ -6,18 +6,22 @@ import { PillButton } from '../../../components/ui/PillButton';
 import { PillTextField } from '../../../components/ui/PillTextField';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { AuthenticationLayout } from '../components/AuthenticationLayout';
-import { MockAuthenticationError, type MockLoginRole } from '@kobbi/mock-catalog';
+import { MockAuthenticationError } from '@kobbi/mock-catalog';
 import type { KobbiRoute } from '../../../app/routes/routeDefinitions';
+import type { AuthenticatedSession } from '../api/authenticationService';
 import { useWorkspaceApis } from '../../../app/providers/WorkspaceApiProvider';
 import { hasFormErrors, validateSignInForm, type FormErrors, type SignInFormValues } from '../validation/authenticationFormValidation';
 
 const pendingTurnstileToken = '';
-const mockDashboardRoutes: Record<MockLoginRole, KobbiRoute> = {
-  buyer: { name: 'BuyerDashboard' },
-  store_owner: { name: 'SellerDashboard', storeSlug: 'adire-atelier' },
-  admin: { name: 'Administration', role: 'admin' },
-  superadmin: { name: 'Administration', role: 'superadmin' },
-};
+function mockDashboardRoute(session: AuthenticatedSession): KobbiRoute {
+  if (session.demoRole === 'store_owner' && session.managedStoreSlugs[0]) {
+    return { name: 'SellerDashboard', storeSlug: session.managedStoreSlugs[0] };
+  }
+  if (session.demoRole === 'admin' || session.demoRole === 'superadmin') {
+    return { name: 'Administration', role: session.demoRole };
+  }
+  return { name: 'BuyerDashboard' };
+}
 
 export function SignInScreen() {
   const { colors } = useKobbiTheme();
@@ -45,7 +49,7 @@ export function SignInScreen() {
     try {
       const signedInSession = await signIn({ email: values.email.trim(), password: values.password, turnstileToken: pendingTurnstileToken, deviceName: `Kobbi ${Platform.OS}` });
       if (mode === 'demo' && signedInSession.demoRole) {
-        navigation.replace(mockDashboardRoutes[signedInSession.demoRole]);
+        navigation.replace(mockDashboardRoute(signedInSession));
       } else {
         navigation.goBack();
       }

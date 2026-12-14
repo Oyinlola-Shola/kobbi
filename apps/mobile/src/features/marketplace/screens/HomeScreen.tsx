@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKobbiNavigation } from '../../../app/navigation/NavigationContext';
 import { CategoryPillRail } from '../../../components/marketplace/CategoryPillRail';
 import { SearchShortcut } from '../../../components/marketplace/SearchShortcut';
+import { CartShortcut } from '../../../components/marketplace/CartShortcut';
 import { ErrorScreen } from '../../../components/shared/ErrorScreen';
 import { StoreRail } from '../../../components/stores/StoreRail';
 import { KobbiWordmark } from '../../../components/ui/KobbiWordmark';
@@ -32,7 +33,7 @@ export function HomeScreen() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.small }]} testID="home-screen">
       <View style={styles.header}>
-        <KobbiWordmark size={30} />
+        <View style={styles.topRow}><KobbiWordmark size={30} /><CartShortcut /></View>
         <SearchShortcut />
       </View>
       {homeQuery.status === 'loading' ? (
@@ -66,5 +67,6 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.huge * 2 },
   header: { paddingHorizontal: spacing.screenEdge, gap: spacing.medium, paddingBottom: spacing.medium },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sections: { gap: spacing.huge, paddingTop: spacing.medium },
 });

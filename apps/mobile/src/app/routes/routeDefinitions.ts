@@ -36,6 +36,7 @@ export const tabRootRoutes: Record<TabName, KobbiRoute> = {
 };
 
 export const tabNames: TabName[] = ['home', 'explore', 'search', 'cart', 'account'];
+export const visibleTabNames = ['home', 'explore', 'account'] as const satisfies readonly TabName[];
 
 export const tabLabels: Record<TabName, string> = {
   home: 'Home',

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKobbiNavigation } from '../../../app/navigation/NavigationContext';
@@ -11,12 +12,14 @@ import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { AccountMenuRow } from '../components/AccountMenuRow';
 import { ManagedStoreRow } from '../components/ManagedStoreRow';
 import { AccountWorkspaceEntries } from '../../dashboard/components/AccountWorkspaceEntries';
+import { BuyerSettingsModal } from '../../settings/screens/BuyerSettingsModal';
 
 export function AccountScreen() {
   const { colors } = useKobbiTheme();
   const insets = useSafeAreaInsets();
   const navigation = useKobbiNavigation();
   const { session, signOut } = useAuthenticationSession();
+  const [settingsPage, setSettingsPage] = useState<'settings' | 'help' | null>(null);
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.large }]} testID="account-screen">
@@ -54,7 +57,13 @@ export function AccountScreen() {
         </>
       ) : null}
       <AccountWorkspaceEntries />
+      <Text style={[styles.sectionLabel, { color: colors.mutedText }]}>Preferences & help</Text>
+      <View style={styles.menu}>
+        <AccountMenuRow title="Settings" description="Currency, language and display mode" iconBackgroundColor={colors.pastelMint} icon={<Text style={[styles.menuSymbol, { color: colors.text }]}>⚙</Text>} onPress={() => setSettingsPage('settings')} />
+        <AccountMenuRow title="Help centre" description="Answers to common questions" iconBackgroundColor={colors.pastelButter} icon={<Text style={[styles.menuSymbol, { color: colors.text }]}>?</Text>} onPress={() => setSettingsPage('help')} />
+      </View>
       {session ? <PillButton label="Sign out" tone="outline" onPress={signOut} /> : null}
+      {settingsPage ? <BuyerSettingsModal initialPage={settingsPage} onClose={() => setSettingsPage(null)} /> : null}
     </ScrollView>
   );
 }
@@ -67,4 +76,5 @@ const styles = StyleSheet.create({
   fullWidth: { alignSelf: 'stretch' },
   menu: { gap: spacing.small },
   sectionLabel: { fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8, marginTop: spacing.small },
+  menuSymbol: { fontSize: 22, fontWeight: '700' },
 });

@@ -8,7 +8,7 @@ import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 
 const hintIntervalMilliseconds = 3000;
 
-export function SearchField({ query, onChangeQuery }: { query: string; onChangeQuery: (query: string) => void }) {
+export function SearchField({ query, onChangeQuery, onSubmit }: { query: string; onChangeQuery: (query: string) => void; onSubmit?: () => void }) {
   const { colors } = useKobbiTheme();
   const [hintIndex, setHintIndex] = useState(0);
   const hintOpacity = useRef(new Animated.Value(1)).current;
@@ -41,6 +41,7 @@ export function SearchField({ query, onChangeQuery }: { query: string; onChangeQ
           accessibilityLabel="Search products and stores"
           value={query}
           onChangeText={onChangeQuery}
+          onSubmitEditing={onSubmit}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"

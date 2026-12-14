@@ -1,5 +1,4 @@
 import type { StoreSummary } from '@kobbi/api-contracts';
-import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useKobbiNavigation } from '../../../app/navigation/NavigationContext';
 import { StoreWordmark } from '../../../components/stores/StoreWordmark';
@@ -8,11 +7,13 @@ import { PressableScale } from '../../../components/ui/PressableScale';
 import { RatingText } from '../../../components/ui/RatingText';
 import { radii, softShadow, spacing } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
+import { useDiscoveryPreferences } from '../../discovery/api/DiscoveryPreferences';
 
 export function ProductStoreCard({ store }: { store: StoreSummary }) {
   const { colors } = useKobbiTheme();
   const navigation = useKobbiNavigation();
-  const [isFollowing, setIsFollowing] = useState(false);
+  const { followedStoreSlugs, toggleFollow } = useDiscoveryPreferences();
+  const isFollowing = followedStoreSlugs.includes(store.slug);
   return (
     <View style={[styles.card, softShadow(colors.shadow), { backgroundColor: store.cardColor }]}>
       <PressableScale onPress={() => navigation.navigate({ name: 'Store', storeSlug: store.slug })} accessibilityRole="link" accessibilityLabel={`Visit ${store.name}`} style={styles.cover}>
@@ -32,7 +33,7 @@ export function ProductStoreCard({ store }: { store: StoreSummary }) {
           tone={isFollowing ? 'soft' : 'strong'}
           size="compact"
           accessibilityLabel={isFollowing ? `Unfollow ${store.name}` : `Follow ${store.name}`}
-          onPress={() => setIsFollowing(currentValue => !currentValue)}
+          onPress={() => toggleFollow(store.slug)}
         />
       </View>
     </View>

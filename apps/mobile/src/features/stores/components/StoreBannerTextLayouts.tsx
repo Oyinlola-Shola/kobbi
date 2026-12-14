@@ -15,7 +15,7 @@ export function SplitStoreBanner({ store, themeStyle }: StoreBannerLayoutPropert
         <Text style={[styles.tagline, { color: themeStyle.mutedTextColor }]}>{store.tagline}</Text>
         <RatingText rating={store.rating} reviewCount={store.reviewCount} textColor={themeStyle.mutedTextColor} />
         <View style={styles.followRow}>
-          <StoreFollowButton storeName={store.name} themeStyle={themeStyle} />
+          <StoreFollowButton storeSlug={store.slug} storeName={store.name} themeStyle={themeStyle} />
         </View>
       </View>
       <Image source={{ uri: store.bannerImageUrl }} style={[styles.splitImage, { borderRadius: themeStyle.template.radii.image }]} accessibilityIgnoresInvertColors />
@@ -31,7 +31,7 @@ export function PlainStoreBanner({ store, themeStyle }: StoreBannerLayoutPropert
       </Text>
       <Text style={[styles.tagline, styles.centered, { color: themeStyle.mutedTextColor }]}>{store.tagline}</Text>
       <RatingText rating={store.rating} reviewCount={store.reviewCount} textColor={themeStyle.mutedTextColor} />
-      <StoreFollowButton storeName={store.name} themeStyle={themeStyle} variant="underlined" />
+      <StoreFollowButton storeSlug={store.slug} storeName={store.name} themeStyle={themeStyle} variant="underlined" />
     </View>
   );
 }

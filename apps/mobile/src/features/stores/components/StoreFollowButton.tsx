@@ -1,12 +1,13 @@
-import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { PressableScale } from '../../../components/ui/PressableScale';
+import { useDiscoveryPreferences } from '../../discovery/api/DiscoveryPreferences';
 import type { StoreThemeStyle } from '../api/storeThemeStyle';
 
-type StoreFollowButtonProperties = { storeName: string; themeStyle: StoreThemeStyle; variant?: 'filled' | 'underlined' | 'glass' };
+type StoreFollowButtonProperties = { storeSlug: string; storeName: string; themeStyle: StoreThemeStyle; variant?: 'filled' | 'underlined' | 'glass' };
 
-export function StoreFollowButton({ storeName, themeStyle, variant = 'filled' }: StoreFollowButtonProperties) {
-  const [isFollowing, setIsFollowing] = useState(false);
+export function StoreFollowButton({ storeSlug, storeName, themeStyle, variant = 'filled' }: StoreFollowButtonProperties) {
+  const { followedStoreSlugs, toggleFollow } = useDiscoveryPreferences();
+  const isFollowing = followedStoreSlugs.includes(storeSlug);
   const label = isFollowing ? 'Following' : 'Follow';
   const variantStyles = {
     filled: { container: { backgroundColor: isFollowing ? themeStyle.surfaceColor : themeStyle.accentColor, borderRadius: Math.min(themeStyle.template.radii.chip, 999) }, text: { color: isFollowing ? themeStyle.textColor : themeStyle.accentContrastColor } },
@@ -15,7 +16,7 @@ export function StoreFollowButton({ storeName, themeStyle, variant = 'filled' }:
   }[variant];
   return (
     <PressableScale
-      onPress={() => setIsFollowing(currentValue => !currentValue)}
+      onPress={() => toggleFollow(storeSlug)}
       accessibilityLabel={isFollowing ? `Unfollow ${storeName}` : `Follow ${storeName}`}
       accessibilityState={{ selected: isFollowing }}
       style={[styles.button, variantStyles.container]}>

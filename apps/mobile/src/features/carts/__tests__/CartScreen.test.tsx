@@ -3,7 +3,7 @@ import { KobbiApplication } from '../../../app/KobbiApplication';
 import { createMockAuthenticationService } from '../../authentication/api/mockAuthenticationService';
 import { createCartLineStore } from '../api/cartLineStore';
 import { CartScreen } from '../screens/CartScreen';
-import { findByTestIdentifier, findPressableByLabel, hasTestIdentifier, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
+import { findPressableByLabel, hasTestIdentifier, hasText, pressElement, renderWithKobbiProviders, unmountRenderer } from '../../../../testing/renderWithKobbiProviders';
 
 const [firstProduct, secondProduct] = listMockProductsForStore('adire-atelier');
 const otherStoreProduct = listMockProductsForStore('glow-lagos')[0];
@@ -36,7 +36,7 @@ test('groups lines by store and updates quantities and removals', async () => {
 test('sends a signed-out buyer to sign in from checkout', async () => {
   const cartLineStore = createCartLineStore([{ productIdentifier: firstProduct.id, quantity: 1 }]);
   const renderer = await renderWithKobbiProviders(<KobbiApplication hasSeenOnboarding authenticationService={createMockAuthenticationService(0)} cartLineStore={cartLineStore} />);
-  await pressElement(findByTestIdentifier(renderer, 'tab-cart'));
+  await pressElement(findPressableByLabel(renderer, 'Cart, 1 item'));
   expect(hasTestIdentifier(renderer, 'cart-screen')).toBe(true);
   await pressElement(findPressableByLabel(renderer, 'Continue to checkout with ADIRE ATELIER'));
   expect(hasText(renderer, 'Sign in to Kobbi')).toBe(true);

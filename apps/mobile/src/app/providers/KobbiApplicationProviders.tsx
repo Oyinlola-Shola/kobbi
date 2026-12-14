@@ -1,10 +1,12 @@
-import type { KobbiCatalogApi, StoreAppearance } from '@kobbi/api-contracts';
+import type { ExploreFeedApi, KobbiCatalogApi, StoreAppearance } from '@kobbi/api-contracts';
 import { createMockCatalogApi } from '@kobbi/mock-catalog';
 import { useMemo, useState, type ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { AuthenticationService } from '../../features/authentication/api/authenticationService';
 import { createMockAuthenticationService } from '../../features/authentication/api/mockAuthenticationService';
 import { createCartLineStore, type CartLineStore } from '../../features/carts/api/cartLineStore';
+import { DiscoveryPreferencesProvider } from '../../features/discovery/api/DiscoveryPreferences';
+import { ExploreFeedProvider } from '../../features/discovery/api/ExploreFeedProvider';
 import { KobbiNavigationProvider } from '../navigation/NavigationContext';
 import { AuthenticationSessionProvider, useAuthenticationSession } from './AuthenticationSessionProvider';
 import { CartLineStoreProvider } from './CartLineStoreProvider';
@@ -17,6 +19,7 @@ type KobbiApplicationProvidersProperties = {
   authenticationService?: AuthenticationService;
   cartLineStore?: CartLineStore;
   workspaceApis?: WorkspaceApis;
+  exploreFeedApi?: ExploreFeedApi;
 };
 
 function SessionCatalogApiProvider({ catalogApi, children }: { catalogApi?: KobbiCatalogApi; children: ReactNode }) {
@@ -27,7 +30,12 @@ function SessionCatalogApiProvider({ catalogApi, children }: { catalogApi?: Kobb
   return <CatalogApiProvider catalogApi={resolvedCatalogApi}>{children}</CatalogApiProvider>;
 }
 
-export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis }: KobbiApplicationProvidersProperties) {
+function SessionDiscoveryProvider({ children }: { children: ReactNode }) {
+  const { session } = useAuthenticationSession();
+  return <DiscoveryPreferencesProvider scope={session?.email ?? 'guest'}>{children}</DiscoveryPreferencesProvider>;
+}
+
+export function KobbiApplicationProviders({ children, catalogApi, authenticationService, cartLineStore, workspaceApis, exploreFeedApi }: KobbiApplicationProvidersProperties) {
   const [resolvedAuthenticationService] = useState(() => {
     if (workspaceApis?.mode === 'http' && !authenticationService) {
       throw new Error('HTTP workspaces require an explicit authentication service.');
@@ -41,7 +49,11 @@ export function KobbiApplicationProviders({ children, catalogApi, authentication
         <SessionCatalogApiProvider catalogApi={catalogApi}>
           <CartLineStoreProvider cartLineStore={resolvedCartLineStore}>
             <WorkspaceApiProvider apis={workspaceApis}>
-              <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
+              <SessionDiscoveryProvider>
+                <ExploreFeedProvider api={exploreFeedApi} isHttpMode={workspaceApis?.mode === 'http' || Boolean(catalogApi)}>
+                  <KobbiNavigationProvider>{children}</KobbiNavigationProvider>
+                </ExploreFeedProvider>
+              </SessionDiscoveryProvider>
             </WorkspaceApiProvider>
           </CartLineStoreProvider>
         </SessionCatalogApiProvider>

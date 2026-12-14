@@ -16,7 +16,7 @@ export function CenteredStoreBanner({ store, themeStyle }: StoreBannerLayoutProp
         {store.name}
       </Text>
       <RatingText rating={store.rating} reviewCount={store.reviewCount} textColor="#ffffff" />
-      <StoreFollowButton storeName={store.name} themeStyle={themeStyle} variant="glass" />
+      <StoreFollowButton storeSlug={store.slug} storeName={store.name} themeStyle={themeStyle} variant="glass" />
     </View>
   );
 }
@@ -32,7 +32,7 @@ export function FullBleedStoreBanner({ store, themeStyle }: StoreBannerLayoutPro
       </Text>
       <View style={styles.row}>
         <RatingText rating={store.rating} reviewCount={store.reviewCount} textColor="rgba(255, 255, 255, 0.8)" />
-        <StoreFollowButton storeName={store.name} themeStyle={themeStyle} />
+        <StoreFollowButton storeSlug={store.slug} storeName={store.name} themeStyle={themeStyle} />
       </View>
     </View>
   );
@@ -50,7 +50,7 @@ export function StackedStoreBanner({ store, themeStyle }: StoreBannerLayoutPrope
       <Text style={[styles.tagline, { color: themeStyle.mutedTextColor }]}>{store.tagline}</Text>
       <View style={styles.row}>
         <RatingText rating={store.rating} reviewCount={store.reviewCount} textColor={themeStyle.mutedTextColor} />
-        <StoreFollowButton storeName={store.name} themeStyle={themeStyle} />
+        <StoreFollowButton storeSlug={store.slug} storeName={store.name} themeStyle={themeStyle} />
       </View>
     </View>
   );

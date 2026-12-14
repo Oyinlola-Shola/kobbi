@@ -6,13 +6,16 @@ import { PressableScale } from '../../../components/ui/PressableScale';
 import { radii } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 
-export function SearchSuggestionRow({ suggestion }: { suggestion: SearchSuggestion }) {
+export function SearchSuggestionRow({ suggestion, onSelect }: { suggestion: SearchSuggestion; onSelect?: () => void }) {
   const { colors } = useKobbiTheme();
   const navigation = useKobbiNavigation();
   const isRoundThumbnail = suggestion.kind !== 'product';
   return (
     <PressableScale
-      onPress={() => navigation.openHref(suggestion.href)}
+      onPress={() => {
+        onSelect?.();
+        navigation.openHref(suggestion.href);
+      }}
       accessibilityRole="link"
       accessibilityLabel={`${suggestion.label}, ${suggestion.secondaryLabel}`}
       pressedScale={0.98}

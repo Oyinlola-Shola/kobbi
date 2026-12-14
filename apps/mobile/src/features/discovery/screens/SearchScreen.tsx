@@ -9,6 +9,7 @@ import { radii, spacing, typography } from '../../../styles/designTokens';
 import { useKobbiTheme } from '../../../styles/useKobbiTheme';
 import { SearchField } from '../components/SearchField';
 import { SearchSuggestionRow } from '../components/SearchSuggestionRow';
+import { useDiscoveryPreferences } from '../api/DiscoveryPreferences';
 
 const searchDelayMilliseconds = 250;
 
@@ -17,6 +18,7 @@ export function SearchScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
+  const { recordSearch } = useDiscoveryPreferences();
   const suggestionsQuery = useCatalogQuery(catalogApi => catalogApi.searchSuggestions(submittedQuery, null), `search:${submittedQuery}`);
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function SearchScreen() {
         <Text accessibilityRole="header" style={[typography.display, { color: colors.text }]}>
           Search
         </Text>
-        <SearchField query={query} onChangeQuery={setQuery} />
+        <SearchField query={query} onChangeQuery={setQuery} onSubmit={() => recordSearch(query)} />
       </View>
       {suggestionsQuery.status === 'error' ? <ErrorScreen errorKind={suggestionsQuery.errorKind} onRetry={suggestionsQuery.retry} showsHeader={false} /> : null}
       <ScrollView contentContainerStyle={styles.results} keyboardShouldPersistTaps="handled">
@@ -41,7 +43,7 @@ export function SearchScreen() {
           <>
             <Text style={[styles.groupTitle, { color: colors.mutedText }]}>{submittedQuery === '' ? 'Popular right now' : `Results for "${submittedQuery}"`}</Text>
             {suggestionsQuery.data.map(suggestion => (
-              <SearchSuggestionRow key={`${suggestion.kind}-${suggestion.href}`} suggestion={suggestion} />
+              <SearchSuggestionRow key={`${suggestion.kind}-${suggestion.href}`} suggestion={suggestion} onSelect={() => recordSearch(query)} />
             ))}
           </>
         ) : null}

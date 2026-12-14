@@ -6,6 +6,7 @@ import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { BottomTabBar } from '../src/app/navigation/BottomTabBar';
 import { createCartLineStore } from '../src/features/carts/api/cartLineStore';
+import { CartShortcut } from '../src/components/marketplace/CartShortcut';
 
 test('shows onboarding first and opens the marketplace after Get started', async () => {
   let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
@@ -22,7 +23,9 @@ test('shows onboarding first and opens the marketplace after Get started', async
   expect(hasText(renderer, 'Get started')).toBe(true);
   await pressElement(findPressableByLabel(renderer, 'Get started'));
   expect(hasTestIdentifier(renderer, 'home-screen')).toBe(true);
-  expect(hasTestIdentifier(renderer, 'tab-cart')).toBe(true);
+  expect(hasTestIdentifier(renderer, 'tab-cart')).toBe(false);
+  expect(hasTestIdentifier(renderer, 'tab-search')).toBe(false);
+  expect(hasTestIdentifier(renderer, 'tab-explore')).toBe(true);
   await unmountRenderer(renderer);
 });
 
@@ -104,11 +107,11 @@ test('hides the dock for the keyboard, restores it and removes listeners on unmo
 
 test('keeps the full cart count accessible while capping the badge and updates removals', async () => {
   const cartLineStore = createCartLineStore([{ productIdentifier: 'adire-atelier/test-product', quantity: 120 }]);
-  const renderer = await renderWithKobbiProviders(<BottomTabBar />, { cartLineStore });
+  const renderer = await renderWithKobbiProviders(<CartShortcut />, { cartLineStore });
   expect(hasText(renderer, '99+')).toBe(true);
-  expect(findByTestIdentifier(renderer, 'tab-cart').props.accessibilityLabel).toBe('Cart, 120 items');
+  expect(findPressableByLabel(renderer, 'Cart, 120 items')).toBeTruthy();
   await act(async () => cartLineStore.removeProduct('adire-atelier/test-product'));
   expect(hasText(renderer, '99+')).toBe(false);
-  expect(findByTestIdentifier(renderer, 'tab-cart').props.accessibilityLabel).toBe('Cart');
+  expect(findPressableByLabel(renderer, 'Cart')).toBeTruthy();
   await unmountRenderer(renderer);
 });
