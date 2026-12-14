@@ -17,11 +17,13 @@ export function AnimatedStackScreen({ children, isRoot, isTopScreen, isLeaving, 
   const entranceProgress = useRef(new Animated.Value(isRoot ? 1 : 0)).current;
 
   useEffect(() => {
-    if (isLeaving) {
-      Animated.timing(entranceProgress, { toValue: 0, duration: 220, useNativeDriver: true }).start(() => onLeaveComplete());
-      return;
-    }
-    Animated.spring(entranceProgress, { ...springConfiguration, toValue: 1 }).start();
+    const animation = isLeaving
+      ? Animated.timing(entranceProgress, { toValue: 0, duration: 220, useNativeDriver: true })
+      : Animated.spring(entranceProgress, { ...springConfiguration, toValue: 1 });
+    animation.start(({ finished }) => {
+      if (isLeaving && finished) onLeaveComplete();
+    });
+    return () => animation.stop();
   }, [entranceProgress, isLeaving, onLeaveComplete]);
 
   const translateX = entranceProgress.interpolate({ inputRange: [0, 1], outputRange: [width, 0] });

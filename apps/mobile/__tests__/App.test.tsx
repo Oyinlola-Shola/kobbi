@@ -65,6 +65,7 @@ test('preserves a tab stack when switching and resets it when reselected', async
   expect(hasTestIdentifier(renderer, 'category-screen')).toBe(true);
   expect(findByTestIdentifier(renderer, 'tab-explore').props.accessibilityState.selected).toBe(true);
   await pressElement(findByTestIdentifier(renderer, 'tab-explore'));
+  await flushPendingWork(300);
   expect(hasTestIdentifier(renderer, 'category-screen')).toBe(false);
   expect(hasTestIdentifier(renderer, 'explore-screen')).toBe(true);
   await unmountRenderer(renderer);

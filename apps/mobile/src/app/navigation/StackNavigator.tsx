@@ -15,7 +15,9 @@ export function StackNavigator({ entries, isActiveTab }: StackNavigatorPropertie
   useEffect(() => {
     tabVisibility.setValue(isActiveTab ? 0.4 : 0);
     if (isActiveTab) {
-      Animated.timing(tabVisibility, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+      const animation = Animated.timing(tabVisibility, { toValue: 1, duration: 180, useNativeDriver: true });
+      animation.start();
+      return () => animation.stop();
     }
   }, [isActiveTab, tabVisibility]);
 
