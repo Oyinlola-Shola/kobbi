@@ -73,7 +73,7 @@ function DashboardEntryRow({ entry, isOrderPreview, inspection, href, isPreview 
           {isOrderPreview && !entry.amount ? <span>Amount unavailable</span> : null}
           {entry.orderItems?.length ? <ul>
             {entry.orderItems.map((item) => <li key={item.productId}>
-              <Link href={productPath({ storeSlug: item.storeSlug, slug: item.productSlug })}>View product: {item.title}</Link>
+              <Link href={productPath({ storeSlug: encodeURIComponent(item.storeSlug), slug: encodeURIComponent(item.productSlug) })}>View product: {item.title}</Link>
               <p>Qty {item.quantity} · {formatMinorCurrencyAmount(item.unitPrice)} each at purchase</p>
             </li>)}
           </ul> : null}

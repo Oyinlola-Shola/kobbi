@@ -87,6 +87,9 @@ test('all preview order items resolve to matching products with consistent total
   const api = createMockDashboardApi();
   const buyer = await api.readDashboard({ role: 'buyer', section: 'orders' });
   const store = await api.readDashboard({ role: 'store', storeSlug: 'adire-atelier', section: 'orders' });
+  expect(store.metrics.find(metric => metric.label === 'Funds held')?.value).toEqual({
+    kind: 'money', amount: store.entries.find(entry => entry.status === 'in_transit')?.amount,
+  });
   for (const dashboard of [buyer, store]) {
     for (const entry of dashboard.entries) {
       expect(entry.orderItems?.length).toBeGreaterThan(0);

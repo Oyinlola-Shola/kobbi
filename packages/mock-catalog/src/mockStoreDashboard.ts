@@ -70,6 +70,7 @@ export function readMockStoreDashboard(storeSlug: string, section: StoreDashboar
   }
   const content = sectionContent[section];
   const products = listMockProductsForStore(storeSlug);
+  const orderEntries = createStoreEntries(store.name).orders.map((entry, index) => withOrderProduct(entry, products[index]));
   const entries = createStoreEntries(store.name)[section].map((entry, index) =>
     entry.id.startsWith("store-order-") ? withOrderProduct(entry, products[index]) : entry);
   return {
@@ -79,9 +80,9 @@ export function readMockStoreDashboard(storeSlug: string, section: StoreDashboar
     description: content.description,
     dataMode: "demo",
     metrics: [
-      countMetric("Orders to review", 2, "Orders are in progress"),
-      countMetric("Published items", 18, "Items in this demo catalog"),
-      moneyMetric("Funds held", 3650000, "Held in escrow until delivery is confirmed"),
+      countMetric("Orders to review", orderEntries.filter(entry => entry.status !== "delivered").length, "Sample orders in progress"),
+      countMetric("Published items", products.length, "Items in this preview catalog"),
+      moneyMetric("Funds held", orderEntries.filter(entry => entry.status === "in_transit").reduce((total, entry) => total + (entry.amount?.amountMinor ?? 0), 0), "Sample in-transit order value; not a live wallet balance"),
     ],
     entries,
     capabilities: dashboardCapabilities(sections),
