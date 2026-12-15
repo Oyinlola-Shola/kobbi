@@ -15,7 +15,7 @@ use App\Models\Store;
 use App\Models\StoreMember;
 use App\Models\User;
 use App\Services\Inventory\Commands\ReserveStockForOrderCommand;
-use Illuminate\Database\DatabaseMigrations;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
