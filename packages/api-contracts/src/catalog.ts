@@ -7,7 +7,7 @@ export type ProductSummary = {
   imageUrl: string;
   storeSlug: string;
   storeName: string;
-  categorySlug: string;
+  categorySlug: string | null;
   price: MinorCurrencyAmount;
   compareAtPrice: MinorCurrencyAmount | null;
   discountLabel: string | null;

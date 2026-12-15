@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Validators;
 
+use App\Constants\UserAccountLimits;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class PasskeyRegistrationRequest extends FormRequest
@@ -24,7 +25,7 @@ final class PasskeyRegistrationRequest extends FormRequest
             'credential.response' => ['required', 'array'],
             'credential.response.clientDataJSON' => ['required', 'string', 'max:16384'],
             'credential.response.attestationObject' => ['required', 'string', 'max:65536'],
-            'label' => ['required', 'string', 'max:100'],
+            'label' => ['required', 'string', 'max:'.UserAccountLimits::MAXIMUM_AUTHENTICATOR_LABEL_LENGTH],
         ];
     }
 }

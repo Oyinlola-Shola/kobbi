@@ -18,6 +18,8 @@ interface MediaStorageInterface
         DateTimeImmutable $expiresAt,
     ): SignedUploadUrl;
 
+    public function promoteUploadObject(MediaVisibility $mediaVisibility, string $temporaryObjectKey, string $finalObjectKey): void;
+
     public function createSignedDownloadUrl(string $objectKey, DateTimeImmutable $expiresAt): string;
 
     public function getPublicMediaUrl(string $objectKey): string;

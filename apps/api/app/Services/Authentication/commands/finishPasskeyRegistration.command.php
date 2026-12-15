@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticatorRepositoryInterface;
 use App\Interfaces\PasskeyRepositoryInterface;
 use App\Models\User;
@@ -27,7 +28,7 @@ final readonly class FinishPasskeyRegistrationCommand
         $binding = $this->binding->binding($user, $request);
         $options = $this->passkeys->consumeChallenge($challengeId, 'registration', $user->id, $binding);
         if ($options === null) {
-            throw ValidationException::withMessages(['challengeId' => 'The challenge is invalid or expired.']);
+            throw ValidationException::withMessages(['challengeId' => ValidationErrorMessage::PASSKEY_CHALLENGE_INVALID]);
         }
         try {
             $credential = $this->webauthn->credential($response);
@@ -37,7 +38,7 @@ final readonly class FinishPasskeyRegistrationCommand
                 throw new \InvalidArgumentException;
             }
         } catch (WebauthnException|\InvalidArgumentException|\RangeException|\JsonException) {
-            throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
+            throw ValidationException::withMessages(['credential' => ValidationErrorMessage::PASSKEY_RESPONSE_INVALID]);
         }
         $this->authenticators->withUserLock($user, function () use ($user, $request, $record, $label): void {
             $this->binding->activeBinding($user, $request);

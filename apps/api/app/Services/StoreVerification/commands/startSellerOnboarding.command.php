@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\StoreVerification\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Configs\PaymentConfiguration;
 use App\Constants\BachsProtocolConstants;
 use App\Constants\PaymentProviderConstants;
@@ -50,7 +51,7 @@ final readonly class StartSellerOnboardingCommand
         $account = $this->accounts->findForStore($storeId);
 
         if ($account !== null && $account->country !== $country) {
-            throw ValidationException::withMessages(['country' => 'The country must match the original onboarding request.']);
+            throw ValidationException::withMessages(['country' => ValidationErrorMessage::THE_COUNTRY_MUST_MATCH_THE_ORIGINAL_ONBOARDING_REQUEST]);
         }
 
         $reference = $account?->provider_account_reference;
@@ -61,7 +62,7 @@ final readonly class StartSellerOnboardingCommand
 
         $schedule = $this->provider->getStorePayoutSchedule($reference);
 
-        if (data_get($schedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval') !== 'manual') {
+        if (data_get($schedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval') !== BachsProtocolConstants::MANUAL_PAYOUT_INTERVAL) {
             if (! $this->accounts->claimPayoutSetup($storeId)) {
                 throw new StorePayoutScheduleNotManualException();
             }
@@ -69,7 +70,7 @@ final readonly class StartSellerOnboardingCommand
             $this->provider->disableAutomaticPayoutsForStore($reference, [BachsProtocolConstants::STORE_CURRENCY]);
             $schedule = $this->provider->getStorePayoutSchedule($reference);
 
-            if (data_get($schedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval') !== 'manual') {
+            if (data_get($schedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval') !== BachsProtocolConstants::MANUAL_PAYOUT_INTERVAL) {
                 throw new StorePayoutScheduleNotManualException();
             }
         } else {

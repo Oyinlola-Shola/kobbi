@@ -58,7 +58,7 @@ final readonly class BachsConnectedAccountProvider implements ConnectedAccountPr
     {
         $this->bachsApiClient->sendPostRequest(
             '/v1/balance_settings',
-            ['schedule_by_currency' => array_fill_keys($currencyCodes, ['interval' => 'manual'])],
+            ['schedule_by_currency' => array_fill_keys($currencyCodes, ['interval' => BachsProtocolConstants::MANUAL_PAYOUT_INTERVAL])],
             'kobbi-manual-payouts-'.Str::uuid()->toString(),
             $storeConnectedAccountReference,
         );

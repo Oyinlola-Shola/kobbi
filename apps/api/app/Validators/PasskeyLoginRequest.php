@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Validators;
 
+use App\Constants\UserAccountLimits;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class PasskeyLoginRequest extends FormRequest
@@ -26,7 +27,7 @@ final class PasskeyLoginRequest extends FormRequest
             'credential.response.authenticatorData' => ['required', 'string', 'max:8192'],
             'credential.response.signature' => ['required', 'string', 'max:4096'],
             'credential.response.userHandle' => ['required', 'string', 'max:128'],
-            'deviceName' => [$this->route('mode') === 'token' ? 'required' : 'nullable', 'string', 'max:100'],
+            'deviceName' => [$this->route('mode') === 'token' ? 'required' : 'nullable', 'string', 'max:'.UserAccountLimits::MAXIMUM_DEVICE_NAME_LENGTH],
         ];
     }
 }

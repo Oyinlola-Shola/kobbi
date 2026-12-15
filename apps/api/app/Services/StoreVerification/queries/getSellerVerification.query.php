@@ -46,7 +46,7 @@ final readonly class GetSellerVerificationQuery
         $schedule = $this->provider->getStorePayoutSchedule($reference);
         $result['manualPayoutsConfirmed'] = data_get(
             $schedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval',
-        ) === 'manual';
+        ) === BachsProtocolConstants::MANUAL_PAYOUT_INTERVAL;
 
         foreach (BachsProtocolConstants::SELLING_CAPABILITIES as $capability) {
             $status = data_get($providerAccount, 'capabilities.'.$capability.'.status');
@@ -56,7 +56,7 @@ final readonly class GetSellerVerificationQuery
         $result['providerReady'] = $result['manualPayoutsConfirmed']
             && ! in_array(null, $result['capabilities'], true)
             && count(array_unique($result['capabilities'])) === 1
-            && reset($result['capabilities']) === 'active'
+            && reset($result['capabilities']) === BachsProtocolConstants::ACTIVE_CAPABILITY_STATUS
             && ConnectedAccountSafety::hasRequiredControls($providerAccount, $reference);
 
         return $result;

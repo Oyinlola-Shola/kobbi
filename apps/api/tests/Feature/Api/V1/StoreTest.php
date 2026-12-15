@@ -31,6 +31,7 @@ final class StoreTest extends TestCase
         $this->postJson('/api/v1/stores', ['name' => 'Ada Crafts'])
             ->assertCreated()
             ->assertJsonPath('data.name', 'Ada Crafts')
+            ->assertJsonPath('data.slug', 'ada-crafts')
             ->assertJsonPath('data.publicationStatus', StorePublicationStatus::Draft->value)
             ->assertJsonMissingPath('data.ownerUserId')
             ->assertJsonMissingPath('data.connectedAccountId');

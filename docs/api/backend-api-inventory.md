@@ -125,6 +125,8 @@ The backend resolves that slug before applying tenancy and authorization.
 | GET | `/seller/stores/{storeSlug}/dashboard` | Authorized overview and allowed sections |
 | GET, PATCH | `/stores/{storeId}/settings` | Settings permissions |
 | GET, POST | `/stores/{storeId}/verification` | Owner/authorized verification workflow |
+| GET, POST | `/stores/{storeId}/verification/evidence` | Owner reads status or submits completed private media |
+| DELETE | `/stores/{storeId}/verification/evidence/{mediaFileId}` | Owner removes unsubmitted or rejected private evidence; pending and approved evidence is retained |
 | GET, POST | `/stores/{storeId}/products` | Catalogue permissions |
 | GET, PATCH, DELETE | `/stores/{storeId}/products/{productId}` | Scoped product lifecycle; do not erase historical order data |
 | POST | `/stores/{storeId}/products/{productId}/publication` | Authorized publish/unpublish |
@@ -166,6 +168,9 @@ the platform permission matrix before enabling any real administration route.
 | POST | `/administration/stores/{storeId}/restrictions` | Audited suspension/restriction |
 | GET | `/administration/verifications` | Verification review queue |
 | POST | `/administration/verifications/{verificationId}/decision` | Reasoned approve/reject |
+| POST | `/administration/administrators/{administratorId}/permissions` | Superadmin grants an allowlisted permission with an audit reason |
+| POST | `/administration/catalogue/taxonomy` | `catalogue.manage` creates an audited category, brand or product attribute |
+| PATCH | `/administration/catalogue/taxonomy/{type}/{taxonomyId}` | `catalogue.manage` renames or deactivates a definition without removing historical product references |
 | GET | `/administration/moderation/reports` | Moderation queue |
 | POST | `/administration/moderation/reports/{reportId}/decision` | Authorized, audited outcome |
 | GET | `/administration/disputes`, `/administration/disputes/{disputeId}` | Evidence and history |
@@ -177,9 +182,8 @@ the platform permission matrix before enabling any real administration route.
 | GET, PATCH | `/administration/settings` | Allowlisted non-secret settings, audit on change |
 | GET | `/administration/access` | Current platform role, capabilities and grantable permissions |
 | GET, POST | `/administration/administrators` | Superadmin-only list and normal-admin creation/invitation |
-| PATCH | `/administration/administrators/{administratorId}/permissions` | Superadmin-only selected permission grants, named audit |
 
-Normal administrators never receive administrator-management rights.
+Normal administrators never receive administrator-management rights. Verification reviewers receive private signed access only to evidence linked to a submission.
 Role and sender identity come from authentication, not a client role selector.
 
 ## Activity, support and real-time messaging APIs to implement
@@ -208,9 +212,21 @@ for membership checks, named authors, idempotency and audit requirements.
 
 | Method | Path | Requirement |
 | --- | --- | --- |
+| GET | `/catalogue/categories`, `/catalogue/brands`, `/catalogue/attributes` | Public active category/brand catalogue and attribute definitions |
 | POST | `/webhooks/payments/bachs` | Verify signature/raw body, deduplicate, persist, process asynchronously |
-| POST | `/media/uploads` | Authorize a signed R2 upload using the storage abstraction |
-| POST | `/media/uploads/{uploadId}/completion` | Validate and attach uploaded media |
+| POST | `/media/uploads` | Authorize a signed R2 upload with purpose, owner and MIME type; request size bounds are rechecked at completion |
+| POST | `/media/uploads/{mediaFileId}/completion` | Verify object key, MIME type and size before completing and attaching store covers |
+| GET | `/media/{mediaFileId}/access` | Issue private signed download URLs to the uploader, an active owning-store owner, or a reviewer with permission for submitted verification evidence |
+| DELETE | `/stores/{storeId}/media/{mediaFileId}` | Owner-only removal of unattached public store media; temporary upload keys remain until their grant expires |
+| GET, POST, PATCH | `/stores/{storeId}/products/drafts` | Owner-scoped draft listing, creation, minor-unit price updates, stock adjustment and ordered image replacement |
+| POST | `/stores/{storeId}/products/drafts/{productId}/variants` | Add a same-currency variant and its inventory to an owned draft |
+| PATCH, DELETE | `/stores/{storeId}/products/drafts/{productId}/variants/{variantId}` | Update or archive an owned draft variant while retaining archived rows |
+| GET, POST | `/stores/{storeId}/collections` | List or create owner-scoped draft collections with ordered same-store products |
+| PATCH | `/stores/{storeId}/collections/{collectionId}` | Update draft collection details and ordered membership |
+| POST | `/stores/{storeId}/collections/{collectionId}/publish`, `/unpublish` | Owner-authorized collection publication; all included products must be published |
+| GET | `/stores/{storeSlug}/products` | Public product summaries for eligible stores, with active variant availability but no exact stock values |
+| POST | `/stores/{storeId}/variants/{variantId}/inventory/adjustments` | Owner-authorized stock delta with reserved-quantity checks and an append-only movement record |
+| GET | `/stores/{storeId}/inventory` | Cursor-paginated active store-owner read of exact on-hand, reserved and available quantities; public reads expose no exact stock |
 | GET, POST | `/stores/{storeId}/advertising/campaigns` | Later: funded, moderated campaigns |
 | GET | `/stores/{storeId}/analytics` | Later: backend aggregates |
 | GET | `/store-plans` | Later: only after subscription product approval |

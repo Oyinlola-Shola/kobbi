@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticationSessionRepositoryInterface;
 use App\Interfaces\AuthenticatorRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
@@ -24,7 +25,7 @@ final readonly class LoginCommand
 
     public function login(string $email, #[\SensitiveParameter] string $password, Request $request, #[\SensitiveParameter] ?string $code = null): User
     {
-        abort_unless($request->hasSession(), 400, 'A first-party session is required.');
+        abort_unless($request->hasSession(), 400, ValidationErrorMessage::FIRST_PARTY_SESSION_REQUIRED);
         $user = $this->credentials->verifyCredentials($email, $password);
 
         return $this->authenticators->withUserLock($user, function () use ($email, $password, $request, $code): User {

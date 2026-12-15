@@ -1,2 +1,2 @@
-export * from './HelpCentre';
-export * from './SettingsOption';
+export { HelpCentre } from './HelpCentre';
+export { SettingsOption } from './SettingsOption';

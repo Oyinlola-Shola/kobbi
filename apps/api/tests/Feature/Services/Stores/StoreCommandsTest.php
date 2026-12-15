@@ -29,6 +29,7 @@ final class StoreCommandsTest extends TestCase
         $this->assertTrue($store->exists);
         $this->assertSame($owner->id, $store->owner_user_id);
         $this->assertSame('Ada Crafts', $store->name);
+        $this->assertSame('ada-crafts', $store->slug);
         $this->assertSame(StorePublicationStatus::Draft, $store->publication_status);
         $this->assertDatabaseHas('store_members', [
             'store_id' => $store->id,
@@ -50,5 +51,19 @@ final class StoreCommandsTest extends TestCase
         $this->assertNotSame($firstStore->id, $secondStore->id);
         $this->assertDatabaseCount('stores', 2);
         $this->assertDatabaseCount('store_members', 2);
+    }
+
+    public function test_store_slugs_get_collision_suffixes(): void
+    {
+        $command = $this->app->make(CreateStoreCommand::class);
+        $firstOwner = User::factory()->create();
+        $secondOwner = User::factory()->create();
+
+        $firstStore = $command->createStore($firstOwner, new CreateStoreData('Ada Crafts'));
+        $secondStore = $command->createStore($secondOwner, new CreateStoreData('Ada Crafts'));
+
+        $this->assertSame('ada-crafts', $firstStore->slug);
+        $this->assertSame('ada-crafts-2', $secondStore->slug);
+        $this->assertDatabaseCount('stores', 2);
     }
 }

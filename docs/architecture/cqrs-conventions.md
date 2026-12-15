@@ -73,9 +73,9 @@ Search the owning layer before adding a definition. Reuse existing errors,
 constants, enums and mappers instead of declaring copies inside commands,
 queries, controllers, repositories or DTOs.
 
-Reusable account defaults, field maps, limits and validation text live in
-`app/Constants`; business enums live in `app/Enums`. Concrete application errors live
-in `app/Errors`; domain failures extend `app/Exceptions/KobbiApplicationException`.
+Reusable account defaults, field maps and limits live in `app/Constants`; business
+enums live in `app/Enums`. Reusable application error codes and validation messages
+live in `app/Errors`; domain failures extend `app/Exceptions/KobbiApplicationException`.
 Native HTTP failures retain their Symfony bases. HTTP statuses reuse Symfony constants.
 The existing `ApplicationErrorCode` remains the centralized error registry.
 Transport/database conversions belong in injected `app/Mappers` classes, not DTOs.

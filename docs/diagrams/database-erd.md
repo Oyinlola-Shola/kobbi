@@ -14,9 +14,8 @@ erDiagram
         uuid id PK
         uuid owner_user_id FK
         string name
-        string handle UK
-        string status "draft | active | suspended"
-        string verification_status
+        string slug UK
+        string publication_status "draft | published"
     }
     store_roles {
         uuid id PK
@@ -41,7 +40,10 @@ erDiagram
     products {
         uuid id PK
         uuid store_id FK
+        uuid category_id FK
+        uuid brand_id FK
         string name
+        string slug "unique per store"
         string status "draft | published | archived"
     }
     product_variants {
@@ -58,6 +60,36 @@ erDiagram
         uuid product_variant_id FK, UK
         integer quantity_on_hand
         integer quantity_reserved
+    }
+    product_images {
+        uuid id PK
+        uuid store_id FK
+        uuid product_id FK
+        uuid media_file_id FK
+        integer sort_order
+    }
+    product_slug_redirects {
+        uuid id PK
+        uuid store_id FK
+        uuid product_id FK
+        string old_slug
+        string new_slug
+    }
+    stock_reservations {
+        uuid id PK
+        uuid store_id FK
+        uuid inventory_item_id FK
+        string reservation_key
+        integer quantity
+        string status
+        timestamp expires_at
+    }
+    media_files {
+        uuid id PK
+        uuid store_id FK
+        string purpose
+        string visibility
+        string status
     }
     stock_movements {
         uuid id PK
@@ -120,6 +152,10 @@ erDiagram
     stores ||--o{ products : "sells"
     products ||--|{ product_variants : "has"
     product_variants ||--|| inventory_items : "stocked as"
+    products ||--o{ product_images : "shows in order"
+    media_files ||--o{ product_images : "attached as"
+    products ||--o{ product_slug_redirects : "renamed from"
+    inventory_items ||--o{ stock_reservations : "reserved through"
     inventory_items ||--o{ stock_movements : "changed by"
     users ||--o{ carts : "buyer of"
     stores ||--o{ carts : "scopes"

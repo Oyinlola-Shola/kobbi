@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['owner_user_id', 'name', 'publication_status'])]
+#[Fillable(['owner_user_id', 'name', 'slug', 'publication_status', 'cover_media_file_id'])]
 final class Store extends Model
 {
     use HasUuids;
@@ -31,5 +31,10 @@ final class Store extends Model
     public function memberships(): HasMany
     {
         return $this->hasMany(StoreMember::class);
+    }
+
+    public function coverMediaFile(): BelongsTo
+    {
+        return $this->belongsTo(MediaFile::class, 'cover_media_file_id');
     }
 }

@@ -24,6 +24,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | PostgreSQL schema plan and constraints | [database/database-architecture.md](database/database-architecture.md) |
 | Payments, BACHs, and virtual accounts | [payments/payment-architecture.md](payments/payment-architecture.md) |
 | Seller onboarding and verification status | [payments/seller-onboarding.md](payments/seller-onboarding.md) |
+| Media storage and upload lifecycle | [architecture/media-storage.md](architecture/media-storage.md) |
 | Ledger and wallet balances | [payments/wallet-and-ledger.md](payments/wallet-and-ledger.md) |
 | Escrow release and settlement | [payments/escrow-and-settlement.md](payments/escrow-and-settlement.md) |
 | Security controls | [security/security-architecture.md](security/security-architecture.md) |

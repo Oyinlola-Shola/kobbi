@@ -44,7 +44,7 @@ Each domain folder holds that domain's migrations, with timestamps ordered so pa
 - `wallet_transactions` is **not** a separate table. Wallet history is a read model over `ledger_entries` for the store's ledger accounts, so balances have a single source of truth.
 - Wallet balances are **not** stored as editable columns. When cached balances are needed for performance, they are materialized from the ledger inside the same transaction that posts entries, and reconciliation verifies them.
 - Ratings are aggregates derived from `product_reviews`.
-- `media_files` is the single table for uploaded object metadata. Domain tables reference it by id.
+- `media_files` is the single table for uploaded object metadata. Domain tables reference it by id; store-owned product images also use a composite store/media key so an image cannot cross tenant boundaries.
 
 ## Tenant integrity constraints
 
@@ -74,6 +74,7 @@ ALTER TABLE advertising_campaigns
 Other constraints:
 
 - `store_members` is unique on `(store_id, user_id)`.
+- `stores.slug` is globally unique and persisted separately from the display name for public storefront routing.
 - `carts` has a partial unique index on `(buyer_user_id, store_id) WHERE status = 'active'`, giving one active cart per store per buyer.
 - `inventory_items` has `CHECK (quantity_on_hand >= 0 AND quantity_reserved >= 0 AND quantity_reserved <= quantity_on_hand)`.
 

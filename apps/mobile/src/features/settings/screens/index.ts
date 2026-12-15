@@ -1,1 +1,1 @@
-export * from './BuyerSettingsModal';
+export { BuyerSettingsModal } from './BuyerSettingsModal';

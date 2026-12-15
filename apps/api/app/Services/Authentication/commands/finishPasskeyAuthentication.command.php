@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticatorRepositoryInterface;
 use App\Interfaces\PasskeyRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
@@ -25,18 +26,18 @@ final readonly class FinishPasskeyAuthenticationCommand
     {
         $options = $this->passkeys->consumeChallenge($challengeId, 'authentication', null, $binding);
         if ($options === null) {
-            throw ValidationException::withMessages(['challengeId' => 'The challenge is invalid or expired.']);
+            throw ValidationException::withMessages(['challengeId' => ValidationErrorMessage::PASSKEY_CHALLENGE_INVALID]);
         }
         try {
             $credential = $this->webauthn->credential($response);
         } catch (WebauthnException|\InvalidArgumentException|\RangeException|\JsonException) {
-            throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
+            throw ValidationException::withMessages(['credential' => ValidationErrorMessage::PASSKEY_RESPONSE_INVALID]);
         }
         $credentialId = hash('sha256', $credential->rawId);
         $ownerId = $this->passkeys->findOwnerId($credentialId);
         $user = $ownerId === null ? null : $this->users->findUserById($ownerId);
         if ($user === null) {
-            throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
+            throw ValidationException::withMessages(['credential' => ValidationErrorMessage::PASSKEY_RESPONSE_INVALID]);
         }
         $result = $this->authenticators->withUserLock($user, fn () => $this->passkeys->withCredential(
             $user, $credentialId, function ($stored) use ($user, $credential, $options, $complete) {
@@ -46,13 +47,13 @@ final readonly class FinishPasskeyAuthenticationCommand
                         throw new \InvalidArgumentException;
                     }
                 } catch (WebauthnException|\InvalidArgumentException|\RangeException) {
-                    throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
+                    throw ValidationException::withMessages(['credential' => ValidationErrorMessage::PASSKEY_RESPONSE_INVALID]);
                 }
 
                 return [$complete($user), $this->webauthn->serialize($record)];
             }));
         if ($result === null) {
-            throw ValidationException::withMessages(['credential' => 'The passkey response is invalid.']);
+            throw ValidationException::withMessages(['credential' => ValidationErrorMessage::PASSKEY_RESPONSE_INVALID]);
         }
 
         return $result;

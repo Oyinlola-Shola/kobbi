@@ -80,25 +80,25 @@ The gates below are acceptance criteria, not claims of current completion.
 
 ## 04 — Media and Cloudflare R2
 
-- [ ] 04.01 Implement the storage abstraction and environment-based R2 configuration.
-- [ ] 04.02 Implement authorized signed uploads with size, type and object-key constraints.
-- [ ] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments.
-- [ ] 04.04 Separate public catalogue images from private verification/support evidence.
-- [ ] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal.
+- [x] 04.01 Implement the storage abstraction and environment-based R2 configuration.
+- [ ] 04.02 Implement authorized signed uploads with size, type and object-key constraints. (Request limits and completion checks are implemented; enforcing the limit before bytes reach R2 remains open.)
+- [ ] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments. (Store cover completion implemented; reusable associations remain.)
+- [ ] 04.04 Separate public catalogue images from private verification/support evidence. (Separate R2 visibility, owner access, and permission-scoped reviewer access for submitted verification evidence are implemented.)
+- [ ] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal. (Expired temporary-object cleanup is scheduled; product draft image replacement, owner-only removal of unattached public store media, and removal of unsubmitted/rejected private evidence with retained review history are implemented.)
 - [ ] 04.06 Test ownership, invalid completion, private access and duplicate completion requests.
-- [ ] 04.07 Implement private store-verification evidence submission and review state with authorization tests.
+- [ ] 04.07 Implement private store-verification evidence submission and review state with authorization tests. (Owner submissions, permission-scoped review/access, audited permission grants, and terminal review decisions are implemented; GitHub CI remains unrun.)
 
 **Gate:** Store cover uploads and the reusable media pipeline work; private evidence stays private.
 
 ## 05 — Catalogue, variants and inventory
 
-- [ ] 05.01 Implement categories, brands and attributes needed by the current catalogue.
-- [ ] 05.02 Implement scoped product creation and updates with integer minor-unit prices.
-- [ ] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects.
-- [ ] 05.04 Implement variants, media ordering, collections and publish/unpublish commands.
-- [ ] 05.05 Implement inventory quantities and append-only stock adjustments with reasons.
-- [ ] 05.06 Implement concurrency-safe reservation, consumption, release and expiry of stock.
-- [ ] 05.07 Preserve historical order references when products or variants are archived.
+- [ ] 05.01 Implement categories, brands and attributes needed by the current catalogue. (Public reads, audited taxonomy create/update with `catalogue.manage`, category hierarchy, deactivation and product attribute values are implemented.)
+- [ ] 05.02 Implement scoped product creation and updates with integer minor-unit prices. (Draft create/update includes price, attributes, category/brand changes and image replacement; publish lifecycle is implemented separately.)
+- [ ] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects. (Implemented for product drafts.)
+- [ ] 05.04 Implement variants, media ordering, collections and publish/unpublish commands. (Default and custom draft variant creation/update/archive, ordered image replacement, owner-scoped draft collection create/list/update, publish/unpublish and archive commands are implemented; public collection publication remains.)
+- [ ] 05.05 Implement inventory quantities and append-only stock adjustments with reasons. (Initial quantities, draft adjustments, owner-authorized adjustments and private exact-quantity inventory reads are implemented; store permission roles remain.)
+- [ ] 05.06 Implement concurrency-safe reservation, consumption, release and expiry of stock. (Locking/idempotent reservation, release, consume and scheduled expiry commands are implemented; checkout integration and concurrency tests remain.)
+- [ ] 05.07 Preserve historical order references when products or variants are archived. (Archiving changes status and retains rows; historical-order integration remains.)
 - [ ] 05.08 Test overselling, negative stock, unauthorized publication and cross-store variants.
 
 **Gate:** Published products have valid variants, stock and images without leaking private inventory.

@@ -20,6 +20,16 @@ use App\Interfaces\StoreConnectedAccountRepositoryInterface;
 use App\Interfaces\ConnectedAccountProviderInterface;
 use App\Interfaces\FundsTransferProviderInterface;
 use App\Interfaces\MediaStorageInterface;
+use App\Interfaces\MediaFileRepositoryInterface;
+use App\Interfaces\CollectionRepositoryInterface;
+use App\Interfaces\ProductRepositoryInterface;
+use App\Interfaces\ProductVariantRepositoryInterface;
+use App\Interfaces\ProductPublicationRepositoryInterface;
+use App\Interfaces\PlatformAccessRepositoryInterface;
+use App\Interfaces\InventoryRepositoryInterface;
+use App\Interfaces\StoreVerificationEvidenceRepositoryInterface;
+use App\Interfaces\CatalogueTaxonomyRepositoryInterface;
+use App\Interfaces\PublicCatalogueRepositoryInterface;
 use App\Interfaces\PaymentProviderInterface;
 use App\Interfaces\PayoutProviderInterface;
 use App\Interfaces\UserRepositoryInterface;
@@ -34,6 +44,16 @@ use App\Repositories\EloquentStoreRepository;
 use App\Repositories\EloquentStoreConnectedAccountRepository;
 use App\Repositories\DatabaseAccountCredentialRepository;
 use App\Repositories\LaravelTransactionalMail;
+use App\Repositories\EloquentMediaFileRepository;
+use App\Repositories\EloquentCollectionRepository;
+use App\Repositories\EloquentProductRepository;
+use App\Repositories\EloquentProductVariantRepository;
+use App\Repositories\EloquentProductPublicationRepository;
+use App\Repositories\EloquentPlatformAccessRepository;
+use App\Repositories\EloquentInventoryRepository;
+use App\Repositories\EloquentStoreVerificationEvidenceRepository;
+use App\Repositories\EloquentCatalogueTaxonomyRepository;
+use App\Repositories\EloquentPublicCatalogueRepository;
 use App\Repositories\DatabaseAuthenticationSessionRepository;
 use App\Repositories\DatabaseAuthenticatorRepository;
 use App\Repositories\DatabasePasskeyRepository;
@@ -63,6 +83,16 @@ class AppServiceProvider extends ServiceProvider
         FundsTransferProviderInterface::class => BachsFundsTransferProvider::class,
         PayoutProviderInterface::class => BachsPayoutProvider::class,
         MediaStorageInterface::class => CloudflareR2MediaStorage::class,
+        MediaFileRepositoryInterface::class => EloquentMediaFileRepository::class,
+        CollectionRepositoryInterface::class => EloquentCollectionRepository::class,
+        ProductRepositoryInterface::class => EloquentProductRepository::class,
+        ProductVariantRepositoryInterface::class => EloquentProductVariantRepository::class,
+        ProductPublicationRepositoryInterface::class => EloquentProductPublicationRepository::class,
+        PlatformAccessRepositoryInterface::class => EloquentPlatformAccessRepository::class,
+        InventoryRepositoryInterface::class => EloquentInventoryRepository::class,
+        StoreVerificationEvidenceRepositoryInterface::class => EloquentStoreVerificationEvidenceRepository::class,
+        CatalogueTaxonomyRepositoryInterface::class => EloquentCatalogueTaxonomyRepository::class,
+        PublicCatalogueRepositoryInterface::class => EloquentPublicCatalogueRepository::class,
     ];
 
     public function boot(): void

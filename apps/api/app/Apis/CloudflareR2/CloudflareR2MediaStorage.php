@@ -33,6 +33,11 @@ final readonly class CloudflareR2MediaStorage implements MediaStorageInterface
         return new SignedUploadUrl($temporaryUpload['url'], $temporaryUpload['headers'], $expiresAt);
     }
 
+    public function promoteUploadObject(MediaVisibility $mediaVisibility, string $temporaryObjectKey, string $finalObjectKey): void
+    {
+        $this->getDiskForVisibility($mediaVisibility)->copy($temporaryObjectKey, $finalObjectKey);
+    }
+
     public function createSignedDownloadUrl(string $objectKey, DateTimeImmutable $expiresAt): string
     {
         return $this->getDiskForVisibility(MediaVisibility::Private)->temporaryUrl($objectKey, $expiresAt);

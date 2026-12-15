@@ -18,8 +18,9 @@ separate chat microservice or put permission decisions in the frontend.
 
 `superadmin` and `admin` are platform roles, separate from store membership.
 Only a superadmin creates or invites normal administrators and grants
-allowlisted permissions. Grantable permissions initially cover user/store
-inspection, moderation, support replies, disputes, finance reads and audit reads.
+allowlisted permissions. Grantable permissions cover user/store inspection,
+store verification review, catalogue taxonomy management, moderation, support
+replies, disputes, finance reads and audit reads.
 An ordinary administrator cannot grant permissions, promote themselves, create
 another administrator or modify a superadmin, regardless of store ownership.
 

@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Errors;
+
+final class ValidationErrorMessage
+{
+    public const string FIRST_PARTY_SESSION_REQUIRED = 'A first-party session is required.';
+    public const string PASSKEY_CHALLENGE_INVALID = 'The challenge is invalid or expired.';
+    public const string PASSKEY_RESPONSE_INVALID = 'The passkey response is invalid.';
+    public const string ACCOUNT_LINK_INVALID = 'The link is invalid or expired.';
+    public const string CATALOGUE_TAXONOMY_TYPE_INVALID = 'The taxonomy type is invalid.';
+    public const string PRODUCT_VARIANT_CURRENCY_MISMATCH = 'All variants must use the product currency.';
+    public const string INVENTORY_ADJUSTMENT_REASON_REQUIRED = 'Provide a reason for the stock adjustment.';
+    public const string PRODUCT_SKU_ALREADY_IN_USE = 'This SKU is already in use in the store.';
+    public const string MEDIA_UPLOAD_NOT_PENDING = 'The upload is no longer pending.';
+    public const string AUTHENTICATION_VERIFICATION_IS_NOT_CONFIGURED = 'Authentication verification is not configured.';
+    public const string AUTHENTICATION_VERIFICATION_IS_UNAVAILABLE = 'Authentication verification is unavailable.';
+    public const string VERIFICATION_FAILED_PLEASE_TRY_AGAIN = 'Verification failed. Please try again.';
+    public const string INITIAL_SUPERADMIN_PROVISIONING_HAS_ALREADY_BEEN_COMPLETED = 'Initial superadmin provisioning has already been completed.';
+    public const string THE_ACCOUNT_MUST_BE_VERIFIED_AND_HAVE_NO_PLATFORM_ROLE = 'The account must be verified and have no platform role.';
+    public const string THIS_PLATFORM_PERMISSION_GRANT_IS_NOT_ALLOWED = 'This platform permission grant is not allowed.';
+    public const string PERMISSIONS_CAN_ONLY_BE_GRANTED_TO_NORMAL_ADMINISTRATORS = 'Permissions can only be granted to normal administrators.';
+    public const string A_NON_ZERO_QUANTITY_CHANGE_AND_A_REASON_ARE_REQUIRED = 'A non-zero quantity change and a reason are required.';
+    public const string THE_ADJUSTMENT_WOULD_EXCEED_ALLOWED_STOCK_LEVELS = 'The adjustment would exceed allowed stock levels.';
+    public const string THE_RESERVATION_KEY_WAS_ALREADY_USED_WITH_DIFFERENT_STOCK = 'The reservation key was already used with different stock.';
+    public const string THE_STOCK_RESERVATION_REQUEST_IS_INVALID = 'The stock reservation request is invalid.';
+    public const string THERE_IS_NOT_ENOUGH_AVAILABLE_STOCK = 'There is not enough available stock.';
+    public const string THE_REQUESTED_STOCK_RESOLUTION_IS_UNSUPPORTED = 'The requested stock resolution is unsupported.';
+    public const string PROVIDE_A_REASON_FOR_CONSUMING_RESERVED_STOCK = 'Provide a reason for consuming reserved stock.';
+    public const string THE_STOCK_RESERVATION_IS_ALREADY_RESOLVED = 'The stock reservation is already resolved.';
+    public const string THE_STOCK_RESERVATION_HAS_EXPIRED = 'The stock reservation has expired.';
+    public const string A_VERIFICATION_SUBMISSION_IS_ALREADY_AWAITING_REVIEW = 'A verification submission is already awaiting review.';
+    public const string EVIDENCE_MUST_BE_COMPLETED_PRIVATE_VERIFICATION_UPLOADS_OWNED_BY_THIS_STORE_OWNER = 'Evidence must be completed private verification uploads owned by this store owner.';
+    public const string THIS_SUBMISSION_HAS_ALREADY_BEEN_REVIEWED = 'This submission has already been reviewed.';
+    public const string ARCHIVED_PRODUCTS_CANNOT_BE_CHANGED = 'Archived products cannot be changed.';
+    public const string ONLY_PUBLISHED_PRODUCTS_CAN_BE_UNPUBLISHED = 'Only published products can be unpublished.';
+    public const string ONLY_DRAFT_PRODUCTS_CAN_BE_PUBLISHED = 'Only draft products can be published.';
+    public const string A_PRODUCT_REQUIRES_AT_LEAST_ONE_ACTIVE_VARIANT = 'A product requires at least one active variant.';
+    public const string EVERY_ACTIVE_VARIANT_MUST_USE_THE_SAME_CURRENCY = 'Every active variant must use the same currency.';
+    public const string EVERY_ACTIVE_VARIANT_REQUIRES_AN_INVENTORY_RECORD = 'Every active variant requires an inventory record.';
+    public const string A_PRODUCT_REQUIRES_A_VERIFIED_PUBLIC_IMAGE = 'A product requires a verified public image.';
+    public const string ALL_ACTIVE_VARIANTS_MUST_USE_THE_SAME_CURRENCY = 'All active variants must use the same currency.';
+    public const string AVAILABLE_STOCK_CANNOT_BE_LOWER_THAN_RESERVED_STOCK = 'Available stock cannot be lower than reserved stock.';
+    public const string THE_SELECTED_CATEGORY_IS_UNAVAILABLE = 'The selected category is unavailable.';
+    public const string THE_SELECTED_BRAND_IS_UNAVAILABLE = 'The selected brand is unavailable.';
+    public const string ADD_AT_LEAST_ONE_VERIFIED_PRODUCT_IMAGE = 'Add at least one verified product image.';
+    public const string THE_REQUESTED_STOCK_QUANTITY_IS_OUTSIDE_THE_ALLOWED_RANGE = 'The requested stock quantity is outside the allowed range.';
+    public const string EACH_PRODUCT_ATTRIBUTE_MUST_BE_DEFINED_ONCE_IN_THE_CATALOGUE = 'Each product attribute must be defined once in the catalogue.';
+    public const string ONE_OR_MORE_PRODUCT_IMAGES_ARE_UNAVAILABLE = 'One or more product images are unavailable.';
+    public const string DEACTIVATE_ACTIVE_CHILD_CATEGORIES_FIRST = 'Deactivate active child categories first.';
+    public const string THE_PARENT_CATEGORY_IS_UNAVAILABLE = 'The parent category is unavailable.';
+    public const string AVAILABLE_STOCK_MUST_INCLUDE_RESERVED_UNITS_AND_REMAIN_BELOW_LIMIT = 'Available stock must include reserved units and remain below the limit.';
+    public const string THE_DEFAULT_VARIANT_CANNOT_BE_ARCHIVED = 'The default variant cannot be archived.';
+    public const string A_VARIANT_WITH_RESERVED_STOCK_CANNOT_BE_ARCHIVED = 'A variant with reserved stock cannot be archived.';
+    public const string COLLECTIONS_CAN_ONLY_INCLUDE_NON_ARCHIVED_PRODUCTS_FROM_THIS_STORE = 'Collections can only include non-archived products from this store.';
+    public const string A_COLLECTION_REQUIRES_AT_LEAST_ONE_PUBLISHED_PRODUCT = 'A collection requires at least one published product.';
+    public const string ONLY_PUBLISHED_COLLECTIONS_CAN_BE_UNPUBLISHED = 'Only published collections can be unpublished.';
+    public const string CHOOSE_AN_APPROVAL_OR_REJECTION_DECISION = 'Choose an approval or rejection decision.';
+    public const string PROVIDE_A_REASON_FOR_THIS_REVIEW_DECISION = 'Provide a reason for this review decision.';
+    public const string THE_COUNTRY_MUST_MATCH_THE_ORIGINAL_ONBOARDING_REQUEST = 'The country must match the original onboarding request.';
+    public const string PROVIDE_A_CHANGE_AND_REASON_FOR_THIS_CATALOGUE_UPDATE = 'Provide a change and reason for this catalogue update.';
+    public const string PROVIDE_A_REASON_FOR_THE_PERMISSION_GRANT = 'Provide a reason for the permission grant.';
+    public const string PROVIDE_A_REASON_FOR_THIS_CATALOGUE_CHANGE = 'Provide a reason for this catalogue change.';
+    public const string PROVIDE_AN_OPERATIONAL_PROVISIONING_REASON = 'Provide an operational provisioning reason.';
+    public const string THE_PROVIDED_CREDENTIALS_ARE_INCORRECT = 'The provided credentials are incorrect.';
+    public const string THE_PROVIDED_PASSWORD_IS_INCORRECT = 'The provided password is incorrect.';
+    public const string AUTHENTICATOR_IS_ALREADY_ENABLED = 'Authenticator is already enabled.';
+    public const string A_VALID_AUTHENTICATOR_CODE_IS_REQUIRED = 'A valid authenticator code is required.';
+    public const string THE_CODE_IS_INVALID_OR_SETUP_HAS_EXPIRED = 'The code is invalid or setup has expired.';
+    public const string THE_CURRENT_PASSWORD_IS_INCORRECT = 'The current password is incorrect.';
+    public const string THE_PASSWORD_OR_AUTHENTICATOR_CODE_IS_INVALID = 'The password or authenticator code is invalid.';
+    public const string THE_REQUESTED_UPLOAD_IS_NOT_ALLOWED = 'The requested upload is not allowed.';
+    public const string THE_FILE_TYPE_DOES_NOT_MATCH_THE_UPLOAD_PURPOSE = 'The file type does not match the upload purpose.';
+    public const string THE_UPLOAD_OWNER_DOES_NOT_MATCH_THE_PURPOSE = 'The upload owner does not match the purpose.';
+    public const string THE_UPLOAD_HAS_EXPIRED = 'The upload has expired.';
+    public const string THE_UPLOAD_IS_ALREADY_BEING_VERIFIED = 'The upload is already being verified.';
+    public const string THE_UPLOADED_OBJECT_FAILED_VERIFICATION = 'The uploaded object failed verification.';
+    public const string THE_PROMOTED_OBJECT_FAILED_VERIFICATION = 'The promoted object failed verification.';
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticationSessionRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
 use App\Models\User;
@@ -36,7 +37,7 @@ final readonly class CompletePasskeyLoginCommand
 
     private function sessionBinding(Request $request): string
     {
-        abort_unless($request->hasSession(), 400, 'A first-party session is required.');
+        abort_unless($request->hasSession(), 400, ValidationErrorMessage::FIRST_PARTY_SESSION_REQUIRED);
 
         return hash('sha256', $request->session()->getId());
     }

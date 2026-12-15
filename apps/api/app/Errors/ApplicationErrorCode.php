@@ -16,4 +16,6 @@ enum ApplicationErrorCode: string
     case StoreAccountProvisioningUnresolved = 'STORE_ACCOUNT_PROVISIONING_UNRESOLVED';
     case StorePayoutScheduleNotManual = 'STORE_PAYOUT_SCHEDULE_NOT_MANUAL';
     case StoreAccountConfigurationUnsafe = 'STORE_ACCOUNT_CONFIGURATION_UNSAFE';
+    case PlatformPermissionRequired = 'PLATFORM_PERMISSION_REQUIRED';
+    case MediaStillAttached = 'MEDIA_STILL_ATTACHED';
 }

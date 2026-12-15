@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Queries;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\UserRepositoryInterface;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -17,7 +18,7 @@ final readonly class VerifyCredentialsQuery
     {
         $user = $this->users->findUserByEmail(trim($email));
         if ($user === null || ! Hash::check($password, $user->password)) {
-            throw ValidationException::withMessages(['email' => 'The provided credentials are incorrect.']);
+            throw ValidationException::withMessages(['email' => ValidationErrorMessage::THE_PROVIDED_CREDENTIALS_ARE_INCORRECT]);
         }
 
         return $user;
