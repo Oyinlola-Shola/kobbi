@@ -36,7 +36,8 @@ return new class extends Migration
             $table->timestampTz('created_at');
             $table->index(['subject_user_id', 'created_at']);
         });
-        DB::unprepared("CREATE FUNCTION reject_platform_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RAISE EXCEPTION ''platform audit logs are append only''; END;'");
+        DB::unprepared("CREATE OR REPLACE FUNCTION reject_platform_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RAISE EXCEPTION ''platform audit logs are append only''; END;'");
+        DB::unprepared('DROP TRIGGER IF EXISTS platform_admin_audit_logs_immutable ON platform_admin_audit_logs');
         DB::unprepared('CREATE TRIGGER platform_admin_audit_logs_immutable BEFORE UPDATE OR DELETE ON platform_admin_audit_logs FOR EACH ROW EXECUTE FUNCTION reject_platform_audit_mutation()');
     }
 
