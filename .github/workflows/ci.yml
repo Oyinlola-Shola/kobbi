@@ -48,7 +48,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --filter @kobbi/r2-upload-worker --config.node-linker=isolated
       - run: pnpm --filter @kobbi/r2-upload-worker test
       - run: pnpm --filter @kobbi/r2-upload-worker build
 
@@ -64,7 +64,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --filter @kobbi/r2-upload-worker --config.node-linker=isolated
       - name: Deploy R2 upload gateway
         working-directory: infrastructure/cloudflare/r2-upload-worker
         env:
