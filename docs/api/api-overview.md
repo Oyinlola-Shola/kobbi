@@ -17,6 +17,25 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 | Authentication | Sanctum: SPA cookies for the web, bearer tokens for mobile |
 | Rate limits | Named limiters per group (authentication, checkout, webhooks, advertising events) |
 
+## Current response behavior
+
+The registered API's successful resources and JSON controller responses use a
+`data` envelope. Routes that return `204` intentionally have no response body.
+The own-address list uses cursor pagination with
+`meta.pagination.perPage`, `nextCursor` and `previousCursor`, matching
+`UserAddressPage` in `packages/api-contracts`. The store inventory read also
+uses cursor pagination, but currently exposes Laravel's default paginator
+metadata; public store-product reads return an unpaginated collection. Do not
+assume the proposed feed and dashboard pagination contracts are implemented.
+
+`App\Types\Money`, catalogue resources and `MinorCurrencyAmount` use integer
+minor units with a currency code; catalogue prices persist in `price_minor`.
+The current application exception renderer returns
+`{ error: { code, message, details } }`. Laravel validation exceptions currently
+use its default `{ message, errors }` response instead, so the documented error
+envelope is not yet uniform. Roadmap item 00.04 must define and test the
+consistent error contract before new endpoints rely on one shape.
+
 ## Status codes
 
 `200` read or update · `201` created · `202` accepted · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited.
