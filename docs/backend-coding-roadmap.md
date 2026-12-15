@@ -44,7 +44,7 @@ The gates below are acceptance criteria, not claims of current completion.
 ## 01 — Connect existing authentication and account APIs
 
 - [x] 01.01 Verify registration, cookie login, token login, logout and `/users/me` end to end; GitHub ran 17 focused API tests (104 assertions), including successful CSRF-cookie session login, in [run 49577230980](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49577230980).
-- [ ] 01.02 Test CSRF, Turnstile, rate limits, revoked sessions and invalid/expired credentials.
+- [x] 01.02 Test CSRF, Turnstile, rate limits, revoked sessions and invalid/expired credentials; 40 focused API tests (311 assertions) passed in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49578341213).
 - [ ] 01.03 Verify existing password reset/change, email verification, authenticators, passkeys and devices.
 - [ ] 01.04 Implement authorized profile updates without accepting platform roles from the client.
 - [ ] 01.05 Implement own-address CRUD and user preferences with validation and ownership tests.
