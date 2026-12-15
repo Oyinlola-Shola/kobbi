@@ -48,7 +48,8 @@ final class MediaRemovalTest extends TestCase
         $storage->shouldNotReceive('deleteObject');
         $this->app->instance(MediaStorageInterface::class, $storage);
 
-        $this->deleteJson('/api/v1/stores/'.$store->id.'/media/'.$mediaFile->id)->assertStatus(409);
+        $this->deleteJson('/api/v1/stores/'.$store->id.'/media/'.$mediaFile->id)
+            ->assertStatus(409)->assertApiErrorCode('MEDIA_STILL_ATTACHED');
 
         $this->assertDatabaseHas('media_files', ['id' => $mediaFile->id, 'status' => 'uploaded']);
     }
@@ -63,7 +64,8 @@ final class MediaRemovalTest extends TestCase
         $storage->shouldNotReceive('deleteObject');
         $this->app->instance(MediaStorageInterface::class, $storage);
 
-        $this->deleteJson('/api/v1/stores/'.$store->id.'/media/'.$mediaFile->id)->assertNotFound();
+        $this->deleteJson('/api/v1/stores/'.$store->id.'/media/'.$mediaFile->id)
+            ->assertNotFound()->assertApiErrorCode('RESOURCE_NOT_FOUND');
 
         $this->assertDatabaseHas('media_files', ['id' => $mediaFile->id, 'status' => 'uploaded']);
     }

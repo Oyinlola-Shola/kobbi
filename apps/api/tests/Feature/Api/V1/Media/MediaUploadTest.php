@@ -72,7 +72,7 @@ final class MediaUploadTest extends TestCase
         $this->app->instance(MediaStorageInterface::class, $storage);
 
         $this->postJson('/api/v1/media/uploads/'.$mediaFile->id.'/completion')
-            ->assertUnprocessable()->assertJsonValidationErrors('upload');
+            ->assertUnprocessable()->assertApiValidationErrors('upload');
         $this->assertDatabaseHas('media_files', ['id' => $mediaFile->id, 'status' => 'failed']);
         $this->assertDatabaseHas('stores', ['id' => $store->id, 'cover_media_file_id' => null]);
     }
@@ -91,7 +91,7 @@ final class MediaUploadTest extends TestCase
         $this->app->instance(MediaStorageInterface::class, $storage);
 
         $this->postJson('/api/v1/media/uploads/'.$mediaFile->id.'/completion')
-            ->assertUnprocessable()->assertJsonValidationErrors('upload');
+            ->assertUnprocessable()->assertApiValidationErrors('upload');
         $this->assertDatabaseHas('media_files', ['id' => $mediaFile->id, 'status' => 'failed']);
         $this->assertDatabaseHas('stores', ['id' => $store->id, 'cover_media_file_id' => null]);
     }

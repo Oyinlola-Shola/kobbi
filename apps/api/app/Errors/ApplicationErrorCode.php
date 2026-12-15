@@ -6,6 +6,15 @@ namespace App\Errors;
 
 enum ApplicationErrorCode: string
 {
+    case AuthenticationRequired = 'AUTHENTICATION_REQUIRED';
+    case PermissionDenied = 'PERMISSION_DENIED';
+    case ResourceNotFound = 'RESOURCE_NOT_FOUND';
+    case RequestConflict = 'REQUEST_CONFLICT';
+    case RequestValidationFailed = 'REQUEST_VALIDATION_FAILED';
+    case RateLimitExceeded = 'RATE_LIMIT_EXCEEDED';
+    case RequestFailed = 'REQUEST_FAILED';
+    case InternalServerError = 'INTERNAL_SERVER_ERROR';
+    case ServiceUnavailable = 'SERVICE_UNAVAILABLE';
     case EmailAddressAlreadyRegistered = 'EMAIL_ADDRESS_ALREADY_REGISTERED';
     case PaymentProviderNotConfigured = 'PAYMENT_PROVIDER_NOT_CONFIGURED';
     case PaymentProviderRequestFailed = 'PAYMENT_PROVIDER_REQUEST_FAILED';

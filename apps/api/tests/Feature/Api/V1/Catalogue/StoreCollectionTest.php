@@ -51,10 +51,10 @@ final class StoreCollectionTest extends TestCase
 
         $this->postJson('/api/v1/stores/'.$store->id.'/collections', [
             'name' => 'Invalid collection', 'productIds' => [$otherProduct->id],
-        ])->assertUnprocessable()->assertJsonValidationErrors('productIds');
+        ])->assertUnprocessable()->assertApiValidationErrors('productIds');
         $this->postJson('/api/v1/stores/'.$store->id.'/collections', [
             'name' => 'Invalid collection', 'productIds' => [$archivedProduct->id],
-        ])->assertUnprocessable()->assertJsonValidationErrors('productIds');
+        ])->assertUnprocessable()->assertApiValidationErrors('productIds');
         $this->assertDatabaseCount('collections', 0);
     }
 
@@ -72,7 +72,7 @@ final class StoreCollectionTest extends TestCase
         ])->assertCreated()->json('data.id');
 
         $this->postJson('/api/v1/stores/'.$store->id.'/collections/'.$draftCollectionId.'/publish')
-            ->assertUnprocessable()->assertJsonValidationErrors('products');
+            ->assertUnprocessable()->assertApiValidationErrors('products');
         $this->postJson('/api/v1/stores/'.$store->id.'/collections/'.$publishedCollectionId.'/publish')
             ->assertOk()->assertJsonPath('data.status', 'published');
         $this->postJson('/api/v1/stores/'.$store->id.'/collections/'.$publishedCollectionId.'/unpublish')

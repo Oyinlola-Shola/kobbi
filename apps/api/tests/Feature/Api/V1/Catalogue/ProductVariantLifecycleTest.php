@@ -45,10 +45,10 @@ final class ProductVariantLifecycleTest extends TestCase
         ]);
         $this->postJson($variantPath, [
             'name' => 'Extra Large', 'sku' => 'TEE-L', 'price' => ['amountMinor' => 279900, 'currency' => 'NGN'], 'quantity' => 1,
-        ])->assertUnprocessable()->assertJsonValidationErrors('sku');
+        ])->assertUnprocessable()->assertApiValidationErrors('sku');
         $this->postJson($variantPath, [
             'name' => 'Small', 'sku' => 'TEE-S', 'price' => ['amountMinor' => 279900, 'currency' => 'USD'], 'quantity' => 3,
-        ])->assertUnprocessable()->assertJsonValidationErrors('price.currency');
+        ])->assertUnprocessable()->assertApiValidationErrors('price.currency');
         Sanctum::actingAs(User::factory()->create());
         $this->postJson($variantPath, [
             'name' => 'Another', 'sku' => 'TEE-X', 'price' => ['amountMinor' => 279900, 'currency' => 'NGN'], 'quantity' => 1,
@@ -78,7 +78,7 @@ final class ProductVariantLifecycleTest extends TestCase
         ])->assertOk()->assertJsonPath('data.variants.1.name', 'Extra Large')
             ->assertJsonPath('data.variants.1.quantity', 5);
         $this->deleteJson('/api/v1/stores/'.$store->id.'/products/drafts/'.$productId.'/variants/'.$created['variants'][0]['id'])
-            ->assertUnprocessable()->assertJsonValidationErrors('variantId');
+            ->assertUnprocessable()->assertApiValidationErrors('variantId');
         $this->deleteJson($variantPath)->assertOk()->assertJsonPath('data.variants.1.status', 'archived');
 
         $this->assertDatabaseHas('product_variants', ['id' => $variant['id'], 'status' => 'archived', 'sku' => 'TEE-XL']);
@@ -129,7 +129,7 @@ final class ProductVariantLifecycleTest extends TestCase
         $this->patchJson('/api/v1/stores/'.$store->id.'/products/drafts/'.$productId, [
             'name' => 'Test product', 'description' => 'A product draft',
             'price' => ['amountMinor' => 259900, 'currency' => 'USD'], 'quantity' => 7,
-        ])->assertUnprocessable()->assertJsonValidationErrors('price.currency');
+        ])->assertUnprocessable()->assertApiValidationErrors('price.currency');
 
         $this->assertDatabaseHas('product_variants', ['id' => $defaultVariant->id, 'currency' => 'NGN']);
     }

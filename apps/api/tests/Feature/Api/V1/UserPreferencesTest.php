@@ -54,7 +54,7 @@ final class UserPreferencesTest extends TestCase
 
         $this->getJson('/api/v1/users/me/preferences')->assertOk()->assertJsonPath('data.displayTheme', 'system');
         $this->patchJson('/api/v1/users/me/preferences', ['displayTheme' => 'light', 'userId' => $owner->id])
-            ->assertUnprocessable()->assertJsonValidationErrors('userId');
+            ->assertUnprocessable()->assertApiValidationErrors('userId');
         $this->patchJson('/api/v1/users/me/preferences', ['displayTheme' => 'light'])->assertOk();
         $this->assertDatabaseHas('user_preferences', ['user_id' => $owner->id, 'display_theme' => 'dark']);
         $this->assertDatabaseHas('user_preferences', ['user_id' => $other->id, 'display_theme' => 'light']);
@@ -66,8 +66,8 @@ final class UserPreferencesTest extends TestCase
 
         $this->patchJson('/api/v1/users/me/preferences', [
             'language' => 'not a language', 'displayTheme' => 'sunset', 'emailNotifications' => 'invalid',
-        ])->assertUnprocessable()->assertJsonValidationErrors(['language', 'displayTheme', 'emailNotifications']);
-        $this->patchJson('/api/v1/users/me/preferences', [])->assertUnprocessable()->assertJsonValidationErrors('fields');
+        ])->assertUnprocessable()->assertApiValidationErrors(['language', 'displayTheme', 'emailNotifications']);
+        $this->patchJson('/api/v1/users/me/preferences', [])->assertUnprocessable()->assertApiValidationErrors('fields');
         $this->assertDatabaseCount('user_preferences', 0);
     }
 }

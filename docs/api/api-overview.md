@@ -11,7 +11,7 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 | Money | `{ "amountMinor": 125000, "currency": "NGN" }`. Integers only; never floats. |
 | Timestamps | ISO 8601 UTC |
 | Success envelope | `{ "data": ... }`, plus `{ "meta": { pagination } }` for lists |
-| Error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {} } }` |
+| Error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {}, "retryable": false } }` |
 | Pagination | Cursor pagination for feeds, page pagination for dashboards |
 | Idempotency | `Idempotency-Key` header **required** on checkout, payment initialization, withdrawal requests, campaign payments, and refunds |
 | Authentication | Sanctum: SPA cookies for the web, bearer tokens for mobile |
@@ -30,15 +30,31 @@ assume the proposed feed and dashboard pagination contracts are implemented.
 
 `App\Types\Money`, catalogue resources and `MinorCurrencyAmount` use integer
 minor units with a currency code; catalogue prices persist in `price_minor`.
-The current application exception renderer returns
-`{ error: { code, message, details } }`. Laravel validation exceptions currently
-use its default `{ message, errors }` response instead, so the documented error
-envelope is not yet uniform. Roadmap item 00.04 must define and test the
-consistent error contract before new endpoints rely on one shape.
+All API errors use `{ error: { code, message, details, retryable } }`.
+Validation field messages are in `error.details.fields`; `details` is always an
+object. Generic server failures use a safe message and do not expose exception
+text. `429` and HTTP `503` responses set `retryable: true`; application errors
+with other statuses do not. A `Retry-After` header is preserved when supplied.
+A client must retry a state-changing operation only under that endpoint's
+idempotency contract. These rules apply to API routes; normal web exception
+rendering continues through Laravel.
+
+Validation error example:
+
+```json
+{
+  "error": {
+    "code": "REQUEST_VALIDATION_FAILED",
+    "message": "The request data is invalid.",
+    "details": { "fields": { "email": ["The email field is required."] } },
+    "retryable": false
+  }
+}
+```
 
 ## Status codes
 
-`200` read or update · `201` created · `202` accepted · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited.
+`200` read or update · `201` created · `202` accepted · `204` no content · `401` `AUTHENTICATION_REQUIRED` · `403` `PERMISSION_DENIED` or a domain permission code · `404` `RESOURCE_NOT_FOUND`, including records in another store · `409` `REQUEST_CONFLICT` or a domain conflict code · `422` `REQUEST_VALIDATION_FAILED` or a domain validation code · `429` `RATE_LIMIT_EXCEEDED` with `retryable: true` · `503` `SERVICE_UNAVAILABLE` or a domain code; retryability depends on the exception.
 
 ## Endpoint groups
 

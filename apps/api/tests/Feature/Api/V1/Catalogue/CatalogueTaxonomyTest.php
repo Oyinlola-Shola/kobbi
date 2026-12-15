@@ -23,7 +23,8 @@ final class CatalogueTaxonomyTest extends TestCase
         Sanctum::actingAs($administrator);
         $payload = ['type' => 'brand', 'name' => 'Kobbi Living', 'reason' => 'Catalogue onboarding'];
 
-        $this->postJson('/api/v1/administration/catalogue/taxonomy', $payload)->assertForbidden();
+        $this->postJson('/api/v1/administration/catalogue/taxonomy', $payload)
+            ->assertForbidden()->assertApiErrorCode('PLATFORM_PERMISSION_REQUIRED');
         $this->assertDatabaseCount('brands', 0);
 
         $superadmin = User::factory()->create(['email_verified_at' => now()]);

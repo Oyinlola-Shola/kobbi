@@ -61,7 +61,7 @@ final class UserProfileTest extends TestCase
         $this->patchJson('/api/v1/users/me', [
             'name' => 'Unauthorized change', 'role' => 'superadmin', 'permissions' => ['*'],
             'userId' => User::factory()->create()->id, 'emailVerifiedAt' => now()->toIso8601String(),
-        ])->assertUnprocessable()->assertJsonValidationErrors(['role', 'permissions', 'userId', 'emailVerifiedAt']);
+        ])->assertUnprocessable()->assertApiValidationErrors(['role', 'permissions', 'userId', 'emailVerifiedAt']);
         $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => $user->name]);
     }
 
@@ -74,7 +74,7 @@ final class UserProfileTest extends TestCase
         $this->patchJson('/api/v1/users/me', ['email' => strtoupper($other->email)])
             ->assertUnprocessable()->assertJsonPath('error.code', 'EMAIL_ADDRESS_ALREADY_REGISTERED');
         $this->patchJson('/api/v1/users/me', ['name' => [], 'email' => 'invalid'])
-            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'email']);
+            ->assertUnprocessable()->assertApiValidationErrors(['name', 'email']);
         $this->patchJson('/api/v1/users/me', [])->assertUnprocessable();
         $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => $user->email, 'name' => $user->name]);
     }

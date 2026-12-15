@@ -61,7 +61,7 @@ final class ProductDraftTest extends TestCase
         Sanctum::actingAs($owner);
 
         $this->postJson('/api/v1/stores/'.$store->id.'/products/drafts', $this->draftPayload($image->id))
-            ->assertUnprocessable()->assertJsonValidationErrors('photoMediaFileIds');
+            ->assertUnprocessable()->assertApiValidationErrors('photoMediaFileIds');
         $this->assertDatabaseCount('products', 0);
     }
 

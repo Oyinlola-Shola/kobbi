@@ -58,7 +58,7 @@ final class StoreInventoryTest extends TestCase
         Sanctum::actingAs($owner);
 
         $this->postJson($this->path($store, $variant), ['quantityChange' => -3, 'reason' => 'Correct count'])
-            ->assertUnprocessable()->assertJsonValidationErrors('quantityChange');
+            ->assertUnprocessable()->assertApiValidationErrors('quantityChange');
 
         $this->assertDatabaseHas('inventory_items', ['id' => $inventory->id, 'quantity_on_hand' => 5, 'quantity_reserved' => 3]);
         $this->assertDatabaseCount('stock_movements', 0);
@@ -70,7 +70,7 @@ final class StoreInventoryTest extends TestCase
         Sanctum::actingAs($owner);
 
         $this->postJson($this->path($store, $variant), ['quantityChange' => -6, 'reason' => 'Correct stock count'])
-            ->assertUnprocessable()->assertJsonValidationErrors('quantityChange');
+            ->assertUnprocessable()->assertApiValidationErrors('quantityChange');
 
         $this->assertDatabaseHas('inventory_items', ['id' => $inventory->id, 'quantity_on_hand' => 5, 'quantity_reserved' => 0]);
         $this->assertDatabaseCount('stock_movements', 0);

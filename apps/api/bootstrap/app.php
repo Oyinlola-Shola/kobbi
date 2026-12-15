@@ -1,11 +1,11 @@
 <?php
 
-use App\Exceptions\KobbiApplicationException;
+use App\Exceptions\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Throwable;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,12 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(
-            fn (KobbiApplicationException $exception) => new JsonResponse([
-                'error' => [
-                    'code' => $exception->applicationErrorCode()->value,
-                    'message' => $exception->getMessage(),
-                    'details' => (object) $exception->errorDetails(),
-                ],
-            ], $exception->httpStatusCode()),
+            fn (Throwable $exception, Request $request) => app(ApiExceptionRenderer::class)->render($exception, $request),
         );
     })->create();

@@ -64,7 +64,7 @@ final class ProductPublicationTest extends TestCase
         $this->app->instance(MediaStorageInterface::class, $storage);
 
         $this->postJson('/api/v1/stores/'.$store->id.'/products/'.$product->id.'/publish')
-            ->assertUnprocessable()->assertJsonValidationErrors('images');
+            ->assertUnprocessable()->assertApiValidationErrors('images');
         $this->assertDatabaseHas('products', ['id' => $product->id, 'status' => 'draft']);
     }
 
@@ -108,7 +108,7 @@ final class ProductPublicationTest extends TestCase
         $this->app->instance(MediaStorageInterface::class, $storage);
 
         $this->postJson('/api/v1/stores/'.$store->id.'/products/'.$product->id.'/publish')
-            ->assertUnprocessable()->assertJsonValidationErrors('variants');
+            ->assertUnprocessable()->assertApiValidationErrors('variants');
         $this->assertDatabaseHas('products', ['id' => $product->id, 'status' => 'draft']);
     }
 }
