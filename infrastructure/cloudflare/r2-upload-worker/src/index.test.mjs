@@ -74,7 +74,8 @@ test("rejects forged grants and public objects keyed as private evidence", async
   const forged = createUploadRequest(createGrant(), new Uint8Array([1, 2, 3, 4]));
   const tokenUrl = new URL(forged.url);
   const [payload, signature] = tokenUrl.pathname.split("/").at(-1).split(".");
-  tokenUrl.pathname = `/v1/uploads/${payload}.${signature.slice(0, -1)}${signature.endsWith("0") ? "1" : "0"}`;
+  const corruptedSignature = `${signature.startsWith("A") ? "B" : "A"}${signature.slice(1)}`;
+  tokenUrl.pathname = `/v1/uploads/${payload}.${corruptedSignature}`;
   const forgedUrl = tokenUrl.toString();
   const forgedResponse = await mediaUploadWorker.fetch(new Request(forgedUrl, { method: "PUT", headers: forged.headers, body: new Uint8Array([1, 2, 3, 4]) }), createEnvironment(uploaded));
 
