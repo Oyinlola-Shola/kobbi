@@ -27,7 +27,7 @@ final class StoreCollectionTest extends TestCase
 
         $collection = $this->postJson('/api/v1/stores/'.$store->id.'/collections', [
             'name' => 'Summer picks', 'productIds' => [$first->id, $second->id],
-        ])->assertOk()->assertJsonPath('data.slug', 'summer-picks')
+        ])->assertCreated()->assertJsonPath('data.slug', 'summer-picks')
             ->assertJsonPath('data.products.0.id', $first->id)
             ->assertJsonPath('data.products.1.id', $second->id)->json('data');
 
@@ -66,10 +66,10 @@ final class StoreCollectionTest extends TestCase
         Sanctum::actingAs($owner);
         $draftCollectionId = $this->postJson('/api/v1/stores/'.$store->id.'/collections', [
             'name' => 'Draft picks', 'productIds' => [$draftProduct->id],
-        ])->assertOk()->json('data.id');
+        ])->assertCreated()->json('data.id');
         $publishedCollectionId = $this->postJson('/api/v1/stores/'.$store->id.'/collections', [
             'name' => 'Published picks', 'productIds' => [$publishedProduct->id],
-        ])->assertOk()->json('data.id');
+        ])->assertCreated()->json('data.id');
 
         $this->postJson('/api/v1/stores/'.$store->id.'/collections/'.$draftCollectionId.'/publish')
             ->assertUnprocessable()->assertJsonValidationErrors('products');
@@ -86,7 +86,7 @@ final class StoreCollectionTest extends TestCase
         Sanctum::actingAs($owner);
         $collectionId = $this->postJson('/api/v1/stores/'.$store->id.'/collections', [
             'name' => 'Owner collection', 'productIds' => [$product->id],
-        ])->assertOk()->json('data.id');
+        ])->assertCreated()->json('data.id');
         Sanctum::actingAs(User::factory()->create());
 
         $this->getJson('/api/v1/stores/'.$store->id.'/collections')->assertNotFound();
