@@ -9,17 +9,17 @@ use App\Constants\AuditConstants;
 use App\Constants\InventoryConstants;
 use App\Enums\ProductStatus;
 use App\Enums\ProductVariantStatus;
-use App\Enums\MediaFileStatus;
 use App\Enums\MediaPurpose;
 use App\Enums\MediaVisibility;
+use App\Enums\MediaOwnerType;
 use App\Enums\StockMovementType;
 use App\Enums\StoreMemberRole;
 use App\Enums\StoreMemberStatus;
 use App\Interfaces\ProductRepositoryInterface;
+use App\Interfaces\MediaFileRepositoryInterface;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\InventoryItem;
-use App\Models\MediaFile;
 use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductAttributeValue;
@@ -38,6 +38,10 @@ use Illuminate\Validation\ValidationException;
 
 final class EloquentProductRepository implements ProductRepositoryInterface
 {
+    public function __construct(private MediaFileRepositoryInterface $mediaFileRepository)
+    {
+    }
+
     public function createStoreDraft(User $user, string $storeId, CreateProductDraftData $data): Product
     {
         $this->validateInitialQuantity($data->quantity);
@@ -225,14 +229,13 @@ final class EloquentProductRepository implements ProductRepositoryInterface
 
     private function validateImageReferences(string $storeId, array $photoMediaFileIds): void
     {
-        $validImageCount = MediaFile::query()->whereIn('id', $photoMediaFileIds)
-            ->where('store_id', $storeId)->where('purpose', MediaPurpose::ProductImage->value)
-            ->where('visibility', MediaVisibility::Public->value)->where('status', MediaFileStatus::Uploaded->value)->lockForUpdate()->get()->count();
+        $validImageCount = $this->mediaFileRepository->findAttachableMediaFiles(
+            MediaOwnerType::Store, $storeId, $photoMediaFileIds, MediaPurpose::ProductImage, MediaVisibility::Public,
+        )->count();
         if ($validImageCount !== count(array_unique($photoMediaFileIds))) {
             throw ValidationException::withMessages(['photoMediaFileIds' => ValidationErrorMessage::ONE_OR_MORE_PRODUCT_IMAGES_ARE_UNAVAILABLE]);
         }
     }
-
     private function uniqueSlug(string $storeId, string $name, ?string $exceptProductId = null): string
     {
         $base = Str::slug($name) ?: 'product';

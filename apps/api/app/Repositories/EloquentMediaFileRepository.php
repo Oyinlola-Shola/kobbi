@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Interfaces\MediaFileRepositoryInterface;
 use App\Enums\MediaPurpose;
+use App\Enums\MediaOwnerType;
 use App\Enums\MediaFileStatus;
 use App\Enums\MediaVisibility;
 use App\Enums\StoreMemberRole;
@@ -17,6 +18,7 @@ use App\Models\ProductImage;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\Media\Dtos\RequestMediaUploadData;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 final class EloquentMediaFileRepository implements MediaFileRepositoryInterface
@@ -65,6 +67,19 @@ final class EloquentMediaFileRepository implements MediaFileRepositoryInterface
     public function attachStoreCover(MediaFile $mediaFile): void
     {
         Store::query()->whereKey($mediaFile->store_id)->update(['cover_media_file_id' => $mediaFile->id]);
+    }
+
+    public function findAttachableMediaFiles(
+        MediaOwnerType $ownerType,
+        string $ownerId,
+        array $mediaFileIds,
+        MediaPurpose $mediaPurpose,
+        MediaVisibility $mediaVisibility,
+    ): Collection {
+        return MediaFile::query()->whereIn('id', $mediaFileIds)->where('owner_type', $ownerType->value)
+            ->where('owner_id', $ownerId)->where('store_id', $ownerType === MediaOwnerType::Store ? $ownerId : null)
+            ->where('purpose', $mediaPurpose->value)->where('visibility', $mediaVisibility->value)
+            ->where('status', MediaFileStatus::Uploaded->value)->lockForUpdate()->get();
     }
 
     public function findAuthorizedStore(User $user, string $storeId): ?Store

@@ -77,6 +77,25 @@ final class MediaUploadTest extends TestCase
         $this->assertDatabaseHas('stores', ['id' => $store->id, 'cover_media_file_id' => null]);
     }
 
+    public function test_completion_rejects_a_mismatched_mime_type_and_does_not_attach_the_cover(): void
+    {
+        $owner = User::factory()->create();
+        $store = $this->createStore($owner);
+        $mediaFile = $this->createPendingCover($owner, $store);
+        Sanctum::actingAs($owner);
+        $storage = Mockery::mock(MediaStorageInterface::class);
+        $storage->shouldReceive('getObjectMetadata')->once()->andReturn(
+            new StoredObjectMetadata($mediaFile->upload_object_key, 2048, 'application/pdf'),
+        );
+        $storage->shouldReceive('deleteObject')->once()->with(MediaVisibility::Public, $mediaFile->upload_object_key);
+        $this->app->instance(MediaStorageInterface::class, $storage);
+
+        $this->postJson('/api/v1/media/uploads/'.$mediaFile->id.'/completion')
+            ->assertUnprocessable()->assertJsonValidationErrors('upload');
+        $this->assertDatabaseHas('media_files', ['id' => $mediaFile->id, 'status' => 'failed']);
+        $this->assertDatabaseHas('stores', ['id' => $store->id, 'cover_media_file_id' => null]);
+    }
+
     public function test_completion_is_idempotent_and_attaches_verified_store_cover(): void
     {
         $owner = User::factory()->create();

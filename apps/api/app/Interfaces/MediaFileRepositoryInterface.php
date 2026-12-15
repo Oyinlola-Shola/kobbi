@@ -8,6 +8,10 @@ use App\Models\MediaFile;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\Media\Dtos\RequestMediaUploadData;
+use App\Enums\MediaPurpose;
+use App\Enums\MediaVisibility;
+use App\Enums\MediaOwnerType;
+use Illuminate\Database\Eloquent\Collection;
 
 interface MediaFileRepositoryInterface
 {
@@ -22,6 +26,8 @@ interface MediaFileRepositoryInterface
     public function markUploadFailed(MediaFile $mediaFile): void;
 
     public function attachStoreCover(MediaFile $mediaFile): void;
+
+    public function findAttachableMediaFiles(MediaOwnerType $ownerType, string $ownerId, array $mediaFileIds, MediaPurpose $mediaPurpose, MediaVisibility $mediaVisibility): Collection;
 
     public function findAuthorizedStore(User $user, string $storeId): ?Store;
 

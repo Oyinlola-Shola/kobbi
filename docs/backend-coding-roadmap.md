@@ -82,11 +82,11 @@ The gates below are acceptance criteria, not claims of current completion.
 
 - [x] 04.01 Implement the storage abstraction and environment-based R2 configuration.
 - [x] 04.02 Implement authorized signed uploads with size, type and object-key constraints. (The API issues HMAC grants over server-generated object keys, exact byte count, visibility, MIME type, and expiry. The Cloudflare upload gateway validates the grant and complete body before writing to R2.)
-- [ ] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments. (Store cover completion implemented; reusable associations remain.)
-- [ ] 04.04 Separate public catalogue images from private verification/support evidence. (Separate R2 visibility, owner access, and permission-scoped reviewer access for submitted verification evidence are implemented.)
-- [ ] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal. (Expired temporary-object cleanup is scheduled; product draft image replacement, owner-only removal of unattached public store media, and removal of unsubmitted/rejected private evidence with retained review history are implemented.)
-- [ ] 04.06 Test ownership, invalid completion, private access and duplicate completion requests.
-- [ ] 04.07 Implement private store-verification evidence submission and review state with authorization tests. (Owner submissions, permission-scoped review/access, audited permission grants, and terminal review decisions are implemented; GitHub CI remains unrun.)
+- [x] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments. (Store covers attach only after verified completion; `MediaFileRepositoryInterface::findAttachableMediaFiles` provides owner-, purpose-, visibility-, and status-scoped associations for product images and future message attachments.)
+- [x] 04.04 Separate public catalogue images from private verification/support evidence. (Public and private uploads use distinct R2 bucket bindings; authorized private access and verification-review access are covered by API tests.)
+- [x] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal. (Expired temporary-object cleanup is scheduled; product draft image replacement, owner-only removal of unattached public store media, and removal of unsubmitted/rejected private evidence with retained review history are implemented.)
+- [x] 04.06 Test ownership, invalid completion, private access and duplicate completion requests. (API tests cover uploader/owner access, cross-owner denial, invalid size/type completion, private evidence access and idempotent repeated completion.)
+- [x] 04.07 Implement private store-verification evidence submission and review state with authorization tests. (Owner submissions, permission-scoped review/access, audited permission grants, and terminal review decisions are implemented and passed GitHub CI.)
 
 **Gate:** Store cover uploads and the reusable media pipeline work; private evidence stays private.
 
@@ -95,7 +95,7 @@ The gates below are acceptance criteria, not claims of current completion.
 - [ ] 05.01 Implement categories, brands and attributes needed by the current catalogue. (Public reads, audited taxonomy create/update with `catalogue.manage`, category hierarchy, deactivation and product attribute values are implemented.)
 - [ ] 05.02 Implement scoped product creation and updates with integer minor-unit prices. (Draft create/update includes price, attributes, category/brand changes and image replacement; publish lifecycle is implemented separately.)
 - [ ] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects. (Implemented for product drafts.)
-- [ ] 05.04 Implement variants, media ordering, collections and publish/unpublish commands. (Default and custom draft variant creation/update/archive, ordered image replacement, owner-scoped draft collection create/list/update, publish/unpublish and archive commands are implemented; public collection publication remains.)
+- [x] 05.04 Implement variants, media ordering, collections and publish/unpublish commands. (Default and custom draft variant creation/update/archive, ordered image replacement, owner-scoped collection create/list/update, publish/unpublish and archive commands are implemented; public catalogue queries filter by published collections.)
 - [ ] 05.05 Implement inventory quantities and append-only stock adjustments with reasons. (Initial quantities, draft adjustments, owner-authorized adjustments and private exact-quantity inventory reads are implemented; store permission roles remain.)
 - [ ] 05.06 Implement concurrency-safe reservation, consumption, release and expiry of stock. (Locking/idempotent reservation, release, consume and scheduled expiry commands are implemented; checkout integration and concurrency tests remain.)
 - [ ] 05.07 Preserve historical order references when products or variants are archived. (Archiving changes status and retains rows; historical-order integration remains.)
