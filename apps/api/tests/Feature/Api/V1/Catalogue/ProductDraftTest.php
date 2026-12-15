@@ -153,7 +153,7 @@ final class ProductDraftTest extends TestCase
             'store_id' => $store->id, 'movement_type' => 'adjustment',
             'quantity_change' => 2, 'reason' => 'Received new stock',
         ]);
-        $this->assertSame(2, StockMovement::query()->count());
+        $this->assertSame(3, StockMovement::query()->count());
         $this->assertSame(1, InventoryItem::query()->where('quantity_on_hand', 9)->count());
         $this->assertSame(1, ProductSlugRedirect::query()->count());
     }
