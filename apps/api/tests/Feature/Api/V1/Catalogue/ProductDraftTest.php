@@ -181,13 +181,14 @@ final class ProductDraftTest extends TestCase
         $this->app->instance(MediaStorageInterface::class, $storage);
         $productId = $this->postJson('/api/v1/stores/'.$store->id.'/products/drafts', $this->draftPayload($image->id))
             ->assertCreated()->json('data.id');
+        $variantId = ProductVariant::query()->where('product_id', $productId)->value('id');
         $basePath = '/api/v1/stores/'.$store->id.'/products/'.$productId;
 
         $this->postJson($basePath.'/publish')->assertOk()->assertJsonPath('data.status', 'published');
         $this->postJson($basePath.'/unpublish')->assertOk()->assertJsonPath('data.status', 'draft');
         $this->deleteJson($basePath)->assertOk()->assertJsonPath('data.status', 'archived');
         $this->assertDatabaseHas('products', ['id' => $productId, 'status' => 'archived']);
-        $this->assertDatabaseCount('product_variants', 1);
+        $this->assertDatabaseHas('product_variants', ['id' => $variantId, 'product_id' => $productId]);
     }
 
     public function test_another_user_cannot_publish_a_store_product(): void
