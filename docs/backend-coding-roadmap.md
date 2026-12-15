@@ -92,14 +92,14 @@ The gates below are acceptance criteria, not claims of current completion.
 
 ## 05 — Catalogue, variants and inventory
 
-- [ ] 05.01 Implement categories, brands and attributes needed by the current catalogue. (Public reads, audited taxonomy create/update with `catalogue.manage`, category hierarchy, deactivation and product attribute values are implemented.)
-- [ ] 05.02 Implement scoped product creation and updates with integer minor-unit prices. (Draft create/update includes price, attributes, category/brand changes and image replacement; publish lifecycle is implemented separately.)
-- [ ] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects. (Implemented for product drafts.)
+- [x] 05.01 Implement categories, brands and attributes needed by the current catalogue. (Public reads, audited taxonomy create/update with `catalogue.manage`, category hierarchy, deactivation and product attribute values are implemented.)
+- [x] 05.02 Implement scoped product creation and updates with integer minor-unit prices. (Draft create/update includes price, attributes, category/brand changes and image replacement; publish lifecycle is implemented separately.)
+- [x] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects. (Implemented for product drafts.)
 - [x] 05.04 Implement variants, media ordering, collections and publish/unpublish commands. (Default and custom draft variant creation/update/archive, ordered image replacement, owner-scoped collection create/list/update, publish/unpublish and archive commands are implemented; public catalogue queries filter by published collections.)
-- [ ] 05.05 Implement inventory quantities and append-only stock adjustments with reasons. (Initial quantities, draft adjustments, owner-authorized adjustments and private exact-quantity inventory reads are implemented; store permission roles remain.)
+- [x] 05.05 Implement inventory quantities and append-only stock adjustments with reasons. (Initial quantities, draft adjustments, owner-authorized adjustments, immutable stock movements and private exact-quantity inventory reads are implemented.)
 - [ ] 05.06 Implement concurrency-safe reservation, consumption, release and expiry of stock. (Locking/idempotent reservation, release, consume and scheduled expiry commands are implemented; checkout integration and concurrency tests remain.)
 - [ ] 05.07 Preserve historical order references when products or variants are archived. (Archiving changes status and retains rows; historical-order integration remains.)
-- [ ] 05.08 Test overselling, negative stock, unauthorized publication and cross-store variants.
+- [x] 05.08 Test overselling, negative stock, unauthorized publication and cross-store variants. (GitHub API tests cover reservation oversell prevention, negative quantity rejection, publication authorization, and cross-store variants/media.)
 
 **Gate:** Published products have valid variants, stock and images without leaking private inventory.
 
