@@ -40,6 +40,17 @@ test("rejects content that exceeds its grant before calling R2", async () => {
   assert.equal(uploaded.length, 0);
 });
 
+test("rejects missing and undersized bodies before calling R2", async () => {
+  const grant = createGrant({ sizeInBytes: 4 });
+  const uploaded = [];
+  const missing = await mediaUploadWorker.fetch(createUploadRequest(grant, null), createEnvironment(uploaded));
+  const undersized = await mediaUploadWorker.fetch(createUploadRequest(grant, new Uint8Array([1, 2, 3])), createEnvironment(uploaded));
+
+  assert.equal(missing.status, 422);
+  assert.equal(undersized.status, 422);
+  assert.equal(uploaded.length, 0);
+});
+
 test("rejects content type, declared length, expiry, and invalid object keys", async () => {
   const uploaded = [];
   const environment = createEnvironment(uploaded);

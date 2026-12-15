@@ -8,7 +8,11 @@ import {
   MEDIA_VISIBILITIES,
   MINIMUM_UPLOAD_BYTES,
 } from "./constants/index.mjs";
-import { UploadTooLargeError } from "./errors/index.mjs";
+import {
+  UploadBodyRequiredError,
+  UploadSizeMismatchError,
+  UploadTooLargeError,
+} from "./errors/index.mjs";
 
 const encoder = new TextEncoder();
 
@@ -131,7 +135,7 @@ function visibilityForPurpose(purpose) {
 
 async function readExactBody(body, expectedSize) {
   if (body === null) {
-    throw new Error("Upload body is required");
+    throw new UploadBodyRequiredError();
   }
   const reader = body.getReader();
   const chunks = [];
@@ -153,7 +157,7 @@ async function readExactBody(body, expectedSize) {
     reader.releaseLock();
   }
   if (totalSize !== expectedSize) {
-    throw new Error("Upload body size does not match");
+    throw new UploadSizeMismatchError();
   }
   const output = new Uint8Array(totalSize);
   let offset = 0;
