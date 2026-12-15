@@ -8,12 +8,8 @@ Each checkbox represents a focused implementation task, not an empty scaffold.
 
 At creation, Users reference operations, authentication/account routes, identity
 migrations, Money, BACHs adapters and associated tests already exist.
-Most commerce domains contain markers or documentation, not implementations.
-Registered routes now cover authentication/account APIs, public catalogue reads,
-store catalogue management, media uploads and store verification. The API
-inventory records the registered-versus-proposed route and schema comparison;
-buyer commerce, financial workflows, dashboards and messaging remain largely
-unimplemented.
+Registered routes now cover account, catalogue, media and store verification;
+buyer commerce, finance, dashboards and messaging remain largely unimplemented.
 Frontend mocks and typed adapters are not proof that their backend endpoints exist.
 
 Reuse working code. Do not rebuild authentication or provider adapters from scratch.
