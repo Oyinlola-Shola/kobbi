@@ -9,8 +9,11 @@ Each checkbox represents a focused implementation task, not an empty scaffold.
 At creation, Users reference operations, authentication/account routes, identity
 migrations, Money, BACHs adapters and associated tests already exist.
 Most commerce domains contain markers or documentation, not implementations.
-Registered routes cover authentication and account/profile/addresses/preferences, not catalogue,
-dashboards, messaging or payment webhooks.
+Registered routes now cover authentication/account APIs, public catalogue reads,
+store catalogue management, media uploads and store verification. The API
+inventory records the registered-versus-proposed route and schema comparison;
+buyer commerce, financial workflows, dashboards and messaging remain largely
+unimplemented.
 Frontend mocks and typed adapters are not proof that their backend endpoints exist.
 
 Reuse working code. Do not rebuild authentication or provider adapters from scratch.
@@ -34,7 +37,7 @@ The gates below are acceptance criteria, not claims of current completion.
 ## 00 — Confirm the baseline and contracts
 
 - [x] 00.01 Existing PostgreSQL API baseline passed: 130 tests; [GitHub run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49139965710), commit `11199c4`.
-- [ ] 00.02 Compare registered routes, migrations and real implementations with the API inventory.
+- [x] 00.02 Compare registered routes, migrations and real implementations with the [API inventory comparison](api/backend-api-inventory.md#route-migration-and-implementation-comparison); inspected commit `d7cbbb3`, with API and repository validation jobs passing in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49561560852).
 - [ ] 00.03 Confirm `{ data }` envelopes, pagination, validation errors and shared money types.
 - [ ] 00.04 Define consistent 401, 403, cross-store 404, 409, 422, 429 and retryable-error responses.
 - [ ] 00.05 Define idempotency storage, payload matching, retention and retry behavior for financial commands.

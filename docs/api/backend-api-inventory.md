@@ -1,9 +1,11 @@
 # Backend API inventory for the storefront and dashboards
 
 All paths below are relative to `/api/v1`, except `/sanctum/csrf-cookie`.
-This is an implementation inventory, not a claim that the endpoints exist.
-Registered authentication routes are in `apps/api/routes/api.php`.
-Catalogue interfaces already exist in `packages/api-contracts`.
+This inventory distinguishes registered endpoints from proposed endpoints.
+Registered API routes are declared in `apps/api/routes/api.php`; the CSRF
+bootstrap is declared in `apps/api/routes/web.php`. Catalogue interfaces also
+exist in `packages/api-contracts`, but client contracts do not prove server
+implementation.
 See [Dashboard plan](../design/dashboard-plan.md) for sequencing and
 [API overview](api-overview.md) for envelopes and financial invariants.
 
@@ -209,3 +211,39 @@ See [Communication architecture](../architecture/communication-architecture.md)
 for membership checks, named authors, idempotency and audit requirements.
 
 See [platform integrations, later APIs and guarantees](backend-api-integrations-and-guarantees.md) for the remaining integration and response guarantees.
+
+## Route, migration and implementation comparison
+
+Compared against source at commit `d7cbbb387193c6e5151993c47a6439ea50fdf4b3`
+on 2026-12-15. The route source, controller actions, service commands/queries,
+repository contracts/implementations, migrations and focused API tests were
+inspected. The matching [GitHub CI run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49561560852)
+passed its API and repository validation jobs. This is a source comparison;
+it does not claim endpoints absent from the route file are available.
+
+| Inventory area | Registered and implemented now | Schema evidence | Not registered or remaining scope |
+| --- | --- | --- | --- |
+| Authentication and account | Authentication, password/email recovery, devices, authenticator, passkeys, `/users/me`, profile, own addresses and preferences | `identity/` migrations, users and Sanctum tokens | Client end-to-end coverage and the listed mobile auth adapter work remain; route registration alone is not client integration proof |
+| Public catalogue | `/catalogue/categories`, `/catalogue/brands`, `/catalogue/attributes`, `/stores/{storeSlug}/products` | `catalogue/`, `stores/`, `inventory/` migrations | `/discovery/*`, search, public store profile and product detail routes are absent |
+| Store and catalogue management | Store creation/listing; product drafts, variants, publication/archive; collections; inventory reads/adjustments; verification and evidence; onboarding links | `stores/`, `catalogue/`, `inventory/`, `media/` migrations | Registered draft paths use `/products/drafts`; variant paths are nested below drafts for lifecycle operations. Inventory history route and the broader dashboard APIs are absent |
+| Media | Upload grant, completion, private media access, store media removal and verification evidence submission/removal/review | `media/` and store verification migrations | Media upload routes are registered but absent from the older endpoint tables above; the API service tests cover upload, removal and private evidence authorization |
+| Platform administration | Verification queue/decision, administrator permission grant and catalogue taxonomy create/update | `administration/` and `catalogue/` migrations | Admin dashboard, user/store management, moderation, disputes, finance, audit logs and settings routes are absent |
+| Buyer commerce and finance | No buyer cart, checkout, order, payment, wallet or withdrawal routes | No commerce/order/ledger migrations are present | Buyer dashboard, wishlist, persistent carts, checkout, orders, payments, ledger, escrow, refunds, withdrawals and settlements remain unimplemented |
+| Messaging and support | No conversation, message or support routes | No messaging/support migrations are present | Conversation, activity, support and real-time APIs remain unimplemented |
+
+The service tree contains implemented commands and queries for media, stores,
+verification, products, variants, collections, taxonomy, inventory and the
+listed account domains. Other service folders currently contain only directory
+markers, so they are not evidence of completed features. Inventory reservation,
+release, expiry and paid-order consumption commands and concurrency tests exist,
+but no checkout or order workflow calls them yet. Product lifecycle currently
+archives records; historical order references cannot be evaluated until order
+records exist.
+
+The currently registered store-product read is a filtered public product list;
+it is not the inventory's unregistered product detail contract. The inventory's
+store dashboard table describes intended resource paths, while the current
+implementation uses draft-specific product paths and the actions listed above.
+Use the registered routes and service contracts as the source of truth when
+implementing the next roadmap item, and update this comparison when routes or
+schema change.
