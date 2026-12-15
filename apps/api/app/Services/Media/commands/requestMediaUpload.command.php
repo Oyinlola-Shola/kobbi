@@ -38,7 +38,7 @@ final readonly class RequestMediaUploadCommand
             $user, $data, $store, $key, $uploadKey, $visibility->value, $expiresAt->toDateTimeString(),
         );
         $upload = $this->mediaStorage->createSignedUploadUrl(
-            $visibility, $uploadKey, $data->mimeType, $expiresAt->toDateTimeImmutable(),
+            $visibility, $uploadKey, $data->mimeType, $data->sizeInBytes, $expiresAt->toDateTimeImmutable(),
         );
 
         return ['mediaFile' => $mediaFile, 'upload' => $upload];

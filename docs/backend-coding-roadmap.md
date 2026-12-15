@@ -81,7 +81,7 @@ The gates below are acceptance criteria, not claims of current completion.
 ## 04 — Media and Cloudflare R2
 
 - [x] 04.01 Implement the storage abstraction and environment-based R2 configuration.
-- [ ] 04.02 Implement authorized signed uploads with size, type and object-key constraints. (Request limits and completion checks are implemented; enforcing the limit before bytes reach R2 remains open.)
+- [x] 04.02 Implement authorized signed uploads with size, type and object-key constraints. (The API issues HMAC grants over server-generated object keys, exact byte count, visibility, MIME type, and expiry. The Cloudflare upload gateway validates the grant and complete body before writing to R2.)
 - [ ] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments. (Store cover completion implemented; reusable associations remain.)
 - [ ] 04.04 Separate public catalogue images from private verification/support evidence. (Separate R2 visibility, owner access, and permission-scoped reviewer access for submitted verification evidence are implemented.)
 - [ ] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal. (Expired temporary-object cleanup is scheduled; product draft image replacement, owner-only removal of unattached public store media, and removal of unsubmitted/rejected private evidence with retained review history are implemented.)

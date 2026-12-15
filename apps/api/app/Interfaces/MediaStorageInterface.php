@@ -15,6 +15,7 @@ interface MediaStorageInterface
         MediaVisibility $mediaVisibility,
         string $objectKey,
         string $mimeType,
+        int $sizeInBytes,
         DateTimeImmutable $expiresAt,
     ): SignedUploadUrl;
 

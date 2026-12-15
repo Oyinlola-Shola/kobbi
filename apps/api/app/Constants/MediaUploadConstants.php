@@ -10,9 +10,9 @@ final class MediaUploadConstants
 
     public const int MINIMUM_UPLOAD_BYTES = 1;
 
-    public const int MAXIMUM_IMAGE_AND_ATTACHMENT_BYTES = 8_000_000;
-
     public const int MAXIMUM_VERIFICATION_BYTES = 10_000_000;
+
+    public const int MAXIMUM_IMAGE_AND_ATTACHMENT_BYTES = 8_000_000;
 
     public const int MAXIMUM_MIME_TYPE_LENGTH = 100;
 

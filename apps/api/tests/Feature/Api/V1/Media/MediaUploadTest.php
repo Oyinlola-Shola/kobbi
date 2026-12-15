@@ -47,7 +47,7 @@ final class MediaUploadTest extends TestCase
         $storage = Mockery::mock(MediaStorageInterface::class);
         $storage->shouldReceive('createSignedUploadUrl')
             ->once()
-            ->with(MediaVisibility::Public, Mockery::type('string'), 'image/webp', Mockery::type(\DateTimeImmutable::class))
+            ->with(MediaVisibility::Public, Mockery::type('string'), 'image/webp', 2048, Mockery::type(\DateTimeImmutable::class))
             ->andReturn(new SignedUploadUrl('https://upload.test/signed', ['Content-Type' => 'image/webp'], now()->addMinutes(10)->toDateTimeImmutable()));
         $this->app->instance(MediaStorageInterface::class, $storage);
 

@@ -15,6 +15,7 @@ final class ValidationErrorMessage
     public const string INVENTORY_ADJUSTMENT_REASON_REQUIRED = 'Provide a reason for the stock adjustment.';
     public const string PRODUCT_SKU_ALREADY_IN_USE = 'This SKU is already in use in the store.';
     public const string MEDIA_UPLOAD_NOT_PENDING = 'The upload is no longer pending.';
+    public const string MEDIA_UPLOAD_STORAGE_NOT_CONFIGURED = 'Media upload storage is not configured.';
     public const string AUTHENTICATION_VERIFICATION_IS_NOT_CONFIGURED = 'Authentication verification is not configured.';
     public const string AUTHENTICATION_VERIFICATION_IS_UNAVAILABLE = 'Authentication verification is unavailable.';
     public const string VERIFICATION_FAILED_PLEASE_TRY_AGAIN = 'Verification failed. Please try again.';

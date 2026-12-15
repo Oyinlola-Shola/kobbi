@@ -38,6 +38,42 @@ jobs:
       - run: test -x "$PUPPETEER_EXECUTABLE_PATH"
       - run: pnpm validate:diagrams
 
+  media-upload-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @kobbi/r2-upload-worker test
+      - run: pnpm --filter @kobbi/r2-upload-worker build
+
+  deploy-media-upload-worker:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOYMENT_ENABLED == 'true'
+    needs: media-upload-worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Deploy R2 upload gateway
+        working-directory: infrastructure/cloudflare/r2-upload-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          UPLOAD_GRANT_SECRET: ${{ secrets.MEDIA_UPLOAD_GRANT_SECRET }}
+          MEDIA_UPLOAD_ALLOWED_ORIGINS: ${{ vars.MEDIA_UPLOAD_ALLOWED_ORIGINS }}
+        run: pnpm exec cf deploy
+
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 20
