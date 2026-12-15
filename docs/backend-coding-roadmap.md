@@ -35,8 +35,8 @@ The gates below are acceptance criteria, not claims of current completion.
 - [x] 00.01 Existing PostgreSQL API baseline passed: 130 tests; [GitHub run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49139965710), commit `11199c4`.
 - [x] 00.02 Compare registered routes, migrations and real implementations with the [API inventory comparison](api/backend-api-inventory.md#route-migration-and-implementation-comparison); inspected commit `d7cbbb3`, with API and repository validation jobs passing in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49561560852).
 - [x] 00.03 Confirm response and money contracts; current behavior and gaps are recorded in [API overview](api/api-overview.md#current-response-behavior), with the full GitHub CI run passing at commit `59465eb`.
-- [ ] 00.04 Define consistent 401, 403, cross-store 404, 409, 422, 429 and retryable-error responses.
-- [ ] 00.05 Define idempotency storage, payload matching, retention and retry behavior for financial commands.
+- [x] 00.04 Define consistent 401, 403, cross-store 404, 409, 422, 429 and retryable-error responses; implementation, shared contracts and authorization/validation coverage passed 98 focused API tests (989 assertions) in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49570932954).
+- [x] 00.05 Define idempotency storage, payload matching, retention and retry behavior for financial commands; contract is documented in [idempotency architecture](architecture/idempotency-architecture.md), implementation remains with each financial command.
 - [ ] 00.06 Confirm configuration access, queue workers, scheduling and isolated test environments.
 
 **Gate:** Existing tests pass and the next implementation tasks have agreed contracts.

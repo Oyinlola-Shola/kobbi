@@ -84,7 +84,7 @@ Other constraints:
 - `ledger_entries.amount_minor` has `CHECK (amount_minor > 0)`, and `direction` is constrained to `debit` or `credit`.
 - Balanced transactions: debits equal credits per `ledger_transaction_id`. This is enforced in the posting command and verified by a deferred constraint trigger on `ledger_entries`.
 - Immutability: `ledger_transactions` and `ledger_entries` reject `UPDATE` and `DELETE` through a trigger. Corrections are new reversing transactions.
-- Unique `ledger_transactions.reference`, `ledger_transactions.idempotency_key`, `payment_transactions.provider_reference`, `payment_webhook_events (provider, provider_event_id)`, and `withdrawal_requests.idempotency_key`.
+- Unique `ledger_transactions.reference`, scoped financial command key constraints on their owning records, `payment_transactions.provider_reference`, `payment_webhook_events (provider, provider_event_id)`, and scoped withdrawal request keys. Financial key scope and replay semantics are defined in the [idempotency architecture](../architecture/idempotency-architecture.md); these domain tables are planned and their constraints must be implemented with each domain migration.
 - `escrow_records.order_id` is unique, so an order is held in escrow at most once.
 - Financial commands use `SELECT ... FOR UPDATE` on the wallet's ledger accounts (via `app/Databases` helpers), plus a Redis lock for cross-request coordination.
 

@@ -42,7 +42,8 @@ Direct charges, manual payouts, fee recovery and escrow stay backend-owned.
   validation 422, state conflict 409, rate limit 429 and retryable server errors.
 - Require idempotency keys for checkout, payment initialization, receipt
   processing, withdrawals, refunds and other consequential financial commands.
-  Define repeat-request behavior and reject reuse with a different payload.
+  Same-key replay, payload matching, retention and provider uncertainty follow
+  the [idempotency architecture](../architecture/idempotency-architecture.md).
 - Concurrency-safe stock reservation, validated order transitions, verified
   payment events and immutable balanced ledger entries precede launch.
 - Dashboard mock adapters must remain explicitly labelled demo data. API

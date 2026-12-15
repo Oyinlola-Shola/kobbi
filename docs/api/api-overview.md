@@ -13,7 +13,7 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 | Success envelope | `{ "data": ... }`, plus `{ "meta": { pagination } }` for lists |
 | Error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {}, "retryable": false } }` |
 | Pagination | Cursor pagination for feeds, page pagination for dashboards |
-| Idempotency | `Idempotency-Key` header **required** on checkout, payment initialization, withdrawal requests, campaign payments, and refunds |
+| Idempotency | `Idempotency-Key` header required on consequential financial commands; see the [idempotency architecture](../architecture/idempotency-architecture.md) |
 | Authentication | Sanctum: SPA cookies for the web, bearer tokens for mobile |
 | Rate limits | Named limiters per group (authentication, checkout, webhooks, advertising events) |
 
@@ -36,7 +36,9 @@ object. Generic server failures use a safe message and do not expose exception
 text. `429` and HTTP `503` responses set `retryable: true`; application errors
 with other statuses do not. A `Retry-After` header is preserved when supplied.
 A client must retry a state-changing operation only under that endpoint's
-idempotency contract. These rules apply to API routes; normal web exception
+idempotency contract. Financial command matching, retention and uncertain
+provider retries follow the [idempotency architecture](../architecture/idempotency-architecture.md).
+These rules apply to API routes; normal web exception
 rendering continues through Laravel.
 
 Validation error example:

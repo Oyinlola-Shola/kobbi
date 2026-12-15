@@ -22,7 +22,7 @@ app/Services/<Domain>/
 - The file is `<camelCaseOperation>.command.php`, the class is `<PascalCaseOperation>Command`, and the namespace is `App\Services\<Domain>\Commands`.
 - A command has one public method, named after the operation (for example `CreateUserCommand::createUser()`). Do not use generic names such as `handle()`, `run()`, or `execute()`.
 - Dependencies (repository contracts, other commands and queries) are constructor-injected.
-- Financial commands run inside a database transaction, take an idempotency key, and lock the rows they change.
+- Financial commands follow the [idempotency architecture](idempotency-architecture.md), run inside a database transaction, and lock the rows they change.
 
 ## Queries
 
