@@ -19,7 +19,7 @@ use App\Controllers\Api\V1\Stores\SellerVerificationController;
 use App\Controllers\Api\V1\Stores\StoreVerificationEvidenceController;
 use App\Controllers\Api\V1\Administration\StoreVerificationReviewController;
 use App\Controllers\Api\V1\Administration\PlatformPermissionController;
-use App\Controllers\Api\V1\Administration\CatalogueTaxonomyController;
+use App\Controllers\Api\V1\Administration\CatalogueTaxonomyController as AdministrationCatalogueTaxonomyController;
 use App\Controllers\Api\V1\Catalogue\CatalogueTaxonomyController;
 use App\Controllers\Api\V1\Media\MediaUploadController;
 use App\Controllers\Api\V1\Stores\PublicStoreProductController;
@@ -114,8 +114,8 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::post('/administration/verifications/{submissionId}/decision', [StoreVerificationReviewController::class, 'decide'])->whereUuid('submissionId');
         Route::post('/administration/administrators/{administratorId}/permissions', [PlatformPermissionController::class, 'grant'])
             ->whereUuid('administratorId');
-        Route::post('/administration/catalogue/taxonomy', [CatalogueTaxonomyController::class, 'store']);
-        Route::patch('/administration/catalogue/taxonomy/{type}/{taxonomyId}', [CatalogueTaxonomyController::class, 'update'])
+        Route::post('/administration/catalogue/taxonomy', [AdministrationCatalogueTaxonomyController::class, 'store']);
+        Route::patch('/administration/catalogue/taxonomy/{type}/{taxonomyId}', [AdministrationCatalogueTaxonomyController::class, 'update'])
             ->whereIn('type', ['category', 'brand', 'attribute'])->whereUuid('taxonomyId');
         Route::post('/media/uploads', [MediaUploadController::class, 'requestUpload']);
         Route::post('/media/uploads/{mediaFileId}/completion', [MediaUploadController::class, 'completeUpload'])->whereUuid('mediaFileId');
