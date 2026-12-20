@@ -99,4 +99,4 @@ export type {
 } from "./discovery";
 export { catalogEndpoints } from "./catalogApi";
 export { isCatalogIndex, type CatalogIndex } from "./catalogIndex";
-export type { CartLineInput, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";
+export type { CartLineInput, CategoryNavigationItem, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";

@@ -5,6 +5,7 @@ use App\Controllers\Api\V1\Authentication\AccountCredentialController;
 use App\Controllers\Api\V1\Authentication\DeviceController;
 use App\Controllers\Api\V1\Authentication\AuthenticatorController;
 use App\Controllers\Api\V1\Authentication\PasskeyController;
+use App\Controllers\Api\V1\Catalogue\CatalogueTaxonomyController;
 use App\Controllers\Api\V1\Users\AuthenticatedUserController;
 use App\Controllers\Api\V1\Users\UserAddressController;
 use App\Controllers\Api\V1\Users\UserProfileController;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::get('/discovery/categories', [CatalogueTaxonomyController::class, 'discoveryCategories']);
     Route::get('/catalogue/categories', [CatalogueTaxonomyController::class, 'categories']);
     Route::get('/catalogue/brands', [CatalogueTaxonomyController::class, 'brands']);
     Route::get('/catalogue/attributes', [CatalogueTaxonomyController::class, 'attributes']);

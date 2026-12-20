@@ -70,6 +70,11 @@ These paths follow the existing `catalogEndpoints` contract.
 | GET | `/seller/stores/{storeSlug}/appearance` | Owner-authorized editor access and current theme |
 | PUT | `/seller/stores/{storeSlug}/appearance` | Owner-authorized appearance update |
 
+`GET /discovery/categories` returns active categories ordered by name with IDs,
+parent references, slugs, and category links. Images and presentation colors
+remain client presentation data until category media and appearance are modeled
+in the API.
+
 Keep the catalogue cart-pricing request distinct from persistent cart commands.
 Price requests do not create paid orders. Public slug identifiers are unique
 within their store; private operations resolve to UUIDs and store-scoped records.

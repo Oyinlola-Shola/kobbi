@@ -1,6 +1,8 @@
 import type { MarketplaceCategory, ProductSummary, StoreAppearance, StoreProfile } from "./catalog";
 import type { CategoryPageData, MarketplaceHome, ProductPageData, SearchSuggestion, StoreCart } from "./discovery";
 
+export type CategoryNavigationItem = { id: string; parentId: string | null; name: string; slug: string; href: string };
+
 export type StoreProductSortOrder = "featured" | "newest" | "priceAscending" | "priceDescending";
 
 export type StoreProductQuery = {

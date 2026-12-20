@@ -51,6 +51,10 @@ final class CatalogueTaxonomyTest extends TestCase
 
         $this->getJson('/api/v1/catalogue/categories')->assertOk()->assertJsonFragment(['id' => $parent['id']])
             ->assertJsonFragment(['id' => $child['id']]);
+        $this->getJson('/api/v1/discovery/categories')->assertOk()
+            ->assertJsonPath('data.0.href', '/categories/home')
+            ->assertJsonFragment(['parentId' => $parent['id'], 'slug' => 'home'])
+            ->assertJsonFragment(['parentId' => $child['id'], 'slug' => 'lighting']);
         $this->getJson('/api/v1/catalogue/brands')->assertOk()->assertJsonFragment(['id' => $brand['id']]);
         $this->getJson('/api/v1/catalogue/attributes')->assertOk()->assertJsonFragment(['id' => $attribute['id']]);
         Sanctum::actingAs($administrator);
