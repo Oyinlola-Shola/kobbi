@@ -36,9 +36,15 @@ final class ProductVariantLifecycleTest extends TestCase
 
         $this->postJson($variantPath, [
             'name' => 'Large', 'sku' => 'TEE-L', 'price' => ['amountMinor' => 279900, 'currency' => 'NGN'], 'quantity' => 3,
+            'compareAtPriceMinor' => 300000,
         ])->assertOk()->assertJsonPath('data.variants.1.name', 'Large')
             ->assertJsonPath('data.variants.1.price.amountMinor', 279900)
+            ->assertJsonPath('data.variants.1.compareAtPriceMinor', 300000)
             ->assertJsonPath('data.variants.1.quantity', 3);
+        $this->postJson($variantPath, [
+            'name' => 'Invalid', 'price' => ['amountMinor' => 279900, 'currency' => 'NGN'],
+            'quantity' => 1, 'compareAtPriceMinor' => 279900,
+        ])->assertUnprocessable()->assertApiValidationErrors('compareAtPriceMinor');
         $this->assertDatabaseHas('stock_movements', [
             'store_id' => $store->id, 'movement_type' => 'initial', 'quantity_change' => 3,
             'reason' => 'Initial variant quantity',

@@ -109,6 +109,28 @@ final class PublicStoreProductsTest extends TestCase
         $this->getJson('/api/v1/search/suggestions?q=lamp&store=unknown')->assertOk()->assertJsonCount(0, 'data');
     }
 
+    public function test_deals_include_only_public_products_with_discounted_variants(): void
+    {
+        $owner = User::factory()->create();
+        $store = Store::query()->create([
+            'owner_user_id' => $owner->id, 'name' => 'Public Store', 'slug' => 'public-store',
+            'publication_status' => 'published',
+        ]);
+        $deal = $this->createProductWithImage($store, 'discounted', 'public');
+        $this->createProductWithImage($store, 'regular', 'public');
+        $private = $this->createProductWithImage($store, 'private', 'private');
+        ProductVariant::query()->whereIn('product_id', [$deal->id, $private->id])->update(['compare_at_price_minor' => 1800]);
+        $storage = Mockery::mock(MediaStorageInterface::class);
+        $storage->shouldReceive('getPublicMediaUrl')->with('objects/discounted')->andReturn('https://cdn.test/deal.webp');
+        $this->app->instance(MediaStorageInterface::class, $storage);
+
+        $this->getJson('/api/v1/discovery/deals')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $deal->id)->assertJsonPath('data.0.price.amountMinor', 1200)
+            ->assertJsonPath('data.0.compareAtPrice.amountMinor', 1800);
+        $this->getJson('/api/v1/stores/public-store/products?on_sale=1')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $deal->id);
+    }
+
     private function createProductWithImage(Store $store, string $slug, string $visibility): Product
     {
         $product = Product::query()->create([

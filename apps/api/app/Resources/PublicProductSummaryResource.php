@@ -28,7 +28,8 @@ final class PublicProductSummaryResource extends JsonResource
             'storeName' => $product->store->name,
             'categorySlug' => $product->category?->slug,
             'price' => ['amountMinor' => $variant->price_minor, 'currency' => $variant->currency],
-            'compareAtPrice' => null,
+            'compareAtPrice' => $variant->compare_at_price_minor === null ? null
+                : ['amountMinor' => $variant->compare_at_price_minor, 'currency' => $variant->currency],
             'discountLabel' => null,
             'rating' => null,
             'reviewCount' => null,

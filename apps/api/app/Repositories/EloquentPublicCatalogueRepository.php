@@ -29,18 +29,32 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         $store = Store::query()->where('slug', $storeSlug)
             ->where('publication_status', StorePublicationStatus::Published->value)->firstOrFail();
 
-        $products = $this->eligibleProducts()->where('store_id', $store->id)
-            ->with([
+        $products = $this->withPublicRelations($this->eligibleProducts()->where('store_id', $store->id), $filters->isOnSaleOnly);
+        $this->applyProductFilters($products, $filters);
+        return $this->orderProducts($products, $filters->sortOrder)->get();
+    }
+
+    public function listDeals(): Collection
+    {
+        $products = $this->eligibleProducts()->whereHas('variants', fn ($variants) => $variants
+            ->where('status', ProductVariantStatus::Active->value)->whereColumn('compare_at_price_minor', '>', 'price_minor'));
+
+        return $this->withPublicRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
+    }
+
+    private function withPublicRelations(Builder $products, bool $saleOnly): Builder
+    {
+        return $products->with([
                 'store', 'category',
                 'images' => fn ($query) => $query->whereHas('mediaFile', fn ($mediaQuery) => $mediaQuery
                     ->where('purpose', MediaPurpose::ProductImage->value)
                     ->where('visibility', MediaVisibility::Public->value)
                     ->where('status', MediaFileStatus::Uploaded->value))
                     ->orderBy('sort_order')->with('mediaFile'),
-                'variants' => fn ($query) => $query->where('status', ProductVariantStatus::Active->value)->with('inventoryItem'),
+                'variants' => fn ($query) => $query->where('status', ProductVariantStatus::Active->value)
+                    ->when($saleOnly, fn ($variants) => $variants->whereColumn('compare_at_price_minor', '>', 'price_minor'))
+                    ->with('inventoryItem'),
             ]);
-        $this->applyProductFilters($products, $filters);
-        return $this->orderProducts($products, $filters->sortOrder)->get();
     }
 
     public function getCatalogIndex(): array
@@ -109,7 +123,8 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
                 ->where('slug', $filters->collectionSlug)->where('status', CollectionStatus::Published->value));
         }
         if ($filters->isOnSaleOnly) {
-            $products->whereKey([]);
+            $products->whereHas('variants', fn ($variants) => $variants
+                ->where('status', ProductVariantStatus::Active->value)->whereColumn('compare_at_price_minor', '>', 'price_minor'));
         }
     }
 

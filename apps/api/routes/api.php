@@ -34,6 +34,7 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
     Route::get('/discovery/categories', [CatalogueTaxonomyController::class, 'discoveryCategories']);
     Route::get('/discovery/index', [DiscoveryController::class, 'index']);
+    Route::get('/discovery/deals', [DiscoveryController::class, 'deals']);
     Route::get('/search/suggestions', [SearchController::class, 'suggestions']);
     Route::get('/catalogue/categories', [CatalogueTaxonomyController::class, 'categories']);
     Route::get('/catalogue/brands', [CatalogueTaxonomyController::class, 'brands']);

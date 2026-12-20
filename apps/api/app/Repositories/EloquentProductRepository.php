@@ -138,7 +138,7 @@ final class EloquentProductRepository implements ProductRepositoryInterface
                 'name' => $data->name, 'description' => $data->description, 'slug' => $newSlug,
                 ...$referenceChanges,
             ])->save();
-            $variant->forceFill(['price_minor' => $data->price->amountInMinorUnits, 'currency' => $data->price->currencyCode])->save();
+            $variant->forceFill(['price_minor' => $data->price->amountInMinorUnits, 'currency' => $data->price->currencyCode, 'compare_at_price_minor' => $variant->compare_at_price_minor > $data->price->amountInMinorUnits ? $variant->compare_at_price_minor : null])->save();
             $difference = $data->quantity - $inventory->quantity_on_hand;
             if ($difference !== 0) {
                 if ($data->quantity < $inventory->quantity_reserved) {

@@ -39,6 +39,7 @@ final class ProductDraftResource extends JsonResource
                 'name' => $productVariant->name,
                 'sku' => $productVariant->sku,
                 'price' => ['amountMinor' => $productVariant->price_minor, 'currency' => $productVariant->currency],
+                'compareAtPriceMinor' => $productVariant->compare_at_price_minor,
                 'isDefault' => $productVariant->is_default,
                 'status' => $productVariant->status->value,
                 'quantity' => $productVariant->inventoryItem?->quantity_on_hand,

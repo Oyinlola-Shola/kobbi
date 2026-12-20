@@ -156,7 +156,7 @@ The web and mobile storefronts read through the `KobbiCatalogApi` interface in `
 | `GET /discovery/categories` | `MarketplaceCategory[]` | Active categories ordered by name with parent references and category links; image and tile color are nullable until configured |
 | `GET /discovery/home` | `MarketplaceHome` | Hero, trending stores, category rails, spotlight, curated collections |
 | `GET /discovery/categories/{categorySlug}` | `CategoryPageData` | `404` for an unknown category |
-| `GET /discovery/deals` | `ProductSummary[]` | Products with a compare-at price |
+| `GET /discovery/deals` | `ProductSummary[]` | Products with an active variant whose seller-set `compareAtPriceMinor` exceeds its price |
 | `GET /search/suggestions?q=&store=` | `SearchSuggestion[]` | `store` scopes results to one store |
 | `GET /stores/{storeSlug}` | `StoreProfile` | Includes `appearance` (`themeTemplate`, `colorTheme`) |
 | `GET /stores/{storeSlug}/products?sort=&collection=&on_sale=&in_stock=&max_price_minor=` | `ProductSummary[]` | Sorting and filtering happen on the server |

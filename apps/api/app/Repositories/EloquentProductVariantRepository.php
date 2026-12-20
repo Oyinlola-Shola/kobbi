@@ -47,6 +47,7 @@ final class EloquentProductVariantRepository implements ProductVariantRepository
             $variant = ProductVariant::query()->create([
                 'store_id' => $storeId, 'product_id' => $product->id, 'name' => $data->name,
                 'sku' => $data->sku, 'price_minor' => $data->price->amountInMinorUnits,
+                'compare_at_price_minor' => $data->compareAtPriceMinor,
                 'currency' => $data->price->currencyCode, 'is_default' => false, 'status' => ProductVariantStatus::Active,
             ]);
             $inventory = InventoryItem::query()->create([
@@ -94,6 +95,7 @@ final class EloquentProductVariantRepository implements ProductVariantRepository
             $variant->forceFill([
                 'name' => $data->name, 'sku' => $data->sku,
                 'price_minor' => $data->price->amountInMinorUnits, 'currency' => $data->price->currencyCode,
+                'compare_at_price_minor' => $data->compareAtPriceMinor,
             ])->save();
             if ($quantityChange !== 0) {
                 $inventory->forceFill(['quantity_on_hand' => $data->quantity])->save();

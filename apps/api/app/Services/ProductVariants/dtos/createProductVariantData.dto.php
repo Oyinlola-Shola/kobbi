@@ -13,6 +13,7 @@ final readonly class CreateProductVariantData
         public ?string $sku,
         public Money $price,
         public int $quantity,
+        public ?int $compareAtPriceMinor = null,
     ) {
     }
 }

@@ -18,6 +18,7 @@ final class UpdateProductVariantRequest extends OwnAccountRequest
             'price' => ['required', 'array:amountMinor,currency'],
             'price.amountMinor' => ['required', 'integer', 'min:1'],
             'price.currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
+            'compareAtPriceMinor' => ['sometimes', 'nullable', 'integer', 'gt:price.amountMinor'],
             'quantity' => ['required', 'integer', 'min:0', 'max:'.InventoryConstants::MAXIMUM_ON_HAND_QUANTITY],
             'quantityChangeReason' => ['sometimes', 'nullable', 'string', 'min:'.AuditConstants::MINIMUM_REASON_LENGTH, 'max:'.AuditConstants::MAXIMUM_STOCK_ADJUSTMENT_REASON_LENGTH],
             ...$this->protectedAccountFields(),

@@ -14,6 +14,7 @@ final readonly class UpdateProductVariantData
         public Money $price,
         public int $quantity,
         public ?string $quantityChangeReason,
+        public ?int $compareAtPriceMinor = null,
     ) {
     }
 }
