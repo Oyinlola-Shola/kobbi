@@ -20,7 +20,7 @@ export function CategoryCollectionTiles({ title, tiles, tileColor }: CategoryCol
       <div className={styles.collectionTiles}>
         {tiles.map((tile) => (
           <Link key={`${tile.href}-${tile.title}`} href={tile.href} className={styles.collectionTile} style={{ backgroundColor: tileColor }}>
-            <Image src={tile.imageUrl} alt="" fill sizes="300px" className={styles.collectionTileImage} />
+            {tile.imageUrl ? <Image src={tile.imageUrl} alt="" fill sizes="300px" className={styles.collectionTileImage} /> : null}
             <span className={styles.collectionTileLabel}>{tile.title}</span>
           </Link>
         ))}

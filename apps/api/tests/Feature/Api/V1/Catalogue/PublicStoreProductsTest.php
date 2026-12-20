@@ -131,6 +131,30 @@ final class PublicStoreProductsTest extends TestCase
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $deal->id);
     }
 
+    public function test_category_page_includes_active_children_and_eligible_recent_products(): void
+    {
+        $owner = User::factory()->create();
+        $store = Store::query()->create([
+            'owner_user_id' => $owner->id, 'name' => 'Public Store', 'slug' => 'public-store',
+            'publication_status' => 'published',
+        ]);
+        $parent = Category::query()->create(['name' => 'Home', 'slug' => 'home', 'is_active' => true]);
+        $child = Category::query()->create(['parent_id' => $parent->id, 'name' => 'Lighting', 'slug' => 'lighting', 'is_active' => true]);
+        Category::query()->create(['name' => 'Hidden', 'slug' => 'hidden', 'is_active' => false]);
+        $product = $this->createProductWithImage($store, 'lamp', 'public');
+        $product->forceFill(['category_id' => $child->id, 'published_at' => now()])->save();
+        $private = $this->createProductWithImage($store, 'private-lamp', 'private');
+        $private->forceFill(['category_id' => $child->id, 'published_at' => now()])->save();
+        $storage = Mockery::mock(MediaStorageInterface::class);
+        $storage->shouldReceive('getPublicMediaUrl')->with('objects/lamp')->andReturn('https://cdn.test/lamp.webp');
+        $this->app->instance(MediaStorageInterface::class, $storage);
+
+        $this->getJson('/api/v1/discovery/categories/home')->assertOk()
+            ->assertJsonPath('data.category.slug', 'home')->assertJsonPath('data.subcategoryPills.0.href', '/categories/lighting')
+            ->assertJsonCount(1, 'data.newThisWeekProducts')->assertJsonPath('data.newThisWeekProducts.0.id', $product->id);
+        $this->getJson('/api/v1/discovery/categories/hidden')->assertNotFound();
+    }
+
     private function createProductWithImage(Store $store, string $slug, string $visibility): Product
     {
         $product = Product::query()->create([

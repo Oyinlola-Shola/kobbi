@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Constants\CatalogueSearchLimits;
+use App\Constants\CatalogueLimits;
 use App\Enums\MediaFileStatus;
 use App\Enums\MediaPurpose;
 use App\Enums\MediaVisibility;
@@ -40,6 +41,24 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
             ->where('status', ProductVariantStatus::Active->value)->whereColumn('compare_at_price_minor', '>', 'price_minor'));
 
         return $this->withPublicRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
+    }
+
+    public function getCategoryPage(string $slug): array
+    {
+        $category = Category::query()->where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $children = Category::query()->where('parent_id', $category->id)->where('is_active', true)->orderBy('name')->get();
+        $categoryIds = [$category->id];
+        $parentIds = $children->pluck('id')->all();
+        while ($parentIds !== []) {
+            $categoryIds = array_merge($categoryIds, $parentIds);
+            $parentIds = Category::query()->whereIn('parent_id', $parentIds)->where('is_active', true)
+                ->whereNotIn('id', $categoryIds)->pluck('id')->all();
+        }
+        $products = $this->eligibleProducts()->whereIn('category_id', $categoryIds)
+            ->where('published_at', '>=', now()->subDays(CatalogueLimits::CATEGORY_NEW_PRODUCT_DAYS))
+            ->orderByDesc('published_at')->orderBy('id')->limit(CatalogueLimits::CATEGORY_PAGE_PRODUCT_LIMIT);
+
+        return ['category' => $category, 'children' => $children, 'newProducts' => $this->withPublicRelations($products, false)->get()];
     }
 
     private function withPublicRelations(Builder $products, bool $saleOnly): Builder

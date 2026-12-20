@@ -6,6 +6,9 @@ namespace App\Constants;
 
 final class CatalogueLimits
 {
+    public const CATEGORY_PAGE_PRODUCT_LIMIT = 12;
+
+    public const CATEGORY_NEW_PRODUCT_DAYS = 7;
     public const int MINIMUM_NAME_LENGTH = 2;
 
     public const int MAXIMUM_STANDARD_NAME_LENGTH = 120;

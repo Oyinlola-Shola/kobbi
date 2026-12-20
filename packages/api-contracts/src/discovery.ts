@@ -33,7 +33,7 @@ export type MarketplaceHome = {
   curatedCollections: CuratedCollection[];
 };
 
-export type CategoryLinkTile = { title: string; description: string | null; imageUrl: string; href: string };
+export type CategoryLinkTile = { title: string; description: string | null; imageUrl: string | null; href: string };
 
 export type CategoryPageData = {
   category: MarketplaceCategory;

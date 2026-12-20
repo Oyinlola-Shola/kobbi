@@ -17,7 +17,7 @@ export function SubcategoryPillRail({ pills }: { pills: CategoryLinkTile[] }) {
       contentContainerStyle={styles.content}
       renderItem={({ item: pill }) => (
         <PressableScale onPress={() => navigation.openHref(pill.href)} accessibilityRole="link" accessibilityLabel={pill.title} style={[styles.pill, softShadow(colors.shadow), { backgroundColor: colors.surface }]}>
-          <Image source={{ uri: pill.imageUrl }} style={[styles.thumbnail, { backgroundColor: colors.mediaWell }]} resizeMode="contain" accessibilityIgnoresInvertColors />
+          {pill.imageUrl ? <Image source={{ uri: pill.imageUrl }} style={[styles.thumbnail, { backgroundColor: colors.mediaWell }]} resizeMode="contain" accessibilityIgnoresInvertColors /> : null}
           <Text style={[styles.label, { color: colors.text }]}>{pill.title}</Text>
         </PressableScale>
       )}

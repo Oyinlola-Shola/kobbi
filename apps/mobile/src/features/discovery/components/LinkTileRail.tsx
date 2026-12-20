@@ -18,7 +18,7 @@ export function LinkTileRail({ tiles, tileWidth = 300, tileHeight = 150, accessi
       contentContainerStyle={styles.content}
       renderItem={({ item: tile }) => (
         <PressableScale onPress={() => navigation.openHref(tile.href)} accessibilityRole="link" accessibilityLabel={tile.title} style={[styles.tile, { width: tileWidth, height: tileHeight }]}>
-          <Image source={{ uri: tile.imageUrl }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+          {tile.imageUrl ? <Image source={{ uri: tile.imageUrl }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors /> : null}
           <View style={[StyleSheet.absoluteFill, styles.scrim]} />
           <View style={styles.copy}>
             <Text numberOfLines={2} style={styles.title}>
