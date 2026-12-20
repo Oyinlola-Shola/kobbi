@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { HorizontalRail } from "@/components/ui/HorizontalRail";
 import { SectionHeading } from "@/features/marketplace/components/SectionHeading";
 import type { CategoryPageData } from "@kobbi/api-contracts";
+import { DEFAULT_CATEGORY_TILE_COLOR } from "@kobbi/api-contracts";
 import { CategoryCollectionTiles } from "./CategoryCollectionTiles";
 import { CategoryHeader } from "./CategoryHeader";
 import { CategoryShelfPair } from "./CategoryShelfPair";
@@ -23,7 +24,7 @@ export function CategoryPage({ page }: CategoryPageProps) {
       ) : null}
       <CategoryTileRail tiles={page.editorialTiles} ariaLabel={`${page.category.name} edits`} />
       <CategoryShelfPair shelves={[{ title: "Top rated", products: page.topRatedProducts }, { title: "New this week", products: page.newThisWeekProducts }]} />
-      <CategoryCollectionTiles title="Shop by collection" tiles={page.collectionTiles} tileColor={page.category.tileColor} />
+      <CategoryCollectionTiles title="Shop by collection" tiles={page.collectionTiles} tileColor={page.category.tileColor ?? DEFAULT_CATEGORY_TILE_COLOR} />
       {page.spotlightStore ? <CategorySpotlightStore store={page.spotlightStore.store} previewProducts={page.spotlightStore.previewProducts} /> : null}
       {page.bestsellerProducts.length > 0 ? (
         <section aria-labelledby="category-bestsellers-heading">

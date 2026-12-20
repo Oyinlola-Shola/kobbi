@@ -16,7 +16,7 @@ export function CategoryRail({ categories }: CategoryRailProps) {
           <Link key={category.slug} href={category.href} className={`${styles.categoryPill} ${category.isCampaign ? styles.campaignPill : ""}`}>
             <span className={styles.circle} aria-hidden="true" />
             <span className={styles.imageFrame} aria-hidden="true">
-              <Image src={category.thumbnailUrl} alt="" fill sizes="48px" className={styles.image} />
+              {category.thumbnailUrl ? <Image src={category.thumbnailUrl} alt="" fill sizes="48px" className={styles.image} /> : null}
             </span>
             <span className={styles.label}>{category.name}</span>
           </Link>

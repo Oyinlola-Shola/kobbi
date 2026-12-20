@@ -41,6 +41,7 @@ export { applicationErrorCodes, type ApplicationErrorCode } from "./applicationE
 export type { AuthenticatedUser } from "./users";
 export { exploreFeedEndpoint, type ExploreFeedApi, type ExploreFeedPage, type ExploreFeedRequest } from "./exploreFeed";
 export { userAccountEndpoints } from "./constants";
+export { DEFAULT_CATEGORY_TILE_COLOR } from "./constants";
 export type { UserDisplayTheme } from "./enums";
 export type {
   CreateUserAddressRequest,

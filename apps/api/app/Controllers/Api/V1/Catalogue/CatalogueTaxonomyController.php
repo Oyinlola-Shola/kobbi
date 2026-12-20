@@ -17,6 +17,11 @@ final class CatalogueTaxonomyController extends Controller
         return response()->json(['data' => $query->listCategories()]);
     }
 
+    public function discoveryCategories(ListCategoriesQuery $query): JsonResponse
+    {
+        return response()->json(['data' => $query->listCategoryNavigation()]);
+    }
+
     public function brands(ListBrandsQuery $query): JsonResponse
     {
         return response()->json(['data' => $query->listBrands()]);

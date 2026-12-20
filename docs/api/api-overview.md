@@ -153,7 +153,7 @@ The web and mobile storefronts read through the `KobbiCatalogApi` interface in `
 
 | Method and path | Response `data` | Notes |
 | --- | --- | --- |
-| `GET /discovery/categories` | `MarketplaceCategory[]` | Category rail and Explore |
+| `GET /discovery/categories` | `MarketplaceCategory[]` | Active categories ordered by name with parent references and category links; image and tile color are nullable until configured |
 | `GET /discovery/home` | `MarketplaceHome` | Hero, trending stores, category rails, spotlight, curated collections |
 | `GET /discovery/categories/{categorySlug}` | `CategoryPageData` | `404` for an unknown category |
 | `GET /discovery/deals` | `ProductSummary[]` | Products with a compare-at price |

@@ -26,7 +26,7 @@ const switcherCategorySlugs = ["beauty", "women", "men", "home", "food-and-drink
 const categoryProductGroups: CategoryProductGroup[] = switcherCategorySlugs.flatMap((categorySlug) => {
   const category = mockMarketplaceCategories.find((marketplaceCategory) => marketplaceCategory.slug === categorySlug);
   const products = listMockProductsForCategory(categorySlug).slice(0, 12);
-  return category && products.length > 0 ? [{ categorySlug, categoryName: category.name, featuredImageUrl: category.thumbnailUrl, products }] : [];
+  return category && products.length > 0 ? [{ categorySlug, categoryName: category.name, featuredImageUrl: category.thumbnailUrl ?? "", products }] : [];
 });
 
 function createSpotlightGroup(categorySlug: string, curationTitle: string): SpotlightGroup {

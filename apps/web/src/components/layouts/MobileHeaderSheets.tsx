@@ -64,7 +64,7 @@ export function MobileNavigationDrawer({ categories, links, onClose }: MobileNav
         {categories.map((category) => (
           <Link key={category.slug} href={category.href} className={styles.drawerCategoryLink} onClick={onClose}>
             <span className={styles.drawerCategoryImage}>
-              <Image src={category.thumbnailUrl} alt="" fill sizes="32px" />
+              {category.thumbnailUrl ? <Image src={category.thumbnailUrl} alt="" fill sizes="32px" /> : null}
             </span>
             {category.name}
           </Link>

@@ -19,8 +19,8 @@ export function CategoryPillRail({ categories }: { categories: MarketplaceCatego
       contentContainerStyle={styles.content}
       renderItem={({ item: category }) => (
         <PressableScale onPress={() => navigation.openHref(category.href)} accessibilityRole="link" accessibilityLabel={category.name} style={styles.item}>
-          <View style={[styles.thumbnail, { backgroundColor: isDarkMode ? colors.surfaceMuted : mixHexColors(category.tileColor, '#ffffff', 0.16) }]}>
-            <Image source={{ uri: category.thumbnailUrl }} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors />
+          <View style={[styles.thumbnail, { backgroundColor: isDarkMode || !category.tileColor ? colors.surfaceMuted : mixHexColors(category.tileColor, '#ffffff', 0.16) }]}>
+            {category.thumbnailUrl ? <Image source={{ uri: category.thumbnailUrl }} style={styles.image} resizeMode="contain" accessibilityIgnoresInvertColors /> : null}
           </View>
           <Text numberOfLines={2} style={[styles.label, { color: category.isCampaign ? colors.danger : colors.text }]}>
             {category.name}
