@@ -10,4 +10,6 @@ use App\Services\Products\Dtos\PublicStoreProductFilters;
 interface PublicCatalogueRepositoryInterface
 {
     public function listPublishedStoreProducts(string $storeSlug, PublicStoreProductFilters $filters): Collection;
+
+    public function getCatalogIndex(): array;
 }
