@@ -77,15 +77,24 @@ final class AuthenticationTest extends TestCase
         User::factory()->create(['email' => 'ada@example.com', 'password' => 'a-strong-password']);
         $this->withHeader('Origin', 'http://localhost:3000')->get('/sanctum/csrf-cookie')->assertNoContent();
 
-        $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/login', [
+        $loginResponse = $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/login', [
             'email' => 'ADA@example.com', 'password' => 'a-strong-password', 'turnstileToken' => 'challenge',
-        ])->assertOk()->assertJsonPath('data.email', 'ada@example.com');
+        ]);
+        $loginResponse->assertOk()->assertJsonPath('data.email', 'ada@example.com');
+        $sessionCookie = $loginResponse->getCookie(config('session.cookie'));
+        $this->assertNotNull($sessionCookie);
 
-        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')
+        $this->withCookie(config('session.cookie'), $sessionCookie->getValue())
+            ->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')
             ->assertOk()->assertJsonPath('data.email', 'ada@example.com');
-        $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/logout')->assertNoContent();
+        $logoutResponse = $this->withCookie(config('session.cookie'), $sessionCookie->getValue())
+            ->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/logout');
+        $logoutResponse->assertNoContent();
+        $expiredSessionCookie = $logoutResponse->getCookie(config('session.cookie'));
+        $this->assertNotNull($expiredSessionCookie);
         $this->app['auth']->forgetGuards();
-        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')->assertUnauthorized();
+        $this->withCookie(config('session.cookie'), $expiredSessionCookie->getValue())
+            ->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')->assertUnauthorized();
     }
 
     public function test_bad_credentials_and_missing_device_name_do_not_issue_tokens(): void
