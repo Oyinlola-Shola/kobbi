@@ -81,7 +81,7 @@ final class AuthenticationTest extends TestCase
             'email' => 'ADA@example.com', 'password' => 'a-strong-password', 'turnstileToken' => 'challenge',
         ]);
         $loginResponse->assertOk()->assertJsonPath('data.email', 'ada@example.com');
-        $sessionCookie = $loginResponse->getCookie(config('session.cookie'));
+        $sessionCookie = $loginResponse->getCookie(config('session.cookie'), false);
         $this->assertNotNull($sessionCookie);
 
         $this->withCookie(config('session.cookie'), $sessionCookie->getValue())
@@ -90,7 +90,7 @@ final class AuthenticationTest extends TestCase
         $logoutResponse = $this->withCookie(config('session.cookie'), $sessionCookie->getValue())
             ->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/logout');
         $logoutResponse->assertNoContent();
-        $expiredSessionCookie = $logoutResponse->getCookie(config('session.cookie'));
+        $expiredSessionCookie = $logoutResponse->getCookie(config('session.cookie'), false);
         $this->assertNotNull($expiredSessionCookie);
         $this->app['auth']->forgetGuards();
         $this->withCookie(config('session.cookie'), $expiredSessionCookie->getValue())
