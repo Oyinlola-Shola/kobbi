@@ -25,7 +25,7 @@ export function CategoryHeader({ categoryName, subcategoryPills }: CategoryHeade
           {subcategoryPills.map((pill) => (
             <Link key={`${pill.href}-${pill.title}`} href={pill.href} className={styles.pill}>
               <span className={styles.pillImage}>
-                <Image src={pill.imageUrl} alt="" fill sizes="32px" />
+                {pill.imageUrl ? <Image src={pill.imageUrl} alt="" fill sizes="32px" /> : null}
               </span>
               {pill.title}
             </Link>
