@@ -133,3 +133,11 @@ Public product URLs are `/{storeSlug}/{productSlug}`, so store slugs must not co
 ## Shared contracts
 
 TypeScript request and response types for web and mobile are in `packages/api-contracts`. Update them in the same change as the Laravel resource or request they describe.
+
+The current successful resource responses use `{ data }`; cursor-paginated user
+addresses add `meta.pagination` with `perPage`, `nextCursor` and `previousCursor`.
+This is verified by `UserAddressTest`. Validation errors follow Laravel’s
+`message` and field-keyed `errors` response, while application exceptions use
+the typed `error` envelope. The shared `{ amountMinor, currency }` type is
+`MinorCurrencyAmount` in `@kobbi/shared-types`, re-exported by
+`@kobbi/api-contracts`; the API represents money with `App\Types\Money`.
