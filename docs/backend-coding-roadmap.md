@@ -47,7 +47,7 @@ The gates below are acceptance criteria, not claims of current completion.
 - [x] 01.01 Verify registration, first-party cookie login, token login, logout and `/users/me` through the API; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50638117402) passed `AuthenticationTest` on commit `4619cae`.
 - [x] 01.02 Test CSRF, Turnstile, rate limits, revoked sessions and invalid/expired credentials; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50638730236) passed the focused authentication security test group on commit `85c5339`.
 - [x] 01.03 Verify password reset/change, email verification, authenticator setup, passkey and device flows with focused API coverage; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50639193521) passed on commit `948adc2`.
-- [ ] 01.04 Implement authorized profile updates without accepting platform roles from the client.
+- [x] 01.04 Implement authorized own-profile updates and reject client-supplied roles, permissions, user IDs and verification state; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50639635176) passed `UserProfileTest` on commit `68fceb4`.
 - [ ] 01.05 Implement own-address CRUD and user preferences with validation and ownership tests.
 - [ ] 01.06 Connect web sessions and mobile HTTP authentication, secure token storage and logout/revocation.
 - [ ] 01.07 Verify signed-in users cannot reopen sign-in/sign-up forms and can do so after logout.
