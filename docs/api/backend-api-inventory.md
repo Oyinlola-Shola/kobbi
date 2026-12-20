@@ -4,47 +4,46 @@ All paths below are relative to `/api/v1`, except `/sanctum/csrf-cookie`.
 This is an implementation inventory, not a claim that the endpoints exist.
 Registered authentication routes are in `apps/api/routes/api.php`.
 Catalogue interfaces already exist in `packages/api-contracts`.
-See [Dashboard plan](../design/dashboard-plan.md) for sequencing and
-[API overview](api-overview.md) for envelopes and financial invariants.
+See [Dashboard plan](../design/dashboard-plan.md) and [API overview](api-overview.md) for sequencing, envelopes and financial invariants.
 
-## Existing authentication and account API
+## Registered authentication and account routes
 
-| Method | Path | Consumer |
+Only endpoints marked **registered** are mounted in `apps/api/routes/api.php`.
+Authenticated routes use Sanctum and `VerifyAuthenticationSession`; registration, password login and token login also use the authentication throttle and Turnstile.
+
+| Method | Path | Status and behavior |
 | --- | --- | --- |
 | GET | `/sanctum/csrf-cookie` | Web cookie authentication bootstrap, outside `/api/v1` |
-| POST | `/auth/register` | Web/mobile registration; does not sign in |
-| POST | `/auth/login` | Web session sign-in |
-| POST | `/auth/token` | Mobile sign-in; token stored securely on device |
-| POST | `/auth/logout` | Revoke current session/token |
-| GET | `/users/me` | Current account |
-| PATCH | `/users/me` | Own name/email; rejects client roles, permissions and verification state |
-| GET, POST | `/users/me/addresses` | Own cursor-paginated delivery addresses and creation |
-| PATCH, DELETE | `/users/me/addresses/{addressId}` | Own partial address update/removal; other accounts' records return 404 |
-| GET, PATCH | `/users/me/preferences` | Own language, display theme and notification preferences |
-| POST | `/auth/password/reset/request`, `/auth/password/reset` | Password recovery |
-| POST | `/auth/password/change` | Authenticated password change |
-| POST | `/auth/email/verification/request`, `/auth/email/verification` | Email verification |
-| GET | `/auth/devices` | Sessions/tokens |
-| DELETE | `/auth/devices/{type}/{id}` | Revoke a session or token |
-| POST | `/auth/authenticator/setup`, `/auth/authenticator/confirm` | Authenticator enrollment |
-| DELETE | `/auth/authenticator` | Disable authenticator |
-| GET | `/auth/passkeys` | Registered passkeys |
-| POST | `/auth/passkeys/registration/options`, `/auth/passkeys/registration` | Passkey registration |
-| DELETE | `/auth/passkeys/{id}` | Passkey removal |
-| POST | `/auth/passkeys/login/{mode}/options`, `/auth/passkeys/login/{mode}` | Session/token passkey login |
+| POST | `/auth/register` | **Registered** — registration; does not sign in |
+| POST | `/auth/login` | **Registered** — web session sign-in |
+| POST | `/auth/token` | **Registered** — mobile token sign-in |
+| POST | `/auth/logout` | **Registered** — revoke current session/token |
+| GET | `/users/me` | **Registered** — current account |
+| PATCH | `/users/me` | **Registered** — own name/email; rejects client roles, permissions and verification state |
+| GET, POST | `/users/me/addresses` | **Registered** — own cursor-paginated delivery addresses and creation |
+| PATCH, DELETE | `/users/me/addresses/{addressId}` | **Registered** — own partial address update/removal; other accounts' records return 404 |
+| GET, PATCH | `/users/me/preferences` | **Registered** — own language, display theme and notification preferences |
+| POST | `/auth/password/reset/request`, `/auth/password/reset` | **Not registered** — password recovery commands exist but have no controller routes |
+| POST | `/auth/password/change` | **Not registered** — command exists but has no route |
+| POST | `/auth/email/verification/request`, `/auth/email/verification` | **Not registered** — command/controller support exists but has no route |
+| GET | `/auth/devices` | **Registered** — sessions/tokens |
+| DELETE | `/auth/devices/{type}/{id}` | **Registered** — revoke a session or token |
+| POST | `/auth/authenticator/setup`, `/auth/authenticator/confirm` | **Not registered** — controller and commands exist but have no routes |
+| DELETE | `/auth/authenticator` | **Not registered** — controller and command exist but have no route |
+| GET | `/auth/passkeys` | **Registered** — registered passkeys |
+| POST | `/auth/passkeys/registration/options`, `/auth/passkeys/registration` | **Not registered** — controller and commands exist but have no routes |
+| DELETE | `/auth/passkeys/{id}` | **Not registered** — controller and command exist but have no route |
+| POST | `/auth/passkeys/login/{mode}/options`, `/auth/passkeys/login/{mode}` | **Not registered** — controller and commands exist but have no routes |
+| GET | `/users/me/stores` | **Registered** — active owned store memberships |
+| POST | `/stores` | **Registered** — create draft store and owner membership |
+| GET | `/stores/{storeId}/verification` | **Registered** — own store verification status |
+| POST | `/stores/{storeId}/onboarding-links` | **Registered** — start seller verification onboarding |
 
-Existing APIs still need integration testing against each actual client.
-Mobile currently needs a real HTTP auth adapter, secure token storage, API
-origin configuration and a supported Turnstile challenge flow.
 
-Account contracts are in `packages/api-contracts/src/userAccount.ts`.
-Address lists accept `perPage` (1–100) and validated opaque `cursor` values;
-pagination is returned in `meta.pagination`. Country codes are normalized to
-two uppercase letters; shipping eligibility is decided by the future shipping service.
-Preference reads do not create records. Defaults are `en`, `system` and enabled
-email/push notifications; partial writes preserve omitted fields, including false values.
-Preferences store choices only: translation and notification delivery remain separate
-implementation tasks. They must not suppress security/account-recovery messages.
+See [Implemented backend baseline](implemented-backend-baseline.md) for the route, migration and implementation-layer comparison.
+
+Account contracts are in `packages/api-contracts/src/userAccount.ts`. Address lists accept `perPage` (1–100) and validated opaque `cursor` values; pagination is in `meta.pagination`. Country codes normalize to two uppercase letters; the future shipping service decides eligibility.
+Preference reads do not create records. Defaults are `en`, `system` and enabled email/push notifications; partial writes preserve omitted fields, including false values. Preferences store choices only: translation and notification delivery remain separate tasks and must not suppress security/account-recovery messages.
 Changing profile email clears verification and pending account links.
 
 ## Storefront reads required by existing mock screens

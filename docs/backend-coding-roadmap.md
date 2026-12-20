@@ -34,7 +34,7 @@ The gates below are acceptance criteria, not claims of current completion.
 ## 00 — Confirm the baseline and contracts
 
 - [x] 00.01 Existing PostgreSQL API baseline passed: 130 tests; [GitHub run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49139965710), commit `11199c4`.
-- [ ] 00.02 Compare registered routes, migrations and real implementations with the API inventory.
+- [x] 00.02 Compared registered routes, migrations and real implementations; [API inventory](api/backend-api-inventory.md) now distinguishes mounted routes from proposed and unregistered endpoints.
 - [ ] 00.03 Confirm `{ data }` envelopes, pagination, validation errors and shared money types.
 - [ ] 00.04 Define consistent 401, 403, cross-store 404, 409, 422, 429 and retryable-error responses.
 - [ ] 00.05 Define idempotency storage, payload matching, retention and retry behavior for financial commands.

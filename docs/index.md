@@ -53,3 +53,5 @@ All diagrams use Mermaid code blocks in Markdown files in [diagrams/](diagrams/)
 ## Changing the architecture
 
 When an architectural decision changes, update the affected documents and diagrams in the same change, and update [AGENTS.md](../AGENTS.md) if a project rule changes.
+
+- [Implemented backend baseline](api/implemented-backend-baseline.md)
