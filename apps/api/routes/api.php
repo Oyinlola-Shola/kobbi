@@ -13,6 +13,7 @@ use App\Controllers\Api\V1\Users\UserAddressController;
 use App\Controllers\Api\V1\Users\UserProfileController;
 use App\Controllers\Api\V1\Users\UserPreferencesController;
 use App\Controllers\Api\V1\Stores\StoreController;
+use App\Controllers\Api\V1\Stores\StoreConversationController;
 use App\Controllers\Api\V1\Stores\StoreProductController;
 use App\Controllers\Api\V1\Stores\StoreInventoryController;
 use App\Controllers\Api\V1\Stores\StoreProductVariantController;
@@ -53,6 +54,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
     });
 
     Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class])->group(function (): void {
+        Route::post('/stores/{storeSlug}/conversations', [StoreConversationController::class, 'store']);
         Route::post('/auth/logout', [AuthenticationController::class, 'logout']);
         Route::get('/auth/devices', [DeviceController::class, 'index']);
         Route::get('/auth/passkeys', [PasskeyController::class, 'index']);
