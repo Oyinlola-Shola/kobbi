@@ -27,7 +27,7 @@ export type MarketplaceHome = {
   heroSlides: HeroSlide[];
   trendingStores: StoreWithPreviewProducts[];
   categoryProductGroups: CategoryProductGroup[];
-  categoryStoreRail: CategoryStoreRail;
+  categoryStoreRail: CategoryStoreRail | null;
   spotlightGroups: SpotlightGroup[];
   discoverHeadlineImages: DiscoverHeadlineImage[];
   curatedCollections: CuratedCollection[];

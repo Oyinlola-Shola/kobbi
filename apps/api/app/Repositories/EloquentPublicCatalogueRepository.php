@@ -43,6 +43,14 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         return $this->withPublicRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
     }
 
+    public function listHomeProducts(): Collection
+    {
+        $products = $this->eligibleProducts()->whereHas('category', fn ($category) => $category->where('is_active', true))
+            ->orderByDesc('published_at')->orderBy('id')->limit(CatalogueLimits::HOME_PRODUCT_LIMIT);
+
+        return $this->withPublicRelations($products, false)->get();
+    }
+
     public function getCategoryPage(string $slug): array
     {
         $category = Category::query()->where('slug', $slug)->where('is_active', true)->firstOrFail();

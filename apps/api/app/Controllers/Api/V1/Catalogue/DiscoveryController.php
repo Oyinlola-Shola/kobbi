@@ -9,6 +9,8 @@ use App\Services\Discovery\Queries\GetCatalogIndexQuery;
 use App\Services\Discovery\Queries\ListDealsQuery;
 use App\Services\Discovery\Queries\GetCategoryPageQuery;
 use App\Resources\CategoryPageResource;
+use App\Resources\MarketplaceHomeResource;
+use App\Services\Discovery\Queries\GetMarketplaceHomeQuery;
 use Illuminate\Http\Request;
 use App\Resources\PublicProductSummaryResource;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +18,11 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class DiscoveryController extends Controller
 {
+    public function home(Request $request, GetMarketplaceHomeQuery $query): JsonResponse
+    {
+        return response()->json(['data' => (new MarketplaceHomeResource($query->listHomeProducts()))->resolve($request)]);
+    }
+
     public function index(GetCatalogIndexQuery $query): JsonResponse
     {
         return response()->json(['data' => $query->getCatalogIndex()]);

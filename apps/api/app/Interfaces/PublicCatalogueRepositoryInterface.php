@@ -17,5 +17,7 @@ interface PublicCatalogueRepositoryInterface
 
     public function listDeals(): Collection;
 
+    public function listHomeProducts(): Collection;
+
     public function getCategoryPage(string $slug): array;
 }
