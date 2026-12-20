@@ -8,11 +8,14 @@ use App\Controllers\Controller;
 use App\Resources\StoreConversationResource;
 use App\Services\Conversations\Commands\StartStoreConversationCommand;
 use App\Validators\OwnAccountRequest;
+use Illuminate\Http\JsonResponse;
 
 final class StoreConversationController extends Controller
 {
-    public function store(string $storeSlug, OwnAccountRequest $request, StartStoreConversationCommand $command): StoreConversationResource
+    public function store(string $storeSlug, OwnAccountRequest $request, StartStoreConversationCommand $command): JsonResponse
     {
-        return new StoreConversationResource($command->startStoreConversation($request->authenticatedUser(), $storeSlug));
+        $conversation = $command->startStoreConversation($request->authenticatedUser(), $storeSlug);
+
+        return response()->json(['data' => (new StoreConversationResource($conversation))->resolve($request)]);
     }
 }
