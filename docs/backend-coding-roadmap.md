@@ -38,7 +38,7 @@ The gates below are acceptance criteria, not claims of current completion.
 - [x] 00.03 Confirm `{ data }` success envelopes, cursor pagination, Laravel validation errors, application error envelopes and shared minor-unit money types; [API overview](api/api-overview.md) records the verified contracts.
 - [x] 00.04 Define shared 401, 403, cross-store 404, 409, 422, 429 and retryable-error semantics in the [API overview](api/api-overview.md), and synchronize the shared error-code union.
 - [x] 00.05 Define durable financial-command idempotency storage, payload matching, retention and provider retry behavior in the [idempotency architecture](architecture/idempotency-architecture.md).
-- [ ] 00.06 Confirm configuration access, queue workers, scheduling and isolated test environments.
+- [x] 00.06 Confirm config-only `env()` access, Redis production queue/session/cache settings, worker and scheduler commands, current absence of scheduled application work and process-manager definitions, plus isolated local and GitHub PostgreSQL test environments; see [deployment architecture](deployment/deployment-architecture.md#runtime-configuration-queues-and-scheduling).
 
 **Gate:** Existing tests pass and the next implementation tasks have agreed contracts.
 
