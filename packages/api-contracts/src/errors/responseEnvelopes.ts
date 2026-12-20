@@ -7,7 +7,7 @@ export type ApiSuccessResponse<ResponseData> = {
 
 export type ApiErrorResponse = {
   error: {
-    code: ApplicationErrorCode | string;
+    code: ApplicationErrorCode;
     message: string;
     details: Record<string, unknown>;
   };

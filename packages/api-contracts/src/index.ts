@@ -1,4 +1,3 @@
-export type { ApiErrorResponse, ApiSuccessResponse } from "./responseEnvelopes";
 export type { DueReviewReminder, ReviewRemindersApi, SubmitReviewRequest } from "./reviewReminders";
 export type { SellerProductDraft, SellerProductDraftInput, SellerProductsApi } from "./sellerProducts";
 export type { DashboardOrderItem } from "./dashboardOrderItem";
@@ -37,7 +36,7 @@ export type {
   AdministratorRole,
   CreateAdministratorRequest,
 } from "./administration";
-export { applicationErrorCodes, type ApplicationErrorCode } from "./applicationErrorCodes";
+export { applicationErrorCodes, type ApplicationErrorCode, type ApiErrorResponse, type ApiSuccessResponse } from "./errors";
 export type { AuthenticatedUser } from "./users";
 export { exploreFeedEndpoint, type ExploreFeedApi, type ExploreFeedPage, type ExploreFeedRequest } from "./exploreFeed";
 export { userAccountEndpoints } from "./constants";
