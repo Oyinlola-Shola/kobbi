@@ -10,6 +10,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Laravel API layers and conventions | [architecture/backend-architecture.md](architecture/backend-architecture.md) |
 | Modular monolith rules | [architecture/modular-monolith.md](architecture/modular-monolith.md) |
 | Commands, queries, and file layout | [architecture/cqrs-conventions.md](architecture/cqrs-conventions.md) |
+| Financial command idempotency | [architecture/idempotency-architecture.md](architecture/idempotency-architecture.md) |
 | Naming rules | [architecture/naming-conventions.md](architecture/naming-conventions.md) |
 | Service list and ownership | [architecture/service-boundaries.md](architecture/service-boundaries.md) |
 | Tenancy model | [architecture/tenancy-architecture.md](architecture/tenancy-architecture.md), [tenancy/multi-store-tenancy.md](tenancy/multi-store-tenancy.md) |
