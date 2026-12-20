@@ -14,4 +14,6 @@ interface PublicCatalogueRepositoryInterface
     public function getCatalogIndex(): array;
 
     public function searchSuggestions(string $query, ?string $storeSlug): array;
+
+    public function listDeals(): Collection;
 }

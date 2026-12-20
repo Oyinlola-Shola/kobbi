@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['store_id', 'product_id', 'name', 'sku', 'price_minor', 'currency', 'is_default', 'status'])]
+#[Fillable(['store_id', 'product_id', 'name', 'sku', 'price_minor', 'compare_at_price_minor', 'currency', 'is_default', 'status'])]
 final class ProductVariant extends Model
 {
     use HasUuids;
@@ -19,7 +19,7 @@ final class ProductVariant extends Model
     protected function casts(): array
     {
         return [
-            'price_minor' => 'integer', 'is_default' => 'boolean',
+            'price_minor' => 'integer', 'compare_at_price_minor' => 'integer', 'is_default' => 'boolean',
             'status' => ProductVariantStatus::class,
         ];
     }

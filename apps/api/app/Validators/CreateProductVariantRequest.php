@@ -17,6 +17,7 @@ final class CreateProductVariantRequest extends OwnAccountRequest
             'price' => ['required', 'array:amountMinor,currency'],
             'price.amountMinor' => ['required', 'integer', 'min:1'],
             'price.currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
+            'compareAtPriceMinor' => ['sometimes', 'nullable', 'integer', 'gt:price.amountMinor'],
             'quantity' => ['required', 'integer', 'min:0', 'max:'.InventoryConstants::MAXIMUM_ON_HAND_QUANTITY],
             ...$this->protectedAccountFields(),
         ];

@@ -27,6 +27,7 @@ final class StoreProductVariantController extends Controller
                 $data['name'], $data['sku'] ?? null,
                 Money::fromMinorUnits((int) $data['price']['amountMinor'], $data['price']['currency']),
                 (int) $data['quantity'],
+                isset($data['compareAtPriceMinor']) ? (int) $data['compareAtPriceMinor'] : null,
             ),
         );
         return new ProductDraftResource($product);
@@ -41,6 +42,7 @@ final class StoreProductVariantController extends Controller
                 $data['name'], $data['sku'] ?? null,
                 Money::fromMinorUnits((int) $data['price']['amountMinor'], $data['price']['currency']),
                 (int) $data['quantity'], $data['quantityChangeReason'] ?? null,
+                isset($data['compareAtPriceMinor']) ? (int) $data['compareAtPriceMinor'] : null,
             ),
         );
         return new ProductDraftResource($product);
