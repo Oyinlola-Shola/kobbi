@@ -1,0 +1,16 @@
+# Public discovery
+
+The v1 discovery endpoints return public data in a `data` envelope.
+
+| Endpoint | Current behavior |
+| --- | --- |
+| `GET /discovery/categories` | Active category navigation |
+| `GET /discovery/categories/{categorySlug}` | Active category, children and recently published eligible products |
+| `GET /discovery/index` | All published store slugs, eligible product paths and active category slugs |
+| `GET /discovery/deals` | Eligible products with an active discounted variant |
+| `GET /discovery/home` | Category product groups and headline images from eligible products |
+| `GET /search/suggestions?q=&store=` | Public suggestions, optionally scoped to a store |
+
+Product eligibility requires a published store and product, an active variant with inventory, and an uploaded public product image. Private media is excluded.
+
+Home hero campaigns, store rankings, spotlight groups and curated collections have no backing selection data yet and return empty values. Category editorial, rating, bestseller and curation sections likewise remain empty until their data sources exist.
