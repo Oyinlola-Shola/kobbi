@@ -1,2 +1,3 @@
+
+export { OrderProducts } from './components';
 export { OrderPreviewScreen } from './screens';
-export * from './components';

@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Api\V1\Catalogue;
+
+use App\Interfaces\MediaStorageInterface;
+use App\Models\InventoryItem;
+use App\Models\Collection;
+use App\Models\CollectionProduct;
+use App\Models\MediaFile;
+use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductVariant;
+use App\Models\Store;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mockery;
+use Tests\TestCase;
+
+final class PublicStoreProductsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_public_listing_requires_eligible_store_and_hides_private_media_and_inventory(): void
+    {
+        $owner = User::factory()->create();
+        $store = Store::query()->create([
+            'owner_user_id' => $owner->id, 'name' => 'Public Store', 'slug' => 'public-store',
+            'publication_status' => 'published',
+        ]);
+        $product = $this->createProductWithImage($store, 'public-product', 'public');
+        $this->createProductWithImage($store, 'private-product', 'private');
+        $collection = Collection::query()->create([
+            'store_id' => $store->id, 'name' => 'Staff picks', 'slug' => 'staff-picks', 'status' => 'published',
+        ]);
+        CollectionProduct::query()->create([
+            'store_id' => $store->id, 'collection_id' => $collection->id,
+            'product_id' => $product->id, 'sort_order' => 0,
+        ]);
+        $storage = Mockery::mock(MediaStorageInterface::class);
+        $storage->shouldReceive('getPublicMediaUrl')->once()->with('objects/public-product')
+            ->andReturn('https://cdn.test/public-product.webp');
+        $this->app->instance(MediaStorageInterface::class, $storage);
+
+        $this->getJson('/api/v1/stores/public-store/products?sort=featured&in_stock=1&collection=staff-picks')
+            ->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $product->id)
+            ->assertJsonPath('data.0.categorySlug', null)
+            ->assertJsonPath('data.0.imageUrl', 'https://cdn.test/public-product.webp')
+            ->assertJsonPath('data.0.isInStock', true)
+            ->assertJsonMissingPath('data.0.quantity')
+            ->assertJsonMissingPath('data.0.variants');
+
+        $store->forceFill(['publication_status' => 'draft'])->save();
+        $this->getJson('/api/v1/stores/public-store/products')->assertNotFound();
+    }
+
+    private function createProductWithImage(Store $store, string $slug, string $visibility): Product
+    {
+        $product = Product::query()->create([
+            'store_id' => $store->id, 'name' => $slug, 'slug' => $slug,
+            'description' => 'Public catalogue test', 'status' => 'published',
+        ]);
+        $variant = ProductVariant::query()->create([
+            'store_id' => $store->id, 'product_id' => $product->id, 'name' => 'Default',
+            'price_minor' => 1200, 'currency' => 'NGN', 'is_default' => true, 'status' => 'active',
+        ]);
+        InventoryItem::query()->create([
+            'store_id' => $store->id, 'product_variant_id' => $variant->id,
+            'quantity_on_hand' => 8, 'quantity_reserved' => 3,
+        ]);
+        $image = MediaFile::query()->create([
+            'user_id' => $store->owner_user_id, 'store_id' => $store->id, 'purpose' => 'product_image',
+            'owner_type' => 'store', 'owner_id' => $store->id, 'object_key' => 'objects/'.$slug,
+            'visibility' => $visibility, 'mime_type' => 'image/webp', 'expected_size' => 600,
+            'actual_size' => 600, 'status' => 'uploaded', 'expires_at' => now()->addHour(), 'uploaded_at' => now(),
+        ]);
+        ProductImage::query()->create([
+            'store_id' => $store->id, 'product_id' => $product->id, 'media_file_id' => $image->id, 'sort_order' => 0,
+        ]);
+        return $product;
+    }
+}

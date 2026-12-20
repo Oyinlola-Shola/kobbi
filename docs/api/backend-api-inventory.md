@@ -1,9 +1,11 @@
 # Backend API inventory for the storefront and dashboards
 
 All paths below are relative to `/api/v1`, except `/sanctum/csrf-cookie`.
-This is an implementation inventory, not a claim that the endpoints exist.
-Registered authentication routes are in `apps/api/routes/api.php`.
-Catalogue interfaces already exist in `packages/api-contracts`.
+This inventory distinguishes registered endpoints from proposed endpoints.
+Registered API routes are declared in `apps/api/routes/api.php`; the CSRF
+bootstrap is declared in `apps/api/routes/web.php`. Catalogue interfaces also
+exist in `packages/api-contracts`, but client contracts do not prove server
+implementation.
 See [Dashboard plan](../design/dashboard-plan.md) for sequencing and
 [API overview](api-overview.md) for envelopes and financial invariants.
 
@@ -125,6 +127,8 @@ The backend resolves that slug before applying tenancy and authorization.
 | GET | `/seller/stores/{storeSlug}/dashboard` | Authorized overview and allowed sections |
 | GET, PATCH | `/stores/{storeId}/settings` | Settings permissions |
 | GET, POST | `/stores/{storeId}/verification` | Owner/authorized verification workflow |
+| GET, POST | `/stores/{storeId}/verification/evidence` | Owner reads status or submits completed private media |
+| DELETE | `/stores/{storeId}/verification/evidence/{mediaFileId}` | Owner removes unsubmitted or rejected private evidence; pending and approved evidence is retained |
 | GET, POST | `/stores/{storeId}/products` | Catalogue permissions |
 | GET, PATCH, DELETE | `/stores/{storeId}/products/{productId}` | Scoped product lifecycle; do not erase historical order data |
 | POST | `/stores/{storeId}/products/{productId}/publication` | Authorized publish/unpublish |
@@ -166,6 +170,9 @@ the platform permission matrix before enabling any real administration route.
 | POST | `/administration/stores/{storeId}/restrictions` | Audited suspension/restriction |
 | GET | `/administration/verifications` | Verification review queue |
 | POST | `/administration/verifications/{verificationId}/decision` | Reasoned approve/reject |
+| POST | `/administration/administrators/{administratorId}/permissions` | Superadmin grants an allowlisted permission with an audit reason |
+| POST | `/administration/catalogue/taxonomy` | `catalogue.manage` creates an audited category, brand or product attribute |
+| PATCH | `/administration/catalogue/taxonomy/{type}/{taxonomyId}` | `catalogue.manage` renames or deactivates a definition without removing historical product references |
 | GET | `/administration/moderation/reports` | Moderation queue |
 | POST | `/administration/moderation/reports/{reportId}/decision` | Authorized, audited outcome |
 | GET | `/administration/disputes`, `/administration/disputes/{disputeId}` | Evidence and history |
@@ -177,9 +184,8 @@ the platform permission matrix before enabling any real administration route.
 | GET, PATCH | `/administration/settings` | Allowlisted non-secret settings, audit on change |
 | GET | `/administration/access` | Current platform role, capabilities and grantable permissions |
 | GET, POST | `/administration/administrators` | Superadmin-only list and normal-admin creation/invitation |
-| PATCH | `/administration/administrators/{administratorId}/permissions` | Superadmin-only selected permission grants, named audit |
 
-Normal administrators never receive administrator-management rights.
+Normal administrators never receive administrator-management rights. Verification reviewers receive private signed access only to evidence linked to a submission.
 Role and sender identity come from authentication, not a client role selector.
 
 ## Activity, support and real-time messaging APIs to implement
@@ -204,44 +210,40 @@ Use authenticated private channels and reconnect replay, not public room names.
 See [Communication architecture](../architecture/communication-architecture.md)
 for membership checks, named authors, idempotency and audit requirements.
 
-## Platform integrations and later SaaS APIs
+See [platform integrations, later APIs and guarantees](backend-api-integrations-and-guarantees.md) for the remaining integration and response guarantees.
 
-| Method | Path | Requirement |
-| --- | --- | --- |
-| POST | `/webhooks/payments/bachs` | Verify signature/raw body, deduplicate, persist, process asynchronously |
-| POST | `/media/uploads` | Authorize a signed R2 upload using the storage abstraction |
-| POST | `/media/uploads/{uploadId}/completion` | Validate and attach uploaded media |
-| GET, POST | `/stores/{storeId}/advertising/campaigns` | Later: funded, moderated campaigns |
-| GET | `/stores/{storeId}/analytics` | Later: backend aggregates |
-| GET | `/store-plans` | Later: only after subscription product approval |
-| GET, POST | `/stores/{storeId}/subscription` | Later: server-enforced plan entitlements |
-| GET | `/stores/{storeId}/subscription/invoices` | Later: billing history |
-| POST | `/stores/{storeId}/subscription/cancellation` | Later: explicit billing lifecycle |
-| GET, POST | `/stores/{storeId}/domains` | Later: domain verification/configuration |
+## Route, migration and implementation comparison
 
-These are Kobbi routes, not proposed BACHs provider endpoints.
-Use only official BACHs Connect documentation for provider integration.
-Direct charges, manual payouts, fee recovery and escrow stay backend-owned.
+Compared against source at commit `d7cbbb387193c6e5151993c47a6439ea50fdf4b3`
+on 2026-12-15. The route source, controller actions, service commands/queries,
+repository contracts/implementations, migrations and focused API tests were
+inspected. The matching [GitHub CI run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49561560852)
+passed its API and repository validation jobs. This is a source comparison;
+it does not claim endpoints absent from the route file are available.
 
-## Required response and operation guarantees
+| Inventory area | Registered and implemented now | Schema evidence | Not registered or remaining scope |
+| --- | --- | --- | --- |
+| Authentication and account | Authentication, password/email recovery, devices, authenticator, passkeys, `/users/me`, profile, own addresses and preferences | `identity/` migrations, users and Sanctum tokens | Client end-to-end coverage and the listed mobile auth adapter work remain; route registration alone is not client integration proof |
+| Public catalogue | `/catalogue/categories`, `/catalogue/brands`, `/catalogue/attributes`, `/stores/{storeSlug}/products` | `catalogue/`, `stores/`, `inventory/` migrations | `/discovery/*`, search, public store profile and product detail routes are absent |
+| Store and catalogue management | Store creation/listing; product drafts, variants, publication/archive; collections; inventory reads/adjustments; verification and evidence; onboarding links | `stores/`, `catalogue/`, `inventory/`, `media/` migrations | Registered draft paths use `/products/drafts`; variant paths are nested below drafts for lifecycle operations. Inventory history route and the broader dashboard APIs are absent |
+| Media | Upload grant, completion, private media access, store media removal and verification evidence submission/removal/review | `media/` and store verification migrations | Media upload routes are registered but absent from the older endpoint tables above; the API service tests cover upload, removal and private evidence authorization |
+| Platform administration | Verification queue/decision, administrator permission grant and catalogue taxonomy create/update | `administration/` and `catalogue/` migrations | Admin dashboard, user/store management, moderation, disputes, finance, audit logs and settings routes are absent |
+| Buyer commerce and finance | No buyer cart, checkout, order, payment, wallet or withdrawal routes | No commerce/order/ledger migrations are present | Buyer dashboard, wishlist, persistent carts, checkout, orders, payments, ledger, escrow, refunds, withdrawals and settlements remain unimplemented |
+| Messaging and support | No conversation, message or support routes | No messaging/support migrations are present | Conversation, activity, support and real-time APIs remain unimplemented |
 
-- Typed request/response contracts are shared by web and mobile. Wrap data in
-  `{ data }`; include pagination metadata for lists and dashboard sections.
-- Dashboard responses carry permitted sections/actions and server-calculated
-  totals. Never derive ownership, financial balances or eligibility on a client.
-- Money uses `{ amountMinor, currency }`. Do not mix currencies in aggregates.
-- Distinguish loaded-empty, unavailable endpoint, 401, 403, cross-store 404,
-  validation 422, state conflict 409, rate limit 429 and retryable server errors.
-- Require idempotency keys for checkout, payment initialization, receipt
-  processing, withdrawals, refunds and other consequential financial commands.
-  Define repeat-request behavior and reject reuse with a different payload.
-- Concurrency-safe stock reservation, validated order transitions, verified
-  payment events and immutable balanced ledger entries precede launch.
-- Dashboard mock adapters must remain explicitly labelled demo data. API
-  failures must not silently switch privileged screens back to mock responses.
-- Add route/policy tests alongside Laravel commands/queries and repositories,
-  including buyer ownership, cross-store isolation and platform admin denial.
+The service tree contains implemented commands and queries for media, stores,
+verification, products, variants, collections, taxonomy, inventory and the
+listed account domains. Other service folders currently contain only directory
+markers, so they are not evidence of completed features. Inventory reservation,
+release, expiry and paid-order consumption commands and concurrency tests exist,
+but no checkout or order workflow calls them yet. Product lifecycle currently
+archives records; historical order references cannot be evaluated until order
+records exist.
 
-Start with catalogue reads, current-user stores, dashboard reads and one
-complete checkout/fulfilment/escrow lifecycle. The rest of this inventory is
-not a requirement to implement every module before testing that vertical slice.
+The currently registered store-product read is a filtered public product list;
+it is not the inventory's unregistered product detail contract. The inventory's
+store dashboard table describes intended resource paths, while the current
+implementation uses draft-specific product paths and the actions listed above.
+Use the registered routes and service contracts as the source of truth when
+implementing the next roadmap item, and update this comparison when routes or
+schema change.

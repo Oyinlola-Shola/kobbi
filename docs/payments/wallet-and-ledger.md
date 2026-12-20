@@ -56,6 +56,8 @@ When commission is taken at payment time, the seller's locked amount is already 
 
 ## Posting rules
 
+Financial command key scope, payload matching, retention and uncertain provider retry behavior follow the [idempotency architecture](../architecture/idempotency-architecture.md).
+
 - Only the Wallets service writes ledger tables, through a single posting command such as `postLedgerTransaction(LedgerTransactionData)`.
 - The posting command:
   1. Requires a unique `reference` and `idempotency_key`. Replaying the same key with the same payload returns the original transaction; with a different payload it returns `409`.

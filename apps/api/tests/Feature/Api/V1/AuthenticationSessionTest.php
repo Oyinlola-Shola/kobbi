@@ -43,6 +43,30 @@ final class AuthenticationSessionTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_csrf_cookie_allows_first_party_session_login(): void
+    {
+        config(['services.turnstile.secret_key' => 'test-secret', 'sanctum.stateful' => ['localhost:3000']]);
+        $this->app->detectEnvironment(fn () => 'production');
+        Http::preventStrayRequests();
+        Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true])]);
+        $user = User::factory()->create(['email' => 'ada@example.com', 'password' => 'a-strong-password']);
+
+        $csrfResponse = $this->withHeader('Origin', 'http://localhost:3000')
+            ->get('/sanctum/csrf-cookie')->assertNoContent();
+        $csrfCookie = $csrfResponse->getCookie('XSRF-TOKEN', false);
+        $sessionCookie = $csrfResponse->getCookie(config('session.cookie'), false);
+        $this->assertNotNull($csrfCookie);
+        $this->assertNotNull($sessionCookie);
+
+        $this->withHeader('Origin', 'http://localhost:3000')
+            ->withHeader('X-XSRF-TOKEN', urldecode($csrfCookie->getValue()))
+            ->withUnencryptedCookie($csrfCookie->getName(), $csrfCookie->getValue())
+            ->withUnencryptedCookie($sessionCookie->getName(), $sessionCookie->getValue())
+            ->postJson('/api/v1/auth/login', [
+                'email' => $user->email, 'password' => 'a-strong-password', 'turnstileToken' => 'challenge',
+            ])->assertOk()->assertJsonPath('data.id', $user->id);
+    }
+
     public function test_session_login_rejects_non_first_party_requests(): void
     {
         config(['services.turnstile.secret_key' => 'test-secret', 'sanctum.stateful' => ['localhost:3000']]);

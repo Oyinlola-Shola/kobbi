@@ -44,7 +44,7 @@ Each domain folder holds that domain's migrations, with timestamps ordered so pa
 - `wallet_transactions` is **not** a separate table. Wallet history is a read model over `ledger_entries` for the store's ledger accounts, so balances have a single source of truth.
 - Wallet balances are **not** stored as editable columns. When cached balances are needed for performance, they are materialized from the ledger inside the same transaction that posts entries, and reconciliation verifies them.
 - Ratings are aggregates derived from `product_reviews`.
-- `media_files` is the single table for uploaded object metadata. Domain tables reference it by id.
+- `media_files` is the single table for uploaded object metadata. Domain tables reference it by id; store-owned product images also use a composite store/media key so an image cannot cross tenant boundaries.
 
 ## Tenant integrity constraints
 
@@ -74,6 +74,7 @@ ALTER TABLE advertising_campaigns
 Other constraints:
 
 - `store_members` is unique on `(store_id, user_id)`.
+- `stores.slug` is globally unique and persisted separately from the display name for public storefront routing.
 - `carts` has a partial unique index on `(buyer_user_id, store_id) WHERE status = 'active'`, giving one active cart per store per buyer.
 - `inventory_items` has `CHECK (quantity_on_hand >= 0 AND quantity_reserved >= 0 AND quantity_reserved <= quantity_on_hand)`.
 
@@ -83,7 +84,7 @@ Other constraints:
 - `ledger_entries.amount_minor` has `CHECK (amount_minor > 0)`, and `direction` is constrained to `debit` or `credit`.
 - Balanced transactions: debits equal credits per `ledger_transaction_id`. This is enforced in the posting command and verified by a deferred constraint trigger on `ledger_entries`.
 - Immutability: `ledger_transactions` and `ledger_entries` reject `UPDATE` and `DELETE` through a trigger. Corrections are new reversing transactions.
-- Unique `ledger_transactions.reference`, `ledger_transactions.idempotency_key`, `payment_transactions.provider_reference`, `payment_webhook_events (provider, provider_event_id)`, and `withdrawal_requests.idempotency_key`.
+- Unique `ledger_transactions.reference`, scoped financial command key constraints on their owning records, `payment_transactions.provider_reference`, `payment_webhook_events (provider, provider_event_id)`, and scoped withdrawal request keys. Financial key scope and replay semantics are defined in the [idempotency architecture](../architecture/idempotency-architecture.md); these domain tables are planned and their constraints must be implemented with each domain migration.
 - `escrow_records.order_id` is unique, so an order is held in escrow at most once.
 - Financial commands use `SELECT ... FOR UPDATE` on the wallet's ledger accounts (via `app/Databases` helpers), plus a Redis lock for cross-request coordination.
 

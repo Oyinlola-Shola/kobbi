@@ -14,6 +14,10 @@ final class BachsProtocolConstants
 
     public const string STORE_CURRENCY = 'NGN';
 
+    public const string MANUAL_PAYOUT_INTERVAL = 'manual';
+
+    public const string ACTIVE_CAPABILITY_STATUS = 'active';
+
     public const array MINOR_UNITS_PER_MAJOR_UNIT_BY_CURRENCY = ['NGN' => 100, 'USD' => 100];
 
     public const array SUCCESSFUL_PAYMENT_STATUSES = ['succeeded', 'accepted'];

@@ -1,3 +1,3 @@
-export * from './CategoryScreen';
-export * from './ExploreScreen';
-export * from './SearchScreen';
+export { CategoryScreen } from './CategoryScreen';
+export { ExploreScreen } from './ExploreScreen';
+export { SearchScreen } from './SearchScreen';

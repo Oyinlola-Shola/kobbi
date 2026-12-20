@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Configs\AuthenticationConfiguration;
 use App\Interfaces\AuthenticationSessionRepositoryInterface;
 use App\Models\User;
-use Illuminate\Contracts\Config\Repository as ConfigurationRepository;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 final class DatabaseAuthenticationSessionRepository implements AuthenticationSessionRepositoryInterface
 {
-    public function __construct(private readonly ConfigurationRepository $configuration) {}
+    public function __construct(private readonly AuthenticationConfiguration $configuration) {}
 
     public function register(User $user, string $sessionId, ?string $userAgent, ?string $ipAddress): void
     {
@@ -74,6 +74,6 @@ final class DatabaseAuthenticationSessionRepository implements AuthenticationSes
 
     private function activeSince(): Carbon
     {
-        return now()->subMinutes((int) $this->configuration->get('session.lifetime'));
+        return now()->subMinutes($this->configuration->sessionLifetimeMinutes());
     }
 }

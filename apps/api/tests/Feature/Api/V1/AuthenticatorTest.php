@@ -30,10 +30,14 @@ final class AuthenticatorTest extends TestCase
         $totp = app(Google2FA::class);
         $code = $totp->getCurrentOtp($setup['secret']);
         $this->withToken($token)->postJson('/api/v1/auth/authenticator/confirm', ['code' => $code])->assertNoContent();
+        $this->withToken($token)->postJson('/api/v1/auth/authenticator/setup', [
+            'password' => 'a-strong-password',
+        ])->assertStatus(409)->assertApiErrorCode('REQUEST_CONFLICT');
         $this->app['auth']->forgetGuards();
-        $this->withToken($token)->getJson('/api/v1/users/me')->assertUnauthorized();
+        $this->withToken($token)->getJson('/api/v1/users/me')->assertUnauthorized()
+            ->assertApiErrorCode('AUTHENTICATION_REQUIRED');
         $login = ['email' => $user->email, 'password' => 'a-strong-password', 'deviceName' => 'phone', 'turnstileToken' => 'test'];
-        $this->postJson('/api/v1/auth/token', $login)->assertUnprocessable()->assertJsonValidationErrors('code');
+        $this->postJson('/api/v1/auth/token', $login)->assertUnprocessable()->assertApiValidationErrors('code');
         $this->postJson('/api/v1/auth/token', $login + ['code' => $code])->assertUnprocessable();
         $nextCode = $totp->oathTotp($setup['secret'], $totp->getTimestamp() + 1);
         $newToken = $this->postJson('/api/v1/auth/token', $login + ['code' => $nextCode])->assertOk()->json('data.token');
@@ -118,7 +122,7 @@ final class AuthenticatorTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeader('Origin', 'http://localhost:3000');
         $login = ['email' => $user->email, 'password' => 'a-strong-password', 'turnstileToken' => 'test'];
-        $this->postJson('/api/v1/auth/login', $login)->assertUnprocessable()->assertJsonValidationErrors('code');
+        $this->postJson('/api/v1/auth/login', $login)->assertUnprocessable()->assertApiValidationErrors('code');
         $this->postJson('/api/v1/auth/login', $login + [
             'code' => $totp->oathTotp($secret, $totp->getTimestamp() + 1),
         ])->assertOk()->assertJsonPath('data.id', $user->id);

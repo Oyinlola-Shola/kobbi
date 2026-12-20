@@ -18,7 +18,8 @@ final class StoreTest extends TestCase
 
     public function test_guest_cannot_create_or_list_stores(): void
     {
-        $this->postJson('/api/v1/stores', ['name' => 'Guest Store'])->assertUnauthorized();
+        $this->postJson('/api/v1/stores', ['name' => 'Guest Store'])
+            ->assertUnauthorized()->assertApiErrorCode('AUTHENTICATION_REQUIRED');
         $this->getJson('/api/v1/users/me/stores')->assertUnauthorized();
         $this->assertDatabaseCount('stores', 0);
     }
@@ -31,6 +32,7 @@ final class StoreTest extends TestCase
         $this->postJson('/api/v1/stores', ['name' => 'Ada Crafts'])
             ->assertCreated()
             ->assertJsonPath('data.name', 'Ada Crafts')
+            ->assertJsonPath('data.slug', 'ada-crafts')
             ->assertJsonPath('data.publicationStatus', StorePublicationStatus::Draft->value)
             ->assertJsonMissingPath('data.ownerUserId')
             ->assertJsonMissingPath('data.connectedAccountId');
@@ -52,20 +54,20 @@ final class StoreTest extends TestCase
         $owner = User::factory()->create();
         Sanctum::actingAs($owner);
 
-        $this->postJson('/api/v1/stores', [])->assertUnprocessable()->assertJsonValidationErrors(['name']);
+        $this->postJson('/api/v1/stores', [])->assertUnprocessable()->assertApiValidationErrors(['name']);
         $this->postJson('/api/v1/stores', ['name' => ['not', 'a', 'string']])
-            ->assertUnprocessable()->assertJsonValidationErrors(['name']);
+            ->assertUnprocessable()->assertApiValidationErrors(['name']);
         $this->postJson('/api/v1/stores', [
             'name' => 'Spoofed Store',
             'ownerUserId' => User::factory()->create()->id,
-        ])->assertUnprocessable()->assertJsonValidationErrors(['ownerUserId']);
+        ])->assertUnprocessable()->assertApiValidationErrors(['ownerUserId']);
         $this->postJson('/api/v1/stores', [
             'name' => 'Spoofed Store',
             'publicationStatus' => 'published',
             'role' => StoreMemberRole::Owner->value,
             'connectedAccountId' => 'acct_spoofed',
             'verificationStatus' => 'verified',
-        ])->assertUnprocessable()->assertJsonValidationErrors([
+        ])->assertUnprocessable()->assertApiValidationErrors([
             'publicationStatus', 'role', 'connectedAccountId', 'verificationStatus',
         ]);
         $this->postJson('/api/v1/stores', [
@@ -73,7 +75,7 @@ final class StoreTest extends TestCase
             'owner_user_id' => User::factory()->create()->id,
             'publication_status' => 'published',
             'is_verified' => true,
-        ])->assertUnprocessable()->assertJsonValidationErrors([
+        ])->assertUnprocessable()->assertApiValidationErrors([
             'owner_user_id', 'publication_status', 'is_verified',
         ]);
 

@@ -15,8 +15,11 @@ interface MediaStorageInterface
         MediaVisibility $mediaVisibility,
         string $objectKey,
         string $mimeType,
+        int $sizeInBytes,
         DateTimeImmutable $expiresAt,
     ): SignedUploadUrl;
+
+    public function promoteUploadObject(MediaVisibility $mediaVisibility, string $temporaryObjectKey, string $finalObjectKey): void;
 
     public function createSignedDownloadUrl(string $objectKey, DateTimeImmutable $expiresAt): string;
 

@@ -16,4 +16,9 @@ final readonly class AuthenticationConfiguration
 
         return is_string($secret) && $secret !== '' ? $secret : null;
     }
+
+    public function sessionLifetimeMinutes(): int
+    {
+        return (int) $this->configuration->get('session.lifetime');
+    }
 }

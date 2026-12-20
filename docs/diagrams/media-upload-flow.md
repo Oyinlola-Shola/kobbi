@@ -7,6 +7,7 @@ sequenceDiagram
     participant Policy as Policies
     participant Storage as MediaStorageInterface (R2 adapter)
     participant Database as PostgreSQL (media_files)
+    participant Gateway as Cloudflare upload gateway
     participant R2 as Cloudflare R2
     participant Queue as Queue worker
 
@@ -19,13 +20,16 @@ sequenceDiagram
     else Allowed
         Api->>Api: Build object key, e.g. stores/{storeId}/products/{productId}/{uuid}.webp
         Api->>Database: media_files row (status: pending, visibility: public or private)
-        Api->>Storage: createSignedUploadUrl(key, mime type, expiry)
-        Storage-->>Api: Short-lived signed PUT URL
+        Api->>Storage: createSignedUploadUrl(key, mime type, size, expiry)
+        Storage-->>Api: Short-lived HMAC-granted PUT URL
         Api-->>Client: {media_file_id, upload_url, headers, expires_at}
     end
 
-    Client->>R2: PUT file directly with signed URL (does not pass through the VPS)
-    R2-->>Client: 200
+    Client->>Gateway: PUT file with signed URL
+    Gateway->>Gateway: Verify grant and exact byte count
+    Gateway->>R2: Store bytes in visibility-selected bucket
+    R2-->>Gateway: Stored
+    Gateway-->>Client: 201
 
     Client->>Api: POST /api/v1/media/{mediaFileId}/complete
     Api->>Storage: getObjectMetadata(key)

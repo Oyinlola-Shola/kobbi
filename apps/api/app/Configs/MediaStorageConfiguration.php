@@ -21,4 +21,19 @@ final readonly class MediaStorageConfiguration
     {
         return (string) $this->configurationRepository->get('kobbi.media.private_disk');
     }
+
+    public function getSignedUrlLifetimeMinutes(): int
+    {
+        return (int) $this->configurationRepository->get('kobbi.media.signed_url_lifetime_minutes');
+    }
+
+    public function getUploadGatewayUrl(): string
+    {
+        return rtrim((string) $this->configurationRepository->get('kobbi.media.upload_gateway_url'), '/');
+    }
+
+    public function getUploadGrantSecret(): string
+    {
+        return (string) $this->configurationRepository->get('kobbi.media.upload_grant_secret');
+    }
 }

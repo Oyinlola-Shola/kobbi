@@ -1,1 +1,1 @@
-export * from './buyerSettings';
+export { updateBuyerSettings, useBuyerSettings } from './buyerSettings';

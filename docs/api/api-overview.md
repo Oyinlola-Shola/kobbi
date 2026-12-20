@@ -11,15 +11,52 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 | Money | `{ "amountMinor": 125000, "currency": "NGN" }`. Integers only; never floats. |
 | Timestamps | ISO 8601 UTC |
 | Success envelope | `{ "data": ... }`, plus `{ "meta": { pagination } }` for lists |
-| Error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {} } }` |
+| Error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {}, "retryable": false } }` |
 | Pagination | Cursor pagination for feeds, page pagination for dashboards |
-| Idempotency | `Idempotency-Key` header **required** on checkout, payment initialization, withdrawal requests, campaign payments, and refunds |
+| Idempotency | `Idempotency-Key` header required on consequential financial commands; see the [idempotency architecture](../architecture/idempotency-architecture.md) |
 | Authentication | Sanctum: SPA cookies for the web, bearer tokens for mobile |
 | Rate limits | Named limiters per group (authentication, checkout, webhooks, advertising events) |
 
+## Current response behavior
+
+The registered API's successful resources and JSON controller responses use a
+`data` envelope. Routes that return `204` intentionally have no response body.
+The own-address list uses cursor pagination with
+`meta.pagination.perPage`, `nextCursor` and `previousCursor`, matching
+`UserAddressPage` in `packages/api-contracts`. The store inventory read also
+uses cursor pagination, but currently exposes Laravel's default paginator
+metadata; public store-product reads return an unpaginated collection. Do not
+assume the proposed feed and dashboard pagination contracts are implemented.
+
+`App\Types\Money`, catalogue resources and `MinorCurrencyAmount` use integer
+minor units with a currency code; catalogue prices persist in `price_minor`.
+All API errors use `{ error: { code, message, details, retryable } }`.
+Validation field messages are in `error.details.fields`; `details` is always an
+object. Generic server failures use a safe message and do not expose exception
+text. `429` and HTTP `503` responses set `retryable: true`; application errors
+with other statuses do not. A `Retry-After` header is preserved when supplied.
+A client must retry a state-changing operation only under that endpoint's
+idempotency contract. Financial command matching, retention and uncertain
+provider retries follow the [idempotency architecture](../architecture/idempotency-architecture.md).
+These rules apply to API routes; normal web exception
+rendering continues through Laravel.
+
+Validation error example:
+
+```json
+{
+  "error": {
+    "code": "REQUEST_VALIDATION_FAILED",
+    "message": "The request data is invalid.",
+    "details": { "fields": { "email": ["The email field is required."] } },
+    "retryable": false
+  }
+}
+```
+
 ## Status codes
 
-`200` read or update · `201` created · `202` accepted · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited.
+`200` read or update · `201` created · `202` accepted · `204` no content · `401` `AUTHENTICATION_REQUIRED` · `403` `PERMISSION_DENIED` or a domain permission code · `404` `RESOURCE_NOT_FOUND`, including records in another store · `409` `REQUEST_CONFLICT` or a domain conflict code · `422` `REQUEST_VALIDATION_FAILED` or a domain validation code · `429` `RATE_LIMIT_EXCEEDED` with `retryable: true` · `503` `SERVICE_UNAVAILABLE` or a domain code; retryability depends on the exception.
 
 ## Endpoint groups
 

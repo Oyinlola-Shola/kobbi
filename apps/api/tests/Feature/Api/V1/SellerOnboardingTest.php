@@ -75,7 +75,7 @@ final class SellerOnboardingTest extends TestCase
         $this->postJson("/api/v1/stores/{$store->id}/onboarding-links", [
             'country' => 'NG', 'canSell' => true, 'connectedAccountId' => 'acct_fake',
             'returnUrl' => 'https://attacker.example', 'verificationStatus' => 'active',
-        ])->assertUnprocessable()->assertJsonValidationErrors(['canSell', 'connectedAccountId', 'returnUrl', 'verificationStatus']);
+        ])->assertUnprocessable()->assertApiValidationErrors(['canSell', 'connectedAccountId', 'returnUrl', 'verificationStatus']);
         $this->assertDatabaseCount('store_connected_accounts', 0);
     }
 

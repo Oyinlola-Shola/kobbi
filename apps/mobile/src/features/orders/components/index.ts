@@ -1,1 +1,1 @@
-export * from './OrderProducts';
+export { OrderProducts } from './OrderProducts';

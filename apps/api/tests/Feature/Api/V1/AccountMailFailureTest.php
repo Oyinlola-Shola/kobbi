@@ -29,6 +29,7 @@ final class AccountMailFailureTest extends TestCase
         $this->withToken($user->createToken('phone')->plainTextToken)
             ->postJson('/api/v1/auth/email/verification/request')
             ->assertServiceUnavailable()
+            ->assertApiErrorCode('SERVICE_UNAVAILABLE')->assertJsonPath('error.retryable', true)
             ->assertJsonMissing(['message' => $user->email]);
         Log::shouldHaveReceived('warning')->once()->with('Account email delivery failed.');
     }

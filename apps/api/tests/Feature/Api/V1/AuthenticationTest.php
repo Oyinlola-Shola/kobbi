@@ -41,8 +41,17 @@ final class AuthenticationTest extends TestCase
     public function test_invalid_challenge_and_invalid_registration_are_rejected(): void
     {
         $this->postJson('/api/v1/auth/register', ['turnstileToken' => 'bad'])
-            ->assertUnprocessable()->assertJsonValidationErrors('turnstileToken');
+            ->assertUnprocessable()->assertApiValidationErrors('turnstileToken');
         $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_unavailable_turnstile_uses_a_retryable_api_error(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Ada', 'email' => 'ada@example.com', 'password' => 'a-strong-password',
+            'password_confirmation' => 'a-strong-password', 'turnstileToken' => 'unavailable',
+        ])->assertStatus(503)->assertApiErrorCode('SERVICE_UNAVAILABLE')
+            ->assertJsonPath('error.retryable', true);
     }
 
     public function test_multibyte_passwords_over_the_bcrypt_limit_are_rejected(): void
@@ -51,7 +60,7 @@ final class AuthenticationTest extends TestCase
         $this->postJson('/api/v1/auth/register', [
             'name' => 'Ada', 'email' => 'ada@example.com', 'password' => $password,
             'password_confirmation' => $password, 'turnstileToken' => 'challenge',
-        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+        ])->assertUnprocessable()->assertApiValidationErrors('password');
         $this->assertDatabaseCount('users', 0);
     }
 
@@ -77,10 +86,10 @@ final class AuthenticationTest extends TestCase
         $user = User::factory()->create(['email' => 'ada@example.com']);
         $this->postJson('/api/v1/auth/token', [
             'email' => $user->email, 'password' => 'incorrect', 'deviceName' => 'phone', 'turnstileToken' => 'challenge',
-        ])->assertUnprocessable()->assertJsonValidationErrors('email');
+        ])->assertUnprocessable()->assertApiValidationErrors('email');
         $this->postJson('/api/v1/auth/token', [
             'email' => $user->email, 'password' => 'incorrect', 'turnstileToken' => 'challenge',
-        ])->assertUnprocessable()->assertJsonValidationErrors('deviceName');
+        ])->assertUnprocessable()->assertApiValidationErrors('deviceName');
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 

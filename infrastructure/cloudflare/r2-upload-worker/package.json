@@ -1,0 +1,13 @@
+{
+  "name": "@kobbi/r2-upload-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cf build",
+    "test": "node --test src/index.test.mjs"
+  },
+  "devDependencies": {
+    "cf": "1.1.0",
+    "wrangler": "4.173.1"
+  }
+}

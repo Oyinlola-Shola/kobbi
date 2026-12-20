@@ -10,13 +10,29 @@ use App\Controllers\Api\V1\Users\UserAddressController;
 use App\Controllers\Api\V1\Users\UserProfileController;
 use App\Controllers\Api\V1\Users\UserPreferencesController;
 use App\Controllers\Api\V1\Stores\StoreController;
+use App\Controllers\Api\V1\Stores\StoreProductController;
+use App\Controllers\Api\V1\Stores\StoreInventoryController;
+use App\Controllers\Api\V1\Stores\StoreProductVariantController;
+use App\Controllers\Api\V1\Stores\StoreCollectionController;
+use App\Controllers\Api\V1\Stores\StoreMediaController;
 use App\Controllers\Api\V1\Stores\SellerVerificationController;
+use App\Controllers\Api\V1\Stores\StoreVerificationEvidenceController;
+use App\Controllers\Api\V1\Administration\StoreVerificationReviewController;
+use App\Controllers\Api\V1\Administration\PlatformPermissionController;
+use App\Controllers\Api\V1\Administration\CatalogueTaxonomyController as AdministrationCatalogueTaxonomyController;
+use App\Controllers\Api\V1\Catalogue\CatalogueTaxonomyController;
+use App\Controllers\Api\V1\Media\MediaUploadController;
+use App\Controllers\Api\V1\Stores\PublicStoreProductController;
 use App\Middlewares\VerifyTurnstile;
 use App\Middlewares\VerifyAuthenticationSession;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::get('/catalogue/categories', [CatalogueTaxonomyController::class, 'categories']);
+    Route::get('/catalogue/brands', [CatalogueTaxonomyController::class, 'brands']);
+    Route::get('/catalogue/attributes', [CatalogueTaxonomyController::class, 'attributes']);
+    Route::get('/stores/{storeSlug}/products', [PublicStoreProductController::class, 'index']);
     Route::middleware('throttle:authentication')->group(function (): void {
         Route::post('/auth/passkeys/login/{mode}/options', [PasskeyController::class, 'startLogin'])
             ->whereIn('mode', ['session', 'token']);
@@ -59,7 +75,50 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::patch('/users/me/preferences', [UserPreferencesController::class, 'update']);
         Route::get('/users/me/stores', [StoreController::class, 'index']);
         Route::post('/stores', [StoreController::class, 'store']);
+        Route::get('/stores/{storeId}/products/drafts', [StoreProductController::class, 'index'])->whereUuid('storeId');
+        Route::post('/stores/{storeId}/products/drafts', [StoreProductController::class, 'store'])->whereUuid('storeId');
+        Route::post('/stores/{storeId}/products/drafts/{productId}/variants', [StoreProductVariantController::class, 'store'])
+            ->whereUuid('storeId')->whereUuid('productId');
+        Route::patch('/stores/{storeId}/products/drafts/{productId}/variants/{variantId}', [StoreProductVariantController::class, 'update'])
+            ->whereUuid('storeId')->whereUuid('productId')->whereUuid('variantId');
+        Route::delete('/stores/{storeId}/products/drafts/{productId}/variants/{variantId}', [StoreProductVariantController::class, 'destroy'])
+            ->whereUuid('storeId')->whereUuid('productId')->whereUuid('variantId');
+        Route::get('/stores/{storeId}/collections', [StoreCollectionController::class, 'index'])->whereUuid('storeId');
+        Route::post('/stores/{storeId}/collections', [StoreCollectionController::class, 'store'])->whereUuid('storeId');
+        Route::patch('/stores/{storeId}/collections/{collectionId}', [StoreCollectionController::class, 'update'])
+            ->whereUuid('storeId')->whereUuid('collectionId');
+        Route::post('/stores/{storeId}/collections/{collectionId}/publish', [StoreCollectionController::class, 'publish'])
+            ->whereUuid('storeId')->whereUuid('collectionId');
+        Route::post('/stores/{storeId}/collections/{collectionId}/unpublish', [StoreCollectionController::class, 'unpublish'])
+            ->whereUuid('storeId')->whereUuid('collectionId');
+        Route::delete('/stores/{storeId}/media/{mediaFileId}', [StoreMediaController::class, 'destroy'])
+            ->whereUuid('storeId')->whereUuid('mediaFileId');
+        Route::patch('/stores/{storeId}/products/drafts/{productId}', [StoreProductController::class, 'update'])
+            ->whereUuid('storeId')->whereUuid('productId');
+        Route::post('/stores/{storeId}/products/{productId}/publish', [StoreProductController::class, 'publish'])
+            ->whereUuid('storeId')->whereUuid('productId');
+        Route::post('/stores/{storeId}/products/{productId}/unpublish', [StoreProductController::class, 'unpublish'])
+            ->whereUuid('storeId')->whereUuid('productId');
+        Route::delete('/stores/{storeId}/products/{productId}', [StoreProductController::class, 'archive'])
+            ->whereUuid('storeId')->whereUuid('productId');
+        Route::post('/stores/{storeId}/variants/{variantId}/inventory/adjustments', [StoreInventoryController::class, 'adjust'])
+            ->whereUuid('storeId')->whereUuid('variantId');
+        Route::get('/stores/{storeId}/inventory', [StoreInventoryController::class, 'index'])->whereUuid('storeId');
         Route::get('/stores/{storeId}/verification', [SellerVerificationController::class, 'show'])->whereUuid('storeId');
         Route::post('/stores/{storeId}/onboarding-links', [SellerVerificationController::class, 'store'])->whereUuid('storeId');
+        Route::get('/stores/{storeId}/verification/evidence', [StoreVerificationEvidenceController::class, 'show'])->whereUuid('storeId');
+        Route::post('/stores/{storeId}/verification/evidence', [StoreVerificationEvidenceController::class, 'store'])->whereUuid('storeId');
+        Route::delete('/stores/{storeId}/verification/evidence/{mediaFileId}', [StoreVerificationEvidenceController::class, 'destroy'])
+            ->whereUuid('storeId')->whereUuid('mediaFileId');
+        Route::get('/administration/verifications', [StoreVerificationReviewController::class, 'index']);
+        Route::post('/administration/verifications/{submissionId}/decision', [StoreVerificationReviewController::class, 'decide'])->whereUuid('submissionId');
+        Route::post('/administration/administrators/{administratorId}/permissions', [PlatformPermissionController::class, 'grant'])
+            ->whereUuid('administratorId');
+        Route::post('/administration/catalogue/taxonomy', [AdministrationCatalogueTaxonomyController::class, 'store']);
+        Route::patch('/administration/catalogue/taxonomy/{type}/{taxonomyId}', [AdministrationCatalogueTaxonomyController::class, 'update'])
+            ->whereIn('type', ['category', 'brand', 'attribute'])->whereUuid('taxonomyId');
+        Route::post('/media/uploads', [MediaUploadController::class, 'requestUpload']);
+        Route::post('/media/uploads/{mediaFileId}/completion', [MediaUploadController::class, 'completeUpload'])->whereUuid('mediaFileId');
+        Route::get('/media/{mediaFileId}/access', [MediaUploadController::class, 'privateMediaAccess'])->whereUuid('mediaFileId');
     });
 });

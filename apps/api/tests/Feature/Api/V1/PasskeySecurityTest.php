@@ -71,7 +71,8 @@ final class PasskeySecurityTest extends TestCase
             ['passkeys.origins' => ['https://user@shop.example.test']],
         ] as $invalid) {
             config($invalid);
-            $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertServiceUnavailable();
+            $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertServiceUnavailable()
+                ->assertApiErrorCode('SERVICE_UNAVAILABLE')->assertJsonPath('error.retryable', true);
             config(['passkeys.rp_id' => 'example.test', 'passkeys.origins' => ['https://shop.example.test']]);
         }
     }
@@ -134,7 +135,7 @@ final class PasskeySecurityTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration/options', [
             'password' => 'a-strong-password',
-        ])->assertUnprocessable()->assertJsonValidationErrors('code');
+        ])->assertUnprocessable()->assertApiValidationErrors('code');
         $code = $totp->oathTotp($secret, $totp->getTimestamp() + 1);
         $options = $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration/options', [
             'password' => 'a-strong-password', 'code' => $code,

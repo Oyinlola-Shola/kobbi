@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Stores\Dtos\CreateStoreData;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class EloquentStoreRepository implements StoreRepositoryInterface
 {
@@ -22,6 +23,7 @@ final class EloquentStoreRepository implements StoreRepositoryInterface
             $store = Store::query()->create([
                 'owner_user_id' => $owner->id,
                 'name' => $createStoreData->name,
+                'slug' => $this->uniqueStoreSlug($createStoreData->name),
                 'publication_status' => StorePublicationStatus::Draft,
             ]);
 
@@ -38,6 +40,7 @@ final class EloquentStoreRepository implements StoreRepositoryInterface
     public function listActiveOwnerStores(User $owner): Collection
     {
         return Store::query()
+            ->with('coverMediaFile')
             ->whereHas('memberships', static function ($query) use ($owner): void {
                 $query->where('user_id', $owner->id)
                     ->where('role', StoreMemberRole::Owner)
@@ -46,5 +49,15 @@ final class EloquentStoreRepository implements StoreRepositoryInterface
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get();
+    }
+
+    private function uniqueStoreSlug(string $name): string
+    {
+        $base = Str::limit(Str::slug($name) ?: 'store', 170, '');
+        $slug = $base;
+        for ($suffix = 2; Store::query()->where('slug', $slug)->exists(); $suffix++) {
+            $slug = Str::limit($base, 170 - strlen((string) $suffix), '').'-'.$suffix;
+        }
+        return $slug;
     }
 }

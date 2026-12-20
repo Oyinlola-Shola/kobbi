@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticatorRepositoryInterface;
 use App\Interfaces\PasskeyRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
@@ -25,7 +26,7 @@ final readonly class DeletePasskeyCommand
         $this->authenticators->withUserLock($user, function () use ($user, $id, $password, $code): void {
             $current = $this->users->findUserById($user->id);
             if ($current === null || ! Hash::check($password, $current->password)) {
-                throw ValidationException::withMessages(['password' => 'The provided password is incorrect.']);
+                throw ValidationException::withMessages(['password' => ValidationErrorMessage::THE_PROVIDED_PASSWORD_IS_INCORRECT]);
             }
             $this->verify->verifyAuthenticator($current, $code);
             abort_unless($this->passkeys->delete($current, $id), 404);
