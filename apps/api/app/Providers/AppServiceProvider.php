@@ -30,6 +30,7 @@ use App\Interfaces\InventoryRepositoryInterface;
 use App\Interfaces\StoreVerificationEvidenceRepositoryInterface;
 use App\Interfaces\CatalogueTaxonomyRepositoryInterface;
 use App\Interfaces\PublicCatalogueRepositoryInterface;
+use App\Interfaces\StoreConversationRepositoryInterface;
 use App\Interfaces\PaymentProviderInterface;
 use App\Interfaces\PayoutProviderInterface;
 use App\Interfaces\UserRepositoryInterface;
@@ -54,6 +55,7 @@ use App\Repositories\EloquentInventoryRepository;
 use App\Repositories\EloquentStoreVerificationEvidenceRepository;
 use App\Repositories\EloquentCatalogueTaxonomyRepository;
 use App\Repositories\EloquentPublicCatalogueRepository;
+use App\Repositories\EloquentStoreConversationRepository;
 use App\Repositories\DatabaseAuthenticationSessionRepository;
 use App\Repositories\DatabaseAuthenticatorRepository;
 use App\Repositories\DatabasePasskeyRepository;
@@ -93,6 +95,7 @@ class AppServiceProvider extends ServiceProvider
         StoreVerificationEvidenceRepositoryInterface::class => EloquentStoreVerificationEvidenceRepository::class,
         CatalogueTaxonomyRepositoryInterface::class => EloquentCatalogueTaxonomyRepository::class,
         PublicCatalogueRepositoryInterface::class => EloquentPublicCatalogueRepository::class,
+        StoreConversationRepositoryInterface::class => EloquentStoreConversationRepository::class,
     ];
 
     public function boot(): void
