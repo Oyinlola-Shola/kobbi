@@ -76,8 +76,8 @@ within their store; private operations resolve to UUIDs and store-scoped records
 
 The public index returns every eligible store slug, store/product slug pair and
 category slug. It excludes private or unpublished records. Its typed HTTP adapter
-rejects malformed responses and never substitutes mocks. This endpoint is required,
-not yet registered. Beyond 50,000 URLs, add sitemap shards; do not truncate inventory.
+rejects malformed responses and never substitutes mocks. Beyond 50,000 URLs, add
+sitemap shards; do not truncate inventory.
 The feed endpoint and persistent store-follow/search-preference APIs do not yet exist.
 The mobile demo ranks fixture products in memory; it never reads private chats or audio.
 Production ranking must enforce visibility and consent, include clear controls, stable

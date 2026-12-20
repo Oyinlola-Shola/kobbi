@@ -7,6 +7,7 @@ namespace Tests\Feature\Api\V1\Catalogue;
 use App\Interfaces\MediaStorageInterface;
 use App\Models\InventoryItem;
 use App\Models\Collection;
+use App\Models\Category;
 use App\Models\CollectionProduct;
 use App\Models\MediaFile;
 use App\Models\Product;
@@ -54,6 +55,34 @@ final class PublicStoreProductsTest extends TestCase
 
         $store->forceFill(['publication_status' => 'draft'])->save();
         $this->getJson('/api/v1/stores/public-store/products')->assertNotFound();
+    }
+
+    public function test_catalog_index_includes_all_and_only_public_eligible_slugs(): void
+    {
+        $owner = User::factory()->create();
+        $store = Store::query()->create([
+            'owner_user_id' => $owner->id, 'name' => 'Public Store', 'slug' => 'public-store',
+            'publication_status' => 'published',
+        ]);
+        $draftStore = Store::query()->create([
+            'owner_user_id' => $owner->id, 'name' => 'Draft Store', 'slug' => 'draft-store',
+            'publication_status' => 'draft',
+        ]);
+        $this->createProductWithImage($store, 'first-product', 'public');
+        $this->createProductWithImage($store, 'second-product', 'public');
+        $this->createProductWithImage($store, 'private-image', 'private');
+        $this->createProductWithImage($draftStore, 'draft-store-product', 'public');
+        Category::query()->create(['name' => 'Active', 'slug' => 'active', 'is_active' => true]);
+        Category::query()->create(['name' => 'Inactive', 'slug' => 'inactive', 'is_active' => false]);
+
+        $this->getJson('/api/v1/discovery/index')->assertOk()->assertExactJson(['data' => [
+            'storeSlugs' => ['public-store'],
+            'products' => [
+                ['storeSlug' => 'public-store', 'productSlug' => 'first-product'],
+                ['storeSlug' => 'public-store', 'productSlug' => 'second-product'],
+            ],
+            'categorySlugs' => ['active'],
+        ]]);
     }
 
     private function createProductWithImage(Store $store, string $slug, string $visibility): Product

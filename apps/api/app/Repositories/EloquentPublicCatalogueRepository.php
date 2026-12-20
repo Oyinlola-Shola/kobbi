@@ -13,6 +13,7 @@ use App\Enums\ProductVariantStatus;
 use App\Enums\StoreProductSortOrder;
 use App\Enums\StorePublicationStatus;
 use App\Interfaces\PublicCatalogueRepositoryInterface;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Store;
@@ -27,13 +28,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         $store = Store::query()->where('slug', $storeSlug)
             ->where('publication_status', StorePublicationStatus::Published->value)->firstOrFail();
 
-        $products = Product::query()->where('store_id', $store->id)->where('status', ProductStatus::Published->value)
-            ->whereHas('variants', fn ($query) => $query->where('status', ProductVariantStatus::Active->value)
-                ->whereHas('inventoryItem'))
-            ->whereHas('images.mediaFile', fn ($query) => $query
-                ->where('purpose', MediaPurpose::ProductImage->value)
-                ->where('visibility', MediaVisibility::Public->value)
-                ->where('status', MediaFileStatus::Uploaded->value))
+        $products = $this->eligibleProducts()->where('store_id', $store->id)
             ->with([
                 'store', 'category',
                 'images' => fn ($query) => $query->whereHas('mediaFile', fn ($mediaQuery) => $mediaQuery
@@ -45,6 +40,31 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
             ]);
         $this->applyProductFilters($products, $filters);
         return $this->orderProducts($products, $filters->sortOrder)->get();
+    }
+
+    public function getCatalogIndex(): array
+    {
+        $stores = Store::query()->where('publication_status', StorePublicationStatus::Published->value)
+            ->orderBy('slug')->pluck('slug')->all();
+        $categories = Category::query()->where('is_active', true)->orderBy('slug')->pluck('slug')->all();
+        $products = $this->eligibleProducts()->with('store:id,slug')->orderBy('store_id')->orderBy('slug')
+            ->get(['id', 'store_id', 'slug'])->map(fn (Product $product): array => [
+                'storeSlug' => $product->store->slug, 'productSlug' => $product->slug,
+            ])->all();
+
+        return ['storeSlugs' => $stores, 'products' => $products, 'categorySlugs' => $categories];
+    }
+
+    private function eligibleProducts(): Builder
+    {
+        return Product::query()->where('status', ProductStatus::Published->value)
+            ->whereHas('store', fn ($query) => $query->where('publication_status', StorePublicationStatus::Published->value))
+            ->whereHas('variants', fn ($query) => $query->where('status', ProductVariantStatus::Active->value)
+                ->whereHas('inventoryItem'))
+            ->whereHas('images.mediaFile', fn ($query) => $query
+                ->where('purpose', MediaPurpose::ProductImage->value)
+                ->where('visibility', MediaVisibility::Public->value)
+                ->where('status', MediaFileStatus::Uploaded->value));
     }
 
     private function applyProductFilters(Builder $products, PublicStoreProductFilters $filters): void
