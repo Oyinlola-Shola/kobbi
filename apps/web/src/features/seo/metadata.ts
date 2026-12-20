@@ -59,7 +59,7 @@ export function productMetadata({ product, store }: ProductPageData): Metadata {
 }
 
 export function categoryMetadata({ category }: CategoryPageData): Metadata {
-  return pageMetadata(category.name, `Explore ${category.name} from independent stores on Kobbi. Discover products and find something special.`, categoryPath(category.slug), category.thumbnailUrl);
+  return pageMetadata(category.name, `Explore ${category.name} from independent stores on Kobbi. Discover products and find something special.`, categoryPath(category.slug), category.thumbnailUrl ?? "");
 }
 
 export const missingMetadata: Metadata = { title: "Not found", robots: { index: false, follow: false } };

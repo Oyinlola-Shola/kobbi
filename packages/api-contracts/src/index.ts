@@ -41,6 +41,7 @@ export { applicationErrorCodes, type ApplicationErrorCode } from "./applicationE
 export type { AuthenticatedUser } from "./users";
 export { exploreFeedEndpoint, type ExploreFeedApi, type ExploreFeedPage, type ExploreFeedRequest } from "./exploreFeed";
 export { userAccountEndpoints } from "./constants";
+export { DEFAULT_CATEGORY_TILE_COLOR } from "./constants";
 export type { UserDisplayTheme } from "./enums";
 export type {
   CreateUserAddressRequest,
@@ -99,4 +100,4 @@ export type {
 } from "./discovery";
 export { catalogEndpoints } from "./catalogApi";
 export { isCatalogIndex, type CatalogIndex } from "./catalogIndex";
-export type { CartLineInput, CategoryNavigationItem, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";
+export type { CartLineInput, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";

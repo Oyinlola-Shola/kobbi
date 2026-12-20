@@ -22,6 +22,9 @@ final readonly class ListCategoriesQuery
     {
         return array_map(static fn (array $category): array => $category + [
             'href' => CatalogueRouteConstants::CATEGORY_PATH.$category['slug'],
+            'thumbnailUrl' => null,
+            'isCampaign' => false,
+            'tileColor' => null,
         ], $this->repository->listActiveCategories());
     }
 }

@@ -79,10 +79,12 @@ export type StoreProfile = StoreSummary & {
 };
 
 export type MarketplaceCategory = {
+  id?: string;
+  parentId?: string | null;
   slug: string;
   name: string;
-  thumbnailUrl: string;
+  thumbnailUrl: string | null;
   href: string;
   isCampaign: boolean;
-  tileColor: string;
+  tileColor: string | null;
 };
