@@ -21,7 +21,6 @@ use App\Controllers\Api\V1\Stores\StoreVerificationEvidenceController;
 use App\Controllers\Api\V1\Administration\StoreVerificationReviewController;
 use App\Controllers\Api\V1\Administration\PlatformPermissionController;
 use App\Controllers\Api\V1\Administration\CatalogueTaxonomyController as AdministrationCatalogueTaxonomyController;
-use App\Controllers\Api\V1\Catalogue\CatalogueTaxonomyController;
 use App\Controllers\Api\V1\Media\MediaUploadController;
 use App\Controllers\Api\V1\Stores\PublicStoreProductController;
 use App\Middlewares\VerifyTurnstile;
