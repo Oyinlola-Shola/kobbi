@@ -74,8 +74,6 @@ final class AuthenticationTest extends TestCase
 
     public function test_cookie_login_returns_current_user_and_logout_ends_session(): void
     {
-        config(['session.driver' => 'database']);
-        $this->app['session']->forgetDrivers();
         User::factory()->create(['email' => 'ada@example.com', 'password' => 'a-strong-password']);
         $this->withHeader('Origin', 'http://localhost:3000')->get('/sanctum/csrf-cookie')->assertNoContent();
 
@@ -83,20 +81,19 @@ final class AuthenticationTest extends TestCase
             'email' => 'ADA@example.com', 'password' => 'a-strong-password', 'turnstileToken' => 'challenge',
         ]);
         $loginResponse->assertOk()->assertJsonPath('data.email', 'ada@example.com');
-        $sessionCookie = $loginResponse->getCookie(config('session.cookie'));
+        $sessionCookie = $loginResponse->getCookie(config('session.cookie'), false);
         $this->assertNotNull($sessionCookie);
 
-        $this->withCookie(config('session.cookie'), $sessionCookie->getValue())
-            ->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')
+        $this->withCredentials()->withUnencryptedCookie($sessionCookie->getName(), $sessionCookie->getValue());
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')
             ->assertOk()->assertJsonPath('data.email', 'ada@example.com');
-        $logoutResponse = $this->withCookie(config('session.cookie'), $sessionCookie->getValue())
-            ->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/logout');
-        $logoutResponse->assertNoContent();
-        $expiredSessionCookie = $logoutResponse->getCookie(config('session.cookie'));
+        $logoutResponse = $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/logout')->assertNoContent();
+        $expiredSessionCookie = $logoutResponse->getCookie(config('session.cookie'), false);
         $this->assertNotNull($expiredSessionCookie);
         $this->app['auth']->forgetGuards();
-        $this->withCookie(config('session.cookie'), $expiredSessionCookie->getValue())
-            ->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')->assertUnauthorized();
+        $this->withUnencryptedCookie($expiredSessionCookie->getName(), $expiredSessionCookie->getValue());
+        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')->assertUnauthorized();
     }
 
     public function test_bad_credentials_and_missing_device_name_do_not_issue_tokens(): void
