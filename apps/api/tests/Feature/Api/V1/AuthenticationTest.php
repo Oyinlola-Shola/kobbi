@@ -74,6 +74,8 @@ final class AuthenticationTest extends TestCase
 
     public function test_cookie_login_returns_current_user_and_logout_ends_session(): void
     {
+        config(['session.driver' => 'database']);
+        $this->app['session']->forgetDrivers();
         User::factory()->create(['email' => 'ada@example.com', 'password' => 'a-strong-password']);
         $this->withHeader('Origin', 'http://localhost:3000')->get('/sanctum/csrf-cookie')->assertNoContent();
 
