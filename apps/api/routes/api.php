@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::get('/discovery/home', [DiscoveryController::class, 'home']);
     Route::get('/discovery/categories', [CatalogueTaxonomyController::class, 'discoveryCategories']);
     Route::get('/discovery/categories/{categorySlug}', [DiscoveryController::class, 'category']);
     Route::get('/discovery/index', [DiscoveryController::class, 'index']);

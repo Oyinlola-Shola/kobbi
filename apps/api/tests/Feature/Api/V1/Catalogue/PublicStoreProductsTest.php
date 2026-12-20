@@ -155,6 +155,28 @@ final class PublicStoreProductsTest extends TestCase
         $this->getJson('/api/v1/discovery/categories/hidden')->assertNotFound();
     }
 
+    public function test_home_uses_only_eligible_category_products(): void
+    {
+        $owner = User::factory()->create();
+        $store = Store::query()->create([
+            'owner_user_id' => $owner->id, 'name' => 'Public Store', 'slug' => 'public-store',
+            'publication_status' => 'published',
+        ]);
+        $category = Category::query()->create(['name' => 'Home', 'slug' => 'home', 'is_active' => true]);
+        $product = $this->createProductWithImage($store, 'lamp', 'public');
+        $product->forceFill(['category_id' => $category->id, 'published_at' => now()])->save();
+        $private = $this->createProductWithImage($store, 'private-lamp', 'private');
+        $private->forceFill(['category_id' => $category->id, 'published_at' => now()])->save();
+        $storage = Mockery::mock(MediaStorageInterface::class);
+        $storage->shouldReceive('getPublicMediaUrl')->with('objects/lamp')->andReturn('https://cdn.test/lamp.webp');
+        $this->app->instance(MediaStorageInterface::class, $storage);
+
+        $this->getJson('/api/v1/discovery/home')->assertOk()
+            ->assertJsonCount(1, 'data.categoryProductGroups')
+            ->assertJsonPath('data.categoryProductGroups.0.products.0.id', $product->id)
+            ->assertJsonCount(1, 'data.categoryProductGroups.0.products');
+    }
+
     private function createProductWithImage(Store $store, string $slug, string $visibility): Product
     {
         $product = Product::query()->create([
