@@ -6,6 +6,9 @@ export const applicationErrorCodes = [
   "PAYMENT_PROVIDER_FUNDS_NOT_YET_SETTLED",
   "MONEY_CURRENCY_MISMATCH",
   "UNSUPPORTED_CURRENCY",
+  "STORE_ACCOUNT_PROVISIONING_UNRESOLVED",
+  "STORE_PAYOUT_SCHEDULE_NOT_MANUAL",
+  "STORE_ACCOUNT_CONFIGURATION_UNSAFE",
 ] as const;
 
 export type ApplicationErrorCode = (typeof applicationErrorCodes)[number];

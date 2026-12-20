@@ -11,7 +11,8 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 | Money | `{ "amountMinor": 125000, "currency": "NGN" }`. Integers only; never floats. |
 | Timestamps | ISO 8601 UTC |
 | Success envelope | `{ "data": ... }`, plus `{ "meta": { pagination } }` for lists |
-| Error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {} } }` |
+| Application error envelope | `{ "error": { "code": "STRING_CODE", "message": "...", "details": {} } }` for `KobbiApplicationException` |
+| Validation response | Laravel JSON validation shape: `{ "message": "...", "errors": { "field": ["..."] } }` with HTTP `422` |
 | Pagination | Cursor pagination for feeds, page pagination for dashboards |
 | Idempotency | `Idempotency-Key` header **required** on checkout, payment initialization, withdrawal requests, campaign payments, and refunds |
 | Authentication | Sanctum: SPA cookies for the web, bearer tokens for mobile |
@@ -19,7 +20,21 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 
 ## Status codes
 
-`200` read or update · `201` created · `202` accepted · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited.
+`200` read or update · `201` created · `202` accepted · `204` no content · `401` unauthenticated · `403` authenticated but not permitted · `404` not found, also used for records in another store · `409` conflict (stock, state transition, idempotency key reused with a different payload) · `422` validation or business-rule rejection · `429` rate limited. · `5xx` server/provider failure.
+
+Use the same status and response meaning across API domains:
+
+| Status | Meaning and response |
+| --- | --- |
+| `401` | Authentication is missing, expired or revoked. Return a generic authentication message and never reveal account existence. |
+| `403` | The caller is authenticated but lacks permission for the requested action. |
+| `404` | The record does not exist or belongs to another store/account. Keep those cases indistinguishable. |
+| `409` | The requested state transition or idempotency replay conflicts with current state. Include a stable application error code when a domain exception is raised. |
+| `422` | Invalid fields use Laravel's `message` and `errors` shape; business-rule exceptions use the typed `error` envelope. |
+| `429` | Rate limit exceeded. Preserve `Retry-After` when provided by Laravel's limiter. |
+| `5xx` | Temporary application/provider failure. Clients may retry safe reads and commands protected by idempotency; honor `Retry-After` when present. |
+
+Do not make a blanket retry of non-idempotent state-changing requests. Provider timeouts may have uncertain outcomes; reconcile by the stable operation key. Keep application error codes synchronized between `App\Errors\ApplicationErrorCode` and `applicationErrorCodes` in `@kobbi/api-contracts`.
 
 ## Endpoint groups
 
@@ -137,6 +152,14 @@ TypeScript request and response types for web and mobile are in `packages/api-co
 The current successful resource responses use `{ data }`; cursor-paginated user
 addresses add `meta.pagination` with `perPage`, `nextCursor` and `previousCursor`.
 This is verified by `UserAddressTest`. Validation errors follow Laravel’s
+`message` and field-keyed `errors` response, while application exceptions use
+the typed `error` envelope. The shared `{ amountMinor, currency }` type is
+`MinorCurrencyAmount` in `@kobbi/shared-types`, re-exported by
+`@kobbi/api-contracts`; the API represents money with `App\Types\Money`.
+
+The current successful resource responses use `{ data }`; cursor-paginated user
+addresses add `meta.pagination` with `perPage`, `nextCursor` and `previousCursor`.
+This is verified by `UserAddressTest`. Validation errors follow Laravel's
 `message` and field-keyed `errors` response, while application exceptions use
 the typed `error` envelope. The shared `{ amountMinor, currency }` type is
 `MinorCurrencyAmount` in `@kobbi/shared-types`, re-exported by

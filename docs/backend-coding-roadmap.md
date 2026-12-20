@@ -36,7 +36,7 @@ The gates below are acceptance criteria, not claims of current completion.
 - [x] 00.01 Existing PostgreSQL API baseline passed: 130 tests; [GitHub run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49139965710), commit `11199c4`.
 - [x] 00.02 Compared registered routes, migrations and real implementations; [API inventory](api/backend-api-inventory.md) now distinguishes mounted routes from proposed and unregistered endpoints.
 - [x] 00.03 Confirm `{ data }` success envelopes, cursor pagination, Laravel validation errors, application error envelopes and shared minor-unit money types; [API overview](api/api-overview.md) records the verified contracts.
-- [ ] 00.04 Define consistent 401, 403, cross-store 404, 409, 422, 429 and retryable-error responses.
+- [x] 00.04 Define shared 401, 403, cross-store 404, 409, 422, 429 and retryable-error semantics in the [API overview](api/api-overview.md), and synchronize the shared error-code union.
 - [ ] 00.05 Define idempotency storage, payload matching, retention and retry behavior for financial commands.
 - [ ] 00.06 Confirm configuration access, queue workers, scheduling and isolated test environments.
 
