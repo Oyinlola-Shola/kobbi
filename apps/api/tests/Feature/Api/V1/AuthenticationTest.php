@@ -72,6 +72,22 @@ final class AuthenticationTest extends TestCase
         $this->withToken($other)->getJson('/api/v1/users/me')->assertOk();
     }
 
+    public function test_cookie_login_returns_current_user_and_logout_ends_session(): void
+    {
+        User::factory()->create(['email' => 'ada@example.com', 'password' => 'a-strong-password']);
+        $this->withHeader('Origin', 'http://localhost:3000')->get('/sanctum/csrf-cookie')->assertNoContent();
+
+        $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/login', [
+            'email' => 'ADA@example.com', 'password' => 'a-strong-password', 'turnstileToken' => 'challenge',
+        ])->assertOk()->assertJsonPath('data.email', 'ada@example.com');
+
+        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')
+            ->assertOk()->assertJsonPath('data.email', 'ada@example.com');
+        $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/logout')->assertNoContent();
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')->assertUnauthorized();
+    }
+
     public function test_bad_credentials_and_missing_device_name_do_not_issue_tokens(): void
     {
         $user = User::factory()->create(['email' => 'ada@example.com']);
