@@ -85,6 +85,30 @@ final class PublicStoreProductsTest extends TestCase
         ]]);
     }
 
+    public function test_search_suggestions_respect_public_visibility_and_store_scope(): void
+    {
+        $owner = User::factory()->create();
+        $store = Store::query()->create([
+            'owner_user_id' => $owner->id, 'name' => 'Lamp Store', 'slug' => 'lamp-store',
+            'publication_status' => 'published',
+        ]);
+        $this->createProductWithImage($store, 'lamp-public', 'public');
+        $this->createProductWithImage($store, 'lamp-private', 'private');
+        Category::query()->create(['name' => 'Lamps', 'slug' => 'lamps', 'is_active' => true]);
+        $storage = Mockery::mock(MediaStorageInterface::class);
+        $storage->shouldReceive('getPublicMediaUrl')->with('objects/lamp-public')->andReturn('https://cdn.test/lamp.webp');
+        $this->app->instance(MediaStorageInterface::class, $storage);
+
+        $this->getJson('/api/v1/search/suggestions?q=lamp')->assertOk()->assertJsonCount(3, 'data')
+            ->assertJsonFragment(['kind' => 'category', 'href' => '/categories/lamps'])
+            ->assertJsonFragment(['kind' => 'store', 'href' => '/stores/lamp-store'])
+            ->assertJsonFragment(['kind' => 'product', 'href' => '/lamp-store/lamp-public'])
+            ->assertJsonMissing(['label' => 'lamp-private']);
+        $this->getJson('/api/v1/search/suggestions?q=lamp&store=lamp-store')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.kind', 'product');
+        $this->getJson('/api/v1/search/suggestions?q=lamp&store=unknown')->assertOk()->assertJsonCount(0, 'data');
+    }
+
     private function createProductWithImage(Store $store, string $slug, string $visibility): Product
     {
         $product = Product::query()->create([

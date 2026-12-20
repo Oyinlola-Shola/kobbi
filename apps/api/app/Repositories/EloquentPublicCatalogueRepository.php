@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Constants\CatalogueSearchLimits;
 use App\Enums\MediaFileStatus;
 use App\Enums\MediaPurpose;
 use App\Enums\MediaVisibility;
@@ -53,6 +54,29 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
             ])->all();
 
         return ['storeSlugs' => $stores, 'products' => $products, 'categorySlugs' => $categories];
+    }
+
+    public function searchSuggestions(string $query, ?string $storeSlug): array
+    {
+        $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($query)).'%';
+        $products = $this->eligibleProducts()->where('name', 'ilike', $pattern)
+            ->with(['store', 'images' => fn ($images) => $images->whereHas('mediaFile', fn ($media) => $media
+                ->where('purpose', MediaPurpose::ProductImage->value)->where('visibility', MediaVisibility::Public->value)
+                ->where('status', MediaFileStatus::Uploaded->value))->with('mediaFile')])
+            ->orderBy('name')->orderBy('id')->limit(CatalogueSearchLimits::SUGGESTIONS_PER_KIND);
+        if ($storeSlug !== null) {
+            $products->whereHas('store', fn ($store) => $store->where('slug', $storeSlug));
+            return ['categories' => [], 'stores' => [], 'products' => $products->get()];
+        }
+        $categories = Category::query()->where('is_active', true)->where('name', 'ilike', $pattern)
+            ->orderBy('name')->orderBy('id')->limit(CatalogueSearchLimits::SUGGESTIONS_PER_KIND)->get();
+        $stores = Store::query()->where('publication_status', StorePublicationStatus::Published->value)
+            ->where('name', 'ilike', $pattern)->with(['coverMediaFile' => fn ($media) => $media
+                ->where('visibility', MediaVisibility::Public->value)->where('status', MediaFileStatus::Uploaded->value)
+                ->where('purpose', MediaPurpose::StoreCover->value)])
+            ->orderBy('name')->orderBy('id')->limit(CatalogueSearchLimits::SUGGESTIONS_PER_KIND)->get();
+
+        return ['categories' => $categories, 'stores' => $stores, 'products' => $products->get()];
     }
 
     private function eligibleProducts(): Builder
