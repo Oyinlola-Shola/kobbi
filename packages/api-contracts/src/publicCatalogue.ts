@@ -11,7 +11,7 @@ export type PublicStoreProfile = {
   slug: string;
   name: string;
   coverImageUrl: string | null;
-  appearance: StoreAppearance | null;
+  appearance: StoreAppearance;
   collections: PublicStoreCollection[];
 };
 
