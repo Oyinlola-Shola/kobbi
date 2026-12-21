@@ -1,5 +1,14 @@
 # Payment architecture
 
+## Implementation status
+
+The connected-account onboarding and live readiness endpoints are implemented.
+Payment, webhook, refund, payout and transfer adapters have isolated tests;
+commerce routes, ledger posting and escrow orchestration remain planned.
+The following sections describe the target payment architecture unless an
+implemented boundary is explicitly identified. See the
+[API inventory](../api/backend-api-inventory.md).
+
 Diagram: [payment-flow.md](../diagrams/payment-flow.md). Provider documentation: <https://docs.bachs.io> (index at `https://docs.bachs.io/llms.txt`).
 
 Kobbi uses **BACHs Connect**. Every store is a BACHs **connected account** that takes its own payments through **direct charges**, so the store is the merchant of record and BACHs processing fees are borne by the store. Kobbi is the platform: it takes its commission as a `platform_fee`, covers the store accounts' losses, and in return controls their payouts. That control is what makes escrow possible.
@@ -15,7 +24,7 @@ BACHs calls this setup "the account takes the payment, you cover its losses" (`c
 | `dashboard` | `express` | BACHs collects the store's identity details on its hosted onboarding page. Kobbi never stores a BVN. Dashboard money switches (`manual_payouts`, `payout_schedule`, `change_payout_destination`, `refunds`) stay off |
 | `capabilities` | `ngn_card_payments`, `ngn_bank_transfer_payments`, `ngn_virtual_accounts` | `payouts` and `platform_transfers` come with them |
 
-After creation Kobbi sets the store's payout schedule to `manual` for every currency (`POST /v1/balance_settings` as the store), so **nothing leaves a store's balance unless Kobbi creates the payout**.
+Onboarding configures and checks the store's NGN payout schedule as `manual` (`POST /v1/balance_settings` as the store), so **nothing leaves a store's balance unless Kobbi creates the payout**.
 
 ## Who pays what
 
@@ -46,8 +55,8 @@ Kobbi never computes the processing fee. It reads the fee after settlement, beca
 Destination charges (`transfer_data`) are never used. They make Kobbi the merchant of record and take BACHs' fee out of Kobbi's cut.
 
 The connected-account adapter is not a seller onboarding feature by itself.
-Store persistence, owner authorization, capability synchronization, and Connect
-webhook processing are not implemented. See
+Store account persistence, owner authorization and live capability checks are implemented.
+Connect webhook processing and automated reconciliation are not implemented. See
 [seller onboarding and verification](seller-onboarding.md) for the current
 boundary and safe implementation sequence.
 
@@ -69,7 +78,7 @@ Sandbox settles immediately, so the gap between a charge succeeding and the fee 
 1. **Initialization changes no balances.** The checkout `reference` is the Kobbi payment reference, `metadata` carries the order and store ids, and the `Idempotency-Key` is `kobbi-payment-<reference>`.
 2. **The client is not proof.** The `success_url` redirect only triggers a status refresh.
 3. **Webhooks are verified on the raw body.** HMAC-SHA256 over `"{timestamp}.{raw_body}"`, constant-time comparison, any matching `v1` accepted (secret rotation), and a 300-second tolerance. An invalid signature gets `400`, which BACHs does not retry. Direct-charge events come from the store account, so the endpoint uses `event_source: all`, and the store is identified by the event's `account` field.
-4. **Store first, process later.** Return `2xx` within 10 seconds and process on the queue. A processing failure returns `5xx` so BACHs retries.
+4. **Store first, process later.** Return `2xx` within 10 seconds and process on the queue. A failed durable inbox write must return `5xx` so BACHs retries.
 5. **Deduplicate by event `id`.** Delivery is at-least-once and unordered.
 6. **Payments are verified with the provider.** On `checkout.completed` with `payment_status: paid`, read `GET /v1/payments/{charge_id}` as the store. Only `succeeded` or `accepted`, with `amount_paid` equal to the order total and a matching currency and `reference`, is posted to the ledger. Anything else goes to reconciliation.
 7. **Idempotency keys** derive from persisted Kobbi references. A timeout or `5xx` (`hasUncertainOutcome()`) is never treated as failure: reconcile the resource's state before retrying. Client command keys and provider-call keys follow the [idempotency architecture](../architecture/idempotency-architecture.md); the official BACHs idempotency guide governs provider retries.

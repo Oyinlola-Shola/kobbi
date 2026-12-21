@@ -28,7 +28,7 @@ Stores, Categories, Brands, ProductVariants, ProductImages, Inventory, Media.
 
 ## Current API surface
 
-The store owner can list, create, and update drafts through `/stores/{storeId}/products/drafts`. Draft creation requires completed same-store public product images and creates a default variant and inventory item. A draft owner can add, update, and archive custom same-currency variants with store-scoped unique SKUs and independent inventory; active variants must share one currency and archived rows are retained. Draft updates can replace the ordered image list; rename redirects are store-scoped. Public product summaries are available at `/stores/{storeSlug}/products`; public product detail and store-profile reads remain unimplemented. Owner-scoped collection management is documented in the Collections service.
+The store owner can list, create, and update drafts through `/stores/{storeId}/products/drafts`. Draft creation requires completed same-store public product images and creates a default variant and inventory item. A draft owner can add, update, and archive custom same-currency variants with store-scoped unique SKUs and independent inventory; active variants must share one currency and archived rows are retained. Draft updates can replace the ordered image list; rename redirects are store-scoped. Public product summaries are available at `/stores/{storeSlug}/products`, product detail at `/stores/{storeSlug}/products/{productSlug}`, and store profiles at `/stores/{storeSlug}`. Review data is not yet available. Owner-scoped collection management is documented in the Collections service.
 
 ## Authorization boundaries
 

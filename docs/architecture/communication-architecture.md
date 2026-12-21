@@ -2,6 +2,9 @@
 
 ## Current implementation versus production
 
+The API can start or reopen a buyer-store conversation. Message send, history,
+read cursors and support workflows are not registered.
+
 Web and mobile share `CommunicationApi` and `AdministratorManagementApi` from
 `packages/api-contracts`. The demo adapters live in `packages/mock-catalog`.
 They provide named message histories, scoped conversations, send identifiers,

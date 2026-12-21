@@ -104,11 +104,11 @@ The gates below are acceptance criteria, not claims of current completion.
 
 ## 06 — Public discovery, search and SEO data
 
-- [ ] 06.01 Implement public store/product reads, filters, sorting and pagination.
-- [ ] 06.02 Implement categories, home sections and deals using backend eligibility rules.
-- [ ] 06.03 Implement search suggestions with real thumbnails and optional store scoping.
+- [ ] 06.01 Public store/product reads, filters and sorting exist; complete public product pagination remains open.
+- [x] 06.02 Implement categories, home sections and deals using backend eligibility rules.
+- [x] 06.03 Implement search suggestions with real thumbnails and optional store scoping.
 - [ ] 06.04 Exclude unpublished/restricted records and keep sponsored results labelled and distinct.
-- [ ] 06.05 Implement `/discovery/index` for the complete eligible catalogue, not trending samples.
+- [x] 06.05 Implement `/discovery/index` for the complete eligible catalogue, not trending samples.
 - [ ] 06.06 Return canonical slugs, covers, photos, prices and rating data for automatic SEO previews.
 - [ ] 06.07 Plan/test sitemap sharding before 50,000 URLs and correct removed/renamed-record handling.
 
@@ -129,7 +129,7 @@ The gates below are acceptance criteria, not claims of current completion.
 ## 08 — Carts, checkout and orders
 
 - [ ] 08.01 Implement persistent carts grouped by store, variant quantities and own-cart authorization.
-- [ ] 08.02 Keep `/carts` server pricing distinct from paid-order creation and persistent cart mutations.
+- [x] 08.02 Keep `/carts` server pricing distinct from paid-order creation and persistent cart mutations.
 - [ ] 08.03 Implement shipping options and server-calculated delivery quotes with address snapshots.
 - [ ] 08.04 Implement single-store checkout with server prices, stock reservation and atomic order creation.
 - [ ] 08.05 Persist immutable item/price snapshots and order state-transition history.
