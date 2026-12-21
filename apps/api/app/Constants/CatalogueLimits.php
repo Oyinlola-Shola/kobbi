@@ -14,12 +14,6 @@ final class CatalogueLimits
 
     public const int HOME_HERO_LIMIT = 3;
 
-    public const int HOME_COLLECTION_LIMIT = 6;
-
-    public const int HOME_HERO_LIMIT = 3;
-
-    public const int HOME_SPOTLIGHT_PRODUCT_LIMIT = 5;
-
     public const int HOME_PRODUCT_LIMIT = 36;
 
     public const int HOME_PRODUCTS_PER_CATEGORY = 6;
