@@ -76,8 +76,9 @@ All other store operations use the established store permission conventions.
 
 ## Platform administration APIs
 
-Admin permissions are separate from store memberships. Design and enforce
-the platform permission matrix before enabling any real administration route.
+Admin permissions are separate from store memberships. Verification review,
+permission grants and taxonomy writes are registered. Other operations in this
+table remain targets; enforce platform permissions on each new route.
 
 | Method | Path | Minimum behavior |
 | --- | --- | --- |
