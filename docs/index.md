@@ -18,6 +18,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Buyer, store and admin dashboards and launch gates | [design/dashboard-plan.md](design/dashboard-plan.md) |
 | Support chat, platform roles and activity history | [architecture/communication-architecture.md](architecture/communication-architecture.md) |
 | React Native mobile application | [architecture/mobile-architecture.md](architecture/mobile-architecture.md) |
+| Registered API routes | [api/registered-routes.md](api/registered-routes.md) |
 | API conventions and endpoint groups | [api/api-overview.md](api/api-overview.md) |
 | Backend API implementation inventory | [api/backend-api-inventory.md](api/backend-api-inventory.md) |
 | Step-by-step backend coding checklist | [backend-coding-roadmap.md](backend-coding-roadmap.md) |

@@ -108,6 +108,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->registerDomainMigrationDirectories();
         RateLimiter::for('authentication', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('authenticated-api', fn (Request $request) => Limit::perMinute(5)->by('user:'.$request->user()->getAuthIdentifier()));
     }
 
     private function registerDomainMigrationDirectories(): void

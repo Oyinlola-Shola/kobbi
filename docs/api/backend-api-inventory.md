@@ -224,12 +224,12 @@ it does not claim endpoints absent from the route file are available.
 | Inventory area | Registered and implemented now | Schema evidence | Not registered or remaining scope |
 | --- | --- | --- | --- |
 | Authentication and account | Authentication, password/email recovery, devices, authenticator, passkeys, `/users/me`, profile, own addresses and preferences | `identity/` migrations, users and Sanctum tokens | Client end-to-end coverage and the listed mobile auth adapter work remain; route registration alone is not client integration proof |
-| Public catalogue | `/catalogue/categories`, `/catalogue/brands`, `/catalogue/attributes`, `/stores/{storeSlug}/products` | `catalogue/`, `stores/`, `inventory/` migrations | `/discovery/*`, search, public store profile and product detail routes are absent |
+| Public catalogue | Taxonomy, discovery home/feed/categories/deals, search suggestions, public store profiles and product details/lists | `catalogue/`, `stores/`, `inventory/` migrations | Personalized feed requires opt-in; editorial data depends on published catalogue content |
 | Store and catalogue management | Store creation/listing; product drafts, variants, publication/archive; collections; inventory reads/adjustments; verification and evidence; onboarding links | `stores/`, `catalogue/`, `inventory/`, `media/` migrations | Registered draft paths use `/products/drafts`; variant paths are nested below drafts for lifecycle operations. Inventory history route and the broader dashboard APIs are absent |
 | Media | Upload grant, completion, private media access, store media removal and verification evidence submission/removal/review | `media/` and store verification migrations | Media upload routes are registered but absent from the older endpoint tables above; the API service tests cover upload, removal and private evidence authorization |
 | Platform administration | Verification queue/decision, administrator permission grant and catalogue taxonomy create/update | `administration/` and `catalogue/` migrations | Admin dashboard, user/store management, moderation, disputes, finance, audit logs and settings routes are absent |
-| Buyer commerce and finance | No buyer cart, checkout, order, payment, wallet or withdrawal routes | No commerce/order/ledger migrations are present | Buyer dashboard, wishlist, persistent carts, checkout, orders, payments, ledger, escrow, refunds, withdrawals and settlements remain unimplemented |
-| Messaging and support | No conversation, message or support routes | No messaging/support migrations are present | Conversation, activity, support and real-time APIs remain unimplemented |
+| Buyer commerce and finance | Server-priced `POST /carts`; inventory reservation infrastructure | No persistent order or ledger migrations are present | Buyer dashboard, wishlist, persistent carts, checkout, orders, payments, ledger, escrow, refunds, withdrawals and settlements remain unimplemented |
+| Messaging and support | Start or reopen a buyer-store conversation | Store conversation migrations | Conversation, activity, support and real-time APIs remain unimplemented |
 
 The service tree contains implemented commands and queries for media, stores,
 verification, products, variants, collections, taxonomy, inventory and the
@@ -240,8 +240,8 @@ but no checkout or order workflow calls them yet. Product lifecycle currently
 archives records; historical order references cannot be evaluated until order
 records exist.
 
-The currently registered store-product read is a filtered public product list;
-it is not the inventory's unregistered product detail contract. The inventory's
+The registered store-product reads include a filtered public product list and
+a product detail endpoint. The inventory's
 store dashboard table describes intended resource paths, while the current
 implementation uses draft-specific product paths and the actions listed above.
 Use the registered routes and service contracts as the source of truth when

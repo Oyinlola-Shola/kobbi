@@ -63,7 +63,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::post('/auth/token', [AuthenticationController::class, 'createToken']);
     });
 
-    Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class])->group(function (): void {
+    Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class, 'throttle:authenticated-api'])->group(function (): void {
         Route::put('/discovery/personalization', [DiscoveryFeedController::class, 'updateOptIn']);
         Route::put('/discovery/follows/{storeSlug}', [DiscoveryFeedController::class, 'follow']);
         Route::delete('/discovery/follows/{storeSlug}', [DiscoveryFeedController::class, 'unfollow']);

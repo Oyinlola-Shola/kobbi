@@ -15,7 +15,11 @@ Base path: `/api/v1`. All endpoints return JSON. Routes are defined in `apps/api
 | Pagination | Cursor pagination for feeds, page pagination for dashboards |
 | Idempotency | `Idempotency-Key` header required on consequential financial commands; see the [idempotency architecture](../architecture/idempotency-architecture.md) |
 | Authentication | Sanctum: SPA cookies for the web, bearer tokens for mobile |
-| Rate limits | Named limiters per group (authentication, checkout, webhooks, advertising events) |
+| Rate limits | Authentication: 10 requests per IP per minute. Protected routes: 5 requests per authenticated user per minute, shared across routes. |
+
+The authenticated limit uses Laravel's cache-backed rate limiter. Configure a shared
+cache store such as Redis across API instances so the five-request budget is shared.
+The limit applies across all protected routes for the same user.
 
 ## Current response behavior
 
@@ -60,12 +64,13 @@ Validation error example:
 
 ## Endpoint groups
 
-Except for authentication and the current-user/profile/address/preference routes, these
-groups are proposed contracts, not currently registered commerce endpoints.
-See [Dashboard and launch-readiness plan](../design/dashboard-plan.md) for
-implementation order and production acceptance gates.
-The [Backend API inventory](backend-api-inventory.md) lists the required
-buyer, seller, administration and integration operations.
+The table describes the intended API surface. The registered routes in
+`apps/api/routes/api.php` are authoritative for availability. The
+[Backend API inventory](backend-api-inventory.md) records implementation status.
+Unregistered operations remain planned and must not be treated as live.
+The [registered route inventory](registered-routes.md) lists current methods,
+access and controllers. The [backend roadmap](../backend-coding-roadmap.md)
+records verification work.
 
 | Group | Prefix | Notes |
 | --- | --- | --- |
@@ -92,7 +97,13 @@ buyer, seller, administration and integration operations.
 | Notifications | `/notifications` | |
 | Administration | `/administration/...` | platform administrator permissions only |
 
-## Critical endpoint contracts
+## Planned commerce contracts
+
+The checkout, payment, wallet, escrow, withdrawal and advertising sections below
+describe target contracts. These routes are not registered yet. See the registered
+route inventory before integrating a client.
+
+## Authentication and storefront contracts
 
 ### Authentication currently implemented
 
@@ -107,6 +118,8 @@ buyer, seller, administration and integration operations.
 - Authenticator codes, device revocation, and operational limits are documented in [Authenticator and device management](../security/authenticator-and-devices.md).
 - Passkey enrollment, sign-in, credential management, and relying-party configuration are documented in [Passkeys](../security/passkeys.md).
 - Password hashing and the post-quantum transition are documented in [Password hashing](../security/password-hashing.md) and [Post-quantum transition](../security/post-quantum-transition.md).
+
+## Planned commerce details
 
 ### Single-store checkout
 
@@ -147,9 +160,12 @@ Escrow release is not an open endpoint. It is triggered by buyer receipt confirm
 
 `POST /api/v1/stores/{storeId}/advertising/campaigns` (`advertising.manage`). A promoted product must belong to `storeId`. Campaigns go through payment and moderation before activation. See [advertising-lifecycle.md](../diagrams/advertising-lifecycle.md).
 
-### Storefront read endpoints used by the web and mobile apps
+## Storefront read endpoints
 
-The web and mobile storefronts read through the `KobbiCatalogApi` interface in `packages/api-contracts/src/catalogApi.ts`, and every path comes from `catalogEndpoints` in the same file. Until these endpoints exist, both apps use the mock adapter in `packages/mock-catalog`. The web app switches to the real API with `NEXT_PUBLIC_KOBBI_CATALOG_DATA_SOURCE=api` (`apps/web/src/services/catalogApi.ts`). Every response is wrapped in `{ data }` and uses the shapes in `packages/api-contracts/src/catalog.ts` and `discovery.ts`.
+The table includes target client shapes. Check the registered route inventory for
+availability and the backend inventory for response differences.
+
+The web and mobile storefronts read through the `KobbiCatalogApi` interface in `packages/api-contracts/src/catalogApi.ts`, and every path comes from `catalogEndpoints` in the same file. Both apps can use the mock adapter in `packages/mock-catalog`. The web app switches to the real API with `NEXT_PUBLIC_KOBBI_CATALOG_DATA_SOURCE=api` (`apps/web/src/services/catalogApi.ts`). Every response is wrapped in `{ data }` and uses the shapes in `packages/api-contracts/src/catalog.ts` and `discovery.ts`.
 
 | Method and path | Response `data` | Notes |
 | --- | --- | --- |
