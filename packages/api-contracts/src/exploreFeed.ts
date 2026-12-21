@@ -13,3 +13,7 @@ export interface ExploreFeedApi {
 }
 
 export const exploreFeedEndpoint = "/discovery/feed";
+
+export type DiscoveryFeedQuery = { cursor?: string | null; perPage?: number };
+export type DiscoverySearchOptInRequest = { searchOptIn: boolean };
+export type DiscoverySearchActivityRequest = { query: string };

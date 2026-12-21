@@ -7,6 +7,7 @@ use App\Controllers\Api\V1\Authentication\AuthenticatorController;
 use App\Controllers\Api\V1\Authentication\PasskeyController;
 use App\Controllers\Api\V1\Catalogue\CatalogueTaxonomyController;
 use App\Controllers\Api\V1\Catalogue\DiscoveryController;
+use App\Controllers\Api\V1\Catalogue\DiscoveryFeedController;
 use App\Controllers\Api\V1\Catalogue\SearchController;
 use App\Controllers\Api\V1\Users\AuthenticatedUserController;
 use App\Controllers\Api\V1\Users\UserAddressController;
@@ -35,6 +36,7 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
     Route::post('/carts', [StoreCartController::class, 'store']);
+    Route::get('/discovery/feed', [DiscoveryFeedController::class, 'index']);
     Route::get('/discovery/home', [DiscoveryController::class, 'home']);
     Route::get('/discovery/categories', [CatalogueTaxonomyController::class, 'discoveryCategories']);
     Route::get('/discovery/categories/{categorySlug}', [DiscoveryController::class, 'category']);
@@ -62,6 +64,10 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
     });
 
     Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class])->group(function (): void {
+        Route::put('/discovery/personalization', [DiscoveryFeedController::class, 'updateOptIn']);
+        Route::put('/discovery/follows/{storeSlug}', [DiscoveryFeedController::class, 'follow']);
+        Route::delete('/discovery/follows/{storeSlug}', [DiscoveryFeedController::class, 'unfollow']);
+        Route::post('/discovery/search-activity', [DiscoveryFeedController::class, 'recordSearch']);
         Route::post('/stores/{storeSlug}/conversations', [StoreConversationController::class, 'store']);
         Route::post('/auth/logout', [AuthenticationController::class, 'logout']);
         Route::get('/auth/devices', [DeviceController::class, 'index']);
