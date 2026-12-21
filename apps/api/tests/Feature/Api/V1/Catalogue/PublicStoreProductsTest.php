@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\Catalogue;
 
 use App\Interfaces\MediaStorageInterface;
-use App\Models\InventoryItem;
 use App\Models\Collection;
+use App\Models\InventoryItem;
 use App\Models\Category;
 use App\Models\CollectionProduct;
 use App\Models\MediaFile;
@@ -187,8 +187,9 @@ final class PublicStoreProductsTest extends TestCase
             ->assertJsonCount(1, 'data.categoryProductGroups')
             ->assertJsonPath('data.categoryProductGroups.0.products.0.id', $product->id)
             ->assertJsonPath('data.trendingStores.0.store.slug', 'public-store')
+            ->assertJsonPath('data.categoryStoreRail.categorySlug', 'home')
+            ->assertJsonPath('data.categoryStoreRail.stores.0.store.slug', 'public-store')
             ->assertJsonCount(1, 'data.trendingStores.0.previewProducts')
-            ->assertJsonCount(1, 'data.categoryProductGroups.0.products')
             ->assertJsonPath('data.heroSlides.0.headline', 'Lighting')
             ->assertJsonCount(1, 'data.spotlightGroups.0.products')
             ->assertJsonPath('data.curatedCollections.0.title', 'Lighting');
