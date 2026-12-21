@@ -16,6 +16,7 @@ use App\Enums\StoreProductSortOrder;
 use App\Enums\StorePublicationStatus;
 use App\Interfaces\PublicCatalogueRepositoryInterface;
 use App\Models\Category;
+use App\Models\Collection as StoreCollection;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Store;
@@ -41,6 +42,35 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
             ->where('status', ProductVariantStatus::Active->value)->whereColumn('compare_at_price_minor', '>', 'price_minor'));
 
         return $this->withPublicRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
+    }
+
+    public function getPublicStore(string $slug): array
+    {
+        $store = Store::query()->where('slug', $slug)
+            ->where('publication_status', StorePublicationStatus::Published->value)
+            ->with(['coverMediaFile' => fn ($media) => $media->where('visibility', MediaVisibility::Public->value)
+                ->where('status', MediaFileStatus::Uploaded->value)->where('purpose', MediaPurpose::StoreCover->value)])
+            ->firstOrFail();
+        $collections = StoreCollection::query()->where('store_id', $store->id)
+            ->where('status', CollectionStatus::Published->value)->orderBy('name')->orderBy('id')->get();
+
+        return ['store' => $store, 'collections' => $collections];
+    }
+
+    public function getPublicProduct(string $storeSlug, string $productSlug): array
+    {
+        $product = $this->withPublicRelations($this->eligibleProducts(), false)
+            ->where('slug', $productSlug)->whereHas('store', fn ($store) => $store->where('slug', $storeSlug))
+            ->firstOrFail();
+        $related = $this->eligibleProducts()->where('id', '!=', $product->id)
+            ->where('store_id', $product->store_id);
+        if ($product->category_id !== null) {
+            $related->where('category_id', $product->category_id);
+        }
+        $related = $this->withPublicRelations($related, false)->orderByDesc('published_at')
+            ->orderBy('id')->limit(CatalogueLimits::RELATED_PRODUCT_LIMIT)->get();
+
+        return ['product' => $product, 'related' => $related, 'storePage' => $this->getPublicStore($storeSlug)];
     }
 
     public function listHomeProducts(): Collection
@@ -78,7 +108,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
                     ->where('visibility', MediaVisibility::Public->value)
                     ->where('status', MediaFileStatus::Uploaded->value))
                     ->orderBy('sort_order')->with('mediaFile'),
-                'variants' => fn ($query) => $query->where('status', ProductVariantStatus::Active->value)
+                'variants' => fn ($query) => $query->where('status', ProductVariantStatus::Active->value)->whereHas('inventoryItem')
                     ->when($saleOnly, fn ($variants) => $variants->whereColumn('compare_at_price_minor', '>', 'price_minor'))
                     ->with('inventoryItem'),
             ]);
