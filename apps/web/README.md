@@ -22,3 +22,7 @@ Generated social images use the image renderer's HTML image element, not Next's 
 Social photos are decoded to PNG with Sharp because the SVG-based renderer cannot reliably display WebP. Fetches have time, redirect, file-size and pixel limits and use configured HTTPS image hosts. Missing photos show the Kobbi mark; failed photo requests surface errors rather than returning a blank success. Previews use currency codes to avoid unsupported currency-symbol glyphs.
 
 `/sitemap.xml` includes the complete mock store/product/category registry, not trending previews. API mode requires the documented public `/discovery/index` endpoint and fails explicitly for invalid responses. Introduce sitemap sharding before exceeding 50,000 URLs. `/robots.txt` publishes the sitemap and discourages crawling private workspace URLs; it is not an authorization mechanism.
+
+## Deployment origins
+
+Set `NEXT_PUBLIC_KOBBI_SITE_ORIGIN` to the canonical HTTPS origin for production. Vercel previews can use the deployment URL automatically when this variable is unset. Set `NEXT_PUBLIC_KOBBI_API_ORIGIN` to the API origin when using real API authentication or catalogue data.

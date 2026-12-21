@@ -11,10 +11,14 @@ use PHPUnit\Framework\Assert;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected bool $useProductionAuthenticatedRateLimit = false;
+
     protected function setUp(): void
     {
         parent::setUp();
-        RateLimiter::for('authenticated-api', fn (Request $request) => Limit::perMinute(1000)->by('user:'.$request->user()->getAuthIdentifier()));
+        if (! $this->useProductionAuthenticatedRateLimit) {
+            RateLimiter::for('authenticated-api', fn (Request $request) => Limit::perMinute(1000)->by('user:'.$request->user()->getAuthIdentifier()));
+        }
         TestResponse::macro('assertApiErrorCode', function (string $code): TestResponse {
             $this->assertJsonStructure(['error' => ['code', 'message', 'details', 'retryable']]);
             return $this->assertJsonPath('error.code', $code);

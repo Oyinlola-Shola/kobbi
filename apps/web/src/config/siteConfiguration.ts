@@ -1,5 +1,8 @@
 export function readSiteOrigin(): string {
-  const value = process.env.NEXT_PUBLIC_KOBBI_SITE_ORIGIN;
+  const previewOrigin = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : undefined;
+  const value = process.env.NEXT_PUBLIC_KOBBI_SITE_ORIGIN ?? previewOrigin;
   if (!value) {
     throw new Error("NEXT_PUBLIC_KOBBI_SITE_ORIGIN must be set. See apps/web/.env.example.");
   }
