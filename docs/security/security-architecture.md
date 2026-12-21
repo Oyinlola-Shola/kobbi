@@ -24,7 +24,7 @@
 | Secrets in logs | Do not log request bodies on payment and authentication routes; redact `Authorization`, tokens, signatures, and account numbers | Logging configuration, middleware |
 | Malicious uploads | MIME and extension allow-lists, size limits, verified after upload by checking object metadata; private bucket for documents | Media upload flow |
 | Private file exposure | Private objects only through short-lived signed URLs after a policy check | `MediaStorageInterface` |
-| Brute force and abuse | Laravel named rate limiters (Redis), Cloudflare rate rules, Turnstile on authentication forms | Middleware, Cloudflare |
+| Brute force and abuse | Laravel named rate limiters (Redis): 10 authentication requests per minute per IP and 5 authenticated API requests per minute per user and IP; Cloudflare rate rules; Turnstile on authentication forms | Middleware, Cloudflare |
 | Session and token theft | Sanctum; HTTP-only secure cookies for the web; Keychain or Keystore for mobile tokens; token revocation on logout and password change | Auth |
 | Misleading advertising | Sponsored items always flagged `isSponsored` and labelled in the UI; organic ranking separated | ProductRanking, Advertising |
 | Insider misuse | Audit logs for administrative, membership, financial, and settings changes | AuditLogs |

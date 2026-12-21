@@ -12,14 +12,14 @@ use App\Interfaces\MediaStorageInterface;
 use DateTimeImmutable;
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
 use Illuminate\Filesystem\FilesystemAdapter;
+use RuntimeException;
 
 final readonly class CloudflareR2MediaStorage implements MediaStorageInterface
 {
     public function __construct(
         private FilesystemFactory $filesystemFactory,
         private MediaStorageConfiguration $mediaStorageConfiguration,
-    ) {
-    }
+    ) {}
 
     public function createSignedUploadUrl(
         MediaVisibility $mediaVisibility,
@@ -51,7 +51,7 @@ final readonly class CloudflareR2MediaStorage implements MediaStorageInterface
             return null;
         }
 
-        return new StoredObjectMetadata($objectKey, $disk->size($objectKey), (string) $disk->mimeType($objectKey));
+        return new StoredObjectMetadata($objectKey, $disk->size($objectKey), $this->detectMimeType($disk, $objectKey));
     }
 
     public function deleteObject(MediaVisibility $mediaVisibility, string $objectKey): void
@@ -67,5 +67,22 @@ final readonly class CloudflareR2MediaStorage implements MediaStorageInterface
         };
 
         return $this->filesystemFactory->disk($diskName);
+    }
+
+    private function detectMimeType(FilesystemAdapter $disk, string $objectKey): string
+    {
+        $stream = $disk->readStream($objectKey);
+        if (! is_resource($stream)) {
+            throw new RuntimeException('Stored media could not be inspected.');
+        }
+
+        try {
+            $bytes = fread($stream, 8192);
+        } finally {
+            fclose($stream);
+        }
+        $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes === false ? '' : $bytes);
+
+        return is_string($mimeType) ? $mimeType : 'application/octet-stream';
     }
 }

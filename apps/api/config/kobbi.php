@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'advertising' => [
+        'impression_cost_minor' => (int) env('ADVERTISING_IMPRESSION_COST_MINOR', 0),
+        'click_cost_minor' => (int) env('ADVERTISING_CLICK_COST_MINOR', 0),
+    ],
+    'checkout' => [
+        'unpaid_order_expiry_minutes' => (int) env('UNPAID_ORDER_EXPIRY_MINUTES', 30),
+    ],
     'escrow' => [
         'automatic_receipt_confirmation_enabled' => (bool) env('ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_ENABLED', false),
         'automatic_receipt_confirmation_days_after_delivery' => (int) env('ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_DAYS_AFTER_DELIVERY', 7),

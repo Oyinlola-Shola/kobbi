@@ -26,6 +26,7 @@ final class PasskeyTest extends TestCase
         ]);
         Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true])]);
         RateLimiter::for('authentication', fn () => Limit::none());
+        RateLimiter::for('authenticated-api', fn () => Limit::none());
     }
 
     public function test_registration_and_token_login_verify_signature_and_consume_challenges(): void

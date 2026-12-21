@@ -37,6 +37,21 @@ export type {
   CreateAdministratorRequest,
 } from "./administration";
 export { applicationErrorCodes, type ApplicationErrorCode, type ApiErrorResponse, type ApiSuccessResponse } from "./errors";
+export {
+  storeMemberEndpoints,
+  storeMemberRoles,
+  type AssignableStoreMemberRole,
+  type InviteStoreMemberRequest,
+  type StoreMember,
+  type StoreMemberInvitation,
+  type StoreMemberRole,
+  type StoreMemberStatus,
+  type StoreRoleName,
+  type StoreRoleWriteRequest,
+  type StoreRoleDefinition,
+  type StoreMembersApi,
+} from "./storeMembers";
+export { storePermissions, type StorePermission } from "./storePermissions";
 export type { AuthenticatedUser } from "./users";
 export { exploreFeedEndpoint, type ExploreFeedApi, type ExploreFeedPage, type ExploreFeedRequest } from "./exploreFeed";
 export { userAccountEndpoints } from "./constants";
@@ -66,6 +81,14 @@ export type {
   VerifyEmailRequest,
 } from "./authentication";
 export type { MinorCurrencyAmount } from "@kobbi/shared-types";
+export { mediaUploadEndpoints } from "./mediaUploads";
+export type {
+  CreateProductImageUploadRequest,
+  MediaUploadsApi,
+  ProductImageMimeType,
+  ProductImageUploadRequest,
+  UploadedProductImage,
+} from "./mediaUploads";
 export type {
   MarketplaceCategory,
   ProductDetail,
@@ -99,3 +122,8 @@ export type {
 export { catalogEndpoints } from "./catalogApi";
 export { isCatalogIndex, type CatalogIndex } from "./catalogIndex";
 export type { CartLineInput, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";
+export { cartEndpoints, type PersistentCart, type PersistentCartItem, type SetCartItemRequest } from "./carts";
+export { paymentEndpoints } from "./payments";
+export type { InitializePaymentRequest, PaymentCheckout, PaymentStatus, PaymentStatusResponse } from "./payments";
+export { productReviewEndpoints } from "./productReviews";
+export type { CreateProductReviewRequest, ProductReviewResponse } from "./productReviews";

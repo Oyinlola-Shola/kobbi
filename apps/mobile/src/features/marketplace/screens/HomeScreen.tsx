@@ -47,15 +47,18 @@ export function HomeScreen() {
             <StoreRail stores={homeQuery.data.homeFeed.trendingStores} accessibilityLabel="Trending stores" />
           </View>
           <CategoryProductSwitcher groups={homeQuery.data.homeFeed.categoryProductGroups} />
-          <View>
+          {homeQuery.data.homeFeed.categoryStoreRail && <View>
             <SectionHeader
               title={`${homeQuery.data.homeFeed.categoryStoreRail.categoryName} stores`}
               subtitle="Shops for every corner of your space"
               actionLabel={`See all ${homeQuery.data.homeFeed.categoryStoreRail.categoryName}`}
-              onPressAction={() => navigation.navigate({ name: 'Category', categorySlug: homeQuery.data.homeFeed.categoryStoreRail.categorySlug })}
+              onPressAction={() => {
+                const rail = homeQuery.data.homeFeed.categoryStoreRail;
+                if (rail) navigation.navigate({ name: 'Category', categorySlug: rail.categorySlug });
+              }}
             />
             <StoreRail stores={homeQuery.data.homeFeed.categoryStoreRail.stores} />
-          </View>
+          </View>}
           <SpotlightSection groups={homeQuery.data.homeFeed.spotlightGroups} />
           <CuratedCollectionsSection collections={homeQuery.data.homeFeed.curatedCollections} />
         </View>

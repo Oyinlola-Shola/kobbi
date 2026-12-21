@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Errors;
+
+use App\Exceptions\KobbiApplicationException;
+
+final class PaymentUnavailableException extends KobbiApplicationException
+{
+    public function __construct()
+    {
+        parent::__construct('This order cannot currently be paid.');
+    }
+
+    public function applicationErrorCode(): ApplicationErrorCode
+    {
+        return ApplicationErrorCode::PaymentUnavailable;
+    }
+
+    public function httpStatusCode(): int
+    {
+        return 409;
+    }
+}

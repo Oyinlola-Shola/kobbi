@@ -6,6 +6,7 @@ namespace App\Services\Authentication\Commands;
 
 use App\Interfaces\AuthenticatorRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
+use App\Errors\AuthenticatorAlreadyEnabledException;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +28,9 @@ final readonly class BeginAuthenticatorSetupCommand
                 throw ValidationException::withMessages(['password' => 'The provided password is incorrect.']);
             }
             $secret = $this->totp->generateSecretKey(32);
-            abort_unless($this->authenticators->beginSetup($currentUser, $secret), 409, 'Authenticator is already enabled.');
+            if (! $this->authenticators->beginSetup($currentUser, $secret)) {
+                throw new AuthenticatorAlreadyEnabledException();
+            }
 
             return ['secret' => $secret, 'uri' => $this->totp->getQRCodeUrl('Kobbi', $currentUser->email, $secret)];
         });

@@ -24,6 +24,8 @@ final class BachsProtocolConstants
 
     public const string TIMESTAMP_HEADER = 'x-bachs-timestamp';
 
+    public const string PAID_TRANSFER_STATUS = 'paid';
+
     public const string INSUFFICIENT_BALANCE_ERROR_CODE = 'INSUFFICIENT_BALANCE';
 
     public const string TRANSFER_TO_ACTING_ACCOUNT_PARENT = 'self';

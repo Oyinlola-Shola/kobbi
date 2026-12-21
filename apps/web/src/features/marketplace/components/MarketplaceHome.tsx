@@ -25,7 +25,7 @@ export function MarketplaceHome({ home, categories }: MarketplaceHomeProps) {
         <ContinueSection />
         <StoreRailSection sectionIdentifier="trending-stores" title="Trending stores" stores={home.trendingStores} showsPreviewPrices />
         <CategoryProductSwitcher groups={home.categoryProductGroups} />
-        <StoreRailSection sectionIdentifier={`category-${categoryStoreRail.categorySlug}`} title={categoryStoreRail.categoryName} titleHref={`/categories/${categoryStoreRail.categorySlug}`} stores={categoryStoreRail.stores} showsPreviewPrices={false} />
+        {categoryStoreRail && <StoreRailSection sectionIdentifier={`category-${categoryStoreRail.categorySlug}`} title={categoryStoreRail.categoryName} titleHref={`/categories/${categoryStoreRail.categorySlug}`} stores={categoryStoreRail.stores} showsPreviewPrices={false} />}
         <SpotlightSection groups={home.spotlightGroups} />
         <DiscoverHeadline images={home.discoverHeadlineImages} />
         <CuratedCollectionsCarousel collections={home.curatedCollections} />

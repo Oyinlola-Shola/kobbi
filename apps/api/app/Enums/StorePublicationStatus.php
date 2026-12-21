@@ -7,4 +7,6 @@ namespace App\Enums;
 enum StorePublicationStatus: string
 {
     case Draft = 'draft';
+    case Published = 'published';
+    case Suspended = 'suspended';
 }

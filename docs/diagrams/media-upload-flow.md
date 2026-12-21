@@ -1,49 +1,39 @@
+# Media upload flow
+
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Uploader as User
+    actor Uploader as Store member
     participant Client as Web or mobile client
-    participant Api as Laravel API (media upload controller)
-    participant Policy as Policies
-    participant Storage as MediaStorageInterface (R2 adapter)
-    participant Database as PostgreSQL (media_files)
+    participant Api as Laravel API
+    participant Policy as Store permission policy
+    participant Database as PostgreSQL media_files
+    participant Storage as MediaStorageInterface
     participant R2 as Cloudflare R2
-    participant Queue as Queue worker
 
-    Uploader->>Client: Choose file (for example a product image)
-    Client->>Api: POST /api/v1/media/upload-requests {purpose, owner id, file name, mime type, size}
-    Api->>Api: Validate purpose, mime type allow-list, and size limit
-    Api->>Policy: Can this user upload for this purpose and owner?
-    alt Not allowed
-        Policy-->>Client: 403 Forbidden
-    else Allowed
-        Api->>Api: Build object key, e.g. stores/{storeId}/products/{productId}/{uuid}.webp
-        Api->>Database: media_files row (status: pending, visibility: public or private)
-        Api->>Storage: createSignedUploadUrl(key, mime type, expiry)
-        Storage-->>Api: Short-lived signed PUT URL
-        Api-->>Client: {media_file_id, upload_url, headers, expires_at}
-    end
-
-    Client->>R2: PUT file directly with signed URL (does not pass through the VPS)
-    R2-->>Client: 200
-
-    Client->>Api: POST /api/v1/media/{mediaFileId}/complete
-    Api->>Storage: getObjectMetadata(key)
-    alt Object missing, size or type mismatch
-        Api->>Storage: deleteObject(key)
-        Api-->>Client: 422 Upload verification failed
+    Uploader->>Client: Choose a product image
+    Client->>Api: POST /api/v1/stores/{storeId}/media/uploads
+    Api->>Policy: Check products.manage for this store
+    Api->>Api: Validate JPEG, PNG or WebP and maximum 8 MiB
+    Api->>Database: Create pending media record and server-generated object key
+    Api->>Storage: Create signed upload URL
+    Storage-->>Client: Signed URL, required headers and expiry
+    Client->>R2: PUT image bytes directly
+    Client->>Api: POST /api/v1/stores/{storeId}/media/uploads/{mediaFileId}/completion
+    Api->>Policy: Recheck products.manage for this store
+    Api->>Storage: Read object size and detect content type
+    alt Object missing or metadata mismatches
+        Api->>Storage: Delete invalid object
+        Api->>Database: Mark upload failed
+        Api-->>Client: 422 MEDIA_UPLOAD_VERIFICATION_FAILED
     else Verified
-        Api->>Database: media_files status: uploaded, size, checksum
-        Api->>Queue: Dispatch media processing job (thumbnails, image optimization) where applicable
+        Api->>Database: Mark upload complete
         Api-->>Client: 201 MediaFileResource
     end
-
-    alt Public media (product images, store logos, store covers)
-        Client->>R2: GET via public media domain (Cloudflare cached)
-    else Private media (verification documents, delivery evidence)
-        Client->>Api: GET /api/v1/media/{mediaFileId}/access
-        Api->>Policy: Authorize viewer (owner, store member, or administrator)
-        Api->>Storage: createSignedDownloadUrl(key, short expiry)
-        Api-->>Client: Short-lived signed GET URL
-    end
 ```
+
+The current API verifies object size and content type before marking the media
+record uploaded. It does not yet attach the media to a product, fully decode or
+transform the image, or issue private-media access URLs. See the
+[Media service](../../apps/api/app/Services/Media/README.md) for implementation
+limits.

@@ -23,5 +23,9 @@ interface PaymentProviderInterface
 
     public function parseWebhookEvent(string $rawWebhookRequestBody): ProviderWebhookEvent;
 
+    public function findPaymentRefund(PaymentRefundData $data): ?PaymentRefundResult;
+
+    public function getPaymentRefund(PaymentRefundData $data, string $reference): PaymentRefundResult;
+
     public function refundPayment(PaymentRefundData $paymentRefundData): PaymentRefundResult;
 }

@@ -68,6 +68,32 @@ final class AuthenticatorTest extends TestCase
         $this->assertDatabaseHas('authenticator_secrets', ['user_id' => $user->id, 'confirmed_at' => null]);
     }
 
+    public function test_enabled_authenticator_setup_returns_reusable_conflict_error(): void
+    {
+        config(['services.turnstile.secret_key' => 'test-secret']);
+        Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true])]);
+        $user = User::factory()->create(['password' => 'a-strong-password']);
+        $token = $user->createToken('phone')->plainTextToken;
+        $secret = $this->withToken($token)->postJson('/api/v1/auth/authenticator/setup', [
+            'password' => 'a-strong-password',
+        ])->assertOk()->json('data.secret');
+        $totp = app(Google2FA::class);
+        $code = $totp->getCurrentOtp($secret);
+        $this->withToken($token)->postJson('/api/v1/auth/authenticator/confirm', ['code' => $code])->assertNoContent();
+        $nextCode = $totp->oathTotp($secret, $totp->getTimestamp() + 1);
+        $newToken = $this->postJson('/api/v1/auth/token', [
+            'email' => $user->email,
+            'password' => 'a-strong-password',
+            'deviceName' => 'phone',
+            'turnstileToken' => 'test',
+            'code' => $nextCode,
+        ])->assertOk()->json('data.token');
+
+        $this->withToken($newToken)->postJson('/api/v1/auth/authenticator/setup', [
+            'password' => 'a-strong-password',
+        ])->assertStatus(409)->assertJsonPath('error.code', 'AUTHENTICATOR_ALREADY_ENABLED');
+    }
+
     public function test_disable_requires_password_and_fresh_code_and_revokes_tokens(): void
     {
         $user = User::factory()->create(['password' => 'a-strong-password']);

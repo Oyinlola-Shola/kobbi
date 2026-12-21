@@ -1,15 +1,14 @@
 # Backend API inventory for the storefront and dashboards
 
 All paths below are relative to `/api/v1`, except `/sanctum/csrf-cookie`.
-This is an implementation inventory, not a claim that the endpoints exist.
-Registered authentication routes are in `apps/api/routes/api.php`.
+This is an implementation inventory, not a claim that every endpoint exists.
+Registered authentication, account and current store-onboarding routes are in `apps/api/routes/api.php`.
 Catalogue interfaces already exist in `packages/api-contracts`.
 See [Dashboard plan](../design/dashboard-plan.md) and [API overview](api-overview.md) for sequencing, envelopes and financial invariants.
 
 ## Registered authentication and account routes
-
 Only endpoints marked **registered** are mounted in `apps/api/routes/api.php`.
-Authenticated routes use Sanctum and `VerifyAuthenticationSession`; registration, password login and token login also use the authentication throttle and Turnstile.
+Authenticated routes use Sanctum, `VerifyAuthenticationSession`, and the authenticated API throttle (5 requests per minute per user and IP). Authentication endpoints also use the authentication throttle (10 requests per minute per IP); registration, password/token login, and passkey login validate Turnstile server-side.
 
 | Method | Path | Status and behavior |
 | --- | --- | --- |
@@ -23,22 +22,29 @@ Authenticated routes use Sanctum and `VerifyAuthenticationSession`; registration
 | GET, POST | `/users/me/addresses` | **Registered** — own cursor-paginated delivery addresses and creation |
 | PATCH, DELETE | `/users/me/addresses/{addressId}` | **Registered** — own partial address update/removal; other accounts' records return 404 |
 | GET, PATCH | `/users/me/preferences` | **Registered** — own language, display theme and notification preferences |
-| POST | `/auth/password/reset/request`, `/auth/password/reset` | **Not registered** — password recovery commands exist but have no controller routes |
-| POST | `/auth/password/change` | **Not registered** — command exists but has no route |
-| POST | `/auth/email/verification/request`, `/auth/email/verification` | **Not registered** — command/controller support exists but has no route |
+| POST | `/auth/password/reset/request`, `/auth/password/reset` | **Registered** — request a single-use reset link and reset the password |
+| POST | `/auth/password/change` | **Registered** — authenticated password change; requires current password and revokes existing authentication |
+| POST | `/auth/email/verification/request`, `/auth/email/verification` | **Registered** — authenticated, single-use email verification link |
 | GET | `/auth/devices` | **Registered** — sessions/tokens |
 | DELETE | `/auth/devices/{type}/{id}` | **Registered** — revoke a session or token |
-| POST | `/auth/authenticator/setup`, `/auth/authenticator/confirm` | **Not registered** — controller and commands exist but have no routes |
-| DELETE | `/auth/authenticator` | **Not registered** — controller and command exist but have no route |
+| POST | `/auth/authenticator/setup`, `/auth/authenticator/confirm` | **Registered** — configure and confirm authenticator; protected by authentication throttle |
+| DELETE | `/auth/authenticator` | **Registered** — disable authenticator after reauthentication |
 | GET | `/auth/passkeys` | **Registered** — registered passkeys |
-| POST | `/auth/passkeys/registration/options`, `/auth/passkeys/registration` | **Not registered** — controller and commands exist but have no routes |
-| DELETE | `/auth/passkeys/{id}` | **Not registered** — controller and command exist but have no route |
-| POST | `/auth/passkeys/login/{mode}/options`, `/auth/passkeys/login/{mode}` | **Not registered** — controller and commands exist but have no routes |
+| POST | `/auth/passkeys/registration/options`, `/auth/passkeys/registration` | **Registered** — authenticated passkey enrollment |
+| DELETE | `/auth/passkeys/{id}` | **Registered** — delete own passkey after reauthentication |
+| POST | `/auth/passkeys/login/{mode}/options`, `/auth/passkeys/login/{mode}` | **Registered** — session or token login; rate limited and Turnstile verified |
 | GET | `/users/me/stores` | **Registered** — active owned store memberships |
 | POST | `/stores` | **Registered** — create draft store and owner membership |
+| GET, PATCH | `/stores/{storeId}/settings` | **Registered** — read settings and update the store name; requires active `settings.manage`; publication state cannot be changed here |
+| GET, PUT | `/seller/stores/{storeSlug}/appearance` | **Registered** — owner-only appearance read/update using shared template and color enums |
+| GET | `/stores/{storeId}/members` | **Registered** — list store members; requires active `members.manage` permission |
+| POST | `/stores/{storeId}/members` | **Registered** — email a 72-hour, single-use staff invitation; requires `members.manage` and cannot grant permissions the actor lacks |
+| POST | `/stores/{storeId}/members/invitations/accept` | **Registered** — accept an invitation using an authenticated, verified account with the matching email |
+| PATCH, DELETE | `/stores/{storeId}/members/{memberId}` | **Registered** — change an assignable staff role or deactivate a member; role grants are bounded by the actor's permissions and the owner cannot be changed or removed |
+| GET, POST | `/stores/{storeId}/roles` | **Registered** — list roles and create custom roles; permission grants cannot exceed the actor's permissions |
+| PATCH, DELETE | `/stores/{storeId}/roles/{roleName}` | **Registered** — update or delete custom roles; system roles and roles used by members or pending invitations are protected |
 | GET | `/stores/{storeId}/verification` | **Registered** — own store verification status |
 | POST | `/stores/{storeId}/onboarding-links` | **Registered** — start seller verification onboarding |
-
 
 See [Implemented backend baseline](implemented-backend-baseline.md) for the route, migration and implementation-layer comparison.
 
@@ -47,14 +53,13 @@ Preference reads do not create records. Defaults are `en`, `system` and enabled 
 Changing profile email clears verification and pending account links.
 
 ## Storefront reads required by existing mock screens
-
 These paths follow the existing `catalogEndpoints` contract.
 
 | Method | Path | Response purpose |
 | --- | --- | --- |
 | GET | `/discovery/categories` | Category navigation |
 | GET | `/discovery/home` | Hero, stores, rails, spotlight and collections |
-| GET | `/discovery/feed` | Cursor-paginated eligible products ranked by server-side follows and opted-in search activity |
+| GET | `/discovery/feed` | Cursor-paginated eligible products; chronological ordering until follows and opted-in ranking are implemented |
 | GET | `/discovery/index` | Complete public catalogue sitemap index: `CatalogIndex`, not homepage samples |
 | GET | `/discovery/categories/{categorySlug}` | Category landing data |
 | GET | `/discovery/deals` | Discounted product summaries |
@@ -74,14 +79,13 @@ within their store; private operations resolve to UUIDs and store-scoped records
 The public index returns every eligible store slug, store/product slug pair and
 category slug. It excludes private or unpublished records. Its typed HTTP adapter
 rejects malformed responses and never substitutes mocks. This endpoint is required,
-not yet registered. Beyond 50,000 URLs, add sitemap shards; do not truncate inventory.
+registered at /discovery/index. Beyond 50,000 URLs, add sitemap shards; do not truncate inventory.
 The feed endpoint and persistent store-follow/search-preference APIs do not yet exist.
 The mobile demo ranks fixture products in memory; it never reads private chats or audio.
 Production ranking must enforce visibility and consent, include clear controls, stable
 pagination and explicit sponsored labeling, and must not expose another user's signals.
 
 ## Buyer dashboard and purchase APIs to implement
-
 The paths in this and the following sections are proposed, unless an existing
 catalogue/authentication endpoint is explicitly referenced.
 
@@ -146,7 +150,7 @@ The backend resolves that slug before applying tenancy and authorization.
 | POST | `/stores/{storeId}/orders/{orderId}/refunds` | Authorized refund command and idempotency |
 | GET, POST | `/stores/{storeId}/members` | Members management |
 | PATCH, DELETE | `/stores/{storeId}/members/{memberId}` | Role/status change and removal |
-| GET | `/stores/{storeId}/roles` | Assignable roles and permissions |
+| GET, POST, PATCH, DELETE | `/stores/{storeId}/roles` | Assignable roles and permission definitions |
 
 Theme updates remain owner-only; `settings.manage` does not grant this right.
 All other store operations use the established store permission conventions.
@@ -208,8 +212,8 @@ for membership checks, named authors, idempotency and audit requirements.
 | Method | Path | Requirement |
 | --- | --- | --- |
 | POST | `/webhooks/payments/bachs` | Verify signature/raw body, deduplicate, persist, process asynchronously |
-| POST | `/media/uploads` | Authorize a signed R2 upload using the storage abstraction |
-| POST | `/media/uploads/{uploadId}/completion` | Validate and attach uploaded media |
+| POST | `/stores/{storeId}/media/uploads` | `products.manage`; issue short-lived signed upload for a store product image |
+| POST | `/stores/{storeId}/media/uploads/{mediaFileId}/completion` | `products.manage`; verify object size and content type, then mark uploaded |
 | GET, POST | `/stores/{storeId}/advertising/campaigns` | Later: funded, moderated campaigns |
 | GET | `/stores/{storeId}/analytics` | Later: backend aggregates |
 | GET | `/store-plans` | Later: only after subscription product approval |

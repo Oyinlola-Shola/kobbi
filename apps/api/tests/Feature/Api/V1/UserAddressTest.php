@@ -6,7 +6,9 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\User;
 use App\Models\UserAddress;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -14,6 +16,12 @@ use Tests\TestCase;
 final class UserAddressTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        RateLimiter::for('authenticated-api', fn () => Limit::none());
+    }
 
     public function test_guest_cannot_access_address_operations(): void
     {

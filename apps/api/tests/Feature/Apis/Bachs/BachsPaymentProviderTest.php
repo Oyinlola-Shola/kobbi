@@ -94,7 +94,7 @@ final class BachsPaymentProviderTest extends TestCase
 
     public function test_refunds_are_issued_as_the_store_account_that_owns_the_charge(): void
     {
-        Http::fake(['sandbox-api.bachs.io/v1/refunds' => Http::response(['refund_id' => 'ref_9a8b7c', 'status' => 'processing'], 201)]);
+        Http::fake(['sandbox-api.bachs.io/v1/refunds' => Http::response(['refund_id' => 'ref_9a8b7c', 'status' => 'processing', 'requested_amount' => '500.00', 'currency' => 'NGN', 'charge_id' => 'ch_1a2b3c4d5e6f', 'reference' => 'KOBBI-REF-0001'], 201)]);
 
         $paymentRefundResult = $this->paymentProvider()->refundPayment(new PaymentRefundData(
             'KOBBI-REF-0001', self::STORE_ACCOUNT, 'ch_1a2b3c4d5e6f', Money::fromMinorUnits(50_000, 'NGN'), 'Seller did not ship the order',

@@ -9,6 +9,7 @@ final readonly class CreatedPayout
     public function __construct(
         public string $providerPayoutReference,
         public string $providerPayoutStatus,
+        public \App\Types\Money $fee,
     ) {
     }
 }

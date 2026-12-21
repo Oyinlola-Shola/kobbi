@@ -30,4 +30,18 @@ final class AuthenticatedUserTest extends TestCase
             ->assertJsonMissingPath('data.password')
             ->assertJsonMissingPath('data.remember_token');
     }
+
+    public function test_authenticated_api_routes_are_rate_limited(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($attempt + 1)])
+                ->getJson('/api/v1/users/me')->assertOk();
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.100'])->getJson('/api/v1/users/me')->assertTooManyRequests();
+        Sanctum::actingAs(User::factory()->create());
+        $this->getJson('/api/v1/users/me')->assertOk();
+    }
 }
