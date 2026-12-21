@@ -187,6 +187,8 @@ final class PublicStoreProductsTest extends TestCase
             ->assertJsonCount(1, 'data.categoryProductGroups')
             ->assertJsonPath('data.categoryProductGroups.0.products.0.id', $product->id)
             ->assertJsonPath('data.trendingStores.0.store.slug', 'public-store')
+            ->assertJsonPath('data.categoryStoreRail.categorySlug', 'home')
+            ->assertJsonPath('data.categoryStoreRail.stores.0.store.slug', 'public-store')
             ->assertJsonCount(1, 'data.trendingStores.0.previewProducts')
             ->assertJsonCount(1, 'data.categoryProductGroups.0.products')
             ->assertJsonPath('data.heroSlides.0.headline', 'Lighting')

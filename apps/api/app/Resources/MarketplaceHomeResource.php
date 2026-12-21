@@ -30,7 +30,7 @@ final class MarketplaceHomeResource extends JsonResource
             'trendingStores' => collect($this->resource['storePreviews'])->map(fn ($entry) =>
                 (new HomeStorePreviewResource($entry))->resolve($request))->all(),
             'categoryProductGroups' => $groups,
-            'categoryStoreRail' => null,
+            'categoryStoreRail' => (new HomeCategoryStoreRailResource($this->resource))->resolve($request),
             'spotlightGroups' => $curated['spotlightGroups'],
             'discoverHeadlineImages' => collect($groups)->take(CatalogueLimits::HOME_HEADLINE_IMAGE_LIMIT)
                 ->map(fn (array $group): array => ['imageUrl' => $group['featuredImageUrl'], 'description' => $group['categoryName']])->all(),
