@@ -16,6 +16,7 @@ use App\Models\ProductVariant;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Mockery;
 use Tests\TestCase;
 
@@ -179,9 +180,14 @@ final class PublicStoreProductsTest extends TestCase
         $storage->shouldReceive('getPublicMediaUrl')->with('objects/lamp')->andReturn('https://cdn.test/lamp.webp');
         $this->app->instance(MediaStorageInterface::class, $storage);
 
+        DB::table('discovery_store_follows')->insert([
+            'user_id' => $owner->id, 'store_id' => $store->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
         $this->getJson('/api/v1/discovery/home')->assertOk()
             ->assertJsonCount(1, 'data.categoryProductGroups')
             ->assertJsonPath('data.categoryProductGroups.0.products.0.id', $product->id)
+            ->assertJsonPath('data.trendingStores.0.store.slug', 'public-store')
+            ->assertJsonCount(1, 'data.trendingStores.0.previewProducts')
             ->assertJsonCount(1, 'data.categoryProductGroups.0.products')
             ->assertJsonPath('data.heroSlides.0.headline', 'Lighting')
             ->assertJsonCount(1, 'data.spotlightGroups.0.products')

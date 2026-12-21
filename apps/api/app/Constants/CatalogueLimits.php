@@ -8,6 +8,8 @@ final class CatalogueLimits
 {
     public const int RELATED_PRODUCT_LIMIT = 6;
 
+    public const int HOME_STORE_PREVIEW_LIMIT = 2;
+
     public const int HOME_COLLECTION_LIMIT = 6;
 
     public const int HOME_COLLECTION_PRODUCT_LIMIT = 5;

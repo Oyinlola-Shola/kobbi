@@ -32,6 +32,17 @@ final readonly class GetMarketplaceHomeQuery
             }
         }
 
-        return ['products' => $this->catalogue->listHomeProducts(), 'collections' => $curated];
+        $stores = $this->curation->listRankedStores();
+        $storeProductIds = $this->curation->listStoreProductIds($stores->pluck('id')->all())->pluck('id')->all();
+        $storeProducts = $this->catalogue->findCartProducts($storeProductIds)->groupBy('store_id');
+        $previews = [];
+        foreach ($stores as $store) {
+            $products = $storeProducts->get($store->id)?->take(CatalogueLimits::HOME_STORE_PREVIEW_LIMIT);
+            if ($products?->isNotEmpty()) {
+                $previews[] = ['storePage' => $this->catalogue->getPublicStore($store->slug), 'products' => $products];
+            }
+        }
+
+        return ['storePreviews' => $previews, 'products' => $this->catalogue->listHomeProducts(), 'collections' => $curated];
     }
 }
