@@ -19,7 +19,7 @@ export function CategoryTileRail({ tiles, ariaLabel }: CategoryTileRailProps) {
       <HorizontalRail gap={8}>
         {tiles.map((tile) => (
           <Link key={tile.title} href={tile.href} className={styles.editorialTile}>
-            <Image src={tile.imageUrl} alt="" fill sizes="400px" className={styles.tileImage} />
+            {tile.imageUrl ? <Image src={tile.imageUrl} alt="" fill sizes="400px" className={styles.tileImage} /> : null}
             <span className={styles.editorialText}>
               <span className={styles.editorialTitle}>{tile.title}</span>
               {tile.description ? <span className={styles.editorialDescription}>{tile.description}</span> : null}

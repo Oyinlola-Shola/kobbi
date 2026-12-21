@@ -11,7 +11,6 @@ use App\Dtos\FundsTransfers\StoreFundsTransferData;
 use App\Errors\PaymentProviderFundsNotYetSettledException;
 use App\Errors\PaymentProviderRequestFailedException;
 use App\Interfaces\FundsTransferProviderInterface;
-use App\Errors\PaymentProviderResponseInvalidException;
 
 final readonly class BachsFundsTransferProvider implements FundsTransferProviderInterface
 {
@@ -22,65 +21,18 @@ final readonly class BachsFundsTransferProvider implements FundsTransferProvider
     ) {
     }
 
-    public function getStoreToPlatformTransfer(StoreFundsTransferData $data, string $reference): CompletedFundsTransfer
-    {
-        $transfer = $this->bachsApiClient->sendGetRequest('/v1/transfers/'.rawurlencode($reference), [], $data->storeConnectedAccountReference);
-
-        return $this->verifyRecoveryTransfer($transfer, $data, $reference);
-    }
-
     public function recoverFundsFromStoreToPlatform(StoreFundsTransferData $storeFundsTransferData): CompletedFundsTransfer
     {
-        $transfer = $this->sendTransfer(
+        return $this->sendTransfer(
             $storeFundsTransferData,
             BachsProtocolConstants::TRANSFER_TO_ACTING_ACCOUNT_PARENT,
             $storeFundsTransferData->storeConnectedAccountReference,
         );
-
-        return $transfer;
-    }
-
-    public function getPlatformToStoreTransfer(StoreFundsTransferData $data, string $reference): CompletedFundsTransfer
-    {
-        $transfer = $this->bachsApiClient->sendGetRequest('/v1/transfers/'.rawurlencode($reference));
-
-        return $this->verifyPlatformTransfer($transfer, $data, $reference);
     }
 
     public function sendFundsFromPlatformToStore(StoreFundsTransferData $storeFundsTransferData): CompletedFundsTransfer
     {
-        $transfer = $this->sendTransfer($storeFundsTransferData, $storeFundsTransferData->storeConnectedAccountReference, null);
-
-        return $transfer;
-    }
-
-    private function verifyPlatformTransfer(array $transfer, StoreFundsTransferData $data, ?string $reference = null): CompletedFundsTransfer
-    {
-        $id = $this->bachsResponseReader->readRequiredString($transfer, 'id');
-        $amount = $this->bachsAmountConverter->convertBachsAmountToMoney($transfer['amount'] ?? null, $transfer['currency'] ?? null);
-        if (($reference !== null && $reference !== $id) || ! $amount->equals($data->amountToTransfer)
-            || ($transfer['destination'] ?? null) !== $data->storeConnectedAccountReference
-            || ($transfer['transfer_group'] ?? null) !== $data->transferGroup
-            || ($transfer['metadata']['kobbi_transfer_reference'] ?? null) !== $data->kobbiTransferReference) {
-            throw new PaymentProviderResponseInvalidException(PaymentProviderConstants::BACHS_PROVIDER_NAME, 'Transfer does not match commission return');
-        }
-
-        return new CompletedFundsTransfer($id, $this->bachsResponseReader->readRequiredString($transfer, 'status'));
-    }
-
-    private function verifyRecoveryTransfer(array $transfer, StoreFundsTransferData $data, ?string $reference = null): CompletedFundsTransfer
-    {
-        $id = $this->bachsResponseReader->readRequiredString($transfer, 'id');
-        $amount = $this->bachsAmountConverter->convertBachsAmountToMoney($transfer['amount'] ?? null, $transfer['currency'] ?? null);
-        if (($reference !== null && $reference !== $id) || ! $amount->equals($data->amountToTransfer)
-            || ($transfer['source'] ?? null) !== $data->storeConnectedAccountReference
-            || ($transfer['transfer_group'] ?? null) !== $data->transferGroup
-            || ($transfer['metadata']['kobbi_transfer_reference'] ?? null) !== $data->kobbiTransferReference
-            || ! is_string($transfer['destination'] ?? null) || $transfer['destination'] === $data->storeConnectedAccountReference) {
-            throw new PaymentProviderResponseInvalidException(PaymentProviderConstants::BACHS_PROVIDER_NAME, 'Transfer does not match recovery');
-        }
-
-        return new CompletedFundsTransfer($id, $this->bachsResponseReader->readRequiredString($transfer, 'status'));
+        return $this->sendTransfer($storeFundsTransferData, $storeFundsTransferData->storeConnectedAccountReference, null);
     }
 
     private function sendTransfer(
@@ -105,10 +57,9 @@ final readonly class BachsFundsTransferProvider implements FundsTransferProvider
             throw $requestFailedException;
         }
 
-        if ($actingConnectedAccountReference !== null) {
-            return $this->verifyRecoveryTransfer($transfer, $storeFundsTransferData);
-        }
-
-        return $this->verifyPlatformTransfer($transfer, $storeFundsTransferData);
+        return new CompletedFundsTransfer(
+            $this->bachsResponseReader->readRequiredString($transfer, 'id'),
+            $this->bachsResponseReader->readRequiredString($transfer, 'status'),
+        );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticatorRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
 use App\Models\User;
@@ -25,7 +26,7 @@ final readonly class DisableAuthenticatorCommand
             $currentUser = $this->users->findUserById($user->id);
             if ($currentUser === null || ! Hash::check($password, $currentUser->password)
                 || ! $this->authenticators->disable($currentUser, $this->verifier->forCode($code))) {
-                throw ValidationException::withMessages(['code' => 'The password or authenticator code is invalid.']);
+                throw ValidationException::withMessages(['code' => ValidationErrorMessage::THE_PASSWORD_OR_AUTHENTICATOR_CODE_IS_INVALID]);
             }
         });
     }

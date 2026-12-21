@@ -31,7 +31,7 @@ final class BachsStoreMoneyMovementProvidersTest extends TestCase
 
     public function test_processing_fees_paid_by_kobbi_are_recovered_from_the_store_account(): void
     {
-        Http::fake(['sandbox-api.bachs.io/v1/transfers' => Http::response(['id' => 'tr_8c1e04a7b93f', 'status' => 'paid', 'amount' => '22.51', 'currency' => 'NGN', 'source' => self::STORE_ACCOUNT, 'destination' => 'platform', 'transfer_group' => 'order-1', 'metadata' => ['kobbi_transfer_reference' => 'PROCESSING-FEE-ch_1a2b3c4d5e6f']], 201)]);
+        Http::fake(['sandbox-api.bachs.io/v1/transfers' => Http::response(['id' => 'tr_8c1e04a7b93f', 'status' => 'paid'], 201)]);
 
         $completedFundsTransfer = $this->app->make(FundsTransferProviderInterface::class)->recoverFundsFromStoreToPlatform(
             $this->processingFeeRecoveryData(),
@@ -47,7 +47,7 @@ final class BachsStoreMoneyMovementProvidersTest extends TestCase
 
     public function test_funds_are_sent_from_the_platform_to_a_store_account(): void
     {
-        Http::fake(['sandbox-api.bachs.io/v1/transfers' => Http::response(['id' => 'tr_refund_funding', 'status' => 'paid', 'amount' => '75.03', 'currency' => 'NGN', 'destination' => self::STORE_ACCOUNT, 'transfer_group' => 'order-1', 'metadata' => ['kobbi_transfer_reference' => 'REFUND-FUNDING-order-1']], 201)]);
+        Http::fake(['sandbox-api.bachs.io/v1/transfers' => Http::response(['id' => 'tr_refund_funding', 'status' => 'paid'], 201)]);
 
         $this->app->make(FundsTransferProviderInterface::class)->sendFundsFromPlatformToStore(new StoreFundsTransferData(
             'REFUND-FUNDING-order-1', self::STORE_ACCOUNT, Money::fromMinorUnits(7_503, 'NGN'), 'order-1', 'Kobbi commission returned for refund',
@@ -68,7 +68,7 @@ final class BachsStoreMoneyMovementProvidersTest extends TestCase
 
     public function test_seller_withdrawals_are_paid_out_as_the_store_account(): void
     {
-        Http::fake(['sandbox-api.bachs.io/v1/payouts' => Http::response(['id' => 'pay_4Xr9', 'status' => 'pending', 'amount' => '5000.00', 'currency' => 'NGN', 'source_currency' => 'NGN', 'fee' => '20.00', 'total_debited' => '5020.00', 'destination' => 'pd_7Kq2mNv4XbR9dLc0', 'reference' => 'WITHDRAWAL-0001'], 201)]);
+        Http::fake(['sandbox-api.bachs.io/v1/payouts' => Http::response(['id' => 'pay_4Xr9', 'status' => 'pending', 'amount' => '5000.00', 'currency' => 'NGN'], 201)]);
 
         $createdPayout = $this->app->make(PayoutProviderInterface::class)->createConnectedAccountPayout(new ConnectedAccountPayoutData(
             'WITHDRAWAL-0001', self::STORE_ACCOUNT, 'pd_7Kq2mNv4XbR9dLc0', Money::fromMinorUnits(500_000, 'NGN'), 'Kobbi withdrawal',

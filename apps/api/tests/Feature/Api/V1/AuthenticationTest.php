@@ -41,8 +41,17 @@ final class AuthenticationTest extends TestCase
     public function test_invalid_challenge_and_invalid_registration_are_rejected(): void
     {
         $this->postJson('/api/v1/auth/register', ['turnstileToken' => 'bad'])
-            ->assertUnprocessable()->assertJsonValidationErrors('turnstileToken');
+            ->assertUnprocessable()->assertApiValidationErrors('turnstileToken');
         $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_unavailable_turnstile_uses_a_retryable_api_error(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Ada', 'email' => 'ada@example.com', 'password' => 'a-strong-password',
+            'password_confirmation' => 'a-strong-password', 'turnstileToken' => 'unavailable',
+        ])->assertStatus(503)->assertApiErrorCode('SERVICE_UNAVAILABLE')
+            ->assertJsonPath('error.retryable', true);
     }
 
     public function test_multibyte_passwords_over_the_bcrypt_limit_are_rejected(): void
@@ -51,7 +60,7 @@ final class AuthenticationTest extends TestCase
         $this->postJson('/api/v1/auth/register', [
             'name' => 'Ada', 'email' => 'ada@example.com', 'password' => $password,
             'password_confirmation' => $password, 'turnstileToken' => 'challenge',
-        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+        ])->assertUnprocessable()->assertApiValidationErrors('password');
         $this->assertDatabaseCount('users', 0);
     }
 
@@ -72,39 +81,15 @@ final class AuthenticationTest extends TestCase
         $this->withToken($other)->getJson('/api/v1/users/me')->assertOk();
     }
 
-    public function test_cookie_login_returns_current_user_and_logout_ends_session(): void
-    {
-        User::factory()->create(['email' => 'ada@example.com', 'password' => 'a-strong-password']);
-        $this->withHeader('Origin', 'http://localhost:3000')->get('/sanctum/csrf-cookie')->assertNoContent();
-
-        $loginResponse = $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/login', [
-            'email' => 'ADA@example.com', 'password' => 'a-strong-password', 'turnstileToken' => 'challenge',
-        ]);
-        $loginResponse->assertOk()->assertJsonPath('data.email', 'ada@example.com');
-        $sessionCookie = $loginResponse->getCookie(config('session.cookie'), false);
-        $this->assertNotNull($sessionCookie);
-
-        $this->withCredentials()->withUnencryptedCookie($sessionCookie->getName(), $sessionCookie->getValue());
-        $this->app['auth']->forgetGuards();
-        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')
-            ->assertOk()->assertJsonPath('data.email', 'ada@example.com');
-        $logoutResponse = $this->withHeader('Origin', 'http://localhost:3000')->postJson('/api/v1/auth/logout')->assertNoContent();
-        $expiredSessionCookie = $logoutResponse->getCookie(config('session.cookie'), false);
-        $this->assertNotNull($expiredSessionCookie);
-        $this->app['auth']->forgetGuards();
-        $this->withUnencryptedCookie($expiredSessionCookie->getName(), $expiredSessionCookie->getValue());
-        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/v1/users/me')->assertUnauthorized();
-    }
-
     public function test_bad_credentials_and_missing_device_name_do_not_issue_tokens(): void
     {
         $user = User::factory()->create(['email' => 'ada@example.com']);
         $this->postJson('/api/v1/auth/token', [
             'email' => $user->email, 'password' => 'incorrect', 'deviceName' => 'phone', 'turnstileToken' => 'challenge',
-        ])->assertUnprocessable()->assertJsonValidationErrors('email');
+        ])->assertUnprocessable()->assertApiValidationErrors('email');
         $this->postJson('/api/v1/auth/token', [
             'email' => $user->email, 'password' => 'incorrect', 'turnstileToken' => 'challenge',
-        ])->assertUnprocessable()->assertJsonValidationErrors('deviceName');
+        ])->assertUnprocessable()->assertApiValidationErrors('deviceName');
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 

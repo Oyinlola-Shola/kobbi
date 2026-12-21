@@ -76,7 +76,7 @@ while IFS= read -r -d '' checked_file; do
     report_failure "$checked_file has $line_count lines (maximum $maximum_lines_per_file)"
   fi
 done < <(find . \( -name node_modules -o -name vendor -o -name .git -o -name .next -o -name .turbo -o -name Pods \
-  -o -path ./apps/api/storage -o -path ./apps/api/bootstrap/cache -o -path '*/android/build' -o -path '*/android/app/build' -o -path '*/ios/build' \) -prune -o \
+  -o -path ./apps/api/storage -o -path ./apps/api/bootstrap/cache -o -path '*/android/app/build' -o -path '*/ios/build' \) -prune -o \
   -type f ! -name '*.lock' ! -name 'pnpm-lock.yaml' ! -name 'package-lock.json' ! -name 'project.pbxproj' -print0)
 
 if [[ "$failure_count" -eq 0 ]]; then

@@ -1,5 +1,5 @@
-export * from './InvalidWorkspaceResponseError';
-export * from './MissingAuthenticationServiceError';
-export * from './MissingProviderError';
-export * from './WorkspaceConfigurationError';
-export * from './WorkspaceHttpError';
+export { InvalidWorkspaceResponseError } from './InvalidWorkspaceResponseError';
+export { MissingAuthenticationServiceError } from './MissingAuthenticationServiceError';
+export { MissingProviderError } from './MissingProviderError';
+export { WorkspaceConfigurationError } from './WorkspaceConfigurationError';
+export { WorkspaceHttpError } from './WorkspaceHttpError';

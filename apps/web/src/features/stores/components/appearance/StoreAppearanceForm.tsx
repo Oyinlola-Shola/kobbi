@@ -22,6 +22,7 @@ type StoreAppearanceFormProps = {
 function findMainCategory(products: ProductSummary[], categories: MarketplaceCategory[]): MarketplaceCategory | null {
   const productCountByCategory = new Map<string, number>();
   for (const product of products) {
+    if (product.categorySlug === null) continue;
     productCountByCategory.set(product.categorySlug, (productCountByCategory.get(product.categorySlug) ?? 0) + 1);
   }
   const mainCategorySlug = [...productCountByCategory.entries()].sort((first, second) => second[1] - first[1])[0]?.[0];

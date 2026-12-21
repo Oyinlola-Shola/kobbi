@@ -30,6 +30,8 @@ export function HomeScreen() {
     return <ErrorScreen errorKind={homeQuery.errorKind} onRetry={homeQuery.retry} showsHeader={false} />;
   }
 
+  const categoryStoreRail = homeQuery.status === 'success' ? homeQuery.data.homeFeed.categoryStoreRail : null;
+
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.small }]} testID="home-screen">
       <View style={styles.header}>
@@ -47,18 +49,15 @@ export function HomeScreen() {
             <StoreRail stores={homeQuery.data.homeFeed.trendingStores} accessibilityLabel="Trending stores" />
           </View>
           <CategoryProductSwitcher groups={homeQuery.data.homeFeed.categoryProductGroups} />
-          {homeQuery.data.homeFeed.categoryStoreRail && <View>
+          {categoryStoreRail ? <View>
             <SectionHeader
-              title={`${homeQuery.data.homeFeed.categoryStoreRail.categoryName} stores`}
+              title={`${categoryStoreRail.categoryName} stores`}
               subtitle="Shops for every corner of your space"
-              actionLabel={`See all ${homeQuery.data.homeFeed.categoryStoreRail.categoryName}`}
-              onPressAction={() => {
-                const rail = homeQuery.data.homeFeed.categoryStoreRail;
-                if (rail) navigation.navigate({ name: 'Category', categorySlug: rail.categorySlug });
-              }}
+              actionLabel={`See all ${categoryStoreRail.categoryName}`}
+              onPressAction={() => navigation.navigate({ name: 'Category', categorySlug: categoryStoreRail.categorySlug })}
             />
-            <StoreRail stores={homeQuery.data.homeFeed.categoryStoreRail.stores} />
-          </View>}
+            <StoreRail stores={categoryStoreRail.stores} />
+          </View> : null}
           <SpotlightSection groups={homeQuery.data.homeFeed.spotlightGroups} />
           <CuratedCollectionsSection collections={homeQuery.data.homeFeed.curatedCollections} />
         </View>

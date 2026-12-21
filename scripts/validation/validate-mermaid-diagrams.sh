@@ -23,12 +23,9 @@ for diagram_file in "${diagram_files[@]}"; do
   diagram_source="$rendered_output_directory/$diagram_name.mmd"
 
   if ! awk '
-    !inside && !closed && /^# / { next }
-    !inside && !closed && $0 == "" { next }
-    !inside && !closed && $0 == "```mermaid" { inside = 1; next }
+    NR == 1 && $0 == "```mermaid" { inside = 1; next }
     inside && $0 == "```" { inside = 0; closed = 1; next }
     inside { print; next }
-    closed && !/^```/ { next }
     { invalid = 1 }
     END { if (!closed || inside || invalid || NR < 3) exit 1 }
   ' "$diagram_file" >"$diagram_source"; then

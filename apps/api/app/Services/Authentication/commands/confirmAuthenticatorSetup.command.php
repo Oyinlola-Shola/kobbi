@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticatorRepositoryInterface;
 use App\Models\User;
 use App\Services\Authentication\Utils\AuthenticatorCodeVerifier;
@@ -19,7 +20,7 @@ final readonly class ConfirmAuthenticatorSetupCommand
     public function confirmAuthenticatorSetup(User $user, #[\SensitiveParameter] string $code): void
     {
         if (! $this->authenticators->confirmSetup($user, $this->verifier->forCode($code))) {
-            throw ValidationException::withMessages(['code' => 'The code is invalid or setup has expired.']);
+            throw ValidationException::withMessages(['code' => ValidationErrorMessage::THE_CODE_IS_INVALID_OR_SETUP_HAS_EXPIRED]);
         }
     }
 }

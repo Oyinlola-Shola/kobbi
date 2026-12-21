@@ -12,8 +12,9 @@ export function getMockProductPage(storeSlug: string, productSlug: string): Prod
   if (!product || !storeProfile) {
     return undefined;
   }
-  const category = mockMarketplaceCategories.find((marketplaceCategory) => marketplaceCategory.slug === product.categorySlug);
-  const otherProducts = [...listMockProductsForStore(storeSlug), ...listMockProductsForCategory(product.categorySlug)].filter((candidate) => candidate.id !== product.id);
+  const category = product.categorySlug === null ? undefined : mockMarketplaceCategories.find((marketplaceCategory) => marketplaceCategory.slug === product.categorySlug);
+  const categoryProducts = product.categorySlug === null ? [] : listMockProductsForCategory(product.categorySlug);
+  const otherProducts = [...listMockProductsForStore(storeSlug), ...categoryProducts].filter((candidate) => candidate.id !== product.id);
   return {
     product,
     store: toStoreSummary(storeProfile),
@@ -21,6 +22,6 @@ export function getMockProductPage(storeSlug: string, productSlug: string): Prod
     categoryName: category?.name ?? "Explore",
     categoryHref: category?.href ?? "/categories/home",
     categoryTileColor: category?.tileColor ?? "#121212",
-    categoryPreviewProducts: listMockProductsForCategory(product.categorySlug).filter((candidate) => candidate.id !== product.id).slice(0, 4),
+    categoryPreviewProducts: categoryProducts.filter((candidate) => candidate.id !== product.id).slice(0, 4),
   };
 }

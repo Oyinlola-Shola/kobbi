@@ -1,65 +1,63 @@
 # Backend API inventory for the storefront and dashboards
 
 All paths below are relative to `/api/v1`, except `/sanctum/csrf-cookie`.
-This is an implementation inventory, not a claim that every endpoint exists.
-Registered authentication, account and current store-onboarding routes are in `apps/api/routes/api.php`.
-Catalogue interfaces already exist in `packages/api-contracts`.
-See [Dashboard plan](../design/dashboard-plan.md) and [API overview](api-overview.md) for sequencing, envelopes and financial invariants.
+This inventory distinguishes registered endpoints from proposed endpoints.
+Registered API routes are declared in `apps/api/routes/api.php`; the CSRF
+bootstrap is declared in `apps/api/routes/web.php`. Catalogue interfaces also
+exist in `packages/api-contracts`, but client contracts do not prove server
+implementation.
+See [Dashboard plan](../design/dashboard-plan.md) for sequencing and
+[API overview](api-overview.md) for envelopes and financial invariants.
 
-## Registered authentication and account routes
-Only endpoints marked **registered** are mounted in `apps/api/routes/api.php`.
-Authenticated routes use Sanctum, `VerifyAuthenticationSession`, and the authenticated API throttle (5 requests per minute per user and IP). Authentication endpoints also use the authentication throttle (10 requests per minute per IP); registration, password/token login, and passkey login validate Turnstile server-side.
+## Existing authentication and account API
 
-| Method | Path | Status and behavior |
+| Method | Path | Consumer |
 | --- | --- | --- |
 | GET | `/sanctum/csrf-cookie` | Web cookie authentication bootstrap, outside `/api/v1` |
-| POST | `/auth/register` | **Registered** — registration; does not sign in |
-| POST | `/auth/login` | **Registered** — web session sign-in |
-| POST | `/auth/token` | **Registered** — mobile token sign-in |
-| POST | `/auth/logout` | **Registered** — revoke current session/token |
-| GET | `/users/me` | **Registered** — current account |
-| PATCH | `/users/me` | **Registered** — own name/email; rejects client roles, permissions and verification state |
-| GET, POST | `/users/me/addresses` | **Registered** — own cursor-paginated delivery addresses and creation |
-| PATCH, DELETE | `/users/me/addresses/{addressId}` | **Registered** — own partial address update/removal; other accounts' records return 404 |
-| GET, PATCH | `/users/me/preferences` | **Registered** — own language, display theme and notification preferences |
-| POST | `/auth/password/reset/request`, `/auth/password/reset` | **Registered** — request a single-use reset link and reset the password |
-| POST | `/auth/password/change` | **Registered** — authenticated password change; requires current password and revokes existing authentication |
-| POST | `/auth/email/verification/request`, `/auth/email/verification` | **Registered** — authenticated, single-use email verification link |
-| GET | `/auth/devices` | **Registered** — sessions/tokens |
-| DELETE | `/auth/devices/{type}/{id}` | **Registered** — revoke a session or token |
-| POST | `/auth/authenticator/setup`, `/auth/authenticator/confirm` | **Registered** — configure and confirm authenticator; protected by authentication throttle |
-| DELETE | `/auth/authenticator` | **Registered** — disable authenticator after reauthentication |
-| GET | `/auth/passkeys` | **Registered** — registered passkeys |
-| POST | `/auth/passkeys/registration/options`, `/auth/passkeys/registration` | **Registered** — authenticated passkey enrollment |
-| DELETE | `/auth/passkeys/{id}` | **Registered** — delete own passkey after reauthentication |
-| POST | `/auth/passkeys/login/{mode}/options`, `/auth/passkeys/login/{mode}` | **Registered** — session or token login; rate limited and Turnstile verified |
-| GET | `/users/me/stores` | **Registered** — active owned store memberships |
-| POST | `/stores` | **Registered** — create draft store and owner membership |
-| GET, PATCH | `/stores/{storeId}/settings` | **Registered** — read settings and update the store name; requires active `settings.manage`; publication state cannot be changed here |
-| GET, PUT | `/seller/stores/{storeSlug}/appearance` | **Registered** — owner-only appearance read/update using shared template and color enums |
-| GET | `/stores/{storeId}/members` | **Registered** — list store members; requires active `members.manage` permission |
-| POST | `/stores/{storeId}/members` | **Registered** — email a 72-hour, single-use staff invitation; requires `members.manage` and cannot grant permissions the actor lacks |
-| POST | `/stores/{storeId}/members/invitations/accept` | **Registered** — accept an invitation using an authenticated, verified account with the matching email |
-| PATCH, DELETE | `/stores/{storeId}/members/{memberId}` | **Registered** — change an assignable staff role or deactivate a member; role grants are bounded by the actor's permissions and the owner cannot be changed or removed |
-| GET, POST | `/stores/{storeId}/roles` | **Registered** — list roles and create custom roles; permission grants cannot exceed the actor's permissions |
-| PATCH, DELETE | `/stores/{storeId}/roles/{roleName}` | **Registered** — update or delete custom roles; system roles and roles used by members or pending invitations are protected |
-| GET | `/stores/{storeId}/verification` | **Registered** — own store verification status |
-| POST | `/stores/{storeId}/onboarding-links` | **Registered** — start seller verification onboarding |
+| POST | `/auth/register` | Web/mobile registration; does not sign in |
+| POST | `/auth/login` | Web session sign-in |
+| POST | `/auth/token` | Mobile sign-in; token stored securely on device |
+| POST | `/auth/logout` | Revoke current session/token |
+| GET | `/users/me` | Current account |
+| PATCH | `/users/me` | Own name/email; rejects client roles, permissions and verification state |
+| GET, POST | `/users/me/addresses` | Own cursor-paginated delivery addresses and creation |
+| PATCH, DELETE | `/users/me/addresses/{addressId}` | Own partial address update/removal; other accounts' records return 404 |
+| GET, PATCH | `/users/me/preferences` | Own language, display theme and notification preferences |
+| POST | `/auth/password/reset/request`, `/auth/password/reset` | Password recovery |
+| POST | `/auth/password/change` | Authenticated password change |
+| POST | `/auth/email/verification/request`, `/auth/email/verification` | Email verification |
+| GET | `/auth/devices` | Sessions/tokens |
+| DELETE | `/auth/devices/{type}/{id}` | Revoke a session or token |
+| POST | `/auth/authenticator/setup`, `/auth/authenticator/confirm` | Authenticator enrollment |
+| DELETE | `/auth/authenticator` | Disable authenticator |
+| GET | `/auth/passkeys` | Registered passkeys |
+| POST | `/auth/passkeys/registration/options`, `/auth/passkeys/registration` | Passkey registration |
+| DELETE | `/auth/passkeys/{id}` | Passkey removal |
+| POST | `/auth/passkeys/login/{mode}/options`, `/auth/passkeys/login/{mode}` | Session/token passkey login |
 
-See [Implemented backend baseline](implemented-backend-baseline.md) for the route, migration and implementation-layer comparison.
+Existing APIs still need integration testing against each actual client.
+Mobile currently needs a real HTTP auth adapter, secure token storage, API
+origin configuration and a supported Turnstile challenge flow.
 
-Account contracts are in `packages/api-contracts/src/userAccount.ts`. Address lists accept `perPage` (1–100) and validated opaque `cursor` values; pagination is in `meta.pagination`. Country codes normalize to two uppercase letters; the future shipping service decides eligibility.
-Preference reads do not create records. Defaults are `en`, `system` and enabled email/push notifications; partial writes preserve omitted fields, including false values. Preferences store choices only: translation and notification delivery remain separate tasks and must not suppress security/account-recovery messages.
+Account contracts are in `packages/api-contracts/src/userAccount.ts`.
+Address lists accept `perPage` (1–100) and validated opaque `cursor` values;
+pagination is returned in `meta.pagination`. Country codes are normalized to
+two uppercase letters; shipping eligibility is decided by the future shipping service.
+Preference reads do not create records. Defaults are `en`, `system` and enabled
+email/push notifications; partial writes preserve omitted fields, including false values.
+Preferences store choices only: translation and notification delivery remain separate
+implementation tasks. They must not suppress security/account-recovery messages.
 Changing profile email clears verification and pending account links.
 
 ## Storefront reads required by existing mock screens
+
 These paths follow the existing `catalogEndpoints` contract.
 
 | Method | Path | Response purpose |
 | --- | --- | --- |
 | GET | `/discovery/categories` | Category navigation |
 | GET | `/discovery/home` | Hero, stores, rails, spotlight and collections |
-| GET | `/discovery/feed` | Cursor-paginated eligible products; chronological ordering until follows and opted-in ranking are implemented |
+| GET | `/discovery/feed` | Cursor-paginated eligible products ranked by server-side follows and opted-in search activity |
 | GET | `/discovery/index` | Complete public catalogue sitemap index: `CatalogIndex`, not homepage samples |
 | GET | `/discovery/categories/{categorySlug}` | Category landing data |
 | GET | `/discovery/deals` | Discounted product summaries |
@@ -78,14 +76,15 @@ within their store; private operations resolve to UUIDs and store-scoped records
 
 The public index returns every eligible store slug, store/product slug pair and
 category slug. It excludes private or unpublished records. Its typed HTTP adapter
-rejects malformed responses and never substitutes mocks. This endpoint is required,
-registered at /discovery/index. Beyond 50,000 URLs, add sitemap shards; do not truncate inventory.
+rejects malformed responses and never substitutes mocks. Beyond 50,000 URLs, add
+sitemap shards; do not truncate inventory.
 The feed endpoint and persistent store-follow/search-preference APIs do not yet exist.
 The mobile demo ranks fixture products in memory; it never reads private chats or audio.
 Production ranking must enforce visibility and consent, include clear controls, stable
 pagination and explicit sponsored labeling, and must not expose another user's signals.
 
 ## Buyer dashboard and purchase APIs to implement
+
 The paths in this and the following sections are proposed, unless an existing
 catalogue/authentication endpoint is explicitly referenced.
 
@@ -128,6 +127,8 @@ The backend resolves that slug before applying tenancy and authorization.
 | GET | `/seller/stores/{storeSlug}/dashboard` | Authorized overview and allowed sections |
 | GET, PATCH | `/stores/{storeId}/settings` | Settings permissions |
 | GET, POST | `/stores/{storeId}/verification` | Owner/authorized verification workflow |
+| GET, POST | `/stores/{storeId}/verification/evidence` | Owner reads status or submits completed private media |
+| DELETE | `/stores/{storeId}/verification/evidence/{mediaFileId}` | Owner removes unsubmitted or rejected private evidence; pending and approved evidence is retained |
 | GET, POST | `/stores/{storeId}/products` | Catalogue permissions |
 | GET, PATCH, DELETE | `/stores/{storeId}/products/{productId}` | Scoped product lifecycle; do not erase historical order data |
 | POST | `/stores/{storeId}/products/{productId}/publication` | Authorized publish/unpublish |
@@ -150,7 +151,7 @@ The backend resolves that slug before applying tenancy and authorization.
 | POST | `/stores/{storeId}/orders/{orderId}/refunds` | Authorized refund command and idempotency |
 | GET, POST | `/stores/{storeId}/members` | Members management |
 | PATCH, DELETE | `/stores/{storeId}/members/{memberId}` | Role/status change and removal |
-| GET, POST, PATCH, DELETE | `/stores/{storeId}/roles` | Assignable roles and permission definitions |
+| GET | `/stores/{storeId}/roles` | Assignable roles and permissions |
 
 Theme updates remain owner-only; `settings.manage` does not grant this right.
 All other store operations use the established store permission conventions.
@@ -169,6 +170,9 @@ the platform permission matrix before enabling any real administration route.
 | POST | `/administration/stores/{storeId}/restrictions` | Audited suspension/restriction |
 | GET | `/administration/verifications` | Verification review queue |
 | POST | `/administration/verifications/{verificationId}/decision` | Reasoned approve/reject |
+| POST | `/administration/administrators/{administratorId}/permissions` | Superadmin grants an allowlisted permission with an audit reason |
+| POST | `/administration/catalogue/taxonomy` | `catalogue.manage` creates an audited category, brand or product attribute |
+| PATCH | `/administration/catalogue/taxonomy/{type}/{taxonomyId}` | `catalogue.manage` renames or deactivates a definition without removing historical product references |
 | GET | `/administration/moderation/reports` | Moderation queue |
 | POST | `/administration/moderation/reports/{reportId}/decision` | Authorized, audited outcome |
 | GET | `/administration/disputes`, `/administration/disputes/{disputeId}` | Evidence and history |
@@ -180,9 +184,8 @@ the platform permission matrix before enabling any real administration route.
 | GET, PATCH | `/administration/settings` | Allowlisted non-secret settings, audit on change |
 | GET | `/administration/access` | Current platform role, capabilities and grantable permissions |
 | GET, POST | `/administration/administrators` | Superadmin-only list and normal-admin creation/invitation |
-| PATCH | `/administration/administrators/{administratorId}/permissions` | Superadmin-only selected permission grants, named audit |
 
-Normal administrators never receive administrator-management rights.
+Normal administrators never receive administrator-management rights. Verification reviewers receive private signed access only to evidence linked to a submission.
 Role and sender identity come from authentication, not a client role selector.
 
 ## Activity, support and real-time messaging APIs to implement
@@ -207,44 +210,40 @@ Use authenticated private channels and reconnect replay, not public room names.
 See [Communication architecture](../architecture/communication-architecture.md)
 for membership checks, named authors, idempotency and audit requirements.
 
-## Platform integrations and later SaaS APIs
+See [platform integrations, later APIs and guarantees](backend-api-integrations-and-guarantees.md) for the remaining integration and response guarantees.
 
-| Method | Path | Requirement |
-| --- | --- | --- |
-| POST | `/webhooks/payments/bachs` | Verify signature/raw body, deduplicate, persist, process asynchronously |
-| POST | `/stores/{storeId}/media/uploads` | `products.manage`; issue short-lived signed upload for a store product image |
-| POST | `/stores/{storeId}/media/uploads/{mediaFileId}/completion` | `products.manage`; verify object size and content type, then mark uploaded |
-| GET, POST | `/stores/{storeId}/advertising/campaigns` | Later: funded, moderated campaigns |
-| GET | `/stores/{storeId}/analytics` | Later: backend aggregates |
-| GET | `/store-plans` | Later: only after subscription product approval |
-| GET, POST | `/stores/{storeId}/subscription` | Later: server-enforced plan entitlements |
-| GET | `/stores/{storeId}/subscription/invoices` | Later: billing history |
-| POST | `/stores/{storeId}/subscription/cancellation` | Later: explicit billing lifecycle |
-| GET, POST | `/stores/{storeId}/domains` | Later: domain verification/configuration |
+## Route, migration and implementation comparison
 
-These are Kobbi routes, not proposed BACHs provider endpoints.
-Use only official BACHs Connect documentation for provider integration.
-Direct charges, manual payouts, fee recovery and escrow stay backend-owned.
+Compared against source at commit `d7cbbb387193c6e5151993c47a6439ea50fdf4b3`
+on 2026-12-15. The route source, controller actions, service commands/queries,
+repository contracts/implementations, migrations and focused API tests were
+inspected. The matching [GitHub CI run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49561560852)
+passed its API and repository validation jobs. This is a source comparison;
+it does not claim endpoints absent from the route file are available.
 
-## Required response and operation guarantees
+| Inventory area | Registered and implemented now | Schema evidence | Not registered or remaining scope |
+| --- | --- | --- | --- |
+| Authentication and account | Authentication, password/email recovery, devices, authenticator, passkeys, `/users/me`, profile, own addresses and preferences | `identity/` migrations, users and Sanctum tokens | Client end-to-end coverage and the listed mobile auth adapter work remain; route registration alone is not client integration proof |
+| Public catalogue | Taxonomy, discovery home/feed/categories/deals, search suggestions, public store profiles and product details/lists | `catalogue/`, `stores/`, `inventory/` migrations | Personalized feed requires opt-in; editorial data depends on published catalogue content |
+| Store and catalogue management | Store creation/listing; product drafts, variants, publication/archive; collections; inventory reads/adjustments; verification and evidence; onboarding links | `stores/`, `catalogue/`, `inventory/`, `media/` migrations | Registered draft paths use `/products/drafts`; variant paths are nested below drafts for lifecycle operations. Inventory history route and the broader dashboard APIs are absent |
+| Media | Upload grant, completion, private media access, store media removal and verification evidence submission/removal/review | `media/` and store verification migrations | Media upload routes are registered but absent from the older endpoint tables above; the API service tests cover upload, removal and private evidence authorization |
+| Platform administration | Verification queue/decision, administrator permission grant and catalogue taxonomy create/update | `administration/` and `catalogue/` migrations | Admin dashboard, user/store management, moderation, disputes, finance, audit logs and settings routes are absent |
+| Buyer commerce and finance | Server-priced `POST /carts`; inventory reservation infrastructure | No persistent order or ledger migrations are present | Buyer dashboard, wishlist, persistent carts, checkout, orders, payments, ledger, escrow, refunds, withdrawals and settlements remain unimplemented |
+| Messaging and support | Start or reopen a buyer-store conversation | Store conversation migrations | Conversation, activity, support and real-time APIs remain unimplemented |
 
-- Typed request/response contracts are shared by web and mobile. Wrap data in
-  `{ data }`; include pagination metadata for lists and dashboard sections.
-- Dashboard responses carry permitted sections/actions and server-calculated
-  totals. Never derive ownership, financial balances or eligibility on a client.
-- Money uses `{ amountMinor, currency }`. Do not mix currencies in aggregates.
-- Distinguish loaded-empty, unavailable endpoint, 401, 403, cross-store 404,
-  validation 422, state conflict 409, rate limit 429 and retryable server errors.
-- Require idempotency keys for checkout, payment initialization, receipt
-  processing, withdrawals, refunds and other consequential financial commands.
-  Define repeat-request behavior and reject reuse with a different payload.
-- Concurrency-safe stock reservation, validated order transitions, verified
-  payment events and immutable balanced ledger entries precede launch.
-- Dashboard mock adapters must remain explicitly labelled demo data. API
-  failures must not silently switch privileged screens back to mock responses.
-- Add route/policy tests alongside Laravel commands/queries and repositories,
-  including buyer ownership, cross-store isolation and platform admin denial.
+The service tree contains implemented commands and queries for media, stores,
+verification, products, variants, collections, taxonomy, inventory and the
+listed account domains. Other service folders currently contain only directory
+markers, so they are not evidence of completed features. Inventory reservation,
+release, expiry and paid-order consumption commands and concurrency tests exist,
+but no checkout or order workflow calls them yet. Product lifecycle currently
+archives records; historical order references cannot be evaluated until order
+records exist.
 
-Start with catalogue reads, current-user stores, dashboard reads and one
-complete checkout/fulfilment/escrow lifecycle. The rest of this inventory is
-not a requirement to implement every module before testing that vertical slice.
+The registered store-product reads include a filtered public product list and
+a product detail endpoint. The inventory's
+store dashboard table describes intended resource paths, while the current
+implementation uses draft-specific product paths and the actions listed above.
+Use the registered routes and service contracts as the source of truth when
+implementing the next roadmap item, and update this comparison when routes or
+schema change.

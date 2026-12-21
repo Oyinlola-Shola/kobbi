@@ -2,30 +2,26 @@
 
 ## Responsibility
 
-Stock levels per product variant, stock reservations during checkout, and availability for discovery. Every change writes a StockMovements record.
+Stock levels per product variant, stock reservations during checkout, and availability for discovery. Every quantity change writes an append-only `stock_movements` record with the actor and reason. The first catalogue migration creates inventory and reservation tables with PostgreSQL quantity constraints; reservation commands lock store and inventory rows, use stable idempotency keys, consume stock only for the paid-order command, and expire reservations through the scheduler.
+
+Quantity limits live in `App\Constants\InventoryConstants`; minimum audit-reason length lives in `App\Constants\AuditConstants`. Product and variant statuses, stock movement types, and reservation lifecycle values use shared enums.
 
 ## Data ownership
 
 `inventory_items`
 
-## Implemented routes
-
-- `GET /api/v1/stores/{storeId}/inventory` lists private stock.
-- `POST /api/v1/stores/{storeId}/inventory/{variantId}/adjustments` accepts a signed quantity delta and reason.
-
-Both require `inventory.manage`. Adjustments lock the inventory row, preserve reserved stock, and insert a movement in the same transaction. New products receive a default variant with zero stock. The read-only `GET /api/v1/stores/{storeId}/stock-movements` route lists paginated history behind the same permission. Checkout reservations remain pending.
-
 ## Commands
 
 - `adjustInventoryQuantity`
+- `adjustStoreInventory` applies an owner-scoped quantity delta under a row lock, rejects stock below reservations or above the supported limit, and appends a reasoned movement.
 - `reserveStockForOrder`
 - `releaseStockReservation`
 - `commitReservedStockForPaidOrder`
 
 ## Queries
 
-- `getVariantAvailability`
-- `getStoreInventory`
+- `listStoreInventory` returns cursor-paginated exact stock quantities only to the active store owner. Public catalogue responses expose no exact quantity.
+- `getVariantAvailability` supplies availability to authorized checkout orchestration.
 
 ## Dependencies
 
@@ -38,4 +34,4 @@ ProductVariants and StockMovements.
 
 ## Authorization boundaries
 
-Adjustments need `inventory.manage`. Reservation commands are called only by Checkouts and Orders. Exact quantities are private; the public only sees an in-stock flag.
+The current HTTP adjustment route is owner-only and store-scoped; role-based `inventory.manage` permissions remain part of the StoreMembers foundation. Reservation commands are called only by Checkouts and Orders and accept only active variants of published products. Inventory rows are locked while availability is checked and reserved quantity is changed; resolution and scheduled expiry lock reservations before inventory so competing consumers cannot decrement the same units twice. Exact quantities are private; the public only sees an in-stock flag.

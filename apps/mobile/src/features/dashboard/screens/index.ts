@@ -1,2 +1,2 @@
-export * from './AdministrationScreen';
-export * from './DashboardScreen';
+export { AdministrationScreen } from './AdministrationScreen';
+export { DashboardScreen } from './DashboardScreen';

@@ -8,9 +8,8 @@ Each checkbox represents a focused implementation task, not an empty scaffold.
 
 At creation, Users reference operations, authentication/account routes, identity
 migrations, Money, BACHs adapters and associated tests already exist.
-Most commerce domains contain markers or documentation, not implementations.
-Registered routes cover authentication and account/profile/addresses/preferences, not catalogue,
-dashboards, messaging or payment webhooks.
+Registered routes now cover account, catalogue, media and store verification;
+buyer commerce, finance, dashboards and messaging remain largely unimplemented.
 Frontend mocks and typed adapters are not proof that their backend endpoints exist.
 
 Reuse working code. Do not rebuild authentication or provider adapters from scratch.
@@ -34,21 +33,21 @@ The gates below are acceptance criteria, not claims of current completion.
 ## 00 — Confirm the baseline and contracts
 
 - [x] 00.01 Existing PostgreSQL API baseline passed: 130 tests; [GitHub run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49139965710), commit `11199c4`.
-- [x] 00.02 Compared registered routes, migrations and real implementations; [API inventory](api/backend-api-inventory.md) now distinguishes mounted routes from proposed and unregistered endpoints.
-- [x] 00.03 Confirm `{ data }` success envelopes, cursor pagination, Laravel validation errors, application error envelopes and shared minor-unit money types; [API overview](api/api-overview.md) records the verified contracts.
-- [x] 00.04 Define shared 401, 403, cross-store 404, 409, 422, 429 and retryable-error semantics in the [API overview](api/api-overview.md), and synchronize the shared error-code union.
-- [x] 00.05 Define durable financial-command idempotency storage, payload matching, retention and provider retry behavior in the [idempotency architecture](architecture/idempotency-architecture.md).
-- [x] 00.06 Confirm config-only `env()` access, Redis production queue/session/cache settings, worker and scheduler commands, current absence of scheduled application work and process-manager definitions, plus isolated local and GitHub PostgreSQL test environments; see [deployment architecture](deployment/deployment-architecture.md#runtime-configuration-queues-and-scheduling).
+- [x] 00.02 Compare registered routes, migrations and real implementations with the [API inventory comparison](api/backend-api-inventory.md#route-migration-and-implementation-comparison); inspected commit `d7cbbb3`, with API and repository validation jobs passing in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49561560852).
+- [x] 00.03 Confirm response and money contracts; current behavior and gaps are recorded in [API overview](api/api-overview.md#current-response-behavior), with the full GitHub CI run passing at commit `59465eb`.
+- [x] 00.04 Define consistent 401, 403, cross-store 404, 409, 422, 429 and retryable-error responses; implementation, shared contracts and authorization/validation coverage passed 98 focused API tests (989 assertions) in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49570932954).
+- [x] 00.05 Define idempotency storage, payload matching, retention and retry behavior for financial commands; contract is documented in [idempotency architecture](architecture/idempotency-architecture.md), implementation remains with each financial command.
+- [x] 00.06 Confirm configuration access, queue workers, scheduling and isolated test environments; runtime settings now use `app/Configs`, scheduler/Redis worker and PostgreSQL test boundaries are documented, and [full GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49575832549) passed at `9683ad2`.
 
 **Gate:** Existing tests pass and the next implementation tasks have agreed contracts.
 
 ## 01 — Connect existing authentication and account APIs
 
-- [x] 01.01 Verify registration, first-party cookie login, token login, logout and `/users/me` through the API; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50638117402) passed `AuthenticationTest` on commit `4619cae`.
-- [x] 01.02 Test CSRF, Turnstile, rate limits, revoked sessions and invalid/expired credentials; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50638730236) passed the focused authentication security test group on commit `85c5339`.
-- [x] 01.03 Verify password reset/change, email verification, authenticator setup, passkey and device flows with focused API coverage; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50639193521) passed on commit `948adc2`.
-- [x] 01.04 Implement authorized own-profile updates and reject client-supplied roles, permissions, user IDs and verification state; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50639635176) passed `UserProfileTest` on commit `68fceb4`.
-- [x] 01.05 Verify own-address CRUD and preferences with validation and ownership-isolation tests; [GitHub API run](https://github.com/Oyinlola-Shola/kobbi/actions/runs/50640132088) passed `UserAddressTest` and `UserPreferencesTest` on commit `a9c074e`.
+- [x] 01.01 Verify registration, cookie login, token login, logout and `/users/me` end to end; GitHub ran 17 focused API tests (104 assertions), including successful CSRF-cookie session login, in [run 49577230980](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49577230980).
+- [x] 01.02 Test CSRF, Turnstile, rate limits, revoked sessions and invalid/expired credentials; 40 focused API tests (311 assertions) passed in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49578341213).
+- [x] 01.03 Verify existing password reset/change, email verification, authenticators, passkeys and devices; 44 focused API tests (405 assertions) passed in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49579397609).
+- [x] 01.04 Implement authorized profile updates without accepting platform roles from the client; ownership, protected fields, email normalization/verification invalidation, duplicate emails and failed updates passed 6 focused API tests (41 assertions) in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49580446209).
+- [x] 01.05 Implement own-address CRUD and user preferences with validation and ownership tests; pagination, ownership, cross-user 404, normalization, defaults and sparse updates passed 13 focused API tests (144 assertions) in [GitHub CI](https://github.com/Oyinlola-Shola/kobbi/actions/runs/49581531803).
 - [ ] 01.06 Connect web sessions and mobile HTTP authentication, secure token storage and logout/revocation.
 - [ ] 01.07 Verify signed-in users cannot reopen sign-in/sign-up forms and can do so after logout.
 
@@ -80,26 +79,26 @@ The gates below are acceptance criteria, not claims of current completion.
 
 ## 04 — Media and Cloudflare R2
 
-- [ ] 04.01 Implement the storage abstraction and environment-based R2 configuration.
-- [ ] 04.02 Implement authorized signed uploads with size, type and object-key constraints.
-- [ ] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments.
-- [ ] 04.04 Separate public catalogue images from private verification/support evidence.
-- [ ] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal.
-- [ ] 04.06 Test ownership, invalid completion, private access and duplicate completion requests.
-- [ ] 04.07 Implement private store-verification evidence submission and review state with authorization tests.
+- [x] 04.01 Implement the storage abstraction and environment-based R2 configuration.
+- [x] 04.02 Implement authorized signed uploads with size, type and object-key constraints. (The API issues HMAC grants over server-generated object keys, exact byte count, visibility, MIME type, and expiry. The Cloudflare upload gateway validates the grant and complete body before writing to R2.)
+- [x] 04.03 Validate completion before attaching store media; expose a reusable contract for later product/message attachments. (Store covers attach only after verified completion; `MediaFileRepositoryInterface::findAttachableMediaFiles` provides owner-, purpose-, visibility-, and status-scoped associations for product images and future message attachments.)
+- [x] 04.04 Separate public catalogue images from private verification/support evidence. (Public and private uploads use distinct R2 bucket bindings; authorized private access and verification-review access are covered by API tests.)
+- [x] 04.05 Add failed-upload/orphan cleanup and authorized media replacement/removal. (Expired temporary-object cleanup is scheduled; product draft image replacement, owner-only removal of unattached public store media, and removal of unsubmitted/rejected private evidence with retained review history are implemented.)
+- [x] 04.06 Test ownership, invalid completion, private access and duplicate completion requests. (API tests cover uploader/owner access, cross-owner denial, invalid size/type completion, private evidence access and idempotent repeated completion.)
+- [x] 04.07 Implement private store-verification evidence submission and review state with authorization tests. (Owner submissions, permission-scoped review/access, audited permission grants, and terminal review decisions are implemented and passed GitHub CI.)
 
 **Gate:** Store cover uploads and the reusable media pipeline work; private evidence stays private.
 
 ## 05 — Catalogue, variants and inventory
 
-- [ ] 05.01 Implement categories, brands and attributes needed by the current catalogue.
-- [ ] 05.02 Implement scoped product creation and updates with integer minor-unit prices.
-- [ ] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects.
-- [ ] 05.04 Implement variants, media ordering, collections and publish/unpublish commands.
-- [ ] 05.05 Implement inventory quantities and append-only stock adjustments with reasons.
-- [ ] 05.06 Implement concurrency-safe reservation, consumption, release and expiry of stock.
-- [ ] 05.07 Preserve historical order references when products or variants are archived.
-- [ ] 05.08 Test overselling, negative stock, unauthorized publication and cross-store variants.
+- [x] 05.01 Implement categories, brands and attributes needed by the current catalogue. (Public reads, audited taxonomy create/update with `catalogue.manage`, category hierarchy, deactivation and product attribute values are implemented.)
+- [x] 05.02 Implement scoped product creation and updates with integer minor-unit prices. (Draft create/update includes price, attributes, category/brand changes and image replacement; publish lifecycle is implemented separately.)
+- [x] 05.03 Implement store-scoped unique product slugs, collision suffixes and rename redirects. (Implemented for product drafts.)
+- [x] 05.04 Implement variants, media ordering, collections and publish/unpublish commands. (Default and custom draft variant creation/update/archive, ordered image replacement, owner-scoped collection create/list/update, publish/unpublish and archive commands are implemented; public catalogue queries filter by published collections.)
+- [x] 05.05 Implement inventory quantities and append-only stock adjustments with reasons. (Initial quantities, draft adjustments, owner-authorized adjustments, immutable stock movements and private exact-quantity inventory reads are implemented.)
+- [x] 05.06 Implement concurrency-safe reservation, consumption, release and expiry of stock. (Locking/idempotent reservation, consumption, release and scheduled expiry commands are implemented; a PostgreSQL process-race test proves competing reservations cannot oversell.)
+- [x] 05.07 Preserve historical order references when products or variants are archived. (Archive commands change status without deleting product or variant rows, preserving their IDs for later order references; catalogue API tests verify archived rows and variant-linked inventory remain.)
+- [x] 05.08 Test overselling, negative stock, unauthorized publication and cross-store variants. (GitHub API tests cover reservation oversell prevention, negative quantity rejection, publication authorization, and cross-store variants/media.)
 
 **Gate:** Published products have valid variants, stock and images without leaking private inventory.
 

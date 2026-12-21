@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Services\Collections\Commands;
 
-use App\Interfaces\StoreCollectionRepositoryInterface;
+use App\Interfaces\CollectionRepositoryInterface;
+use App\Models\Collection;
+use App\Models\User;
+use App\Services\Collections\Dtos\StoreCollectionData;
 
 final readonly class CreateStoreCollectionCommand
 {
-    public function __construct(private StoreCollectionRepositoryInterface $collections) {}
-
-    public function createStoreCollection(string $storeId, string $name): array
+    public function __construct(private CollectionRepositoryInterface $collectionRepository)
     {
-        return $this->collections->createStoreCollection($storeId, $name);
+    }
+
+    public function createStoreCollection(User $user, string $storeId, StoreCollectionData $data): Collection
+    {
+        return $this->collectionRepository->createStoreCollection($user, $storeId, $data);
     }
 }

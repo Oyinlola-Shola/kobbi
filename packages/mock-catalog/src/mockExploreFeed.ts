@@ -3,7 +3,7 @@ import { exploreFeedFollowedStoreWeight, exploreFeedPageSize } from "./constants
 import { listAllMockProducts } from "./products";
 
 function relevance(product: ProductSummary, request: ExploreFeedRequest): number {
-  const searchableText = `${product.title} ${product.storeName} ${product.categorySlug.replace(/-/g, " ")}`.toLowerCase();
+  const searchableText = `${product.title} ${product.storeName} ${(product.categorySlug ?? "").replace(/-/g, " ")}`.toLowerCase();
   const matchedSearches = request.recentSearches.filter((search) => searchableText.includes(search.toLowerCase())).length;
   return (request.followedStoreSlugs.includes(product.storeSlug) ? exploreFeedFollowedStoreWeight : 0) + matchedSearches;
 }

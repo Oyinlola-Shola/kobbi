@@ -67,29 +67,6 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
         return $this->bachsWebhookEventParser->parseWebhookEvent($rawWebhookRequestBody);
     }
 
-    public function findPaymentRefund(PaymentRefundData $data): ?PaymentRefundResult
-    {
-        try {
-            $refund = $this->bachsApiClient->sendGetRequest('/v1/refunds/by-charge/'.rawurlencode($data->providerPaymentReference),
-                [], $data->storeConnectedAccountReference);
-        } catch (\App\Errors\PaymentProviderRequestFailedException $exception) {
-            if ($exception->providerHttpStatusCode === 404) {
-                return null;
-            }
-
-            throw $exception;
-        }
-
-        return $this->verifyRefund($refund, $data);
-    }
-
-    public function getPaymentRefund(PaymentRefundData $data, string $reference): PaymentRefundResult
-    {
-        $refund = $this->bachsApiClient->sendGetRequest('/v1/refunds/'.rawurlencode($reference), [], $data->storeConnectedAccountReference);
-
-        return $this->verifyRefund($refund, $data, $reference);
-    }
-
     public function refundPayment(PaymentRefundData $paymentRefundData): PaymentRefundResult
     {
         $idempotencyKey = 'kobbi-refund-'.$paymentRefundData->kobbiRefundReference;
@@ -102,27 +79,10 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
             'idempotency_key' => $idempotencyKey,
         ], $idempotencyKey, $paymentRefundData->storeConnectedAccountReference);
 
-        return $this->verifyRefund($refund, $paymentRefundData);
-    }
-
-    private function verifyRefund(array $refund, PaymentRefundData $data, ?string $reference = null): PaymentRefundResult
-    {
-        $id = $this->bachsResponseReader->readRequiredString($refund, 'refund_id');
-        $status = $this->bachsResponseReader->readRequiredString($refund, 'status');
-        $requested = $this->bachsAmountConverter->convertBachsAmountToMoney($refund['requested_amount'] ?? null, $refund['currency'] ?? null);
-        if (($reference !== null && $reference !== $id) || ($refund['charge_id'] ?? null) !== $data->providerPaymentReference
-            || ($refund['reference'] ?? null) !== $data->kobbiRefundReference || ! $requested->equals($data->amountToRefund)) {
-            throw new \App\Errors\PaymentProviderResponseInvalidException(\App\Constants\PaymentProviderConstants::BACHS_PROVIDER_NAME, 'Refund mismatch');
-        }
-        if ($status === 'success') {
-            $returned = $this->bachsAmountConverter->convertBachsAmountToMoney($refund['refunded_amount'] ?? null, $refund['currency'] ?? null);
-            $fee = $this->bachsAmountConverter->convertBachsAmountToMoney($refund['refund_fee_amount'] ?? null, $refund['currency'] ?? null);
-            if (! $returned->equals($data->amountToRefund) || $fee->amountInMinorUnits !== 0) {
-                throw new \App\Errors\PaymentProviderResponseInvalidException(\App\Constants\PaymentProviderConstants::BACHS_PROVIDER_NAME, 'Refund amount mismatch');
-            }
-        }
-
-        return new PaymentRefundResult($id, $status);
+        return new PaymentRefundResult(
+            $this->bachsResponseReader->readRequiredString($refund, 'refund_id'),
+            $this->bachsResponseReader->readRequiredString($refund, 'status'),
+        );
     }
 
     private function buildDirectChargeCheckoutRequestBody(PaymentInitializationData $paymentInitializationData): array

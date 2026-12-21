@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Authentication\Commands;
 
+use App\Configs\AccountMailConfiguration;
 use App\Errors\AccountMailUnavailableException;
 use App\Interfaces\AccountCredentialRepositoryInterface;
 use App\Interfaces\TransactionalMailInterface;
 use App\Models\User;
-use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -18,7 +18,7 @@ final readonly class SendAccountLinkCommand
     public function __construct(
         private AccountCredentialRepositoryInterface $credentials,
         private TransactionalMailInterface $mail,
-        private Repository $configuration,
+        private AccountMailConfiguration $configuration,
     ) {}
 
     public function sendAccountLink(?User $user, string $purpose): void
@@ -28,8 +28,8 @@ final readonly class SendAccountLinkCommand
         }
         try {
             $verification = $purpose === 'verify_email';
-            $url = $this->configuration->get($verification ? 'account_mail.verification_url' : 'account_mail.password_reset_url');
-            $minutes = (int) $this->configuration->get($verification ? 'account_mail.verification_expiry_minutes' : 'account_mail.password_reset_expiry_minutes');
+            $url = $verification ? $this->configuration->verificationUrl() : $this->configuration->passwordResetUrl();
+            $minutes = $verification ? $this->configuration->verificationExpiryMinutes() : $this->configuration->passwordResetExpiryMinutes();
             if (! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false
                 || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_FRAGMENT) !== null || $minutes < 1) {
                 throw new RuntimeException;

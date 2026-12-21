@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\StoreMemberRole;
 use App\Enums\StoreMemberStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -18,6 +19,7 @@ final class StoreMember extends Model
     protected function casts(): array
     {
         return [
+            'role' => StoreMemberRole::class,
             'status' => StoreMemberStatus::class,
         ];
     }

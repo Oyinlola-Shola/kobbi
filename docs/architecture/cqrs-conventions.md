@@ -22,7 +22,7 @@ app/Services/<Domain>/
 - The file is `<camelCaseOperation>.command.php`, the class is `<PascalCaseOperation>Command`, and the namespace is `App\Services\<Domain>\Commands`.
 - A command has one public method, named after the operation (for example `CreateUserCommand::createUser()`). Do not use generic names such as `handle()`, `run()`, or `execute()`.
 - Dependencies (repository contracts, other commands and queries) are constructor-injected.
-- Financial commands run inside a database transaction, take an idempotency key, and lock the rows they change.
+- Financial commands follow the [idempotency architecture](idempotency-architecture.md), run inside a database transaction, and lock the rows they change.
 
 ## Queries
 
@@ -73,9 +73,9 @@ Search the owning layer before adding a definition. Reuse existing errors,
 constants, enums and mappers instead of declaring copies inside commands,
 queries, controllers, repositories or DTOs.
 
-Reusable account defaults, field maps, limits and validation text live in
-`app/Constants`; business enums live in `app/Enums`. Concrete application errors live
-in `app/Errors`; domain failures extend `app/Exceptions/KobbiApplicationException`.
+Reusable account defaults, field maps and limits live in `app/Constants`; business
+enums live in `app/Enums`. Reusable application error codes and validation messages
+live in `app/Errors`; domain failures extend `app/Exceptions/KobbiApplicationException`.
 Native HTTP failures retain their Symfony bases. HTTP statuses reuse Symfony constants.
 The existing `ApplicationErrorCode` remains the centralized error registry.
 Transport/database conversions belong in injected `app/Mappers` classes, not DTOs.

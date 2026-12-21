@@ -20,6 +20,28 @@ Diagram: [deployment-architecture.md](../diagrams/deployment-architecture.md). I
 | Mobile apps | App Store and Google Play | Release builds point at the production API |
 | Payments | BACHs (external) | Webhooks reach the API through Cloudflare and Nginx |
 
+The Laravel scheduler is defined in `apps/api/routes/console.php`. It runs
+expired media cleanup every 15 minutes and inventory reservation expiry every
+minute; both scheduled commands use `withoutOverlapping()`. Deployments must
+run one supervised scheduler process and the Redis queue workers separately.
+The CI workflow verifies application tests and repository structure, but does
+not provision or supervise production queue or scheduler processes.
+
+## Configuration and test isolation
+
+Environment values are read by `apps/api/config/*.php`. Runtime business code
+receives application settings through injected classes in `app/Configs`; for
+example, authentication-session expiry uses `AuthenticationConfiguration`.
+Configuration cache can therefore be built before serving requests.
+
+`apps/api/phpunit.xml` provides SQLite in-memory, array-cache/session/mail and
+synchronous-queue defaults for isolated developer runs. The GitHub API job
+overrides the database with an ephemeral PostgreSQL 17 service and uses array
+session/cache, synchronous mail queue and disposable credentials. Feature
+suites use Laravel's `RefreshDatabase`; queue failure/retry behavior is also
+exercised explicitly by `AccountMailFailureTest` using the database queue.
+Neither environment shares state with staging or production.
+
 ## Cloudflare service limits (verify before depending on them)
 
 Cloudflare offerings and their free allowances change. Check the current documentation and the account dashboard before treating a feature as required.
@@ -44,13 +66,3 @@ BACHs: `local` and `staging` use `BACHS_API_BASE_URL=https://sandbox-api.bachs.i
 4. Mobile release builds go to the app stores separately.
 
 Deployment scripts belong in `scripts/deployment/`. Container definitions belong in `infrastructure/docker/`.
-
-## Runtime configuration, queues and scheduling
-
-Laravel reads environment variables only in `apps/api/config/`; application services read resolved values through `apps/api/app/Configs/`. The production example uses PostgreSQL, Redis for sessions and cache, and Redis queues. Production deployments must provide distinct credentials and resources per environment.
-
-The API queue connection is selected with `QUEUE_CONNECTION` and defaults to Laravel's database driver when unset. The checked-in production environment example selects Redis. Run a supervised worker with `php artisan queue:work redis`; configure restart and graceful termination as part of the host process manager. This repository does not currently contain a process-manager definition, so worker supervision remains a deployment setup requirement.
-
-The scheduler entry point is `routes/console.php`. It currently contains only Laravel's sample `inspire` command and registers no scheduled application work. `php artisan schedule:work` can run the scheduler process, but no application task will run until a command is registered. A production process-manager definition for the scheduler is also not checked in.
-
-Tests use isolated in-memory SQLite, array cache and sessions, and synchronous queues through `phpunit.xml`. GitHub Actions overrides the database to an isolated PostgreSQL service and keeps cache and sessions in array stores and the queue synchronous. These settings keep CI independent of external Redis and prevent jobs from escaping the test process.

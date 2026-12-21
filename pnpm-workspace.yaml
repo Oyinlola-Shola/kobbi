@@ -2,5 +2,10 @@ packages:
   - "apps/web"
   - "apps/mobile"
   - "packages/*"
+  - "infrastructure/cloudflare/r2-upload-worker"
 
 nodeLinker: hoisted
+
+allowBuilds:
+  esbuild: true
+  workerd: true

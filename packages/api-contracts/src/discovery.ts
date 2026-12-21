@@ -13,7 +13,7 @@ export type HeroSlide = {
 
 export type StoreWithPreviewProducts = { store: StoreSummary; previewProducts: ProductSummary[] };
 
-export type CategoryProductGroup = { categorySlug: string; categoryName: string; featuredImageUrl: string | null; products: ProductSummary[] };
+export type CategoryProductGroup = { categorySlug: string; categoryName: string; featuredImageUrl: string; products: ProductSummary[] };
 
 export type CategoryStoreRail = { categorySlug: string; categoryName: string; stores: StoreWithPreviewProducts[] };
 
@@ -33,7 +33,7 @@ export type MarketplaceHome = {
   curatedCollections: CuratedCollection[];
 };
 
-export type CategoryLinkTile = { title: string; description: string | null; imageUrl: string; href: string };
+export type CategoryLinkTile = { title: string; description: string | null; imageUrl: string | null; href: string };
 
 export type CategoryPageData = {
   category: MarketplaceCategory;

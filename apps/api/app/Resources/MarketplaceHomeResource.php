@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resources;
 
+use App\Constants\CatalogueLimits;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,22 +12,29 @@ final class MarketplaceHomeResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $preview = static fn (array $entry): array => ['store' => new MarketplaceStoreResource($entry['store']),
-            'previewProducts' => MarketplaceProductResource::collection($entry['previewProducts'])];
-        $rail = $this->resource['categoryStoreRail'];
+        $groups = $this->resource['products']->groupBy('category_id')->map(function ($products) use ($request): array {
+            $category = $products->first()->category;
+            $summaries = PublicProductSummaryResource::collection($products->take(CatalogueLimits::HOME_PRODUCTS_PER_CATEGORY))->resolve($request);
+
+            return [
+                'categorySlug' => $category->slug,
+                'categoryName' => $category->name,
+                'featuredImageUrl' => $summaries[0]['imageUrl'],
+                'products' => $summaries,
+            ];
+        })->values()->all();
+        $curated = (new HomeCurationResource($this->resource['collections']))->resolve($request);
 
         return [
-            'heroSlides' => $this->resource['heroSlides'],
-            'trendingStores' => array_map($preview, $this->resource['trendingStores']),
-            'categoryProductGroups' => array_map(static fn (array $group): array => [
-                'categorySlug' => $group['categorySlug'], 'categoryName' => $group['categoryName'],
-                'featuredImageUrl' => $group['featuredImageUrl'], 'products' => MarketplaceProductResource::collection($group['products']),
-            ], $this->resource['categoryProductGroups']),
-            'categoryStoreRail' => $rail === null ? null : ['categorySlug' => $rail['categorySlug'],
-                'categoryName' => $rail['categoryName'], 'stores' => array_map($preview, $rail['stores'])],
-            'spotlightGroups' => $this->resource['spotlightGroups'],
-            'discoverHeadlineImages' => $this->resource['discoverHeadlineImages'],
-            'curatedCollections' => $this->resource['curatedCollections'],
+            'heroSlides' => array_slice($curated['heroSlides'], 0, CatalogueLimits::HOME_HERO_LIMIT),
+            'trendingStores' => collect($this->resource['storePreviews'])->map(fn ($entry) =>
+                (new HomeStorePreviewResource($entry))->resolve($request))->all(),
+            'categoryProductGroups' => $groups,
+            'categoryStoreRail' => (new HomeCategoryStoreRailResource($this->resource))->toArray($request),
+            'spotlightGroups' => $curated['spotlightGroups'],
+            'discoverHeadlineImages' => collect($groups)->take(CatalogueLimits::HOME_HEADLINE_IMAGE_LIMIT)
+                ->map(fn (array $group): array => ['imageUrl' => $group['featuredImageUrl'], 'description' => $group['categoryName']])->all(),
+            'curatedCollections' => $curated['collections'],
         ];
     }
 }

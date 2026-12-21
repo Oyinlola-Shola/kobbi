@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Configs;
 
-use App\Constants\MoneyConstants;
 use App\Constants\PaymentProviderConstants;
 use App\Errors\PaymentProviderNotConfiguredException;
 use Illuminate\Contracts\Config\Repository as ConfigurationRepository;
@@ -49,26 +48,6 @@ final readonly class PaymentConfiguration
                 PaymentProviderConstants::BACHS_PROVIDER_NAME,
                 'BACHS_ONBOARDING_'.strtoupper($kind).'_URL',
             );
-        }
-
-        return $url;
-    }
-
-    public function getCommissionBasisPoints(): int
-    {
-        $value = $this->configurationRepository->get('payments.commission_basis_points');
-        if ((! is_int($value) && ! is_string($value)) || ! ctype_digit((string) $value) || (int) $value >= MoneyConstants::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT) {
-            throw new PaymentProviderNotConfiguredException(PaymentProviderConstants::BACHS_PROVIDER_NAME, 'KOBBI_COMMISSION_BASIS_POINTS');
-        }
-
-        return (int) $value;
-    }
-
-    public function getPaymentReturnUrl(string $kind): string
-    {
-        $url = $this->getNonEmptyStringOrNull('payments.'.$kind.'_url');
-        if ($url === null || filter_var($url, FILTER_VALIDATE_URL) === false || parse_url($url, PHP_URL_SCHEME) !== 'https') {
-            throw new PaymentProviderNotConfiguredException(PaymentProviderConstants::BACHS_PROVIDER_NAME, 'KOBBI_PAYMENT_'.strtoupper($kind).'_URL');
         }
 
         return $url;

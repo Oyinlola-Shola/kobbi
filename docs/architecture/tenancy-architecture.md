@@ -10,15 +10,12 @@ Kobbi is a **multi-store marketplace**, not a SaaS product where each tenant is 
 | --- | --- |
 | Person | `users`: one account for buying and selling |
 | Store ownership | `stores.owner_user_id`; one User can own many stores |
-| Store identity and appearance | Unique `stores.slug`; theme template and color theme use shared enums and are editable by the active owner only |
-| Store membership | `store_members (store_id, user_id, role, status)`, unique per `(store_id, user_id)` |
+| Store membership | `store_members (store_id, user_id, store_role_id, status)`, unique per `(store_id, user_id)` |
 | Roles | `store_roles`: system roles (`owner`, `manager`, `inventory_manager`, `order_manager`, `finance_manager`) plus optional store-defined roles |
 | Permissions | `store_permissions` and `store_role_permissions`, for example `products.manage`, `inventory.manage`, `orders.manage`, `finance.view`, `finance.withdraw`, `advertising.manage`, `members.manage`, `settings.manage` |
 | Tenant boundary | `store_id` on every store-owned row |
 
-The store owner also has a `store_members` row with the `owner` role, so one code path checks permissions for everyone. The API seeds per-store system roles and their grants from `StoreRolePermissionDefaults`; permission identifiers are `StorePermission` enum cases. Ownership transfer is a separate, audited command.
-
-Pending staff invitations are scoped by store and email. The database stores only a SHA-256 token hash and enforces one pending invitation per store/email. Invitations expire after 72 hours, and accepting requires a verified account with the invited email. Acceptance consumes the invitation and activates membership in one transaction.
+The store owner also has a `store_members` row with the `owner` role, so one code path checks permissions for everyone. Ownership transfer is a separate, audited command.
 
 There is no `is_seller` flag. Whether a User can act for a store depends only on an active membership in that store with the required permission.
 
@@ -26,7 +23,7 @@ There is no `is_seller` flag. Whether a User can act for a store depends only on
 
 - **Shared PostgreSQL database.** There are no per-store databases or schemas.
 - **Repository scoping.** Every repository method for store-owned data takes a `storeId` and filters by it. Methods such as `findProduct($productId)` that could return another store's private record are not allowed for store-private access.
-- **Policies.** `StorePolicy` calls the repository-backed `verifyStoreMemberHasPermission(user, store, permission)` query. Every protected store operation must authorize through this policy before use; existing store verification endpoints still use their owner-scoped repositories until they are migrated to membership permissions.
+- **Policies.** Every protected store operation calls `verifyStoreMemberHasPermission(user, store, permission)` through a policy.
 - **Database constraints.** Composite foreign keys make cross-store references impossible. See [database-architecture.md](../database/database-architecture.md#tenant-integrity-constraints).
 - **Responses.** A record in another store returns 404, not 403, so its existence is not revealed.
 

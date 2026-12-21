@@ -135,7 +135,7 @@ export function CategoryProductSwitcher({ groups }: CategoryProductSwitcherProps
         </div>
         <span className={styles.flutedGlass} aria-hidden="true" />
         <span key={selectedIndex} className={styles.featuredImage} aria-hidden="true">
-          {selectedGroup.featuredImageUrl && <Image src={selectedGroup.featuredImageUrl} alt="" fill sizes="200px" className={styles.featuredImageInner} />}
+          <Image src={selectedGroup.featuredImageUrl} alt="" fill sizes="200px" className={styles.featuredImageInner} />
         </span>
       </div>
       <p role="status" className="visually-hidden">{announcement}</p>

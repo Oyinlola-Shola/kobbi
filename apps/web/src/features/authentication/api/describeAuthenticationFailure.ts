@@ -1,12 +1,11 @@
 import { KobbiApiRequestError } from "@/services/apiClient";
+import type { ApiErrorResponse } from "@kobbi/api-contracts";
 
 export type AuthenticationFailure = {
   formMessage: string | null;
   fieldMessages: Record<string, string>;
   requiresAuthenticatorCode: boolean;
 };
-
-type LaravelValidationBody = { message?: unknown; errors?: unknown };
 
 const friendlyStatusMessages: Record<number, string> = {
   401: "Your session has ended. Please sign in again.",
@@ -31,8 +30,8 @@ function readFirstFieldMessages(validationErrors: unknown): Record<string, strin
   );
 }
 
-function describeValidationFailure(responseBody: unknown, authenticatorCodeWasSent: boolean): AuthenticationFailure {
-  const fieldMessages = readFirstFieldMessages((responseBody as LaravelValidationBody | null)?.errors);
+function describeValidationFailure(apiErrorResponse: ApiErrorResponse | null, authenticatorCodeWasSent: boolean): AuthenticationFailure {
+  const fieldMessages = readFirstFieldMessages(apiErrorResponse?.error.details.fields);
   if (fieldMessages.code && !authenticatorCodeWasSent) {
     return { formMessage: null, fieldMessages: {}, requiresAuthenticatorCode: true };
   }

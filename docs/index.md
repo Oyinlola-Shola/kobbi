@@ -10,7 +10,6 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Laravel API layers and conventions | [architecture/backend-architecture.md](architecture/backend-architecture.md) |
 | Modular monolith rules | [architecture/modular-monolith.md](architecture/modular-monolith.md) |
 | Commands, queries, and file layout | [architecture/cqrs-conventions.md](architecture/cqrs-conventions.md) |
-| Financial command idempotency | [architecture/idempotency-architecture.md](architecture/idempotency-architecture.md) |
 | Naming rules | [architecture/naming-conventions.md](architecture/naming-conventions.md) |
 | Service list and ownership | [architecture/service-boundaries.md](architecture/service-boundaries.md) |
 | Tenancy model | [architecture/tenancy-architecture.md](architecture/tenancy-architecture.md), [tenancy/multi-store-tenancy.md](tenancy/multi-store-tenancy.md) |
@@ -19,12 +18,14 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Buyer, store and admin dashboards and launch gates | [design/dashboard-plan.md](design/dashboard-plan.md) |
 | Support chat, platform roles and activity history | [architecture/communication-architecture.md](architecture/communication-architecture.md) |
 | React Native mobile application | [architecture/mobile-architecture.md](architecture/mobile-architecture.md) |
+| Registered API routes | [api/registered-routes.md](api/registered-routes.md) |
 | API conventions and endpoint groups | [api/api-overview.md](api/api-overview.md) |
 | Backend API implementation inventory | [api/backend-api-inventory.md](api/backend-api-inventory.md) |
 | Step-by-step backend coding checklist | [backend-coding-roadmap.md](backend-coding-roadmap.md) |
 | PostgreSQL schema plan and constraints | [database/database-architecture.md](database/database-architecture.md) |
 | Payments, BACHs, and virtual accounts | [payments/payment-architecture.md](payments/payment-architecture.md) |
 | Seller onboarding and verification status | [payments/seller-onboarding.md](payments/seller-onboarding.md) |
+| Media storage and upload lifecycle | [architecture/media-storage.md](architecture/media-storage.md) |
 | Ledger and wallet balances | [payments/wallet-and-ledger.md](payments/wallet-and-ledger.md) |
 | Escrow release and settlement | [payments/escrow-and-settlement.md](payments/escrow-and-settlement.md) |
 | Security controls | [security/security-architecture.md](security/security-architecture.md) |
@@ -54,5 +55,3 @@ All diagrams use Mermaid code blocks in Markdown files in [diagrams/](diagrams/)
 ## Changing the architecture
 
 When an architectural decision changes, update the affected documents and diagrams in the same change, and update [AGENTS.md](../AGENTS.md) if a project rule changes.
-
-- [Implemented backend baseline](api/implemented-backend-baseline.md)

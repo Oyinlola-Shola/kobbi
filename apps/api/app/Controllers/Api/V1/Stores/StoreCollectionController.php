@@ -5,48 +5,55 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1\Stores;
 
 use App\Controllers\Controller;
-use App\Enums\StorePermission;
-use App\Models\Store;
-use App\Services\Collections\Commands\ArchiveStoreCollectionCommand;
+use App\Resources\StoreCollectionResource;
 use App\Services\Collections\Commands\CreateStoreCollectionCommand;
+use App\Services\Collections\Commands\PublishStoreCollectionCommand;
+use App\Services\Collections\Commands\UnpublishStoreCollectionCommand;
 use App\Services\Collections\Commands\UpdateStoreCollectionCommand;
-use App\Services\Collections\Queries\GetStoreCollectionsQuery;
+use App\Services\Collections\Dtos\StoreCollectionData;
+use App\Services\Collections\Queries\ListStoreCollectionsQuery;
 use App\Validators\OwnAccountRequest;
 use App\Validators\StoreCollectionRequest;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class StoreCollectionController extends Controller
 {
-    public function index(OwnAccountRequest $request, Store $store, GetStoreCollectionsQuery $query): JsonResponse
+    public function index(string $storeId, OwnAccountRequest $request, ListStoreCollectionsQuery $query): AnonymousResourceCollection
     {
-        Gate::authorize('hasPermission', [$store, StorePermission::ProductsManage]);
-
-        return response()->json($query->getStoreCollections($store->id))->header('Cache-Control', 'no-store');
+        return StoreCollectionResource::collection($query->listStoreCollections($request->authenticatedUser(), $storeId));
     }
 
-    public function store(StoreCollectionRequest $request, Store $store, CreateStoreCollectionCommand $command): JsonResponse
+    public function store(string $storeId, StoreCollectionRequest $request, CreateStoreCollectionCommand $command): StoreCollectionResource
     {
-        Gate::authorize('hasPermission', [$store, StorePermission::ProductsManage]);
-
-        return response()->json(['data' => $command->createStoreCollection($store->id, $request->validated('name'))], 201);
+        return new StoreCollectionResource($command->createStoreCollection(
+            $request->authenticatedUser(), $storeId, $this->collectionData($request),
+        ));
     }
 
-    public function update(StoreCollectionRequest $request, Store $store, string $collection, UpdateStoreCollectionCommand $command): JsonResponse
+    public function update(string $storeId, string $collectionId, StoreCollectionRequest $request, UpdateStoreCollectionCommand $command): StoreCollectionResource
     {
-        Gate::authorize('hasPermission', [$store, StorePermission::ProductsManage]);
+        return new StoreCollectionResource($command->updateStoreCollection(
+            $request->authenticatedUser(), $storeId, $collectionId, $this->collectionData($request),
+        ));
+    }
+
+    public function publish(string $storeId, string $collectionId, OwnAccountRequest $request, PublishStoreCollectionCommand $command): StoreCollectionResource
+    {
+        return new StoreCollectionResource($command->publishStoreCollection(
+            $request->authenticatedUser(), $storeId, $collectionId,
+        ));
+    }
+
+    public function unpublish(string $storeId, string $collectionId, OwnAccountRequest $request, UnpublishStoreCollectionCommand $command): StoreCollectionResource
+    {
+        return new StoreCollectionResource($command->unpublishStoreCollection(
+            $request->authenticatedUser(), $storeId, $collectionId,
+        ));
+    }
+
+    private function collectionData(StoreCollectionRequest $request): StoreCollectionData
+    {
         $data = $request->validated();
-
-        return response()->json(['data' => $command->updateStoreCollection(
-            $store->id, $collection, $data['name'], (bool) ($data['published'] ?? false), $data['productIds'] ?? [],
-        )]);
-    }
-
-    public function destroy(OwnAccountRequest $request, Store $store, string $collection, ArchiveStoreCollectionCommand $command): JsonResponse
-    {
-        Gate::authorize('hasPermission', [$store, StorePermission::ProductsManage]);
-        $command->archiveStoreCollection($store->id, $collection);
-
-        return response()->json(null, 204);
+        return new StoreCollectionData($data['name'], $data['description'] ?? null, $data['productIds']);
     }
 }

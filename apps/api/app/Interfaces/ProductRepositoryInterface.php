@@ -4,29 +4,18 @@ declare(strict_types=1);
 
 namespace App\Interfaces;
 
-use App\Enums\ProductStatus;
 use App\Models\Product;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Models\User;
+use App\Services\Products\Dtos\CreateProductDraftData;
+use App\Services\Products\Dtos\UpdateProductDraftData;
+use Illuminate\Database\Eloquent\Collection;
 
 interface ProductRepositoryInterface
 {
-    public function replaceStoreProductCategories(string $storeId, string $productId, array $categoryIds): void;
+    public function createStoreDraft(User $user, string $storeId, CreateProductDraftData $data): Product;
 
-    public function archiveStoreProductVariant(string $storeId, string $productId, string $variantId): void;
+    public function listStoreDrafts(User $user, string $storeId): Collection;
 
-    public function createStoreProductVariant(string $storeId, string $productId, string $name): array;
+    public function updateStoreDraft(User $user, string $storeId, string $productId, UpdateProductDraftData $data): Product;
 
-    public function updateStoreProductVariant(string $storeId, string $productId, string $variantId, string $name): array;
-
-    public function getStoreProduct(string $storeId, string $productId): Product;
-
-    public function getStoreProductVariants(string $storeId, string $productId): array;
-
-    public function changeStoreProductStatus(string $storeId, string $productId, ProductStatus $status): Product;
-
-    public function getStoreProducts(string $storeId, int $perPage): LengthAwarePaginator;
-
-    public function createStoreProduct(string $storeId, string $name, string $description, int $priceMinor, string $currency, ?int $compareAtMinor = null): Product;
-
-    public function updateStoreProduct(string $storeId, string $productId, string $name, string $description, int $priceMinor, string $currency, ?int $compareAtMinor = null): Product;
 }

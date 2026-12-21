@@ -4,43 +4,45 @@ declare(strict_types=1);
 
 namespace App\Services\Discovery\Queries;
 
-use App\Interfaces\MarketplaceIndexRepositoryInterface;
-use App\Services\Products\Queries\GetMarketplaceProductsQuery;
-use App\Services\Stores\Queries\GetMarketplaceStoreQuery;
+use App\Constants\CatalogueLimits;
+use App\Interfaces\DiscoveryCurationRepositoryInterface;
+use App\Interfaces\PublicCatalogueRepositoryInterface;
 
 final readonly class GetMarketplaceHomeQuery
 {
     public function __construct(
-        private MarketplaceIndexRepositoryInterface $index,
-        private GetMarketplaceProductsQuery $products,
-        private GetMarketplaceStoreQuery $stores,
-    ) {}
+        private PublicCatalogueRepositoryInterface $catalogue,
+        private DiscoveryCurationRepositoryInterface $curation,
+    ) {
+    }
 
     public function getMarketplaceHome(): array
     {
-        $groups = [];
-        $rail = null;
-        foreach (array_slice($this->index->getMarketplaceCategories(), 0, 6) as $category) {
-            $products = $this->products->getMarketplaceProducts(null, null, $category->slug)->getCollection()->take(6);
-            if ($products->isEmpty()) {
-                continue;
-            }
-            $groups[] = ['categorySlug' => $category->slug, 'categoryName' => $category->name,
-                'featuredImageUrl' => $products->first()->image_url, 'products' => $products];
-            if ($rail === null) {
-                $rail = ['categorySlug' => $category->slug, 'categoryName' => $category->name,
-                    'stores' => $this->storePreviews($products->pluck('store_slug')->unique()->take(4)->all())];
+        $collections = $this->curation->listPublishedCollections();
+        $ids = $collections->flatMap(fn ($collection) => $collection->products
+            ->where('store_id', $collection->store_id)->pluck('id'))->unique()->values()->all();
+        $eligible = $this->catalogue->findCartProducts($ids)->keyBy('id');
+        $curated = [];
+        foreach ($collections as $collection) {
+            $products = $collection->products->where('store_id', $collection->store_id)
+                ->map(fn ($product) => $eligible->get($product->id))->filter()
+                ->take(CatalogueLimits::HOME_COLLECTION_PRODUCT_LIMIT)->values();
+            if ($products->isNotEmpty()) {
+                $curated[] = ['collection' => $collection, 'products' => $products];
             }
         }
-        $trending = $this->storePreviews($this->index->getTrendingMarketplaceStoreSlugs());
 
-        return ['heroSlides' => [], 'trendingStores' => $trending, 'categoryProductGroups' => $groups,
-            'categoryStoreRail' => $rail, 'spotlightGroups' => [], 'discoverHeadlineImages' => [], 'curatedCollections' => []];
-    }
+        $stores = $this->curation->listRankedStores();
+        $storeProductIds = $this->curation->listStoreProductIds($stores->pluck('id')->all())->pluck('id')->all();
+        $storeProducts = $this->catalogue->findCartProducts($storeProductIds)->groupBy('store_id');
+        $previews = [];
+        foreach ($stores as $store) {
+            $products = $storeProducts->get($store->id)?->take(CatalogueLimits::HOME_STORE_PREVIEW_LIMIT);
+            if ($products?->isNotEmpty()) {
+                $previews[] = ['storePage' => $this->catalogue->getPublicStore($store->slug), 'products' => $products];
+            }
+        }
 
-    private function storePreviews(array $slugs): array
-    {
-        return array_map(fn (string $slug): array => ['store' => $this->stores->getMarketplaceStore($slug),
-            'previewProducts' => $this->products->getMarketplaceProducts($slug)->getCollection()->take(4)], $slugs);
+        return ['storePreviews' => $previews, 'products' => $this->catalogue->listHomeProducts(), 'collections' => $curated];
     }
 }

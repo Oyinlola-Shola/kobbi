@@ -1,74 +1,83 @@
-# Financial command idempotency
+# Idempotency architecture
 
-Financial commands use durable, database-enforced idempotency. The command
-boundary owns the key and request fingerprint; repositories persist claims and
-results. Controllers pass validated intent to commands and never implement
-idempotency themselves.
+This contract applies to financially consequential commands in the Kobbi API.
+It defines the behavior to implement as each command is built; it does not
+claim that the unbuilt commerce and finance operations already enforce it.
 
-## Scope and storage
+## Scope and ownership
 
-Every consequential financial command requires an `Idempotency-Key`. Scope a
-claim by authenticated actor, operation, and tenant/store where applicable.
-Persist a unique scoped key, canonical request fingerprint, state, resulting
-business-record identifier, and timestamps. Store provider references and the
-minimum response data needed to resolve a retry. Never persist credentials,
-card data, or raw request bodies for replay.
+Require `Idempotency-Key` for checkout, payment initialization, receipt
+processing, withdrawal requests, refunds, wallet postings, campaign payments
+and other commands that can reserve stock, create a financial obligation, or
+move value. Each endpoint documents whether a key is required. A missing or
+malformed required key is a `422 REQUEST_VALIDATION_FAILED` response.
 
-Use a unique database constraint as the concurrency authority. Claim the key
-and create the local business operation in the same database transaction. A
-ledger posting also has a unique operation reference and idempotency key; the
-ledger's uniqueness is a second financial integrity boundary.
+The authenticated actor owns the client key. Persist the key digest, request
+fingerprint, operation reference and replayable result or result reference on
+the durable command/domain record. Scope uniqueness to actor, operation and
+tenant/resource context; use a non-null PostgreSQL unique constraint for that
+scope. A key used for one store or command cannot identify another store's
+operation. Resolve records through the same authorization and tenant checks as
+the original command, returning 404 for inaccessible store records.
 
-## Payload matching and replay
+Use a high-entropy client-generated key and retain only its cryptographic
+digest where lookup requires it. Do not store credentials or full request
+bodies for replay. Keep the digest, fingerprint and operation reference for at
+least the lifetime of the associated financial/audit record. No short-lived
+Redis key or cache entry may be the duplicate-prevention authority.
 
-Build the fingerprint from the operation name, authenticated actor, tenant,
-and normalized validated client intent. Exclude transport-only values and
-volatile server calculations. Persist server-calculated amounts, prices,
-fees, and policy decisions as snapshots on the business operation so later
-catalogue or configuration changes do not change a replay.
+## Request matching and replay
 
-- A new key creates one durable operation claim.
-- The same scoped key and fingerprint returns the existing operation and its
-  original result or current state; it never repeats the financial effect.
-- The same scoped key with a different fingerprint returns `409` with a stable
-  `IDEMPOTENCY_KEY_REUSED` application code.
-- A concurrent duplicate reads the winning claim after the unique-key conflict.
-  It returns the same result or a pending operation response; it does not start
-  a second provider call or ledger posting.
+Validate and normalize the command before calculating a SHA-256 fingerprint
+over canonical JSON containing the operation, actor/tenant scope and validated
+business intent. Sort object keys, preserve array order, and exclude the
+idempotency header, authentication material and transport-only fields. Server
+prices, permissions and other mutable state are resolved on first execution
+and persisted in the operation snapshot; a replay returns that original
+operation and never silently recalculates it.
 
-Use the same behavior for checkout, payment initialization, verified webhook
-processing, refunds, withdrawals, receipt-triggered release, and ledger
-postings. Webhook delivery has its own unique provider/event identifier in
-addition to the financial operation key.
+- Same scoped key and same fingerprint: return the original operation/result
+  without repeating its state change or external effect.
+- Same scoped key and different fingerprint: return `409 REQUEST_CONFLICT`.
+- New key: execute once and persist the operation and idempotency metadata.
+- Concurrent matching requests: a database uniqueness constraint selects one
+  winner; the other request reloads and returns the winning operation.
 
-## Retention and provider retries
+For database-only commands, claim the key, apply the business change and save
+the replay reference in one PostgreSQL transaction. A rollback before commit
+leaves no completed operation, so the client may retry with the same key.
+Lock affected inventory, wallet or ledger rows in that transaction. Do not
+commit a success result separately from the state change.
 
-Keep financial claims and their fingerprints for the lifetime of their
-financial records. Do not expire a key while the order, payment, refund,
-withdrawal, payout, or ledger record remains addressable. API retries return the
-existing operation reference rather than replaying a stored response body.
+## External effects and uncertain outcomes
 
-Provider idempotency keys are stable per operation and use the same immutable
-provider request snapshot. Retry a provider write with that key only inside the
-provider's documented idempotency window and only when the request is identical.
-For an uncertain outcome, reconcile by provider reference, webhook, or an
-explicit provider read before another write. After the provider's cache window
-expires, never assume that reuse of the key prevents a duplicate effect.
+Persist a stable Kobbi operation/reference before calling a provider. Derive
+the provider idempotency key from that persisted reference and reuse it for
+every permitted retry. For BACHs, existing examples include
+`kobbi-payment-<reference>` and `kobbi-refund-<reference>`; do not derive a new
+provider key from each HTTP attempt.
 
-A successful provider response may be recorded and processed idempotently.
-Definitive rejections can be returned from the existing operation. Timeouts,
-connection loss, malformed responses after a write, or crashes between provider
-success and local persistence leave the operation unresolved; they must not be
-converted into a fresh operation on retry. Queue retries use the same operation
-identity and are safe only when the consumer's write is idempotent.
+A timeout or provider `5xx` is an uncertain outcome, not proof of failure.
+Keep the operation pending/uncertain, reconcile it using documented provider
+reads or verified events, and retry only with the same provider key while the
+provider's official idempotency guarantee permits it. BACHs documents a
+24-hour cache for successful JSON responses; after that window, an uncertain
+write must be reconciled before any retry. Never automatically issue the same
+effect with a fresh key after the provider guarantee expires. Escalate an
+unresolved outcome for reconciliation. Do not assume a failure or reverse
+ledger balances solely because the client timed out.
 
-## Boundaries
+Return a pending operation reference or `202` when the outcome is not yet
+known. A client and any gateway retry the same command with the same key;
+they never substitute a new key because a response was lost. `retryable` and
+`Retry-After` describe transport recovery only; they do not override the
+endpoint's idempotency or provider reconciliation rules.
 
-Database transactions cover the claim and local state changes, not a network
-call. Persist an in-progress state before calling a provider, then persist the
-verified result in a new transaction. Ledger rows remain immutable; duplicate
-posting returns the original transaction and corrections use linked reversals.
+## Separate deduplication contracts
 
-Retention cleanup may remove non-financial diagnostic data only after its
-separate documented retention period. It must not delete financial claims,
-provider references, ledger keys, or records needed for reconciliation and audit.
+Provider webhook delivery is deduplicated by `(provider, provider_event_id)`
+and processed transactionally/asynchronously; it is not a client command key.
+Message sends use their own `(sender, conversation, clientMessageId)` key and
+body matching contract. Store connected-account setup also has a durable
+provider-call claim and its own reconciliation rules. These identities and
+lifetimes must not be conflated with financial command keys.

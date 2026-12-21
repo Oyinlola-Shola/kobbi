@@ -8,28 +8,27 @@ Store-owned products: creation, editing, publication, and archiving. Public mark
 
 `products`
 
-## Implemented operations
+## Commands
 
-- `GET /api/v1/stores/{storeId}/products` lists the store's products.
-- `GET /api/v1/stores/{storeId}/products/{productId}` retrieves a product.
-- `GET /api/v1/stores/{storeId}/products/{productId}/variants` lists its variants.
-- `POST /api/v1/stores/{storeId}/products` creates a draft product.
-- `PATCH /api/v1/stores/{storeId}/products/{productId}` updates a draft.
+- `createProductDraft` creates one default variant, integer minor-unit price, initial inventory, initial stock movement, and ordered media references atomically.
+- `updateProductDraft` changes draft identity and price, records stock adjustments with a reason, and writes a slug redirect on rename.
+- `publishProduct` validates that every active variant uses the same currency and has inventory, and that the product has at least one verified public image; `unpublishProduct` returns a published product to draft. `archiveProduct` preserves the product and variant rows for historical order references.
 
-These operations use `products.manage`, and repository reads and writes are
-scoped by both store and product identifiers. Draft image ordering is managed through PUT /api/v1/stores/{storeId}/products/{productId}/images with a mediaFileIds list. Only uploaded product images belonging to the same store are accepted. Stock adjustments belong to Inventory. Draft categories can be replaced using PUT /api/v1/stores/{storeId}/products/{productId}/categories with active category IDs.
+## Queries
 
-Publication accepts a boolean published field and requires a positive price and an uploaded image. DELETE archives the product without removing its records. Archived products cannot be republished. Store eligibility must also be checked by public catalogue reads. Custom variants can be created and renamed on drafts, with a zero-stock inventory record created atomically. DELETE archives a variant with zero on-hand and reserved stock, preserving its history. Public product listings and detail return only products belonging to published stores. Store publication is platform controlled; no store publication workflow is exposed yet. Discovery, search and sponsored ranking remain pending.
+- `getProduct` (store-scoped)
+- `getStoreProductCatalog` (store-scoped)
+- `getMarketplaceProduct` (public)
+- `getStoreProducts` (public)
+- `listPublishedStoreProducts` resolves a persisted store slug and returns only published products with active variants, inventory records, and verified public images; exact inventory is not included.
 
 ## Dependencies
 
-Stores, Categories, Brands, ProductVariants, ProductImages, Moderation.
+Stores, Categories, Brands, ProductVariants, ProductImages, Inventory, Media.
 
-## Events
+## Current API surface
 
-- `ProductPublished`
-- `ProductUpdated`
-- `ProductArchived`
+The store owner can list, create, and update drafts through `/stores/{storeId}/products/drafts`. Draft creation requires completed same-store public product images and creates a default variant and inventory item. A draft owner can add, update, and archive custom same-currency variants with store-scoped unique SKUs and independent inventory; active variants must share one currency and archived rows are retained. Draft updates can replace the ordered image list; rename redirects are store-scoped. Public product summaries are available at `/stores/{storeSlug}/products`; public product detail and store-profile reads remain unimplemented. Owner-scoped collection management is documented in the Collections service.
 
 ## Authorization boundaries
 

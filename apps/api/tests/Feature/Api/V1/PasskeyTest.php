@@ -26,7 +26,6 @@ final class PasskeyTest extends TestCase
         ]);
         Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true])]);
         RateLimiter::for('authentication', fn () => Limit::none());
-        RateLimiter::for('authenticated-api', fn () => Limit::none());
     }
 
     public function test_registration_and_token_login_verify_signature_and_consume_challenges(): void
@@ -54,7 +53,7 @@ final class PasskeyTest extends TestCase
             'challengeId' => $duplicate['challengeId'],
             'credential' => $authenticator->registration($duplicate['publicKey']),
             'label' => 'Same credential',
-        ])->assertStatus(409);
+        ])->assertStatus(409)->assertApiErrorCode('REQUEST_CONFLICT');
         $this->app['auth']->forgetGuards();
         $options = $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertOk()->json('data');
         $payload = ['challengeId' => $options['challengeId'], 'deviceName' => 'Phone', 'turnstileToken' => 'test',
@@ -116,7 +115,7 @@ final class PasskeyTest extends TestCase
         $token = $user->createToken('existing')->plainTextToken;
         $this->withToken($token)->postJson('/api/v1/auth/passkeys/registration/options', [
             'password' => str_repeat('a', 73),
-        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+        ])->assertUnprocessable()->assertApiValidationErrors('password');
     }
 
     public function test_public_options_are_rate_limited(): void
@@ -125,7 +124,9 @@ final class PasskeyTest extends TestCase
         for ($i = 0; $i < 10; $i++) {
             $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertOk();
         }
-        $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertTooManyRequests();
+        $this->postJson('/api/v1/auth/passkeys/login/token/options')->assertTooManyRequests()
+            ->assertApiErrorCode('RATE_LIMIT_EXCEEDED')->assertJsonPath('error.retryable', true)
+            ->assertHeader('Retry-After');
     }
 
     private function registrationOptions(string $token): array

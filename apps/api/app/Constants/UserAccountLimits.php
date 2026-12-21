@@ -12,6 +12,10 @@ final class UserAccountLimits
 
     public const int MAXIMUM_NAME_LENGTH = 255;
 
+    public const int MAXIMUM_DEVICE_NAME_LENGTH = 100;
+
+    public const int MAXIMUM_AUTHENTICATOR_LABEL_LENGTH = 100;
+
     public const int MAXIMUM_ADDRESS_LINE_LENGTH = 255;
 
     public const int MAXIMUM_EMAIL_LENGTH = 255;

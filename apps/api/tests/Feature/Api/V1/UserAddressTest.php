@@ -6,9 +6,7 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\User;
 use App\Models\UserAddress;
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -16,12 +14,6 @@ use Tests\TestCase;
 final class UserAddressTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        RateLimiter::for('authenticated-api', fn () => Limit::none());
-    }
 
     public function test_guest_cannot_access_address_operations(): void
     {
@@ -44,7 +36,7 @@ final class UserAddressTest extends TestCase
         $this->assertDatabaseHas('user_addresses', ['id' => $addressId, 'user_id' => $user->id]);
         $this->postJson('/api/v1/users/me/addresses', [
             ...$this->addressFields(), 'userId' => User::factory()->create()->id,
-        ])->assertUnprocessable()->assertJsonValidationErrors('userId');
+        ])->assertUnprocessable()->assertApiValidationErrors('userId');
         $this->assertDatabaseCount('user_addresses', 1);
     }
 
@@ -109,14 +101,14 @@ final class UserAddressTest extends TestCase
         Sanctum::actingAs($user);
 
         $this->postJson('/api/v1/users/me/addresses', [])->assertUnprocessable()
-            ->assertJsonValidationErrors(['recipientName', 'addressLine1', 'city', 'countryCode']);
+            ->assertApiValidationErrors(['recipientName', 'addressLine1', 'city', 'countryCode']);
         $this->patchJson('/api/v1/users/me/addresses/'.$address->id, [])->assertUnprocessable();
         $this->patchJson('/api/v1/users/me/addresses/'.$address->id, ['countryCode' => 'N'])
-            ->assertUnprocessable()->assertJsonValidationErrors('countryCode');
-        $this->getJson('/api/v1/users/me/addresses?perPage=101')->assertUnprocessable()->assertJsonValidationErrors('perPage');
-        $this->getJson('/api/v1/users/me/addresses?cursor=invalid')->assertUnprocessable()->assertJsonValidationErrors('cursor');
+            ->assertUnprocessable()->assertApiValidationErrors('countryCode');
+        $this->getJson('/api/v1/users/me/addresses?perPage=101')->assertUnprocessable()->assertApiValidationErrors('perPage');
+        $this->getJson('/api/v1/users/me/addresses?cursor=invalid')->assertUnprocessable()->assertApiValidationErrors('cursor');
         $cursor = rtrim(strtr(base64_encode(json_encode(['_pointsToNextItems' => []], JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
-        $this->getJson('/api/v1/users/me/addresses?cursor='.$cursor)->assertUnprocessable()->assertJsonValidationErrors('cursor');
+        $this->getJson('/api/v1/users/me/addresses?cursor='.$cursor)->assertUnprocessable()->assertApiValidationErrors('cursor');
         $this->assertDatabaseCount('user_addresses', 1);
     }
 
