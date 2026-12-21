@@ -1,5 +1,13 @@
 # Wallet and ledger
 
+## Implementation status
+
+This document describes the target financial architecture. Ledger persistence,
+wallet balances, escrow release, settlement and withdrawal HTTP workflows
+are not implemented. BACHs adapters alone do not authorize money movement.
+See the [API inventory](../api/backend-api-inventory.md).
+
+
 Every store has one wallet per currency. A wallet is **not** a pair of editable numbers. It is a view over a double-entry ledger.
 
 ## Ledger model
@@ -67,6 +75,6 @@ Financial command key scope, payload matching, retention and uncertain provider 
 - Entries are immutable. Corrections are reversing transactions linked to the original.
 - Amounts are integers in minor units (`App\Types\Money`). Do not use floating-point arithmetic for money anywhere, including the frontends.
 
-## Wallet API
+## Target wallet API
 
 `GET /api/v1/stores/{storeId}/wallet` returns `lockedBalance`, `withdrawableBalance`, and `pendingWithdrawals`. History comes from `/wallet/transactions` and is derived from ledger entries. It requires the `finance.view` permission.

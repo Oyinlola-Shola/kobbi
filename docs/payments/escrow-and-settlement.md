@@ -1,5 +1,13 @@
 # Escrow and settlement
 
+## Implementation status
+
+This document describes the target financial architecture. Ledger persistence,
+wallet balances, escrow release, settlement and withdrawal HTTP workflows
+are not implemented. BACHs adapters alone do not authorize money movement.
+See the [API inventory](../api/backend-api-inventory.md).
+
+
 Diagrams: [wallet-escrow-settlement.md](../diagrams/wallet-escrow-settlement.md), [order-fulfilment.md](../diagrams/order-fulfilment.md)
 
 ## Flow

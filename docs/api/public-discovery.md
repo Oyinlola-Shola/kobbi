@@ -1,22 +1,35 @@
 # Public discovery
 
-The v1 discovery endpoints return public data in a `data` envelope.
+All routes are relative to `/api/v1`. Public reads return eligible published
+stores and products with active variants, inventory records and public images.
+Private media and exact stock quantities are excluded.
 
 | Endpoint | Current behavior |
 | --- | --- |
 | `GET /discovery/categories` | Active category navigation |
-| `GET /discovery/categories/{categorySlug}` | Active category, children and recently published eligible products |
-| `GET /discovery/index` | All published store slugs, eligible product paths and active category slugs |
-| `GET /discovery/deals` | Eligible products with an active discounted variant |
-| `GET /discovery/home` | Category product groups and headline images from eligible products |
-| `GET /search/suggestions?q=&store=` | Public suggestions, optionally scoped to a store |
+| `GET /discovery/categories/{categorySlug}` | Category landing data |
+| `GET /discovery/index` | Published store slugs, eligible product paths and active category slugs |
+| `GET /discovery/deals` | Products with an active discounted variant |
+| `GET /discovery/home` | Product groups, store previews and curation from published collections |
+| `GET /discovery/feed` | Cursor-paginated eligible products |
+| `GET /search/suggestions?q=&store=` | Public suggestions, optionally store-scoped |
+| `GET /stores/{storeSlug}` | Public store profile, cover, appearance defaults and collections |
+| `GET /stores/{storeSlug}/products` | Filtered, sorted product summaries |
+| `GET /stores/{storeSlug}/products/{productSlug}` | Product detail, variants, gallery and same-store recommendations |
 
-Product eligibility requires a published store and product, an active variant with inventory, and an uploaded public product image. Private media is excluded.
+Home sections depend on eligible published content and may be empty. Curation
+uses published collections, and the category store rail can be null. Ratings
+and reviews have no backing review workflow. Sponsored placement is unavailable.
 
-Home hero campaigns, store rankings, spotlight groups and curated collections have no backing selection data yet and return empty values. Category editorial, rating, bestseller and curation sections likewise remain empty until their data sources exist.
+Authenticated users can follow or unfollow through
+`PUT` or `DELETE /discovery/follows/{storeSlug}`, set `searchOptIn` through
+`PUT /discovery/personalization`, and record a completed search through
+`POST /discovery/search-activity` with `query`. Opting out deletes stored search
+activity. Suggestions do not record activity. Guests receive chronological
+results; the server ranks signed-in feeds using permitted signals.
 
-Public store profiles expose published collections and public cover media. Appearance is returned when the store has saved theme fields. Product detail includes active variants, public galleries and eligible same-store recommendations. Profile presentation fields and review data are not yet available.
-
-`POST /carts` accepts `{ lines: [{ productIdentifier, quantity }] }` and returns store-separated carts. Prices come from the lowest-priced active variant with inventory. Unavailable products, duplicate identifiers, insufficient stock and mixed currencies within a store are rejected. Pricing does not reserve stock.
-
-The cursor feed ranks eligible products by the authenticated user's followed stores and recent opted-in search terms. Guests receive the catalogue ordered by creation time. Authenticated users can follow or unfollow through `PUT` or `DELETE /discovery/follows/{storeSlug}`, set `searchOptIn` through `PUT /discovery/personalization`, and submit completed searches through `POST /discovery/search-activity` with a `query` field. Opting out deletes stored search activity. Search suggestions do not record activity.
+`POST /carts` accepts `{ lines: [{ productIdentifier, quantity }] }` and
+returns store-separated quotes. Prices come from the lowest-priced active
+variant with inventory. Duplicate identifiers, unavailable products,
+insufficient stock and mixed currencies within a store are rejected. Quoting
+does not reserve stock or persist a cart.

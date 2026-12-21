@@ -1,31 +1,14 @@
 # Discovery service
 
-## Responsibility
+Public queries compose the marketplace home, category pages, deals and catalogue
+index from eligible published products. Home curation uses published collections
+and store previews. Empty content produces empty sections or a null category
+store rail.
 
-Composes the global marketplace homepage and store discovery from organic rankings, deals, trending items, recommendations, and clearly labelled sponsored slots. Each product keeps its store identity.
+The cursor feed uses followed stores and opted-in search activity for signed-in
+users. Guests receive chronological results. Commands manage follows, search
+consent and search activity; opting out removes stored search activity.
 
-## Data ownership
-
-None. It is a composition service.
-
-## Commands
-
-- none
-
-## Queries
-
-- `getMarketplaceHomepageSections`
-- `getStoreDiscoveryListing`
-- `getCategoryDiscoveryFeed`
-
-## Dependencies
-
-ProductRanking, StoreRanking, Trending, Recommendations, Discounts, Advertising, RecentlyViewed.
-
-## Events
-
-- none
-
-## Authorization boundaries
-
-Public. Returns only public data from eligible stores and products.
+Sponsored placement, advertising attribution and broader recommendations remain
+planned. See [public discovery](../../../../../docs/api/public-discovery.md) and
+the [API inventory](../../../../../docs/api/backend-api-inventory.md).
