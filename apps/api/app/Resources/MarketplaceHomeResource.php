@@ -27,7 +27,8 @@ final class MarketplaceHomeResource extends JsonResource
 
         return [
             'heroSlides' => array_slice($curated['heroSlides'], 0, CatalogueLimits::HOME_HERO_LIMIT),
-            'trendingStores' => [],
+            'trendingStores' => collect($this->resource['storePreviews'])->map(fn ($entry) =>
+                (new HomeStorePreviewResource($entry))->resolve($request))->all(),
             'categoryProductGroups' => $groups,
             'categoryStoreRail' => null,
             'spotlightGroups' => $curated['spotlightGroups'],
