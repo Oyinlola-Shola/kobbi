@@ -31,3 +31,10 @@ export type PublicProductPage = {
   categorySlug: string | null;
   categoryName: string | null;
 };
+
+export type PublicStoreCart = {
+  store: PublicStoreProfile;
+  lines: { product: ProductSummary; quantity: number; lineTotal: MinorCurrencyAmount }[];
+  itemCount: number;
+  subtotal: MinorCurrencyAmount;
+};

@@ -27,12 +27,14 @@ use App\Controllers\Api\V1\Administration\CatalogueTaxonomyController as Adminis
 use App\Controllers\Api\V1\Media\MediaUploadController;
 use App\Controllers\Api\V1\Stores\PublicStoreProductController;
 use App\Controllers\Api\V1\Stores\PublicStoreProfileController;
+use App\Controllers\Api\V1\Stores\StoreCartController;
 use App\Middlewares\VerifyTurnstile;
 use App\Middlewares\VerifyAuthenticationSession;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::post('/carts', [StoreCartController::class, 'store']);
     Route::get('/discovery/home', [DiscoveryController::class, 'home']);
     Route::get('/discovery/categories', [CatalogueTaxonomyController::class, 'discoveryCategories']);
     Route::get('/discovery/categories/{categorySlug}', [DiscoveryController::class, 'category']);

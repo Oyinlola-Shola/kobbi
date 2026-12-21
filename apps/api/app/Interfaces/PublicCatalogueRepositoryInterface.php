@@ -11,6 +11,8 @@ interface PublicCatalogueRepositoryInterface
 {
     public function listPublishedStoreProducts(string $storeSlug, PublicStoreProductFilters $filters): Collection;
 
+    public function findCartProducts(array $productIds): Collection;
+
     public function getPublicStore(string $slug): array;
 
     public function getPublicProduct(string $storeSlug, string $productSlug): array;
