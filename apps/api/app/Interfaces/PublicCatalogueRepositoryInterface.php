@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Interfaces;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\CursorPaginator;
 use App\Services\Products\Dtos\PublicStoreProductFilters;
 
 interface PublicCatalogueRepositoryInterface
@@ -24,6 +25,8 @@ interface PublicCatalogueRepositoryInterface
     public function listDeals(): Collection;
 
     public function listHomeProducts(): Collection;
+
+    public function paginateDiscoveryFeed(?string $userId, int $perPage): CursorPaginator;
 
     public function getCategoryPage(string $slug): array;
 }

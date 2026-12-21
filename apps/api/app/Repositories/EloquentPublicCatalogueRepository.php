@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Constants\CatalogueSearchLimits;
+use App\Constants\DiscoveryFeedLimits;
 use App\Constants\CatalogueLimits;
 use App\Enums\MediaFileStatus;
 use App\Enums\MediaPurpose;
@@ -23,6 +24,7 @@ use App\Models\Store;
 use App\Services\Products\Dtos\PublicStoreProductFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\CursorPaginator;
 
 final class EloquentPublicCatalogueRepository implements PublicCatalogueRepositoryInterface
 {
@@ -42,6 +44,28 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
             ->where('status', ProductVariantStatus::Active->value)->whereColumn('compare_at_price_minor', '>', 'price_minor'));
 
         return $this->withPublicRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
+    }
+
+    public function paginateDiscoveryFeed(?string $userId, int $perPage): CursorPaginator
+    {
+        $ranked = $this->eligibleProducts()->select('products.*');
+        if ($userId !== null) {
+            $ranked->selectRaw(
+                'CASE WHEN EXISTS (SELECT 1 FROM discovery_store_follows WHERE user_id = ? AND store_id = products.store_id) THEN ? ELSE 0 END
+                + CASE WHEN EXISTS (SELECT 1 FROM discovery_search_activities
+                JOIN discovery_preferences ON discovery_preferences.user_id = discovery_search_activities.user_id
+                WHERE discovery_search_activities.user_id = ? AND discovery_preferences.search_opt_in = true
+                AND discovery_search_activities.created_at >= ? AND strpos(lower(products.name), discovery_search_activities.term) > 0)
+                THEN ? ELSE 0 END AS feed_score',
+                [$userId, DiscoveryFeedLimits::FOLLOW_SCORE, $userId, now()->subDays(DiscoveryFeedLimits::SEARCH_RETENTION_DAYS), DiscoveryFeedLimits::SEARCH_SCORE],
+            );
+        } else {
+            $ranked->selectRaw('0 AS feed_score');
+        }
+        $products = Product::query()->fromSub($ranked, 'products')->select('products.*')
+            ->orderByDesc('feed_score')->orderByDesc('created_at')->orderByDesc('id');
+
+        return $this->withPublicRelations($products, false)->cursorPaginate($perPage);
     }
 
     public function findCartProducts(array $productIds): Collection
