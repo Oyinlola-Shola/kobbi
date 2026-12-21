@@ -167,6 +167,14 @@ final class PublicStoreProductsTest extends TestCase
         $product->forceFill(['category_id' => $category->id, 'published_at' => now()])->save();
         $private = $this->createProductWithImage($store, 'private-lamp', 'private');
         $private->forceFill(['category_id' => $category->id, 'published_at' => now()])->save();
+        $collection = Collection::query()->create([
+            'store_id' => $store->id, 'name' => 'Lighting', 'slug' => 'lighting', 'status' => 'published',
+        ]);
+        foreach ([$product, $private] as $index => $item) {
+            CollectionProduct::query()->create([
+                'store_id' => $store->id, 'collection_id' => $collection->id, 'product_id' => $item->id, 'sort_order' => $index,
+            ]);
+        }
         $storage = Mockery::mock(MediaStorageInterface::class);
         $storage->shouldReceive('getPublicMediaUrl')->with('objects/lamp')->andReturn('https://cdn.test/lamp.webp');
         $this->app->instance(MediaStorageInterface::class, $storage);
@@ -174,7 +182,10 @@ final class PublicStoreProductsTest extends TestCase
         $this->getJson('/api/v1/discovery/home')->assertOk()
             ->assertJsonCount(1, 'data.categoryProductGroups')
             ->assertJsonPath('data.categoryProductGroups.0.products.0.id', $product->id)
-            ->assertJsonCount(1, 'data.categoryProductGroups.0.products');
+            ->assertJsonCount(1, 'data.categoryProductGroups.0.products')
+            ->assertJsonPath('data.heroSlides.0.headline', 'Lighting')
+            ->assertJsonCount(1, 'data.spotlightGroups.0.products')
+            ->assertJsonPath('data.curatedCollections.0.title', 'Lighting');
     }
 
     public function test_public_store_and_product_details_are_scoped_to_published_records(): void
