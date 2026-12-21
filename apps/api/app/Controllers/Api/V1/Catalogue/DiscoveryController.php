@@ -20,7 +20,7 @@ final class DiscoveryController extends Controller
 {
     public function home(Request $request, GetMarketplaceHomeQuery $query): JsonResponse
     {
-        return response()->json(['data' => (new MarketplaceHomeResource($query->listHomeProducts()))->resolve($request)]);
+        return response()->json(['data' => (new MarketplaceHomeResource($query->getMarketplaceHome()))->resolve($request)]);
     }
 
     public function index(GetCatalogIndexQuery $query): JsonResponse

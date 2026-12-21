@@ -30,6 +30,8 @@ use App\Interfaces\InventoryRepositoryInterface;
 use App\Interfaces\StoreVerificationEvidenceRepositoryInterface;
 use App\Interfaces\CatalogueTaxonomyRepositoryInterface;
 use App\Interfaces\PublicCatalogueRepositoryInterface;
+use App\Interfaces\DiscoveryCurationRepositoryInterface;
+use App\Interfaces\DiscoveryCurationRepositoryInterface;
 use App\Interfaces\DiscoveryPersonalizationRepositoryInterface;
 use App\Interfaces\StoreConversationRepositoryInterface;
 use App\Interfaces\PaymentProviderInterface;
@@ -56,6 +58,8 @@ use App\Repositories\EloquentInventoryRepository;
 use App\Repositories\EloquentStoreVerificationEvidenceRepository;
 use App\Repositories\EloquentCatalogueTaxonomyRepository;
 use App\Repositories\EloquentPublicCatalogueRepository;
+use App\Repositories\EloquentDiscoveryCurationRepository;
+use App\Repositories\EloquentDiscoveryCurationRepository;
 use App\Repositories\EloquentDiscoveryPersonalizationRepository;
 use App\Repositories\EloquentStoreConversationRepository;
 use App\Repositories\DatabaseAuthenticationSessionRepository;
@@ -97,6 +101,8 @@ class AppServiceProvider extends ServiceProvider
         StoreVerificationEvidenceRepositoryInterface::class => EloquentStoreVerificationEvidenceRepository::class,
         CatalogueTaxonomyRepositoryInterface::class => EloquentCatalogueTaxonomyRepository::class,
         DiscoveryPersonalizationRepositoryInterface::class => EloquentDiscoveryPersonalizationRepository::class,
+        DiscoveryCurationRepositoryInterface::class => EloquentDiscoveryCurationRepository::class,
+        DiscoveryCurationRepositoryInterface::class => EloquentDiscoveryCurationRepository::class,
         PublicCatalogueRepositoryInterface::class => EloquentPublicCatalogueRepository::class,
         StoreConversationRepositoryInterface::class => EloquentStoreConversationRepository::class,
     ];
