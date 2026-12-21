@@ -26,6 +26,7 @@ use App\Controllers\Api\V1\Administration\PlatformPermissionController;
 use App\Controllers\Api\V1\Administration\CatalogueTaxonomyController as AdministrationCatalogueTaxonomyController;
 use App\Controllers\Api\V1\Media\MediaUploadController;
 use App\Controllers\Api\V1\Stores\PublicStoreProductController;
+use App\Controllers\Api\V1\Stores\PublicStoreProfileController;
 use App\Middlewares\VerifyTurnstile;
 use App\Middlewares\VerifyAuthenticationSession;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,8 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
     Route::get('/catalogue/categories', [CatalogueTaxonomyController::class, 'categories']);
     Route::get('/catalogue/brands', [CatalogueTaxonomyController::class, 'brands']);
     Route::get('/catalogue/attributes', [CatalogueTaxonomyController::class, 'attributes']);
+    Route::get('/stores/{storeSlug}', [PublicStoreProfileController::class, 'show']);
+    Route::get('/stores/{storeSlug}/products/{productSlug}', [PublicStoreProfileController::class, 'product']);
     Route::get('/stores/{storeSlug}/products', [PublicStoreProductController::class, 'index']);
     Route::middleware('throttle:authentication')->group(function (): void {
         Route::post('/auth/passkeys/login/{mode}/options', [PasskeyController::class, 'startLogin'])

@@ -14,3 +14,5 @@ The v1 discovery endpoints return public data in a `data` envelope.
 Product eligibility requires a published store and product, an active variant with inventory, and an uploaded public product image. Private media is excluded.
 
 Home hero campaigns, store rankings, spotlight groups and curated collections have no backing selection data yet and return empty values. Category editorial, rating, bestseller and curation sections likewise remain empty until their data sources exist.
+
+Public store profiles expose published collections and public cover media. Appearance is returned when the store has saved theme fields. Product detail includes active variants, public galleries and eligible same-store recommendations. Profile presentation fields and review data are not yet available.
