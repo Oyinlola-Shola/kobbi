@@ -16,3 +16,5 @@ Product eligibility requires a published store and product, an active variant wi
 Home hero campaigns, store rankings, spotlight groups and curated collections have no backing selection data yet and return empty values. Category editorial, rating, bestseller and curation sections likewise remain empty until their data sources exist.
 
 Public store profiles expose published collections and public cover media. Appearance is returned when the store has saved theme fields. Product detail includes active variants, public galleries and eligible same-store recommendations. Profile presentation fields and review data are not yet available.
+
+`POST /carts` accepts `{ lines: [{ productIdentifier, quantity }] }` and returns store-separated carts. Prices come from the lowest-priced active variant with inventory. Unavailable products, duplicate identifiers, insufficient stock and mixed currencies within a store are rejected. Pricing does not reserve stock.

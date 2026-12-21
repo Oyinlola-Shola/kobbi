@@ -44,6 +44,11 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         return $this->withPublicRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
     }
 
+    public function findCartProducts(array $productIds): Collection
+    {
+        return $this->withPublicRelations($this->eligibleProducts()->whereIn('id', $productIds), false)->get();
+    }
+
     public function getPublicStore(string $slug): array
     {
         $store = Store::query()->where('slug', $slug)

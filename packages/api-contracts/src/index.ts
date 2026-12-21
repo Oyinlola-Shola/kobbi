@@ -102,4 +102,4 @@ export { catalogEndpoints } from "./catalogApi";
 export { isCatalogIndex, type CatalogIndex } from "./catalogIndex";
 export type { CartLineInput, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";
 
-export type { PublicStoreCollection, PublicStoreProfile, PublicProductVariant, PublicProductPage } from "./publicCatalogue";
+export type { PublicStoreCollection, PublicStoreProfile, PublicProductVariant, PublicProductPage, PublicStoreCart } from "./publicCatalogue";
