@@ -43,6 +43,8 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
     Route::get('/discovery/index', [DiscoveryController::class, 'index']);
     Route::get('/discovery/deals', [DiscoveryController::class, 'deals']);
     Route::get('/search/suggestions', [SearchController::class, 'suggestions']);
+    Route::get('/search/results', [SearchResultsController::class, 'index']);
+    Route::get('/products/compare', [ProductComparisonController::class, 'index']);
     Route::get('/catalogue/categories', [CatalogueTaxonomyController::class, 'categories']);
     Route::get('/catalogue/brands', [CatalogueTaxonomyController::class, 'brands']);
     Route::get('/catalogue/attributes', [CatalogueTaxonomyController::class, 'attributes']);
@@ -141,5 +143,17 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::post('/media/uploads', [MediaUploadController::class, 'requestUpload']);
         Route::post('/media/uploads/{mediaFileId}/completion', [MediaUploadController::class, 'completeUpload'])->whereUuid('mediaFileId');
         Route::get('/media/{mediaFileId}/access', [MediaUploadController::class, 'privateMediaAccess'])->whereUuid('mediaFileId');
+
+// Store settings & role APIs
+Route::get('/stores/{storeId}/settings', [StoreSettingsController::class, 'show'])->whereUuid('storeId');
+Route::patch('/stores/{storeId}/settings', [StoreSettingsController::class, 'update'])->whereUuid('storeId');
+
+// Store roles & members
+Route::get('/stores/{storeId}/roles', [StoreRolesController::class, 'index'])->whereUuid('storeId');
+Route::get('/stores/{storeId}/members', [StoreMembersController::class, 'index'])->whereUuid('storeId');
+Route::post('/stores/{storeId}/members', [StoreMembersController::class, 'store'])->whereUuid('storeId');
+
+// Selling gate check
+Route::get('/stores/{storeId}/can-sell', [StoreCanSellController::class, 'index'])->whereUuid('storeId');
     });
 });
