@@ -32,9 +32,16 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify the 
 | POST | `/auth/register` | Public, authentication throttle, Turnstile | `Authentication / AuthenticationController@register` |
 | POST | `/auth/token` | Public, authentication throttle, Turnstile | `Authentication / AuthenticationController@createToken` |
 | POST | `/carts` | Public | `Stores / StoreCartController@store` |
+| GET\|HEAD | `/carts` | Authenticated, 5/min per user | `Stores / BuyerCartController@index` |
+| GET\|HEAD | `/carts/{storeId}` | Authenticated, 5/min per user | `Stores / BuyerCartController@show` |
+| POST | `/carts/{storeId}/items` | Authenticated, 5/min per user | `Stores / BuyerCartController@setItem` |
+| DELETE | `/carts/{storeId}/items/{itemId}` | Authenticated, 5/min per user | `Stores / BuyerCartController@removeItem` |
 | GET\|HEAD | `/catalogue/attributes` | Public | `Catalogue / CatalogueTaxonomyController@attributes` |
 | GET\|HEAD | `/catalogue/brands` | Public | `Catalogue / CatalogueTaxonomyController@brands` |
 | GET\|HEAD | `/catalogue/categories` | Public | `Catalogue / CatalogueTaxonomyController@categories` |
+| GET\|HEAD | `/conversations/{conversationId}/messages` | Authenticated, 5/min per user | `Stores / ConversationMessageController@index` |
+| POST | `/conversations/{conversationId}/messages` | Authenticated, 5/min per user | `Stores / ConversationMessageController@store` |
+| PUT | `/conversations/{conversationId}/read/{messageId}` | Authenticated, 5/min per user | `Stores / ConversationMessageController@read` |
 | GET\|HEAD | `/discovery/categories` | Public | `Catalogue / CatalogueTaxonomyController@discoveryCategories` |
 | GET\|HEAD | `/discovery/categories/{categorySlug}` | Public | `Catalogue / DiscoveryController@category` |
 | GET\|HEAD | `/discovery/deals` | Public | `Catalogue / DiscoveryController@deals` |
@@ -48,15 +55,28 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify the 
 | POST | `/media/uploads` | Authenticated, 5/min per user | `Media / MediaUploadController@requestUpload` |
 | POST | `/media/uploads/{mediaFileId}/completion` | Authenticated, 5/min per user | `Media / MediaUploadController@completeUpload` |
 | GET\|HEAD | `/media/{mediaFileId}/access` | Authenticated, 5/min per user | `Media / MediaUploadController@privateMediaAccess` |
+| GET\|HEAD | `/notifications` | Authenticated, 5/min per user | `Users / InboxNotificationController@index` |
+| PATCH | `/notifications/{notificationId}` | Authenticated, 5/min per user | `Users / InboxNotificationController@read` |
+| GET\|HEAD | `/products/compare` | Public | `Catalogue / ProductComparisonController@index` |
+| GET\|HEAD | `/products/{productId}/questions` | Public | `Catalogue / ProductQuestionController@index` |
+| POST | `/products/{productId}/questions` | Authenticated, 5/min per user | `Catalogue / ProductQuestionController@ask` |
+| GET\|HEAD | `/search/results` | Public | `Catalogue / SearchResultsController@index` |
 | GET\|HEAD | `/search/suggestions` | Public | `Catalogue / SearchController@suggestions` |
+| POST | `/store-invitations/accept` | Authenticated, 5/min per user | `Stores / StoreManagementController@accept` |
 | POST | `/stores` | Authenticated, 5/min per user | `Stores / StoreController@store` |
+| GET\|HEAD | `/stores/{storeId}/can-sell` | Authenticated, 5/min per user | `Stores / StoreCanSellController@show` |
 | GET\|HEAD | `/stores/{storeId}/collections` | Authenticated, 5/min per user | `Stores / StoreCollectionController@index` |
 | POST | `/stores/{storeId}/collections` | Authenticated, 5/min per user | `Stores / StoreCollectionController@store` |
 | PATCH | `/stores/{storeId}/collections/{collectionId}` | Authenticated, 5/min per user | `Stores / StoreCollectionController@update` |
 | POST | `/stores/{storeId}/collections/{collectionId}/publish` | Authenticated, 5/min per user | `Stores / StoreCollectionController@publish` |
 | POST | `/stores/{storeId}/collections/{collectionId}/unpublish` | Authenticated, 5/min per user | `Stores / StoreCollectionController@unpublish` |
 | GET\|HEAD | `/stores/{storeId}/inventory` | Authenticated, 5/min per user | `Stores / StoreInventoryController@index` |
+| GET\|HEAD | `/stores/{storeId}/inventory/movements` | Authenticated, 5/min per user | `Stores / StoreInventoryController@movements` |
 | DELETE | `/stores/{storeId}/media/{mediaFileId}` | Authenticated, 5/min per user | `Stores / StoreMediaController@destroy` |
+| GET\|HEAD | `/stores/{storeId}/members` | Authenticated, 5/min per user | `Stores / StoreManagementController@members` |
+| POST | `/stores/{storeId}/members/invitations` | Authenticated, 5/min per user | `Stores / StoreManagementController@invite` |
+| PATCH | `/stores/{storeId}/members/{memberId}` | Authenticated, 5/min per user | `Stores / StoreManagementController@change` |
+| DELETE | `/stores/{storeId}/members/{memberId}` | Authenticated, 5/min per user | `Stores / StoreManagementController@remove` |
 | POST | `/stores/{storeId}/onboarding-links` | Authenticated, 5/min per user | `Stores / SellerVerificationController@store` |
 | GET\|HEAD | `/stores/{storeId}/products/drafts` | Authenticated, 5/min per user | `Stores / StoreProductController@index` |
 | POST | `/stores/{storeId}/products/drafts` | Authenticated, 5/min per user | `Stores / StoreProductController@store` |
@@ -66,7 +86,13 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify the 
 | DELETE | `/stores/{storeId}/products/drafts/{productId}/variants/{variantId}` | Authenticated, 5/min per user | `Stores / StoreProductVariantController@destroy` |
 | DELETE | `/stores/{storeId}/products/{productId}` | Authenticated, 5/min per user | `Stores / StoreProductController@archive` |
 | POST | `/stores/{storeId}/products/{productId}/publish` | Authenticated, 5/min per user | `Stores / StoreProductController@publish` |
+| POST | `/stores/{storeId}/products/{productId}/questions/{questionId}/answer` | Authenticated, 5/min per user | `Catalogue / ProductQuestionController@answer` |
 | POST | `/stores/{storeId}/products/{productId}/unpublish` | Authenticated, 5/min per user | `Stores / StoreProductController@unpublish` |
+| GET\|HEAD | `/stores/{storeId}/roles` | Authenticated, 5/min per user | `Stores / StoreManagementController@roles` |
+| POST | `/stores/{storeId}/roles` | Authenticated, 5/min per user | `Stores / StoreManagementController@createRole` |
+| PATCH | `/stores/{storeId}/roles/{roleId}` | Authenticated, 5/min per user | `Stores / StoreManagementController@updateRole` |
+| GET\|HEAD | `/stores/{storeId}/settings` | Authenticated, 5/min per user | `Stores / StoreManagementController@settings` |
+| PATCH | `/stores/{storeId}/settings` | Authenticated, 5/min per user | `Stores / StoreManagementController@updateSettings` |
 | POST | `/stores/{storeId}/variants/{variantId}/inventory/adjustments` | Authenticated, 5/min per user | `Stores / StoreInventoryController@adjust` |
 | GET\|HEAD | `/stores/{storeId}/verification` | Authenticated, 5/min per user | `Stores / SellerVerificationController@show` |
 | GET\|HEAD | `/stores/{storeId}/verification/evidence` | Authenticated, 5/min per user | `Stores / StoreVerificationEvidenceController@show` |

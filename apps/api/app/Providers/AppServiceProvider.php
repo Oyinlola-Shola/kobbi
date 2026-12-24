@@ -29,6 +29,8 @@ use App\Interfaces\PlatformAccessRepositoryInterface;
 use App\Interfaces\InventoryRepositoryInterface;
 use App\Interfaces\StoreVerificationEvidenceRepositoryInterface;
 use App\Interfaces\CatalogueTaxonomyRepositoryInterface;
+use App\Interfaces\CatalogueSearchRepositoryInterface;
+use App\Repositories\EloquentCatalogueSearchRepository;
 use App\Interfaces\PublicCatalogueRepositoryInterface;
 use App\Interfaces\DiscoveryCurationRepositoryInterface;
 use App\Interfaces\DiscoveryPersonalizationRepositoryInterface;
@@ -72,6 +74,13 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     public array $bindings = [
+        \App\Interfaces\InboxNotificationRepositoryInterface::class => \App\Repositories\EloquentInboxNotificationRepository::class,
+        \App\Interfaces\ConversationMessageRepositoryInterface::class => \App\Repositories\EloquentConversationMessageRepository::class,
+        \App\Interfaces\ProductQuestionRepositoryInterface::class => \App\Repositories\EloquentProductQuestionRepository::class,
+        \App\Interfaces\StockMovementRepositoryInterface::class => \App\Repositories\EloquentStockMovementRepository::class,
+        \App\Interfaces\BuyerCartRepositoryInterface::class => \App\Repositories\EloquentBuyerCartRepository::class,
+        \App\Interfaces\StoreAccessRepositoryInterface::class => \App\Repositories\EloquentStoreAccessRepository::class,
+        \App\Interfaces\StoreManagementRepositoryInterface::class => \App\Repositories\EloquentStoreManagementRepository::class,
         AccountCredentialRepositoryInterface::class => DatabaseAccountCredentialRepository::class,
         TransactionalMailInterface::class => LaravelTransactionalMail::class,
         AuthenticationDeviceRepositoryInterface::class => EloquentAuthenticationDeviceRepository::class,
@@ -100,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
         CatalogueTaxonomyRepositoryInterface::class => EloquentCatalogueTaxonomyRepository::class,
         DiscoveryPersonalizationRepositoryInterface::class => EloquentDiscoveryPersonalizationRepository::class,
         DiscoveryCurationRepositoryInterface::class => EloquentDiscoveryCurationRepository::class,
+        CatalogueSearchRepositoryInterface::class => EloquentCatalogueSearchRepository::class,
         PublicCatalogueRepositoryInterface::class => EloquentPublicCatalogueRepository::class,
         StoreConversationRepositoryInterface::class => EloquentStoreConversationRepository::class,
     ];

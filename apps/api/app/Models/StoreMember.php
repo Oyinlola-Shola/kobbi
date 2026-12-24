@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['store_id', 'user_id', 'role', 'status'])]
+#[Fillable(['store_id', 'user_id', 'role', 'status', 'store_role_id'])]
 final class StoreMember extends Model
 {
     use HasUuids;

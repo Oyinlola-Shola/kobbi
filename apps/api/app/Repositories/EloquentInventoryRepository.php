@@ -9,11 +9,11 @@ use App\Constants\AuditConstants;
 use App\Constants\InventoryConstants;
 use App\Constants\PaginationLimits;
 use App\Enums\StockReservationStatus;
+use App\Enums\StorePermission;
+use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Enums\ProductStatus;
 use App\Enums\ProductVariantStatus;
 use App\Enums\StockMovementType;
-use App\Enums\StoreMemberRole;
-use App\Enums\StoreMemberStatus;
 use App\Interfaces\InventoryRepositoryInterface;
 use App\Models\InventoryItem;
 use App\Models\StockMovement;
@@ -27,14 +27,11 @@ use Illuminate\Validation\ValidationException;
 
 final class EloquentInventoryRepository implements InventoryRepositoryInterface
 {
+    public function __construct(private StoreAccessRepositoryInterface $storeAccess) {}
+
     public function listStoreInventory(User $user, string $storeId, int $perPage): CursorPaginator
     {
-        $storeExists = Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-            ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-            ->where('status', StoreMemberStatus::Active->value))->exists();
-        if (! $storeExists) {
-            throw (new ModelNotFoundException())->setModel(Store::class, [$storeId]);
-        }
+        $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::InventoryManage);
         return InventoryItem::query()->where('store_id', $storeId)->with('variant.product')
             ->orderBy('created_at')->orderBy('id')
             ->cursorPaginate(min(PaginationLimits::MAXIMUM_PER_PAGE, max(PaginationLimits::MINIMUM_PER_PAGE, $perPage)));
@@ -49,10 +46,7 @@ final class EloquentInventoryRepository implements InventoryRepositoryInterface
         }
 
         return DB::transaction(function () use ($user, $storeId, $variantId, $quantityChange, $reason): InventoryItem {
-            Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-                ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-                ->where('status', StoreMemberStatus::Active->value))
-                ->lockForUpdate()->firstOrFail();
+            $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::InventoryManage, true);
             $inventory = InventoryItem::query()->where('store_id', $storeId)
                 ->where('product_variant_id', $variantId)->whereHas('variant', fn ($variantQuery) => $variantQuery
                     ->where('status', ProductVariantStatus::Active->value)

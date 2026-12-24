@@ -9,12 +9,19 @@ use App\Controllers\Api\V1\Catalogue\CatalogueTaxonomyController;
 use App\Controllers\Api\V1\Catalogue\DiscoveryController;
 use App\Controllers\Api\V1\Catalogue\DiscoveryFeedController;
 use App\Controllers\Api\V1\Catalogue\SearchController;
+use App\Controllers\Api\V1\Catalogue\SearchResultsController;
+use App\Controllers\Api\V1\Catalogue\ProductComparisonController;
+use App\Controllers\Api\V1\Catalogue\ProductQuestionController;
 use App\Controllers\Api\V1\Users\AuthenticatedUserController;
+use App\Controllers\Api\V1\Users\InboxNotificationController;
 use App\Controllers\Api\V1\Users\UserAddressController;
 use App\Controllers\Api\V1\Users\UserProfileController;
 use App\Controllers\Api\V1\Users\UserPreferencesController;
 use App\Controllers\Api\V1\Stores\StoreController;
+use App\Controllers\Api\V1\Stores\StoreManagementController;
+use App\Controllers\Api\V1\Stores\StoreCanSellController;
 use App\Controllers\Api\V1\Stores\StoreConversationController;
+use App\Controllers\Api\V1\Stores\ConversationMessageController;
 use App\Controllers\Api\V1\Stores\StoreProductController;
 use App\Controllers\Api\V1\Stores\StoreInventoryController;
 use App\Controllers\Api\V1\Stores\StoreProductVariantController;
@@ -29,6 +36,7 @@ use App\Controllers\Api\V1\Media\MediaUploadController;
 use App\Controllers\Api\V1\Stores\PublicStoreProductController;
 use App\Controllers\Api\V1\Stores\PublicStoreProfileController;
 use App\Controllers\Api\V1\Stores\StoreCartController;
+use App\Controllers\Api\V1\Stores\BuyerCartController;
 use App\Middlewares\VerifyTurnstile;
 use App\Middlewares\VerifyAuthenticationSession;
 use Illuminate\Support\Facades\Route;
@@ -42,15 +50,13 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
     Route::get('/discovery/categories/{categorySlug}', [DiscoveryController::class, 'category']);
     Route::get('/discovery/index', [DiscoveryController::class, 'index']);
     Route::get('/discovery/deals', [DiscoveryController::class, 'deals']);
-    Route::get('/search/suggestions', [SearchController::class, 'suggestions']);
     Route::get('/search/results', [SearchResultsController::class, 'index']);
+    Route::get('/products/{productId}/questions', [ProductQuestionController::class, 'index'])->whereUuid('productId');
     Route::get('/products/compare', [ProductComparisonController::class, 'index']);
+    Route::get('/search/suggestions', [SearchController::class, 'suggestions']);
     Route::get('/catalogue/categories', [CatalogueTaxonomyController::class, 'categories']);
     Route::get('/catalogue/brands', [CatalogueTaxonomyController::class, 'brands']);
     Route::get('/catalogue/attributes', [CatalogueTaxonomyController::class, 'attributes']);
-    Route::get('/stores/{storeSlug}', [PublicStoreProfileController::class, 'show']);
-    Route::get('/stores/{storeSlug}/products/{productSlug}', [PublicStoreProfileController::class, 'product']);
-    Route::get('/stores/{storeSlug}/products', [PublicStoreProductController::class, 'index']);
     Route::middleware('throttle:authentication')->group(function (): void {
         Route::post('/auth/passkeys/login/{mode}/options', [PasskeyController::class, 'startLogin'])
             ->whereIn('mode', ['session', 'token']);
@@ -66,6 +72,18 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
     });
 
     Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class, 'throttle:authenticated-api'])->group(function (): void {
+        Route::post('/products/{productId}/questions', [ProductQuestionController::class, 'ask'])->whereUuid('productId');
+        Route::post('/stores/{storeId}/products/{productId}/questions/{questionId}/answer', [ProductQuestionController::class, 'answer'])
+            ->whereUuid('storeId')->whereUuid('productId')->whereUuid('questionId');
+        Route::get('/conversations/{conversationId}/messages', [ConversationMessageController::class, 'index'])->whereUuid('conversationId');
+        Route::post('/conversations/{conversationId}/messages', [ConversationMessageController::class, 'store'])->whereUuid('conversationId');
+        Route::put('/conversations/{conversationId}/read/{messageId}', [ConversationMessageController::class, 'read'])->whereUuid('conversationId')->whereUuid('messageId');
+        Route::get('/notifications', [InboxNotificationController::class, 'index']);
+        Route::patch('/notifications/{notificationId}', [InboxNotificationController::class, 'read'])->whereUuid('notificationId');
+        Route::get('/carts', [BuyerCartController::class, 'index']);
+        Route::get('/carts/{storeId}', [BuyerCartController::class, 'show'])->whereUuid('storeId');
+        Route::post('/carts/{storeId}/items', [BuyerCartController::class, 'setItem'])->whereUuid('storeId');
+        Route::delete('/carts/{storeId}/items/{itemId}', [BuyerCartController::class, 'removeItem'])->whereUuid('storeId')->whereUuid('itemId');
         Route::put('/discovery/personalization', [DiscoveryFeedController::class, 'updateOptIn']);
         Route::put('/discovery/follows/{storeSlug}', [DiscoveryFeedController::class, 'follow']);
         Route::delete('/discovery/follows/{storeSlug}', [DiscoveryFeedController::class, 'unfollow']);
@@ -98,6 +116,17 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::patch('/users/me/preferences', [UserPreferencesController::class, 'update']);
         Route::get('/users/me/stores', [StoreController::class, 'index']);
         Route::post('/stores', [StoreController::class, 'store']);
+        Route::get('/stores/{storeId}/can-sell', [StoreCanSellController::class, 'show'])->whereUuid('storeId');
+        Route::get('/stores/{storeId}/settings', [StoreManagementController::class, 'settings'])->whereUuid('storeId');
+        Route::patch('/stores/{storeId}/settings', [StoreManagementController::class, 'updateSettings'])->whereUuid('storeId');
+        Route::get('/stores/{storeId}/roles', [StoreManagementController::class, 'roles'])->whereUuid('storeId');
+        Route::post('/stores/{storeId}/roles', [StoreManagementController::class, 'createRole'])->whereUuid('storeId');
+        Route::patch('/stores/{storeId}/roles/{roleId}', [StoreManagementController::class, 'updateRole'])->whereUuid('storeId')->whereUuid('roleId');
+        Route::get('/stores/{storeId}/members', [StoreManagementController::class, 'members'])->whereUuid('storeId');
+        Route::post('/stores/{storeId}/members/invitations', [StoreManagementController::class, 'invite'])->whereUuid('storeId');
+        Route::post('/store-invitations/accept', [StoreManagementController::class, 'accept']);
+        Route::patch('/stores/{storeId}/members/{memberId}', [StoreManagementController::class, 'change'])->whereUuid('storeId')->whereUuid('memberId');
+        Route::delete('/stores/{storeId}/members/{memberId}', [StoreManagementController::class, 'remove'])->whereUuid('storeId')->whereUuid('memberId');
         Route::get('/stores/{storeId}/products/drafts', [StoreProductController::class, 'index'])->whereUuid('storeId');
         Route::post('/stores/{storeId}/products/drafts', [StoreProductController::class, 'store'])->whereUuid('storeId');
         Route::post('/stores/{storeId}/products/drafts/{productId}/variants', [StoreProductVariantController::class, 'store'])
@@ -126,6 +155,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
             ->whereUuid('storeId')->whereUuid('productId');
         Route::post('/stores/{storeId}/variants/{variantId}/inventory/adjustments', [StoreInventoryController::class, 'adjust'])
             ->whereUuid('storeId')->whereUuid('variantId');
+        Route::get('/stores/{storeId}/inventory/movements', [StoreInventoryController::class, 'movements'])->whereUuid('storeId');
         Route::get('/stores/{storeId}/inventory', [StoreInventoryController::class, 'index'])->whereUuid('storeId');
         Route::get('/stores/{storeId}/verification', [SellerVerificationController::class, 'show'])->whereUuid('storeId');
         Route::post('/stores/{storeId}/onboarding-links', [SellerVerificationController::class, 'store'])->whereUuid('storeId');
@@ -143,17 +173,8 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::post('/media/uploads', [MediaUploadController::class, 'requestUpload']);
         Route::post('/media/uploads/{mediaFileId}/completion', [MediaUploadController::class, 'completeUpload'])->whereUuid('mediaFileId');
         Route::get('/media/{mediaFileId}/access', [MediaUploadController::class, 'privateMediaAccess'])->whereUuid('mediaFileId');
-
-// Store settings & role APIs
-Route::get('/stores/{storeId}/settings', [StoreSettingsController::class, 'show'])->whereUuid('storeId');
-Route::patch('/stores/{storeId}/settings', [StoreSettingsController::class, 'update'])->whereUuid('storeId');
-
-// Store roles & members
-Route::get('/stores/{storeId}/roles', [StoreRolesController::class, 'index'])->whereUuid('storeId');
-Route::get('/stores/{storeId}/members', [StoreMembersController::class, 'index'])->whereUuid('storeId');
-Route::post('/stores/{storeId}/members', [StoreMembersController::class, 'store'])->whereUuid('storeId');
-
-// Selling gate check
-Route::get('/stores/{storeId}/can-sell', [StoreCanSellController::class, 'index'])->whereUuid('storeId');
     });
+    Route::get('/stores/{storeSlug}', [PublicStoreProfileController::class, 'show']);
+    Route::get('/stores/{storeSlug}/products/{productSlug}', [PublicStoreProfileController::class, 'product']);
+    Route::get('/stores/{storeSlug}/products', [PublicStoreProductController::class, 'index']);
 });

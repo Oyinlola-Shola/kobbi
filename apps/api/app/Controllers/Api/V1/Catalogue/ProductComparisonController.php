@@ -1,22 +1,19 @@
 <?php
 
-declare(stistrict_types=1);
+declare(strict_types=1);
 
 namespace App\Controllers\Api\V1\Catalogue;
 
 use App\Controllers\Controller;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use App\Services\Products\Queries\ListProductComparisonsQuery;
+use App\Resources\ProductComparisonResource;
+use App\Services\Products\Queries\ComparePublicProductsQuery;
+use App\Validators\ProductComparisonRequest;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-final class ProductComparisonController
+final class ProductComparisonController extends Controller
 {
-    public function index(Request $request, ListProductComparisonsQuery $query): JsonResponse
+    public function index(ProductComparisonRequest $request, ComparePublicProductsQuery $query): AnonymousResourceCollection
     {
-        $comparisons = $query->listComparisons(
-            $request->query('productIds') ?? '',
-            $request->user()
-        );
-        return response()->json(['data' => $comparisons]);
+        return ProductComparisonResource::collection($query->comparePublicProducts($request->validated('productIds')));
     }
 }

@@ -5,20 +5,15 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1\Catalogue;
 
 use App\Controllers\Controller;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use App\Services\Search\Queries\GetSearchResultsQuery;
+use App\Resources\PublicProductSummaryResource;
+use App\Services\Products\Queries\SearchPublicProductsQuery;
+use App\Validators\PublicProductSearchRequest;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-final class SearchResultsController
+final class SearchResultsController extends Controller
 {
-    public function index(Request $request, GetSearchResultsQuery $query): JsonResponse
+    public function index(PublicProductSearchRequest $request, SearchPublicProductsQuery $query): AnonymousResourceCollection
     {
-        $results = $query->getSearchResults(
-            $request->query('q') ?? '',
-            $request->query('store') ?? null,
-            (int)($request->query('page') ?? 1),
-            (int)($request->query('perPage') ?? 10)
-        );
-        return response()->json(['data' => $results]);
+        return PublicProductSummaryResource::collection($query->searchPublicProducts($request->validated()));
     }
 }

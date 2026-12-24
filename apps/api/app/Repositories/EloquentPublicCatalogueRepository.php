@@ -33,22 +33,22 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         $store = Store::query()->where('slug', $storeSlug)
             ->where('publication_status', StorePublicationStatus::Published->value)->firstOrFail();
 
-        $products = $this->withPublicRelations($this->eligibleProducts()->where('store_id', $store->id), $filters->isOnSaleOnly);
+        $products = PublicCatalogueProducts::withRelations(PublicCatalogueProducts::eligible()->where('store_id', $store->id), $filters->isOnSaleOnly);
         $this->applyProductFilters($products, $filters);
         return $this->orderProducts($products, $filters->sortOrder)->get();
     }
 
     public function listDeals(): Collection
     {
-        $products = $this->eligibleProducts()->whereHas('variants', fn ($variants) => $variants
+        $products = PublicCatalogueProducts::eligible()->whereHas('variants', fn ($variants) => $variants
             ->where('status', ProductVariantStatus::Active->value)->whereColumn('compare_at_price_minor', '>', 'price_minor'));
 
-        return $this->withPublicRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
+        return PublicCatalogueProducts::withRelations($products, true)->orderByDesc('published_at')->orderBy('id')->get();
     }
 
     public function paginateDiscoveryFeed(?string $userId, int $perPage): CursorPaginator
     {
-        $ranked = $this->eligibleProducts()->select('products.*');
+        $ranked = PublicCatalogueProducts::eligible()->select('products.*');
         if ($userId !== null) {
             $ranked->selectRaw(
                 'CASE WHEN EXISTS (SELECT 1 FROM discovery_store_follows WHERE user_id = ? AND store_id = products.store_id) THEN ? ELSE 0 END
@@ -65,12 +65,12 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         $products = Product::query()->fromSub($ranked, 'products')->select('products.*')
             ->orderByDesc('feed_score')->orderByDesc('created_at')->orderByDesc('id');
 
-        return $this->withPublicRelations($products, false)->cursorPaginate($perPage);
+        return PublicCatalogueProducts::withRelations($products, false)->cursorPaginate($perPage);
     }
 
     public function findCartProducts(array $productIds): Collection
     {
-        return $this->withPublicRelations($this->eligibleProducts()->whereIn('id', $productIds), false)->get();
+        return PublicCatalogueProducts::withRelations(PublicCatalogueProducts::eligible()->whereIn('id', $productIds), false)->get();
     }
 
     public function getPublicStore(string $slug): array
@@ -88,15 +88,15 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
 
     public function getPublicProduct(string $storeSlug, string $productSlug): array
     {
-        $product = $this->withPublicRelations($this->eligibleProducts(), false)
+        $product = PublicCatalogueProducts::withRelations(PublicCatalogueProducts::eligible(), false)
             ->where('slug', $productSlug)->whereHas('store', fn ($store) => $store->where('slug', $storeSlug))
             ->firstOrFail();
-        $related = $this->eligibleProducts()->where('id', '!=', $product->id)
+        $related = PublicCatalogueProducts::eligible()->where('id', '!=', $product->id)
             ->where('store_id', $product->store_id);
         if ($product->category_id !== null) {
             $related->where('category_id', $product->category_id);
         }
-        $related = $this->withPublicRelations($related, false)->orderByDesc('published_at')
+        $related = PublicCatalogueProducts::withRelations($related, false)->orderByDesc('published_at')
             ->orderBy('id')->limit(CatalogueLimits::RELATED_PRODUCT_LIMIT)->get();
 
         return ['product' => $product, 'related' => $related, 'storePage' => $this->getPublicStore($storeSlug)];
@@ -104,10 +104,10 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
 
     public function listHomeProducts(): Collection
     {
-        $products = $this->eligibleProducts()->whereHas('category', fn ($category) => $category->where('is_active', true))
+        $products = PublicCatalogueProducts::eligible()->whereHas('category', fn ($category) => $category->where('is_active', true))
             ->orderByDesc('published_at')->orderBy('id')->limit(CatalogueLimits::HOME_PRODUCT_LIMIT);
 
-        return $this->withPublicRelations($products, false)->get();
+        return PublicCatalogueProducts::withRelations($products, false)->get();
     }
 
     public function getCategoryPage(string $slug): array
@@ -121,26 +121,11 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
             $parentIds = Category::query()->whereIn('parent_id', $parentIds)->where('is_active', true)
                 ->whereNotIn('id', $categoryIds)->pluck('id')->all();
         }
-        $products = $this->eligibleProducts()->whereIn('category_id', $categoryIds)
+        $products = PublicCatalogueProducts::eligible()->whereIn('category_id', $categoryIds)
             ->where('published_at', '>=', now()->subDays(CatalogueLimits::CATEGORY_NEW_PRODUCT_DAYS))
             ->orderByDesc('published_at')->orderBy('id')->limit(CatalogueLimits::CATEGORY_PAGE_PRODUCT_LIMIT);
 
-        return ['category' => $category, 'children' => $children, 'newProducts' => $this->withPublicRelations($products, false)->get()];
-    }
-
-    private function withPublicRelations(Builder $products, bool $saleOnly): Builder
-    {
-        return $products->with([
-                'store', 'category',
-                'images' => fn ($query) => $query->whereHas('mediaFile', fn ($mediaQuery) => $mediaQuery
-                    ->where('purpose', MediaPurpose::ProductImage->value)
-                    ->where('visibility', MediaVisibility::Public->value)
-                    ->where('status', MediaFileStatus::Uploaded->value))
-                    ->orderBy('sort_order')->with('mediaFile'),
-                'variants' => fn ($query) => $query->where('status', ProductVariantStatus::Active->value)->whereHas('inventoryItem')
-                    ->when($saleOnly, fn ($variants) => $variants->whereColumn('compare_at_price_minor', '>', 'price_minor'))
-                    ->with('inventoryItem'),
-            ]);
+        return ['category' => $category, 'children' => $children, 'newProducts' => PublicCatalogueProducts::withRelations($products, false)->get()];
     }
 
     public function getCatalogIndex(): array
@@ -148,7 +133,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         $stores = Store::query()->where('publication_status', StorePublicationStatus::Published->value)
             ->orderBy('slug')->pluck('slug')->all();
         $categories = Category::query()->where('is_active', true)->orderBy('slug')->pluck('slug')->all();
-        $products = $this->eligibleProducts()->with('store:id,slug')->orderBy('store_id')->orderBy('slug')
+        $products = PublicCatalogueProducts::eligible()->with('store:id,slug')->orderBy('store_id')->orderBy('slug')
             ->get(['id', 'store_id', 'slug'])->map(fn (Product $product): array => [
                 'storeSlug' => $product->store->slug, 'productSlug' => $product->slug,
             ])->all();
@@ -159,7 +144,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
     public function searchSuggestions(string $query, ?string $storeSlug): array
     {
         $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($query)).'%';
-        $products = $this->eligibleProducts()->where('name', 'ilike', $pattern)
+        $products = PublicCatalogueProducts::eligible()->where('name', 'ilike', $pattern)
             ->with(['store', 'images' => fn ($images) => $images->whereHas('mediaFile', fn ($media) => $media
                 ->where('purpose', MediaPurpose::ProductImage->value)->where('visibility', MediaVisibility::Public->value)
                 ->where('status', MediaFileStatus::Uploaded->value))->with('mediaFile')])
@@ -177,18 +162,6 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
             ->orderBy('name')->orderBy('id')->limit(CatalogueSearchLimits::SUGGESTIONS_PER_KIND)->get();
 
         return ['categories' => $categories, 'stores' => $stores, 'products' => $products->get()];
-    }
-
-    private function eligibleProducts(): Builder
-    {
-        return Product::query()->where('status', ProductStatus::Published->value)
-            ->whereHas('store', fn ($query) => $query->where('publication_status', StorePublicationStatus::Published->value))
-            ->whereHas('variants', fn ($query) => $query->where('status', ProductVariantStatus::Active->value)
-                ->whereHas('inventoryItem'))
-            ->whereHas('images.mediaFile', fn ($query) => $query
-                ->where('purpose', MediaPurpose::ProductImage->value)
-                ->where('visibility', MediaVisibility::Public->value)
-                ->where('status', MediaFileStatus::Uploaded->value));
     }
 
     private function applyProductFilters(Builder $products, PublicStoreProductFilters $filters): void

@@ -9,6 +9,7 @@ use App\Constants\PaginationLimits;
 use App\Resources\StoreInventoryResource;
 use App\Services\Inventory\Commands\AdjustStoreInventoryCommand;
 use App\Services\Inventory\Queries\ListStoreInventoryQuery;
+use App\Services\Inventory\Queries\ListStockMovementsQuery;
 use App\Validators\AdjustStoreInventoryRequest;
 use App\Validators\OwnAccountRequest;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +25,14 @@ final class StoreInventoryController extends Controller
                 $request->integer('perPage', PaginationLimits::DEFAULT_PER_PAGE),
             ),
         );
+    }
+
+    public function movements(string $storeId, OwnAccountRequest $request, ListStockMovementsQuery $query): JsonResponse
+    {
+        $movements = $query->listStockMovements($request->authenticatedUser(), $storeId,
+            $request->integer('perPage', PaginationLimits::DEFAULT_PER_PAGE));
+
+        return response()->json(['data' => $movements->items(), 'nextCursor' => $movements->nextCursor()?->encode()]);
     }
 
     public function adjust(string $storeId, string $variantId, AdjustStoreInventoryRequest $request, AdjustStoreInventoryCommand $command): JsonResponse

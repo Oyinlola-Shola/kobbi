@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1\Stores;
 
 use App\Controllers\Controller;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use App\Services\Stores\Queries\CheckStoreCanSellQuery;
+use App\Validators\OwnAccountRequest;
+use Illuminate\Http\JsonResponse;
 
-final class StoreCanSellController
+final class StoreCanSellController extends Controller
 {
-    public function index(Request $request, CheckStoreCanSellQuery $query): JsonResponse
+    public function show(OwnAccountRequest $request, string $storeId, CheckStoreCanSellQuery $query): JsonResponse
     {
-        $canSell = $query->checkStoreCanSell($request->user());
-        return response()->json(['data' => ['canSell' => $canSell]]);
+        return response()->json(['data' => $query->checkStoreCanSell($request->authenticatedUser(), $storeId)]);
     }
 }
