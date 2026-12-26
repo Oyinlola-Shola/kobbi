@@ -1,14 +1,5 @@
 # Stores service
 
-`createStore` creates a draft store and active owner membership atomically.
-The owner comes from the authenticated user. `listOwnedStores` returns stores
-with an active owner membership for that user.
+Store creation creates a draft and its owner membership atomically. Public profiles use eligible published store data. Store settings, custom roles, invitations and membership changes are permission scoped. Verification evidence and onboarding are managed through StoreVerification.
 
-`getPublicStore` reads the public profile, cover, appearance defaults and
-published collections for an eligible store. Public product reads use the
-catalogue repository. Hosted onboarding and verification evidence are handled
-by StoreVerification.
-
-Store settings, staff membership management and selling activation are not
-registered. Creating a store does not authorize payments. See the
-[API inventory](../../../../../docs/api/backend-api-inventory.md).
+The selling gate requires publication, approved verification, provider controls and financial readiness. The current financial-workflows blocker keeps selling disabled until the missing financial workflows are complete. See the [completion audit](../../../../../docs/api/pr21-completion-audit.md).

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['owner_user_id', 'name', 'slug', 'publication_status', 'cover_media_file_id'])]
+#[Fillable(['owner_user_id', 'name', 'slug', 'publication_status', 'cover_media_file_id', 'description', 'support_email', 'timezone'])]
 final class Store extends Model
 {
     use HasUuids;

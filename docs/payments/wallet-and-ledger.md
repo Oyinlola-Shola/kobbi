@@ -2,9 +2,10 @@
 
 ## Implementation status
 
-This document describes the target financial architecture. Ledger persistence,
-wallet balances, escrow release, settlement and withdrawal HTTP workflows
-are not implemented. BACHs adapters alone do not authorize money movement.
+Ledger persistence, balanced internal posting, immutable database guards and
+permission-scoped wallet reads are implemented. Escrow release, settlement and
+withdrawal HTTP workflows remain unimplemented. BACHs adapters alone do not
+authorize money movement.
 See the [API inventory](../api/backend-api-inventory.md).
 
 

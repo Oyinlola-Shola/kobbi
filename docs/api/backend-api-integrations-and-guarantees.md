@@ -1,37 +1,19 @@
 # Platform integrations and operation guarantees
 
-## Implemented integrations
+## Current integrations
 
-- Public catalogue taxonomy reads and permission-scoped taxonomy writes are
-  registered. Verification review and audited permission grants are available
-  to authorized platform actors.
-- R2 upload grants, completion checks, authorized private access and media
-  removal are registered. The upload gateway and separate public/private
-  buckets must be configured for a live deployment.
-- Hosted BACHs account onboarding and live readiness checks are available for
-  active store owners. `canSell` remains false. See
-  [seller onboarding](../payments/seller-onboarding.md).
-- BACHs payment, refund, transfer, payout and virtual-account adapters exist
-  with fake-provider tests. Their presence does not expose a payment,
-  withdrawal or virtual-account API.
+- Public taxonomy reads and permission-scoped taxonomy writes are registered.
+- R2 upload grants, completion checks, authorized private access and removal require configured storage and an upload gateway.
+- BACHs onboarding, readiness, direct-charge initialization, read-only payment status and signed webhook ingestion are implemented. Webhooks are persisted before scheduled verification and ledger posting.
+- Virtual-account reads are permission scoped. Provisioning requires an active provider capability and a separate configuration gate.
+- Optional inbox email uses queued jobs and checks current preferences. Transactional security mail is independent of optional notification preferences.
 
-## Planned guarantees
+## Financial boundaries
 
-Payment webhook ingress, durable event processing, order reconciliation,
-ledger posting, escrow release and financial operations are not registered
-end-to-end. The [payment architecture](../payments/payment-architecture.md),
-[ledger design](../payments/wallet-and-ledger.md) and
-[idempotency design](../architecture/idempotency-architecture.md) describe
-requirements for those workflows.
+Payment collection remains disabled by the financial-workflows selling blocker. Platform-paid fee recovery, refunds, payout destination verification, withdrawals and settlement statements are incomplete. A configuration flag alone cannot open the gate. The ledger accepts internal balanced postings and rejects mutation of posted entries. Wallet reads require store finance permission.
 
-Future financial commands must use integer minor units, scoped idempotency keys,
-balanced immutable postings and verified provider events. They must preserve
-store isolation and prevent withdrawal of locked funds. Dashboard totals and
-permissions must come from the server. See the
-[implementation inventory](backend-api-inventory.md) for current boundaries.
+The [payment architecture](../payments/payment-architecture.md), [ledger design](../payments/wallet-and-ledger.md) and [idempotency design](../architecture/idempotency-architecture.md) describe the required financial behavior. See the [completion audit](pr21-completion-audit.md) for remaining work.
 
-## Later APIs
+## Deployment verification
 
-Advertising, subscriptions, domains, analytics, notification delivery and
-real-time messaging remain planned. A buyer can start or reopen a store
-conversation, but message send/read and support workflows are not registered.
+Live BACHs, R2, Turnstile, mail, shared cache and queue configuration require separate deployment verification. Fake-provider tests do not establish live acceptance. Sponsored serving, push delivery and private real-time broadcasting remain unavailable.

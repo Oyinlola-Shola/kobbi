@@ -7,8 +7,8 @@ namespace App\Repositories;
 use App\Errors\ValidationErrorMessage;
 use App\Enums\CollectionStatus;
 use App\Enums\ProductStatus;
-use App\Enums\StoreMemberRole;
-use App\Enums\StoreMemberStatus;
+use App\Enums\StorePermission;
+use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Interfaces\CollectionRepositoryInterface;
 use App\Models\Collection;
 use App\Models\CollectionProduct;
@@ -23,6 +23,8 @@ use Illuminate\Validation\ValidationException;
 
 final class EloquentCollectionRepository implements CollectionRepositoryInterface
 {
+    public function __construct(private StoreAccessRepositoryInterface $storeAccess) {}
+
     public function listStoreCollections(User $user, string $storeId): EloquentCollection
     {
         $this->findOwnedStore($user, $storeId);
@@ -87,13 +89,7 @@ final class EloquentCollectionRepository implements CollectionRepositoryInterfac
 
     private function findOwnedStore(User $user, string $storeId, bool $lock = false): Store
     {
-        $query = Store::query()->whereKey($storeId)->whereHas('memberships', fn ($membership) => $membership
-            ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-            ->where('status', StoreMemberStatus::Active->value));
-        if ($lock) {
-            $query->lockForUpdate();
-        }
-        return $query->firstOrFail();
+        return $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::CollectionsManage, $lock);
     }
 
     private function validateProducts(string $storeId, array $productIds): void

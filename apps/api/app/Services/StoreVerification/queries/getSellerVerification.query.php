@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Services\StoreVerification\Queries;
 
 use App\Constants\BachsProtocolConstants;
+use App\Configs\CommerceConfiguration;
+use App\Enums\StorePublicationStatus;
+use App\Interfaces\PlatformRestrictionRepositoryInterface;
 use App\Constants\PaymentProviderConstants;
 use App\Errors\PaymentProviderResponseInvalidException;
 use App\Interfaces\ConnectedAccountProviderInterface;
@@ -17,12 +20,14 @@ final readonly class GetSellerVerificationQuery
     public function __construct(
         private StoreConnectedAccountRepositoryInterface $accounts,
         private ConnectedAccountProviderInterface $provider,
+        private CommerceConfiguration $commerce,
+        private PlatformRestrictionRepositoryInterface $restrictions,
     ) {
     }
 
     public function getSellerVerification(string $storeId, User $owner): array
     {
-        $this->accounts->findOwnedStore($storeId, $owner);
+        $store = $this->accounts->findOwnedStore($storeId, $owner);
         $account = $this->accounts->findForStore($storeId);
         $reference = $account?->provider_account_reference;
         $result = [
@@ -31,10 +36,11 @@ final readonly class GetSellerVerificationQuery
             'manualPayoutsConfirmed' => false,
             'providerReady' => false,
             'canSell' => false,
+            'sellingBlockers' => [],
         ];
 
         if (! is_string($reference) || $reference === '') {
-            return $result;
+            return $this->evaluate($result, $storeId, $store->publication_status);
         }
 
         $providerAccount = $this->provider->getStoreAccountStatus($reference);
@@ -58,6 +64,31 @@ final readonly class GetSellerVerificationQuery
             && count(array_unique($result['capabilities'])) === 1
             && reset($result['capabilities']) === BachsProtocolConstants::ACTIVE_CAPABILITY_STATUS
             && ConnectedAccountSafety::hasRequiredControls($providerAccount, $reference);
+
+        return $this->evaluate($result, $storeId, $store->publication_status);
+    }
+
+    private function evaluate(array $result, string $storeId, StorePublicationStatus $status): array
+    {
+        $blockers = [];
+        if ($status !== StorePublicationStatus::Published) {
+            $blockers[] = 'store_not_published';
+        }
+        if ($this->restrictions->isStoreRestricted($storeId)) {
+            $blockers[] = 'store_restricted';
+        }
+        if (! $this->accounts->hasApprovedVerification($storeId)) {
+            $blockers[] = 'verification_not_approved';
+        }
+        if (! $result['providerReady']) {
+            $blockers[] = 'provider_not_ready';
+        }
+        if (! $this->commerce->paymentCollectionEnabled() || $this->commerce->commissionBasisPoints() === null) {
+            $blockers[] = 'payment_collection_disabled';
+        }
+        $blockers[] = 'financial_workflows_not_ready';
+        $result['sellingBlockers'] = $blockers;
+        $result['canSell'] = $blockers === [];
 
         return $result;
     }

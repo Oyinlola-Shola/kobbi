@@ -7,11 +7,11 @@ namespace App\Repositories;
 use App\Errors\ValidationErrorMessage;
 use App\Constants\AuditConstants;
 use App\Constants\InventoryConstants;
+use App\Enums\StorePermission;
+use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Enums\ProductStatus;
 use App\Enums\ProductVariantStatus;
 use App\Enums\StockMovementType;
-use App\Enums\StoreMemberRole;
-use App\Enums\StoreMemberStatus;
 use App\Interfaces\ProductVariantRepositoryInterface;
 use App\Models\InventoryItem;
 use App\Models\Product;
@@ -26,14 +26,13 @@ use Illuminate\Validation\ValidationException;
 
 final class EloquentProductVariantRepository implements ProductVariantRepositoryInterface
 {
+    public function __construct(private StoreAccessRepositoryInterface $storeAccess) {}
+
     public function addDraftProductVariant(User $user, string $storeId, string $productId, CreateProductVariantData $data): Product
     {
         $this->validateQuantity($data->quantity);
         return DB::transaction(function () use ($user, $storeId, $productId, $data): Product {
-            Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-                ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-                ->where('status', StoreMemberStatus::Active->value))
-                ->lockForUpdate()->firstOrFail();
+            $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::ProductsManage, true);
             $product = Product::query()->whereKey($productId)->where('store_id', $storeId)
                 ->where('status', ProductStatus::Draft)->lockForUpdate()->firstOrFail();
             $defaultVariant = ProductVariant::query()->where('store_id', $storeId)
@@ -131,10 +130,7 @@ final class EloquentProductVariantRepository implements ProductVariantRepository
 
     private function lockOwnedDraftProduct(User $user, string $storeId, string $productId): Product
     {
-        Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-            ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-            ->where('status', StoreMemberStatus::Active->value))
-            ->lockForUpdate()->firstOrFail();
+        $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::ProductsManage, true);
         return Product::query()->whereKey($productId)->where('store_id', $storeId)
             ->where('status', ProductStatus::Draft)->lockForUpdate()->firstOrFail();
     }

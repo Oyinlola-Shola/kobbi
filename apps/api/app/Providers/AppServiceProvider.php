@@ -29,6 +29,8 @@ use App\Interfaces\PlatformAccessRepositoryInterface;
 use App\Interfaces\InventoryRepositoryInterface;
 use App\Interfaces\StoreVerificationEvidenceRepositoryInterface;
 use App\Interfaces\CatalogueTaxonomyRepositoryInterface;
+use App\Interfaces\CatalogueSearchRepositoryInterface;
+use App\Repositories\EloquentCatalogueSearchRepository;
 use App\Interfaces\PublicCatalogueRepositoryInterface;
 use App\Interfaces\DiscoveryCurationRepositoryInterface;
 use App\Interfaces\DiscoveryPersonalizationRepositoryInterface;
@@ -72,6 +74,28 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     public array $bindings = [
+        \App\Interfaces\OrderDisputeRepositoryInterface::class => \App\Repositories\EloquentOrderDisputeRepository::class,
+        \App\Interfaces\OrderFulfilmentRepositoryInterface::class => \App\Repositories\EloquentOrderFulfilmentRepository::class,
+        \App\Interfaces\PaymentSettlementRepositoryInterface::class => \App\Repositories\EloquentPaymentSettlementRepository::class,
+        \App\Interfaces\MarketplacePaymentRepositoryInterface::class => \App\Repositories\EloquentMarketplacePaymentRepository::class,
+        \App\Interfaces\CheckoutRepositoryInterface::class => \App\Repositories\EloquentCheckoutRepository::class,
+        \App\Interfaces\OrderRepositoryInterface::class => \App\Repositories\EloquentOrderRepository::class,
+        \App\Interfaces\ShippingOptionRepositoryInterface::class => \App\Repositories\EloquentShippingOptionRepository::class,
+        \App\Interfaces\StoreSellingEligibilityInterface::class => \App\Services\Stores\StoreSellingEligibility::class,
+        \App\Interfaces\PlatformRestrictionRepositoryInterface::class => \App\Repositories\EloquentPlatformRestrictionRepository::class,
+        \App\Interfaces\ConversationSupportRepositoryInterface::class => \App\Repositories\EloquentConversationSupportRepository::class,
+        \App\Interfaces\UserActivityRepositoryInterface::class => \App\Repositories\EloquentUserActivityRepository::class,
+        \App\Interfaces\AdministrationReadRepositoryInterface::class => \App\Repositories\EloquentAdministrationReadRepository::class,
+        \App\Interfaces\WalletLedgerRepositoryInterface::class => \App\Repositories\EloquentWalletLedgerRepository::class,
+        \App\Interfaces\InboxNotificationRepositoryInterface::class => \App\Repositories\EloquentInboxNotificationRepository::class,
+        \App\Interfaces\ConversationMessageRepositoryInterface::class => \App\Repositories\EloquentConversationMessageRepository::class,
+        \App\Interfaces\AdvertisingCampaignRepositoryInterface::class => \App\Repositories\EloquentAdvertisingCampaignRepository::class,
+        \App\Interfaces\ProductReviewRepositoryInterface::class => \App\Repositories\EloquentProductReviewRepository::class,
+        \App\Interfaces\ProductQuestionRepositoryInterface::class => \App\Repositories\EloquentProductQuestionRepository::class,
+        \App\Interfaces\StockMovementRepositoryInterface::class => \App\Repositories\EloquentStockMovementRepository::class,
+        \App\Interfaces\BuyerCartRepositoryInterface::class => \App\Repositories\EloquentBuyerCartRepository::class,
+        \App\Interfaces\StoreAccessRepositoryInterface::class => \App\Repositories\EloquentStoreAccessRepository::class,
+        \App\Interfaces\StoreManagementRepositoryInterface::class => \App\Repositories\EloquentStoreManagementRepository::class,
         AccountCredentialRepositoryInterface::class => DatabaseAccountCredentialRepository::class,
         TransactionalMailInterface::class => LaravelTransactionalMail::class,
         AuthenticationDeviceRepositoryInterface::class => EloquentAuthenticationDeviceRepository::class,
@@ -100,6 +124,7 @@ class AppServiceProvider extends ServiceProvider
         CatalogueTaxonomyRepositoryInterface::class => EloquentCatalogueTaxonomyRepository::class,
         DiscoveryPersonalizationRepositoryInterface::class => EloquentDiscoveryPersonalizationRepository::class,
         DiscoveryCurationRepositoryInterface::class => EloquentDiscoveryCurationRepository::class,
+        CatalogueSearchRepositoryInterface::class => EloquentCatalogueSearchRepository::class,
         PublicCatalogueRepositoryInterface::class => EloquentPublicCatalogueRepository::class,
         StoreConversationRepositoryInterface::class => EloquentStoreConversationRepository::class,
     ];
@@ -107,6 +132,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerDomainMigrationDirectories();
+        RateLimiter::for('payment-webhooks', fn (Request $request) => Limit::perMinute(\App\Constants\PaymentProviderConstants::WEBHOOK_REQUESTS_PER_MINUTE)->by($request->ip()));
         RateLimiter::for('authentication', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('authenticated-api', fn (Request $request) => Limit::perMinute(5)->by('user:'.$request->user()->getAuthIdentifier()));
     }

@@ -49,17 +49,16 @@ supports user follows and opted-in search activity. See
 [public discovery](public-discovery.md).
 
 Authenticated users can create draft stores and list their active owned stores.
-Owners manage product drafts, variants, collections, inventory and verification
-evidence. Platform permissions govern taxonomy and verification review.
+Owners and authorized store members manage product drafts, variants, collections and inventory. Verification evidence remains owner-only. Platform permissions govern taxonomy and verification review.
 Hosted BACHs onboarding is available. The verification response keeps
-`canSell` false until a selling gate exists. See
+`canSell` false while required financial workflows remain incomplete. See
 [seller onboarding](../payments/seller-onboarding.md).
 
 `POST /carts` returns server-priced store-separated quotes. It does not persist
-a cart, reserve stock or create an order. Checkout, payment, wallet, withdrawal,
-dispute, advertising and notification APIs remain planned. Provider adapters
+a cart, reserve stock or create an order. Authenticated `/carts` endpoints persist buyer carts. Wallet reads are available to authorized store staff. Checkout, payment,
+withdrawal, dispute and advertising APIs remain planned. The notification inbox currently receives conversation messages. Provider adapters
 and architecture documents do not enable these workflows. See the
-[implementation inventory](backend-api-inventory.md) before integrating.
+[implementation inventory](backend-api-inventory.md) and [marketplace operations](marketplace-operations.md) before integrating.
 
 ## Shared contracts
 

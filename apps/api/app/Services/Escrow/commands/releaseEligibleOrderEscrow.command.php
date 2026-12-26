@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Escrow\Commands;
+
+use App\Configs\EscrowConfiguration;
+use App\Enums\LedgerAccountType;
+use App\Enums\LedgerEntrySide;
+use App\Enums\OrderStatus;
+use App\Interfaces\OrderFulfilmentRepositoryInterface;
+use App\Interfaces\PaymentSettlementRepositoryInterface;
+use App\Interfaces\WalletLedgerRepositoryInterface;
+use App\Services\Wallets\Commands\PostLedgerTransactionCommand;
+use App\Types\LedgerPostingLine;
+use App\Types\Money;
+use Illuminate\Support\Carbon;
+
+final readonly class ReleaseEligibleOrderEscrowCommand
+{
+    public function __construct(private OrderFulfilmentRepositoryInterface $fulfilment, private PaymentSettlementRepositoryInterface $orders,
+        private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post, private EscrowConfiguration $configuration) {}
+
+    public function releaseEligibleOrderEscrow(string $orderId): bool
+    {
+        return $this->fulfilment->transaction(function () use ($orderId): bool {
+            $order = $this->orders->lockOrder($orderId);
+            $escrow = $this->fulfilment->lockEscrow($orderId);
+            $delivery = $this->fulfilment->delivery($orderId);
+            if ($order->status !== OrderStatus::ReceiptConfirmed || $escrow === null || $escrow->status !== 'held'
+                || $escrow->fee_settled_at === null || $delivery?->delivered_at === null || $this->fulfilment->hasOpenDispute($orderId)
+                || Carbon::parse($delivery->delivered_at)->addHours(max(0, $this->configuration->getMinimumHoldHoursAfterDelivery()))->isFuture()) {
+                return false;
+            }
+            $transactionId = null;
+            if ((int) $escrow->locked_minor > 0) {
+                $wallet = $this->wallets->provisionWallet($order->store_id, $order->currency);
+                $accounts = $wallet->accounts->keyBy(fn ($account) => $account->type->value);
+                $amount = Money::fromMinorUnits((int) $escrow->locked_minor, $order->currency);
+                $transactionId = $this->post->postLedgerTransaction('escrow-release:'.$orderId, 'escrow-release:'.$orderId, [
+                    new LedgerPostingLine($accounts[LedgerAccountType::StoreLocked->value]->id, LedgerEntrySide::Debit, $amount),
+                    new LedgerPostingLine($accounts[LedgerAccountType::StoreWithdrawable->value]->id, LedgerEntrySide::Credit, $amount),
+                ])->id;
+            }
+            $this->fulfilment->releaseEscrow($escrow->id, $transactionId);
+
+            return true;
+        });
+    }
+}

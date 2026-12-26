@@ -38,3 +38,16 @@ There is no `is_seller` flag. Whether a User can act for a store depends only on
 | | Campaign budgets and performance |
 
 Public data is served by dedicated marketplace queries (for example `getPublicStoreProfile`, `getMarketplaceProduct`), which select only public columns. Private data is served only by store-scoped queries behind policies.
+
+## Implemented membership boundary
+
+The current implementation stores custom role permissions as a JSON array on
+`store_roles`. The owner is identified by both the store owner ID and an active
+owner membership. Other active members receive permissions from a role belonging
+to the same store. The `verifyStoreMemberHasPermission` repository method checks
+this boundary. The composite role foreign key prevents cross-store assignments.
+
+Role and member changes lock the store during writes. Delegation is limited to
+permissions held by the actor. Invitations use expiring, hashed single-use
+tokens and require the recipient's verified email. Ownership transfer and the
+additional finance and order permissions in the target model remain planned.

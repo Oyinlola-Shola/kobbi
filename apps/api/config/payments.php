@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'checkout_success_url' => env('BACHS_CHECKOUT_SUCCESS_URL'),
+    'checkout_cancel_url' => env('BACHS_CHECKOUT_CANCEL_URL'),
     'providers' => [
         'bachs' => [
             'base_url' => env('BACHS_API_BASE_URL', 'https://sandbox-api.bachs.io'),

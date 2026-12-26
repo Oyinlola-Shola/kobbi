@@ -7,14 +7,14 @@ namespace App\Repositories;
 use App\Errors\ValidationErrorMessage;
 use App\Constants\AuditConstants;
 use App\Constants\InventoryConstants;
+use App\Enums\StorePermission;
+use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Enums\ProductStatus;
 use App\Enums\ProductVariantStatus;
 use App\Enums\MediaPurpose;
 use App\Enums\MediaVisibility;
 use App\Enums\MediaOwnerType;
 use App\Enums\StockMovementType;
-use App\Enums\StoreMemberRole;
-use App\Enums\StoreMemberStatus;
 use App\Interfaces\ProductRepositoryInterface;
 use App\Interfaces\MediaFileRepositoryInterface;
 use App\Models\Brand;
@@ -38,7 +38,7 @@ use Illuminate\Validation\ValidationException;
 
 final class EloquentProductRepository implements ProductRepositoryInterface
 {
-    public function __construct(private MediaFileRepositoryInterface $mediaFileRepository)
+    public function __construct(private MediaFileRepositoryInterface $mediaFileRepository, private StoreAccessRepositoryInterface $storeAccess)
     {
     }
 
@@ -46,10 +46,7 @@ final class EloquentProductRepository implements ProductRepositoryInterface
     {
         $this->validateInitialQuantity($data->quantity);
         return DB::transaction(function () use ($user, $storeId, $data): Product {
-            $store = Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-                ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-                ->where('status', StoreMemberStatus::Active->value))
-                ->lockForUpdate()->firstOrFail();
+            $store = $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::ProductsManage, true);
             $this->validateReferences($storeId, $data);
             $product = Product::query()->create([
                 'store_id' => $store->id, 'category_id' => $data->categoryId, 'brand_id' => $data->brandId,
@@ -85,9 +82,7 @@ final class EloquentProductRepository implements ProductRepositoryInterface
 
     public function listStoreDrafts(User $user, string $storeId): Collection
     {
-        Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-            ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-            ->where('status', StoreMemberStatus::Active->value))->firstOrFail();
+        $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::ProductsManage);
         return Product::query()->where('store_id', $storeId)->where('status', ProductStatus::Draft)
             ->with(['variants.inventoryItem', 'images.mediaFile', 'attributeValues.attribute'])->latest()->get();
     }
@@ -97,10 +92,7 @@ final class EloquentProductRepository implements ProductRepositoryInterface
     {
         $this->validateInitialQuantity($data->quantity);
         return DB::transaction(function () use ($user, $storeId, $productId, $data): Product {
-            Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-                ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-                ->where('status', StoreMemberStatus::Active->value))
-                ->lockForUpdate()->firstOrFail();
+            $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::ProductsManage, true);
             $product = Product::query()->whereKey($productId)->where('store_id', $storeId)
                 ->where('status', ProductStatus::Draft)->lockForUpdate()->firstOrFail();
             $variant = $product->variants()->where('is_default', true)->firstOrFail();
