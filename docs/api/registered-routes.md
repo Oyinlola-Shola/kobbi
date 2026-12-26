@@ -1,12 +1,14 @@
 # Registered API routes
 
-Base path is `/api/v1`. This inventory lists Laravel registrations. Commands and queries enforce ownership and permissions after middleware.
+Base path is `/api/v1`. Commands and queries enforce ownership and permissions after middleware.
 
 Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify registration. The CSRF bootstrap route is outside this prefix.
 
 | Method | Path | Access | Controller |
 | --- | --- | --- | --- |
 | GET\|HEAD | `/administration/access` | Authenticated, 5/min per user | `Administration / AdministrationReadController@access` |
+| GET\|HEAD | `/administration/administrators` | Authenticated, 5/min per user | `Administration / PlatformAdministratorController@index` |
+| POST | `/administration/administrators` | Authenticated, 5/min per user | `Administration / PlatformAdministratorController@store` |
 | POST | `/administration/administrators/{administratorId}/permissions` | Authenticated, 5/min per user | `Administration / PlatformPermissionController@grant` |
 | GET\|HEAD | `/administration/advertising/campaigns` | Authenticated, 5/min per user | `Administration / AdvertisingModerationController@index` |
 | POST | `/administration/advertising/campaigns/{campaignId}/moderation` | Authenticated, 5/min per user | `Administration / AdvertisingModerationController@decide` |
@@ -20,9 +22,12 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | GET\|HEAD | `/administration/ledger/transactions` | Authenticated, 5/min per user | `Administration / AdministrationFinanceController@ledger` |
 | GET\|HEAD | `/administration/moderation/reports` | Authenticated, 5/min per user | `Administration / ModerationReportController@index` |
 | POST | `/administration/moderation/reports/{reportId}/decision` | Authenticated, 5/min per user | `Administration / ModerationReportController@decide` |
+| POST | `/administration/orders/{orderId}/risk-holds` | Authenticated, 5/min per user | `Administration / OrderRiskHoldController@place` |
+| POST | `/administration/orders/{orderId}/risk-holds/release` | Authenticated, 5/min per user | `Administration / OrderRiskHoldController@release` |
 | GET\|HEAD | `/administration/product-questions` | Authenticated, 5/min per user | `Administration / ProductQuestionModerationController@index` |
 | POST | `/administration/product-questions/{questionId}/moderation` | Authenticated, 5/min per user | `Administration / ProductQuestionModerationController@decide` |
 | GET\|HEAD | `/administration/reconciliation` | Authenticated, 5/min per user | `Administration / AdministrationFinanceController@reconciliation` |
+| GET\|HEAD | `/administration/settlements` | Authenticated, 5/min per user | `Stores / SettlementStatementController@index` |
 | GET\|HEAD | `/administration/stores` | Authenticated, 5/min per user | `Administration / AdministrationReadController@stores` |
 | GET\|HEAD | `/administration/stores/{storeId}` | Authenticated, 5/min per user | `Administration / AdministrationReadController@store` |
 | POST | `/administration/stores/{storeId}/restrictions` | Authenticated, 5/min per user | `Administration / PlatformRestrictionController@store` |
@@ -36,6 +41,8 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | POST | `/administration/users/{userId}/restrictions` | Authenticated, 5/min per user | `Administration / PlatformRestrictionController@user` |
 | GET\|HEAD | `/administration/verifications` | Authenticated, 5/min per user | `Administration / StoreVerificationReviewController@index` |
 | POST | `/administration/verifications/{submissionId}/decision` | Authenticated, 5/min per user | `Administration / StoreVerificationReviewController@decide` |
+| GET\|HEAD | `/administration/withdrawals` | Authenticated, 5/min per user | `Administration / AdministrationWithdrawalController@index` |
+| POST | `/advertising/events` | Public, rate limited | `Catalogue / AdvertisingEventController@store` |
 | DELETE | `/auth/authenticator` | Authenticated, 5/min per user | `Authentication / AuthenticatorController@destroy` |
 | POST | `/auth/authenticator/confirm` | Authenticated, 5/min per user | `Authentication / AuthenticatorController@confirm` |
 | POST | `/auth/authenticator/setup` | Authenticated, 5/min per user | `Authentication / AuthenticatorController@begin` |
@@ -56,6 +63,7 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | POST | `/auth/password/reset/request` | Public | `Authentication / AccountCredentialController@requestReset` |
 | POST | `/auth/register` | Public | `Authentication / AuthenticationController@register` |
 | POST | `/auth/token` | Public | `Authentication / AuthenticationController@createToken` |
+| POST | `/broadcasting/auth` | Authenticated, 5/min per user | `Stores / ConversationBroadcastController@authorize` |
 | POST | `/carts` | Public | `Stores / StoreCartController@store` |
 | GET\|HEAD | `/carts` | Authenticated, 5/min per user | `Stores / BuyerCartController@index` |
 | GET\|HEAD | `/carts/{storeId}` | Authenticated, 5/min per user | `Stores / BuyerCartController@show` |
@@ -98,6 +106,7 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | POST | `/orders/{orderId}/disputes` | Authenticated, 5/min per user | `Stores / OrderDisputeController@store` |
 | POST | `/orders/{orderId}/disputes/{disputeId}/evidence` | Authenticated, 5/min per user | `Stores / OrderDisputeController@evidence` |
 | POST | `/orders/{orderId}/receipt-confirmation` | Authenticated, 5/min per user | `Stores / OrderDeliveryController@receipt` |
+| GET\|HEAD | `/orders/{orderId}/refunds` | Authenticated, 5/min per user | `Stores / OrderRefundController@index` |
 | GET\|HEAD | `/orders/{orderId}/tracking` | Authenticated, 5/min per user | `Stores / OrderDeliveryController@tracking` |
 | POST | `/payments` | Authenticated, 5/min per user | `Stores / MarketplacePaymentController@store` |
 | GET\|HEAD | `/payments/{paymentId}` | Authenticated, 5/min per user | `Stores / MarketplacePaymentController@show` |
@@ -116,6 +125,7 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | POST | `/stores/{storeId}/advertising/campaigns` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@save` |
 | GET\|HEAD | `/stores/{storeId}/advertising/campaigns/{campaignId}` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@show` |
 | PATCH | `/stores/{storeId}/advertising/campaigns/{campaignId}` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@save` |
+| POST | `/stores/{storeId}/advertising/campaigns/{campaignId}/fund` | Authenticated, 5/min per user | `Stores / AdvertisingFundingController@store` |
 | POST | `/stores/{storeId}/advertising/campaigns/{campaignId}/pause` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@pause` |
 | GET\|HEAD | `/stores/{storeId}/can-sell` | Authenticated, 5/min per user | `Stores / StoreCanSellController@show` |
 | GET\|HEAD | `/stores/{storeId}/collections` | Authenticated, 5/min per user | `Stores / StoreCollectionController@index` |
@@ -146,6 +156,7 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | PATCH | `/stores/{storeId}/products/drafts/{productId}/variants/{variantId}` | Authenticated, 5/min per user | `Stores / StoreProductVariantController@update` |
 | DELETE | `/stores/{storeId}/products/drafts/{productId}/variants/{variantId}` | Authenticated, 5/min per user | `Stores / StoreProductVariantController@destroy` |
 | DELETE | `/stores/{storeId}/products/{productId}` | Authenticated, 5/min per user | `Stores / StoreProductController@archive` |
+| GET\|HEAD | `/stores/{storeId}/products/{productId}/commerce-history` | Authenticated, 5/min per user | `Stores / ProductCommerceHistoryController@index` |
 | POST | `/stores/{storeId}/products/{productId}/publish` | Authenticated, 5/min per user | `Stores / StoreProductController@publish` |
 | POST | `/stores/{storeId}/products/{productId}/questions/{questionId}/answer` | Authenticated, 5/min per user | `Catalogue / ProductQuestionController@answer` |
 | POST | `/stores/{storeId}/products/{productId}/unpublish` | Authenticated, 5/min per user | `Stores / StoreProductController@unpublish` |
@@ -155,6 +166,7 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | DELETE | `/stores/{storeId}/roles/{roleId}` | Authenticated, 5/min per user | `Stores / StoreManagementController@deleteRole` |
 | GET\|HEAD | `/stores/{storeId}/settings` | Authenticated, 5/min per user | `Stores / StoreManagementController@settings` |
 | PATCH | `/stores/{storeId}/settings` | Authenticated, 5/min per user | `Stores / StoreManagementController@updateSettings` |
+| GET\|HEAD | `/stores/{storeId}/settlements` | Authenticated, 5/min per user | `Stores / SettlementStatementController@index` |
 | GET\|HEAD | `/stores/{storeId}/shipping-options` | Authenticated, 5/min per user | `Stores / ShippingOptionController@index` |
 | POST | `/stores/{storeId}/shipping-options` | Authenticated, 5/min per user | `Stores / ShippingOptionController@save` |
 | PATCH | `/stores/{storeId}/shipping-options/{optionId}` | Authenticated, 5/min per user | `Stores / ShippingOptionController@save` |
@@ -168,6 +180,8 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | POST | `/stores/{storeId}/virtual-accounts` | Authenticated, 5/min per user | `Stores / StoreVirtualAccountController@store` |
 | GET\|HEAD | `/stores/{storeId}/wallet` | Authenticated, 5/min per user | `Stores / StoreWalletController@show` |
 | GET\|HEAD | `/stores/{storeId}/wallet/transactions` | Authenticated, 5/min per user | `Stores / StoreWalletController@transactions` |
+| GET\|HEAD | `/stores/{storeId}/withdrawals` | Authenticated, 5/min per user | `Stores / StoreWithdrawalController@index` |
+| POST | `/stores/{storeId}/withdrawals` | Authenticated, 5/min per user | `Stores / StoreWithdrawalController@store` |
 | GET\|HEAD | `/stores/{storeSlug}` | Public | `Stores / PublicStoreProfileController@show` |
 | POST | `/stores/{storeSlug}/conversations` | Authenticated, 5/min per user | `Stores / StoreConversationController@store` |
 | GET\|HEAD | `/stores/{storeSlug}/products` | Public | `Stores / PublicStoreProductController@index` |

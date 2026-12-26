@@ -18,7 +18,7 @@ Private media and exact stock quantities are excluded.
 | `GET /stores/{storeSlug}/products/{productSlug}` | Product detail, variants, gallery and same-store recommendations |
 
 Home sections depend on eligible published content and may be empty. Curation
-uses published collections, and the category store rail can be null. Verified-purchase reviews are available through `GET /products/{productId}/reviews`. Sponsored placement is unavailable until funding and attribution are implemented.
+uses published collections, and the category store rail can be null. Verified-purchase reviews are available through `GET /products/{productId}/reviews`. Sponsored placements use a separate gated rail with funded campaigns and verifiable event attribution. See [advertising](advertising-and-realtime.md).
 
 Authenticated users can follow or unfollow through
 `PUT` or `DELETE /discovery/follows/{storeSlug}`, set `searchOptIn` through

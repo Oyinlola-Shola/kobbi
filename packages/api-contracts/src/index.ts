@@ -126,3 +126,5 @@ export type {
   StoreSettingsInput,
   StoreWallet,
 } from "./marketplaceOperations";
+export * from "./advertising";
+export * from "./financialWorkflows";

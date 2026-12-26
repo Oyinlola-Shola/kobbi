@@ -2,11 +2,7 @@
 
 ## Implementation status
 
-This document describes the target financial architecture. Ledger persistence,
-wallet balances, escrow release, settlement and withdrawal HTTP workflows
-are not implemented. BACHs adapters alone do not authorize money movement.
-See the [API inventory](../api/backend-api-inventory.md).
-
+Ledger persistence, conditional release, full buyer refunds, risk holds, withdrawals and settlement views are implemented. Live BACHs execution requires explicit gates and verification. See [financial workflows](../api/financial-workflows.md).
 
 Diagrams: [wallet-escrow-settlement.md](../diagrams/wallet-escrow-settlement.md), [order-fulfilment.md](../diagrams/order-fulfilment.md)
 
@@ -42,21 +38,13 @@ A seller marking an order as delivered **never** makes funds withdrawable by its
 
 ## Receipt fallback policy
 
-Buyers do not always confirm receipt. The fallback policy is explicit and configurable in `config/kobbi.php` → `escrow`:
-
-| Setting | Environment variable | Default | Meaning |
-| --- | --- | --- | --- |
-| `automatic_receipt_confirmation_enabled` | `ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_ENABLED` | `false` | Fallback is off until the business approves it and it is tested |
-| `automatic_receipt_confirmation_days_after_delivery` | `ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_DAYS_AFTER_DELIVERY` | `7` | Days after a recorded delivery before auto-confirmation |
-| `minimum_hold_hours_after_delivery` | `ESCROW_MINIMUM_HOLD_HOURS_AFTER_DELIVERY` | `0` | Extra hold before release |
-
-When the fallback is enabled, a scheduled job auto-confirms orders that are delivered, past the window, and free of disputes. It records `order_receipts.confirmation_method = fallback_policy` and an audit log entry. The buyer is notified before the window ends. The policy must have automated tests before it is enabled in production.
+Automatic receipt confirmation is not implemented. The configuration defaults to disabled and does not authorize release. Buyer confirmation is required by the current release command.
 
 ## Disputes and refunds
 
 - Opening a dispute moves the disputed amount from `store_locked` to `dispute_hold` and blocks release.
 - A resolution for the seller returns the funds to `store_locked`, and release eligibility is evaluated again.
-- A resolution for the buyer produces a full or partial refund posting, then a provider refund.
+- A buyer resolution initiates a full refund after verified commission funding. Partial refunds are unsupported.
 - Refunds are issued as the store (`POST /v1/refunds` with `X-Account-Id`) and debit the store's BACHs balance. BACHs returns neither the platform fee nor the processing fee, so the store's balance is short by Kobbi's commission. Kobbi sends its commission back to the store first (`POST /v1/transfers` to the store) when the refund is Kobbi's decision in the buyer's favour. The processing fee stays with the store.
 - A bank dispute on a direct charge debits the store's balance, plus a dispute fee. If that takes the balance below zero, BACHs moves the shortfall from Kobbi's balance (Kobbi covers losses) as a `negative_balance` transfer, and Kobbi records it as a receivable from the store.
 - Because the money never leaves the store's balance until Kobbi pays it out, refunds before withdrawal are always fundable.
@@ -76,4 +64,4 @@ When the fallback is enabled, a scheduled job auto-confirms orders that are deli
 
 ## Current implementation boundary
 
-Delivery, buyer receipt, dispute holds and conditional escrow release are implemented. Release requires a recorded store-paid fee. Automatic receipt confirmation, independent risk holds, buyer-side dispute resolution, refunds and settlement statements remain unavailable.
+Delivery, buyer receipt, dispute and risk holds, fee reconciliation, full refunds, withdrawal reconciliation and settlement statements are implemented. Automatic receipt confirmation remains unavailable. Provider review cases require operator investigation.

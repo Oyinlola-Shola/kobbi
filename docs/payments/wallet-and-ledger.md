@@ -2,10 +2,7 @@
 
 ## Implementation status
 
-Ledger persistence, balanced internal posting, immutable database guards and
-permission-scoped wallet reads are implemented. Escrow release, settlement and
-withdrawal HTTP workflows remain unimplemented. BACHs adapters alone do not
-authorize money movement.
+Ledger persistence, balanced internal posting, immutable database guards, permission-scoped wallet reads, conditional escrow release, settlement views and gated withdrawal execution are implemented. See [financial workflows](../api/financial-workflows.md).
 See the [API inventory](../api/backend-api-inventory.md).
 
 

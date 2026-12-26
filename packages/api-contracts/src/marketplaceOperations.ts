@@ -110,7 +110,8 @@ export type MarketplaceOrderStatus =
   | "receipt_confirmed"
   | "cancelled"
   | "expired"
-  | "disputed";
+  | "disputed"
+  | "refunded";
 
 export type CheckoutInput = {
   cartId: UuidString;

@@ -21,6 +21,11 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 | Registered API routes | [api/registered-routes.md](api/registered-routes.md) |
 | API conventions and endpoint groups | [api/api-overview.md](api/api-overview.md) |
 | Target API contracts | [api/target-api-contracts.md](api/target-api-contracts.md) |
+| Marketplace operations | [api/marketplace-operations.md](api/marketplace-operations.md) |
+| Financial workflows | [api/financial-workflows.md](api/financial-workflows.md) |
+| Advertising and real-time delivery | [api/advertising-and-realtime.md](api/advertising-and-realtime.md) |
+| Implementation traceability | [api/implementation-traceability.md](api/implementation-traceability.md) |
+| PR completion audit | [api/pr21-completion-audit.md](api/pr21-completion-audit.md) |
 | Backend API implementation inventory | [api/backend-api-inventory.md](api/backend-api-inventory.md) |
 | Step-by-step backend coding checklist | [backend-coding-roadmap.md](backend-coding-roadmap.md) |
 | PostgreSQL schema plan and constraints | [database/database-architecture.md](database/database-architecture.md) |

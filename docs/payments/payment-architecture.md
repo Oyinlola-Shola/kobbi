@@ -2,12 +2,7 @@
 
 ## Implementation status
 
-The connected-account onboarding and live readiness endpoints are implemented.
-Payment, webhook, refund, payout and transfer adapters have isolated tests;
-commerce routes, ledger posting and escrow orchestration remain planned.
-The following sections describe the target payment architecture unless an
-implemented boundary is explicitly identified. See the
-[API inventory](../api/backend-api-inventory.md).
+Connected-account onboarding, direct charges, signed webhook ingestion, verified ledger posting, fee recovery, full refunds and payout reconciliation are implemented behind operational gates. Live provider acceptance remains unverified. See [financial workflows](../api/financial-workflows.md) and the [completion audit](../api/pr21-completion-audit.md).
 
 Diagram: [payment-flow.md](../diagrams/payment-flow.md). Provider documentation: <https://docs.bachs.io> (index at `https://docs.bachs.io/llms.txt`).
 
@@ -56,7 +51,7 @@ Destination charges (`transfer_data`) are never used. They make Kobbi the mercha
 
 The connected-account adapter is not a seller onboarding feature by itself.
 Store account persistence, owner authorization and live capability checks are implemented.
-Connect webhook processing and automated reconciliation are not implemented. See
+Payment webhooks are verified and reconciled. Unresolved onboarding claims require operator reconciliation. See
 [seller onboarding and verification](seller-onboarding.md) for the current
 boundary and safe implementation sequence.
 
@@ -107,4 +102,4 @@ BACHs issues one permanent NGN account number per connected account. Deposits to
 
 ## Current implementation boundary
 
-Direct-charge initialization, signed webhook ingestion and verified ledger posting exist. The selling gate remains closed until platform-paid fee recovery, refunds and payout reconciliation are implemented and verified. See the [completion audit](../api/pr21-completion-audit.md).
+The selling gate requires explicit financial verification, configured payment and withdrawal controls, and current store readiness. See the [completion audit](../api/pr21-completion-audit.md).

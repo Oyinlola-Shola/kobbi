@@ -10,10 +10,10 @@
 
 ## Financial boundaries
 
-Payment collection remains disabled by the financial-workflows selling blocker. Platform-paid fee recovery, refunds, payout destination verification, withdrawals and settlement statements are incomplete. A configuration flag alone cannot open the gate. The ledger accepts internal balanced postings and rejects mutation of posted entries. Wallet reads require store finance permission.
+Payment collection defaults off. Platform-paid fee recovery, full refunds, destination verification, withdrawals and settlement statements are implemented behind operational gates. The selling gate also checks live provider controls and explicit financial verification. The ledger accepts internal balanced postings and rejects mutation of posted entries. Wallet reads require store finance permission.
 
 The [payment architecture](../payments/payment-architecture.md), [ledger design](../payments/wallet-and-ledger.md) and [idempotency design](../architecture/idempotency-architecture.md) describe the required financial behavior. See the [completion audit](pr21-completion-audit.md) for remaining work.
 
 ## Deployment verification
 
-Live BACHs, R2, Turnstile, mail, shared cache and queue configuration require separate deployment verification. Fake-provider tests do not establish live acceptance. Sponsored serving, push delivery and private real-time broadcasting remain unavailable.
+Live BACHs, R2, Turnstile, mail, shared cache and queue configuration require separate deployment verification. Fake-provider tests do not establish live acceptance. Sponsored serving and private real-time broadcasting require separate configuration. Push delivery is unavailable.

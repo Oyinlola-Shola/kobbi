@@ -39,12 +39,7 @@ unknown capability statuses, restrictions, and absent schedules never count as
 ready. Provider request errors are surfaced, not replaced with stale success.
 No browser redirect or seller input sets a verification status.
 
-`canSell` is **always false**: it is server-derived and fail-closed until
-checkout, escrow, and a fresh authorization gate exist. No sales threshold or
-verification badge is inferred. This onboarding increment does not implement
-publication or checkout authorization. Any publication or payment integration
-must enforce a fresh backend eligibility decision; the status response alone
-does not authorize those operations.
+`canSell` is derived from publication, approved verification, restrictions, current provider controls and configured financial readiness. Publication and checkout enforce a fresh backend decision. The status response alone does not authorize those operations.
 
 ## Safety limitations and remaining work
 

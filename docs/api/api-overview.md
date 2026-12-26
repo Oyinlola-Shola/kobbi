@@ -51,13 +51,12 @@ supports user follows and opted-in search activity. See
 Authenticated users can create draft stores and list their active owned stores.
 Owners and authorized store members manage product drafts, variants, collections and inventory. Verification evidence remains owner-only. Platform permissions govern taxonomy and verification review.
 Hosted BACHs onboarding is available. The verification response keeps
-`canSell` false while required financial workflows remain incomplete. See
+`canSell` false until current provider and financial readiness gates pass. See
 [seller onboarding](../payments/seller-onboarding.md).
 
 `POST /carts` returns server-priced store-separated quotes. It does not persist
 a cart, reserve stock or create an order. Authenticated `/carts` endpoints persist buyer carts. Wallet reads are available to authorized store staff. Checkout, payment,
-withdrawal, dispute and advertising APIs remain planned. The notification inbox currently receives conversation messages. Provider adapters
-and architecture documents do not enable these workflows. See the
+withdrawal, dispute and advertising APIs are documented in [financial workflows](financial-workflows.md) and [advertising](advertising-and-realtime.md). The notification inbox receives conversation messages. See the
 [implementation inventory](backend-api-inventory.md) and [marketplace operations](marketplace-operations.md) before integrating.
 
 ## Shared contracts

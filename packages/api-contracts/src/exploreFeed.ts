@@ -1,3 +1,4 @@
+import type { SponsoredPlacement } from "./advertising";
 import type { ProductSummary } from "./catalog";
 
 export type ExploreFeedRequest = {
@@ -6,7 +7,7 @@ export type ExploreFeedRequest = {
   recentSearches: string[];
 };
 
-export type ExploreFeedPage = { products: ProductSummary[]; nextCursor: string | null };
+export type ExploreFeedPage = { products: ProductSummary[]; nextCursor: string | null; sponsored?: SponsoredPlacement[] };
 
 export interface ExploreFeedApi {
   getExploreFeed(request: ExploreFeedRequest): Promise<ExploreFeedPage>;
