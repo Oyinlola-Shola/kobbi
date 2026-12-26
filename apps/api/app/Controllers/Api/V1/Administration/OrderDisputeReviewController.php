@@ -31,6 +31,6 @@ final class OrderDisputeReviewController extends Controller
     public function resolve(DisputeResolutionRequest $request, string $disputeId, DecideOrderDisputeCommand $command): JsonResponse
     {
         return response()->json(['data' => $command->decideOrderDispute($request->authenticatedUser(), $disputeId,
-            $request->validated('reason'), $request->validated('password'), $request->validated('code'))]);
+            $request->validated('resolution'), $request->validated('reason'), $request->validated('password'), $request->validated('code'))]);
     }
 }

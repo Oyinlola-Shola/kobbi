@@ -4,6 +4,21 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Broadcasting\ConversationChannel;
+use App\Interfaces\PlatformAdministratorRepositoryInterface;
+use App\Repositories\EloquentPlatformAdministratorRepository;
+use App\Interfaces\OrderRiskHoldRepositoryInterface;
+use App\Repositories\EloquentOrderRiskHoldRepository;
+use App\Interfaces\OrderRefundRepositoryInterface;
+use App\Repositories\EloquentOrderRefundRepository;
+use App\Interfaces\PaymentFeeRecoveryRepositoryInterface;
+use App\Repositories\EloquentPaymentFeeRecoveryRepository;
+use App\Interfaces\AdvertisingPlacementRepositoryInterface;
+use App\Repositories\EloquentAdvertisingPlacementRepository;
+use App\Interfaces\SettlementStatementRepositoryInterface;
+use App\Repositories\EloquentSettlementStatementRepository;
+use Illuminate\Support\Facades\Broadcast;
+
 use App\Apis\Bachs\BachsConnectedAccountProvider;
 use App\Apis\Bachs\BachsFundsTransferProvider;
 use App\Apis\Bachs\BachsPaymentProvider;
@@ -89,6 +104,7 @@ class AppServiceProvider extends ServiceProvider
         \App\Interfaces\WalletLedgerRepositoryInterface::class => \App\Repositories\EloquentWalletLedgerRepository::class,
         \App\Interfaces\InboxNotificationRepositoryInterface::class => \App\Repositories\EloquentInboxNotificationRepository::class,
         \App\Interfaces\ConversationMessageRepositoryInterface::class => \App\Repositories\EloquentConversationMessageRepository::class,
+        \App\Interfaces\WithdrawalRepositoryInterface::class => \App\Repositories\EloquentWithdrawalRepository::class,
         \App\Interfaces\AdvertisingCampaignRepositoryInterface::class => \App\Repositories\EloquentAdvertisingCampaignRepository::class,
         \App\Interfaces\ProductReviewRepositoryInterface::class => \App\Repositories\EloquentProductReviewRepository::class,
         \App\Interfaces\ProductQuestionRepositoryInterface::class => \App\Repositories\EloquentProductQuestionRepository::class,
@@ -120,6 +136,12 @@ class AppServiceProvider extends ServiceProvider
         ProductPublicationRepositoryInterface::class => EloquentProductPublicationRepository::class,
         PlatformAccessRepositoryInterface::class => EloquentPlatformAccessRepository::class,
         InventoryRepositoryInterface::class => EloquentInventoryRepository::class,
+        PlatformAdministratorRepositoryInterface::class => EloquentPlatformAdministratorRepository::class,
+        OrderRiskHoldRepositoryInterface::class => EloquentOrderRiskHoldRepository::class,
+        OrderRefundRepositoryInterface::class => EloquentOrderRefundRepository::class,
+        PaymentFeeRecoveryRepositoryInterface::class => EloquentPaymentFeeRecoveryRepository::class,
+        AdvertisingPlacementRepositoryInterface::class => EloquentAdvertisingPlacementRepository::class,
+        SettlementStatementRepositoryInterface::class => EloquentSettlementStatementRepository::class,
         StoreVerificationEvidenceRepositoryInterface::class => EloquentStoreVerificationEvidenceRepository::class,
         CatalogueTaxonomyRepositoryInterface::class => EloquentCatalogueTaxonomyRepository::class,
         DiscoveryPersonalizationRepositoryInterface::class => EloquentDiscoveryPersonalizationRepository::class,
@@ -131,10 +153,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Broadcast::channel('conversations.{conversationId}', ConversationChannel::class);
         $this->registerDomainMigrationDirectories();
+        RateLimiter::for('advertising-events', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
         RateLimiter::for('payment-webhooks', fn (Request $request) => Limit::perMinute(\App\Constants\PaymentProviderConstants::WEBHOOK_REQUESTS_PER_MINUTE)->by($request->ip()));
         RateLimiter::for('authentication', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
-        RateLimiter::for('authenticated-api', fn (Request $request) => Limit::perMinute(5)->by('user:'.$request->user()->getAuthIdentifier()));
     }
 
     private function registerDomainMigrationDirectories(): void

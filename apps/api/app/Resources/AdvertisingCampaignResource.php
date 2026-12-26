@@ -15,6 +15,6 @@ final class AdvertisingCampaignResource extends JsonResource
 
         return ['id' => $campaign->id, 'storeId' => $campaign->store_id, 'productId' => $campaign->product_id,
             'name' => $campaign->name, 'budget' => ['amountMinor' => $campaign->budget_minor, 'currency' => $campaign->currency],
-            'status' => $campaign->status->value, 'reviewReason' => $campaign->review_reason];
+            'fundedMinor' => $campaign->funded_minor, 'spentMinor' => $campaign->spent_minor, 'status' => $campaign->status->value, 'reviewReason' => $campaign->review_reason];
     }
 }

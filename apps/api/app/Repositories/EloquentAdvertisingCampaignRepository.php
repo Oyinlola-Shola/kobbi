@@ -45,6 +45,9 @@ final readonly class EloquentAdvertisingCampaignRepository implements Advertisin
                 ->whereHas('variants', fn ($query) => $query->where('currency', $input['currency']))->firstOrFail();
             $campaign = $id === null ? new AdvertisingCampaign() : AdvertisingCampaign::query()
                 ->where('store_id', $storeId)->whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($id !== null && $campaign->funded_minor > 0) {
+                throw new RequestConflictException();
+            }
             $campaign->fill(['store_id' => $storeId, 'product_id' => $input['productId'], 'name' => $input['name'],
                 'budget_minor' => $input['budgetMinor'], 'currency' => $input['currency'], 'status' => AdvertisingCampaignStatus::Pending,
                 'review_reason' => null, 'reviewed_by' => null])->save();

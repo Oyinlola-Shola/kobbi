@@ -11,6 +11,7 @@ use App\Interfaces\CheckoutRepositoryInterface;
 use App\Interfaces\OrderRepositoryInterface;
 use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Models\MarketplaceOrder;
+use App\Models\Product;
 use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -41,6 +42,15 @@ final readonly class EloquentOrderRepository implements OrderRepositoryInterface
         $this->access->verifyStoreMemberHasPermission($user, $storeId, StorePermission::OrdersView);
 
         return $this->page(MarketplaceOrder::query()->where('store_id', $storeId), $perPage);
+    }
+
+    public function productOrders(User $user, string $storeId, string $productId, int $perPage): CursorPaginator
+    {
+        $this->access->verifyStoreMemberHasPermission($user, $storeId, StorePermission::OrdersView);
+        Product::query()->where('store_id', $storeId)->whereKey($productId)->firstOrFail();
+
+        return $this->page(MarketplaceOrder::query()->where('store_id', $storeId)
+            ->whereHas('items', fn ($query) => $query->where('product_id', $productId)), $perPage);
     }
 
     public function storeOrder(User $user, string $storeId, string $orderId): MarketplaceOrder

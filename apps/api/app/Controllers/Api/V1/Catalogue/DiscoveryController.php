@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1\Catalogue;
 
 use App\Controllers\Controller;
+use App\Resources\SponsoredPlacementResource;
+use App\Services\Advertising\Queries\ListSponsoredPlacementsQuery;
 use App\Services\Discovery\Queries\GetCatalogIndexQuery;
 use App\Services\Discovery\Queries\ListDealsQuery;
 use App\Services\Discovery\Queries\GetCategoryPageQuery;
@@ -18,9 +20,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class DiscoveryController extends Controller
 {
-    public function home(Request $request, GetMarketplaceHomeQuery $query): JsonResponse
+    public function home(Request $request, GetMarketplaceHomeQuery $query, ListSponsoredPlacementsQuery $sponsored): JsonResponse
     {
-        return response()->json(['data' => (new MarketplaceHomeResource($query->getMarketplaceHome()))->resolve($request)]);
+        $home = (new MarketplaceHomeResource($query->getMarketplaceHome()))->resolve($request);
+        $home['sponsored'] = SponsoredPlacementResource::collection($sponsored->listSponsoredPlacements())->resolve($request);
+
+        return response()->json(['data' => $home]);
     }
 
     public function index(GetCatalogIndexQuery $query): JsonResponse

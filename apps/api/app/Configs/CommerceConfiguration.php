@@ -9,7 +9,7 @@ use Illuminate\Contracts\Config\Repository;
 
 final readonly class CommerceConfiguration
 {
-    public function __construct(private Repository $configuration) {}
+    public function __construct(private Repository $configuration, private WithdrawalConfiguration $withdrawals) {}
 
     public function paymentCollectionEnabled(): bool
     {
@@ -24,6 +24,15 @@ final readonly class CommerceConfiguration
         return $enabled;
     }
 
+    public function financialWorkflowsVerified(): bool
+    {
+        $platform = $this->configuration->get('payments.providers.bachs.platform_account_reference');
+
+        return $this->configuration->get('kobbi.commerce.financial_workflows_verified') === true
+            && is_string($platform) && $platform !== ''
+            && $this->withdrawals->enabled();
+    }
+
     public function virtualAccountsEnabled(): bool
     {
         return $this->configuration->get('kobbi.commerce.virtual_accounts_enabled') === true;
@@ -33,7 +42,7 @@ final readonly class CommerceConfiguration
     {
         $value = $this->configuration->get('kobbi.commerce.commission_basis_points');
 
-        return is_int($value) && $value >= 0 && $value <= MoneyConstants::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT ? $value : null;
+        return is_int($value) && $value >= 0 && $value < MoneyConstants::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT ? $value : null;
     }
 
     public function unpaidOrderMinutes(): int

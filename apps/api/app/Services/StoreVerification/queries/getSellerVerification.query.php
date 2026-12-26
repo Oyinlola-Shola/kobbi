@@ -86,7 +86,9 @@ final readonly class GetSellerVerificationQuery
         if (! $this->commerce->paymentCollectionEnabled() || $this->commerce->commissionBasisPoints() === null) {
             $blockers[] = 'payment_collection_disabled';
         }
-        $blockers[] = 'financial_workflows_not_ready';
+        if (! $this->commerce->financialWorkflowsVerified()) {
+            $blockers[] = 'financial_workflows_not_ready';
+        }
         $result['sellingBlockers'] = $blockers;
         $result['canSell'] = $blockers === [];
 

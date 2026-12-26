@@ -1,5 +1,13 @@
 <?php
 
+use App\Controllers\Api\V1\Administration\OrderRiskHoldController;
+use App\Controllers\Api\V1\Administration\PlatformAdministratorController;
+use App\Controllers\Api\V1\Stores\OrderRefundController;
+use App\Controllers\Api\V1\Stores\AdvertisingFundingController;
+use App\Controllers\Api\V1\Stores\SettlementStatementController;
+use App\Controllers\Api\V1\Stores\StoreWithdrawalController;
+use App\Controllers\Api\V1\Administration\AdministrationWithdrawalController;
+
 use App\Controllers\Api\V1\Stores\StoreAdvertisingCampaignController;
 use App\Controllers\Api\V1\Administration\AdvertisingModerationController;
 
@@ -54,3 +62,23 @@ Route::patch('/stores/{storeId}/advertising/campaigns/{campaignId}', [StoreAdver
 Route::post('/stores/{storeId}/advertising/campaigns/{campaignId}/pause', [StoreAdvertisingCampaignController::class, 'pause'])->whereUuid('storeId')->whereUuid('campaignId');
 Route::get('/administration/advertising/campaigns', [AdvertisingModerationController::class, 'index']);
 Route::post('/administration/advertising/campaigns/{campaignId}/moderation', [AdvertisingModerationController::class, 'decide'])->whereUuid('campaignId');
+
+Route::get('/stores/{storeId}/withdrawals', [StoreWithdrawalController::class, 'index'])->whereUuid('storeId');
+Route::post('/stores/{storeId}/withdrawals', [StoreWithdrawalController::class, 'store'])->whereUuid('storeId')->middleware('throttle:authentication');
+Route::get('/administration/withdrawals', [AdministrationWithdrawalController::class, 'index']);
+
+Route::get('/stores/{storeId}/settlements', [SettlementStatementController::class, 'index'])->whereUuid('storeId');
+Route::get('/administration/settlements', [SettlementStatementController::class, 'index']);
+
+Route::post('/stores/{storeId}/advertising/campaigns/{campaignId}/fund', [AdvertisingFundingController::class, 'store'])->whereUuid('storeId')->whereUuid('campaignId');
+
+Route::get('/orders/{orderId}/refunds', [OrderRefundController::class, 'index'])->whereUuid('orderId');
+
+Route::post('/administration/orders/{orderId}/risk-holds', [OrderRiskHoldController::class, 'place'])->whereUuid('orderId')->middleware('throttle:authentication');
+Route::post('/administration/orders/{orderId}/risk-holds/release', [OrderRiskHoldController::class, 'release'])->whereUuid('orderId')->middleware('throttle:authentication');
+
+Route::get('/administration/administrators', [PlatformAdministratorController::class, 'index']);
+Route::post('/administration/administrators', [PlatformAdministratorController::class, 'store'])->middleware('throttle:authentication');
+
+Route::get('/stores/{storeId}/products/{productId}/commerce-history',
+    [\App\Controllers\Api\V1\Stores\ProductCommerceHistoryController::class, 'index'])->whereUuid('storeId')->whereUuid('productId');

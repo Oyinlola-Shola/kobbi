@@ -7,6 +7,8 @@ namespace App\Apis\Bachs;
 use App\Constants\BachsProtocolConstants;
 use App\Constants\PaymentProviderConstants;
 use App\Dtos\FundsTransfers\CompletedFundsTransfer;
+use App\Dtos\FundsTransfers\VerifiedFundsTransfer;
+use App\Errors\PaymentProviderResponseInvalidException;
 use App\Dtos\FundsTransfers\StoreFundsTransferData;
 use App\Errors\PaymentProviderFundsNotYetSettledException;
 use App\Errors\PaymentProviderRequestFailedException;
@@ -19,6 +21,37 @@ final readonly class BachsFundsTransferProvider implements FundsTransferProvider
         private BachsAmountConverter $bachsAmountConverter,
         private BachsResponseReader $bachsResponseReader,
     ) {
+    }
+
+    public function findTransferForAccount(string $storeAccount, string $reference): ?VerifiedFundsTransfer
+    {
+        $offset = 0;
+        do {
+            $page = $this->bachsApiClient->sendGetRequest('/v1/transfers', [
+                'connected_account_id' => $storeAccount, 'kind' => 'manual', 'limit' => 100, 'offset' => $offset,
+            ]);
+            $items = $page['items'] ?? null;
+            if (! is_array($items)) {
+                throw new PaymentProviderResponseInvalidException('bachs', 'invalid transfer list');
+            }
+            foreach ($items as $item) {
+                if (data_get($item, 'metadata.kobbi_transfer_reference') === $reference) {
+                    $id = $this->bachsResponseReader->readRequiredString($item, 'id');
+                    $data = $this->bachsApiClient->sendGetRequest('/v1/transfers/'.rawurlencode($id));
+                    if (($data['id'] ?? null) !== $id || data_get($data, 'metadata.kobbi_transfer_reference') !== $reference) {
+                        throw new PaymentProviderResponseInvalidException('bachs', 'invalid transfer identity');
+                    }
+
+                    return new VerifiedFundsTransfer($id, $this->bachsResponseReader->readRequiredString($data, 'source'),
+                        $this->bachsResponseReader->readRequiredString($data, 'destination'), $reference,
+                        $this->bachsResponseReader->readRequiredString($data, 'status'),
+                        $this->bachsAmountConverter->convertBachsAmountToMoney($data['amount'] ?? null, $data['currency'] ?? null));
+                }
+            }
+            $offset += count($items);
+        } while (count($items) === 100 && $offset < (int) ($page['total'] ?? 0) && $offset < 10000);
+
+        return null;
     }
 
     public function recoverFundsFromStoreToPlatform(StoreFundsTransferData $storeFundsTransferData): CompletedFundsTransfer

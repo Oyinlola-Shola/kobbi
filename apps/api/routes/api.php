@@ -6,6 +6,7 @@ use App\Controllers\Api\V1\Authentication\DeviceController;
 use App\Controllers\Api\V1\Authentication\AuthenticatorController;
 use App\Controllers\Api\V1\Authentication\PasskeyController;
 use App\Controllers\Api\V1\Catalogue\CatalogueTaxonomyController;
+use App\Controllers\Api\V1\Catalogue\AdvertisingEventController;
 use App\Controllers\Api\V1\Catalogue\DiscoveryController;
 use App\Controllers\Api\V1\Catalogue\DiscoveryFeedController;
 use App\Controllers\Api\V1\Catalogue\SearchController;
@@ -25,6 +26,7 @@ use App\Controllers\Api\V1\Stores\StoreCanSellController;
 use App\Controllers\Api\V1\Stores\StoreWalletController;
 use App\Controllers\Api\V1\Stores\StoreConversationController;
 use App\Controllers\Api\V1\Stores\ConversationMessageController;
+use App\Controllers\Api\V1\Stores\ConversationBroadcastController;
 use App\Controllers\Api\V1\Stores\ConversationDirectoryController;
 use App\Controllers\Api\V1\Stores\StoreProductController;
 use App\Controllers\Api\V1\Stores\StoreInventoryController;
@@ -48,6 +50,7 @@ use App\Controllers\Api\V1\Stores\PublicStoreProductController;
 use App\Controllers\Api\V1\Stores\PublicStoreProfileController;
 use App\Controllers\Api\V1\Stores\StoreCartController;
 use App\Controllers\Api\V1\Stores\BuyerCartController;
+use App\Middlewares\StrictAuthenticatedRateLimit;
 use App\Middlewares\VerifyTurnstile;
 use App\Middlewares\VerifyAuthenticationSession;
 use App\Middlewares\VerifyUserNotRestricted;
@@ -55,6 +58,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::post('/advertising/events', [AdvertisingEventController::class, 'store'])->middleware('throttle:advertising-events');
     Route::post('/carts', [StoreCartController::class, 'store']);
     Route::get('/discovery/feed', [DiscoveryFeedController::class, 'index']);
     Route::get('/discovery/home', [DiscoveryController::class, 'home']);
@@ -85,7 +89,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::post('/auth/token', [AuthenticationController::class, 'createToken']);
     });
 
-    Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class, VerifyUserNotRestricted::class, 'throttle:authenticated-api'])->group(function (): void {
+    Route::middleware(['auth:sanctum', VerifyAuthenticationSession::class, VerifyUserNotRestricted::class, StrictAuthenticatedRateLimit::class])->group(function (): void {
         Route::post('/products/{productId}/reviews', [ProductReviewController::class, 'store'])->whereUuid('productId');
         Route::patch('/products/{productId}/reviews/{reviewId}', [ProductReviewController::class, 'update'])->whereUuid('productId')->whereUuid('reviewId');
         Route::post('/products/{productId}/questions', [ProductQuestionController::class, 'ask'])->whereUuid('productId');
@@ -95,6 +99,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::post('/administration/product-questions/{questionId}/moderation', [ProductQuestionModerationController::class, 'decide'])->whereUuid('questionId');
         Route::post('/stores/{storeId}/products/{productId}/questions/{questionId}/answer', [ProductQuestionController::class, 'answer'])
             ->whereUuid('storeId')->whereUuid('productId')->whereUuid('questionId');
+        Route::post('/broadcasting/auth', [ConversationBroadcastController::class, 'authorize']);
         Route::post('/conversations/{conversationId}/reports', [ConversationSupportController::class, 'report'])->whereUuid('conversationId');
         Route::post('/conversations/{conversationId}/block', [ConversationSupportController::class, 'block'])->whereUuid('conversationId');
         Route::get('/administration/moderation/reports', [ModerationReportController::class, 'index']);

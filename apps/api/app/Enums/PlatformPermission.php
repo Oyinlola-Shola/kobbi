@@ -17,6 +17,7 @@ enum PlatformPermission: string
     case DisputesReview = 'disputes.review';
     case DisputesResolve = 'disputes.resolve';
     case AdvertisingReview = 'advertising.review';
+    case RiskManage = 'risk.manage';
     case FinanceRead = 'finance.read';
     case AuditRead = 'audit.read';
 }

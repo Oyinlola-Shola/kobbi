@@ -11,7 +11,7 @@ final class DisputeResolutionRequest extends OwnAccountRequest
 {
     public function rules(): array
     {
-        return ['resolution' => ['required', 'in:seller'], 'reason' => ['required', 'string',
+        return ['resolution' => ['required', 'in:seller,buyer'], 'reason' => ['required', 'string',
             'min:'.AuditConstants::MINIMUM_REASON_LENGTH, 'max:'.AuditConstants::MAXIMUM_REASON_LENGTH],
             'password' => ['required', 'string', new PasswordByteLength], 'code' => ['nullable', 'string', 'digits:6']];
     }

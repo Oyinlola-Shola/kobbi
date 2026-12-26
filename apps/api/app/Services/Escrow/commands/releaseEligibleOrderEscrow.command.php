@@ -9,6 +9,8 @@ use App\Enums\LedgerAccountType;
 use App\Enums\LedgerEntrySide;
 use App\Enums\OrderStatus;
 use App\Interfaces\OrderFulfilmentRepositoryInterface;
+use App\Interfaces\OrderRiskHoldRepositoryInterface;
+use App\Interfaces\PlatformRestrictionRepositoryInterface;
 use App\Interfaces\PaymentSettlementRepositoryInterface;
 use App\Interfaces\WalletLedgerRepositoryInterface;
 use App\Services\Wallets\Commands\PostLedgerTransactionCommand;
@@ -19,7 +21,8 @@ use Illuminate\Support\Carbon;
 final readonly class ReleaseEligibleOrderEscrowCommand
 {
     public function __construct(private OrderFulfilmentRepositoryInterface $fulfilment, private PaymentSettlementRepositoryInterface $orders,
-        private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post, private EscrowConfiguration $configuration) {}
+        private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post, private EscrowConfiguration $configuration, private OrderRiskHoldRepositoryInterface $holds,
+        private PlatformRestrictionRepositoryInterface $restrictions) {}
 
     public function releaseEligibleOrderEscrow(string $orderId): bool
     {
@@ -28,7 +31,8 @@ final readonly class ReleaseEligibleOrderEscrowCommand
             $escrow = $this->fulfilment->lockEscrow($orderId);
             $delivery = $this->fulfilment->delivery($orderId);
             if ($order->status !== OrderStatus::ReceiptConfirmed || $escrow === null || $escrow->status !== 'held'
-                || $escrow->fee_settled_at === null || $delivery?->delivered_at === null || $this->fulfilment->hasOpenDispute($orderId)
+                || $this->holds->active($orderId) || $this->restrictions->isStoreRestricted($order->store_id)
+                || $this->restrictions->isUserRestricted($order->buyer_user_id) || $escrow->fee_settled_at === null || $delivery?->delivered_at === null || $this->fulfilment->hasOpenDispute($orderId)
                 || Carbon::parse($delivery->delivered_at)->addHours(max(0, $this->configuration->getMinimumHoldHoursAfterDelivery()))->isFuture()) {
                 return false;
             }

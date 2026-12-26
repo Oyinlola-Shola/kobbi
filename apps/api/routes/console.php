@@ -58,3 +58,21 @@ Artisan::command('escrow:release-eligible', function (ReleasePendingEscrowsComma
 })->purpose('Release receipt-confirmed escrows after all hold conditions pass');
 
 Schedule::command('escrow:release-eligible')->everyMinute()->withoutOverlapping();
+
+Artisan::command('withdrawals:process', function (\App\Services\Withdrawals\Commands\ProcessPendingWithdrawalsCommand $command): void {
+    $this->info(sprintf('Processed %d withdrawals.', $command->processPendingWithdrawals()));
+})->purpose('Submit and reconcile store withdrawals');
+
+Schedule::command('withdrawals:process')->everyMinute()->withoutOverlapping();
+
+Artisan::command('payments:reconcile-fees', function (\App\Services\Payments\Commands\ReconcilePendingPaymentFeesCommand $command): void {
+    $this->info(sprintf('Checked %d pending payment fees.', $command->reconcilePendingPaymentFees()));
+})->purpose('Reconcile verified payment processing fees and platform advances');
+
+Schedule::command('payments:reconcile-fees')->everyMinute()->withoutOverlapping();
+
+Artisan::command('refunds:process', function (\App\Services\Refunds\Commands\ProcessPendingOrderRefundsCommand $command): void {
+    $this->info(sprintf('Checked %d pending refunds.', $command->processPendingOrderRefunds()));
+})->purpose('Submit and reconcile approved order refunds');
+
+Schedule::command('refunds:process')->everyMinute()->withoutOverlapping();

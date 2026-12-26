@@ -20,6 +20,8 @@ interface OrderRepositoryInterface
 
     public function storeOrders(User $user, string $storeId, int $perPage): CursorPaginator;
 
+    public function productOrders(User $user, string $storeId, string $productId, int $perPage): CursorPaginator;
+
     public function storeOrder(User $user, string $storeId, string $orderId): MarketplaceOrder;
 
     public function transition(MarketplaceOrder $order, OrderStatus $status, ?string $actorId): void;

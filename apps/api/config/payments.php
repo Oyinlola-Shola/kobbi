@@ -6,6 +6,7 @@ return [
     'providers' => [
         'bachs' => [
             'base_url' => env('BACHS_API_BASE_URL', 'https://sandbox-api.bachs.io'),
+            'platform_account_reference' => env('BACHS_PLATFORM_ACCOUNT_REFERENCE'),
             'secret_key' => env('BACHS_SECRET_KEY'),
             'webhook_secret' => env('BACHS_WEBHOOK_SECRET'),
             'request_timeout_seconds' => (int) env('BACHS_REQUEST_TIMEOUT_SECONDS', 15),

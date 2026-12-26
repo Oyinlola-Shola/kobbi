@@ -8,6 +8,7 @@ use App\Constants\PaymentProviderConstants;
 use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\PaymentRefundData;
+use App\Dtos\Payments\VerifiedRefund;
 use App\Dtos\Payments\PaymentRefundResult;
 use App\Dtos\Payments\ProviderWebhookEvent;
 use App\Dtos\Payments\VerifiedPaymentTransaction;
@@ -67,6 +68,19 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
         return $this->bachsWebhookEventParser->parseWebhookEvent($rawWebhookRequestBody);
     }
 
+    public function findRefund(string $account, string $charge): VerifiedRefund
+    {
+        $refund = $this->bachsApiClient->sendGetRequest('/v1/refunds/by-charge/'.rawurlencode($charge), [], $account);
+        $currency = $refund['currency'] ?? null;
+        $money = fn ($amount) => $amount === null ? null : $this->bachsAmountConverter->convertBachsAmountToMoney($amount, $currency);
+
+        return new VerifiedRefund($this->bachsResponseReader->readRequiredString($refund, 'refund_id'),
+            $this->bachsResponseReader->readRequiredString($refund, 'charge_id'),
+            $this->bachsResponseReader->readRequiredString($refund, 'reference'),
+            $this->bachsResponseReader->readRequiredString($refund, 'status'), $money($refund['requested_amount'] ?? null),
+            $money($refund['refunded_amount'] ?? null), $money($refund['refund_fee_amount'] ?? null), $refund['fee_bearer'] ?? null);
+    }
+
     public function refundPayment(PaymentRefundData $paymentRefundData): PaymentRefundResult
     {
         $idempotencyKey = 'kobbi-refund-'.$paymentRefundData->kobbiRefundReference;
@@ -76,6 +90,7 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
             'reference' => $paymentRefundData->kobbiRefundReference,
             'amount' => $this->bachsAmountConverter->convertMoneyToBachsAmount($paymentRefundData->amountToRefund),
             'reason' => $paymentRefundData->refundReason,
+            'fee_bearer' => 'org',
             'idempotency_key' => $idempotencyKey,
         ], $idempotencyKey, $paymentRefundData->storeConnectedAccountReference);
 

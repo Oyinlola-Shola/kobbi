@@ -3,8 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
+use App\Middlewares\StrictAuthenticatedRateLimit;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Assert;
@@ -13,12 +12,22 @@ abstract class TestCase extends BaseTestCase
 {
     protected bool $useProductionAuthenticatedRateLimit = false;
 
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $response = parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+        if (! $this->useProductionAuthenticatedRateLimit) {
+            $user = $this->app['request']->user();
+            if ($user !== null) {
+                RateLimiter::clear(StrictAuthenticatedRateLimit::key($user->getAuthIdentifier()));
+            }
+        }
+
+        return $response;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
-        if (! $this->useProductionAuthenticatedRateLimit) {
-            RateLimiter::for('authenticated-api', fn (Request $request) => Limit::perMinute(1000)->by('user:'.$request->user()->getAuthIdentifier()));
-        }
         TestResponse::macro('assertApiErrorCode', function (string $code): TestResponse {
             $this->assertJsonStructure(['error' => ['code', 'message', 'details', 'retryable']]);
             return $this->assertJsonPath('error.code', $code);

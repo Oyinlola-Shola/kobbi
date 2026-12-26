@@ -7,6 +7,7 @@ namespace App\Interfaces;
 use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\PaymentRefundData;
+use App\Dtos\Payments\VerifiedRefund;
 use App\Dtos\Payments\PaymentRefundResult;
 use App\Dtos\Payments\ProviderWebhookEvent;
 use App\Dtos\Payments\VerifiedPaymentTransaction;
@@ -22,6 +23,8 @@ interface PaymentProviderInterface
     public function verifyWebhookSignature(string $rawWebhookRequestBody, array $webhookRequestHeaders): bool;
 
     public function parseWebhookEvent(string $rawWebhookRequestBody): ProviderWebhookEvent;
+
+    public function findRefund(string $account, string $charge): VerifiedRefund;
 
     public function refundPayment(PaymentRefundData $paymentRefundData): PaymentRefundResult;
 }

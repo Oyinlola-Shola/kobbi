@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1\Stores;
 
+use App\Enums\LedgerAccountType;
+use App\Enums\LedgerEntrySide;
+use App\Interfaces\WalletLedgerRepositoryInterface;
+use App\Services\Wallets\Commands\PostLedgerTransactionCommand;
+use App\Types\LedgerPostingLine;
+use App\Types\Money;
 use App\Enums\PlatformRole;
 use App\Enums\StoreMemberRole;
 use App\Enums\StoreMemberStatus;
@@ -52,6 +58,49 @@ final class StoreAdvertisingCampaignTest extends TestCase
             ->assertOk()->assertJsonPath('data.status', 'paused');
         $this->patchJson("/api/v1/stores/$store->id/advertising/campaigns/$id", $input)
             ->assertOk()->assertJsonPath('data.status', 'pending');
+    }
+
+    public function test_funded_placements_bill_only_valid_deduplicated_events(): void
+    {
+        config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32)),
+            'kobbi.advertising.enabled' => true, 'kobbi.advertising.maximum_budget_minor' => 10000,
+            'kobbi.advertising.impression_price_minor' => 10, 'kobbi.advertising.click_price_minor' => 50]);
+        $owner = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->forceFill(['platform_role' => PlatformRole::Superadmin])->save();
+        [$store, $product] = $this->product($owner);
+        $wallets = app(WalletLedgerRepositoryInterface::class);
+        $accounts = $wallets->provisionWallet($store->id, 'NGN')->accounts->keyBy(fn ($account) => $account->type->value);
+        $money = Money::fromMinorUnits(1000, 'NGN');
+        app(PostLedgerTransactionCommand::class)->postLedgerTransaction('seed-ad', 'seed-ad', [
+            new LedgerPostingLine($accounts[LedgerAccountType::ProviderClearing->value]->id, LedgerEntrySide::Debit, $money),
+            new LedgerPostingLine($accounts[LedgerAccountType::StoreWithdrawable->value]->id, LedgerEntrySide::Credit, $money),
+        ]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        Sanctum::actingAs($owner);
+        $path = "/api/v1/stores/$store->id/advertising/campaigns";
+        $id = $this->postJson($path, ['productId' => $product->id, 'name' => 'Campaign', 'budgetMinor' => 500, 'currency' => 'NGN'])
+            ->assertCreated()->json('data.id');
+        Sanctum::actingAs($admin);
+        $this->postJson("/api/v1/administration/advertising/campaigns/$id/moderation", ['status' => 'approved', 'reason' => 'Reviewed'])->assertOk();
+        Sanctum::actingAs($owner);
+        $this->postJson("$path/$id/fund", ['amountMinor' => 300], ['Idempotency-Key' => 'fund'])->assertOk()
+            ->assertJsonPath('data.fundedMinor', 300);
+        $this->postJson("$path/$id/fund", ['amountMinor' => 300], ['Idempotency-Key' => 'fund'])->assertOk();
+        $this->postJson("$path/$id/fund", ['amountMinor' => 301], ['Idempotency-Key' => 'fund'])->assertConflict();
+        $token = $this->getJson('/api/v1/discovery/home')->assertOk()->assertJsonPath('data.sponsored.0.product.isSponsored', true)
+            ->json('data.sponsored.0.token');
+        $this->postJson('/api/v1/advertising/events', ['token' => 'forged', 'type' => 'impression'])->assertUnprocessable();
+        $this->postJson('/api/v1/advertising/events', ['token' => $token, 'type' => 'click'])->assertConflict();
+        foreach (['impression', 'impression', 'click', 'click'] as $type) {
+            $this->postJson('/api/v1/advertising/events', ['token' => $token, 'type' => $type])->assertNoContent();
+        }
+        $this->assertDatabaseCount('advertising_events', 2);
+        $this->assertDatabaseHas('advertising_campaigns', ['id' => $id, 'funded_minor' => 300, 'spent_minor' => 60]);
+        $this->assertSame(700, $wallets->balances($owner, $store->id, 'NGN')['withdrawable']);
+        $this->postJson("$path/$id/pause")->assertOk()->assertJsonPath('data.fundedMinor', 60);
+        $this->postJson("$path/$id/pause")->assertOk();
+        $this->assertSame(940, $wallets->balances($owner, $store->id, 'NGN')['withdrawable']);
     }
 
     private function product(User $owner): array

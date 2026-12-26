@@ -14,4 +14,5 @@ enum OrderStatus: string
     case Cancelled = 'cancelled';
     case Expired = 'expired';
     case Disputed = 'disputed';
+    case Refunded = 'refunded';
 }
