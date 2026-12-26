@@ -12,8 +12,8 @@ final readonly class ListStockMovementsQuery
 {
     public function __construct(private StockMovementRepositoryInterface $repository) {}
 
-    public function listStockMovements(User $user, string $storeId, int $perPage): CursorPaginator
+    public function listStockMovements(User $user, string $storeId, int $perPage, ?string $variantId = null): CursorPaginator
     {
-        return $this->repository->listMovements($user, $storeId, $perPage);
+        return $this->repository->listMovements($user, $storeId, $perPage, $variantId);
     }
 }

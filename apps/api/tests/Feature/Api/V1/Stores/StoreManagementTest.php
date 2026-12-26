@@ -34,11 +34,18 @@ final class StoreManagementTest extends TestCase
         $roleId = $this->postJson("/api/v1/stores/$store->id/roles", [
             'name' => 'Inventory', 'permissions' => ['inventory.manage'],
         ])->assertCreated()->json('data.id');
+        $this->deleteJson("/api/v1/stores/$store->id/roles/$roleId")->assertNoContent();
+        $roleId = $this->postJson("/api/v1/stores/$store->id/roles", [
+            'name' => 'Inventory', 'permissions' => ['inventory.manage'],
+        ])->assertCreated()->json('data.id');
         $token = $this->postJson("/api/v1/stores/$store->id/members/invitations", [
             'email' => $staff->email, 'roleId' => $roleId,
         ])->assertCreated()->json('data.token');
+        $this->deleteJson("/api/v1/stores/$store->id/roles/$roleId")->assertConflict();
+        $otherStore = $this->store($owner, 'other');
         Sanctum::actingAs($staff);
-        $memberId = $this->postJson('/api/v1/store-invitations/accept', ['token' => $token])
+        $this->postJson("/api/v1/stores/$otherStore->id/members/invitations/accept", ['token' => $token])->assertNotFound();
+        $memberId = $this->postJson("/api/v1/stores/$store->id/members/invitations/accept", ['token' => $token])
             ->assertOk()->assertJsonPath('data.roleId', $roleId)->json('data.id');
         $this->postJson('/api/v1/store-invitations/accept', ['token' => $token])->assertUnprocessable();
         $this->getJson("/api/v1/stores/$store->id/inventory")->assertOk();

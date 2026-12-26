@@ -10,12 +10,16 @@ use App\Interfaces\BuyerCartRepositoryInterface;
 use App\Models\Cart;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Interfaces\UserActivityRepositoryInterface;
+use App\Enums\UserActivityType;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-final class EloquentBuyerCartRepository implements BuyerCartRepositoryInterface
+final readonly class EloquentBuyerCartRepository implements BuyerCartRepositoryInterface
 {
+    public function __construct(private UserActivityRepositoryInterface $activity) {}
+
     public function listCarts(User $user): Collection
     {
         return Cart::query()->where('user_id', $user->id)->with($this->relations())->orderBy('store_id')->get();
@@ -43,9 +47,36 @@ final class EloquentBuyerCartRepository implements BuyerCartRepositoryInterface
             if (! $existing && $cart->items()->count() >= CartLimits::MAXIMUM_LINES) {
                 throw ValidationException::withMessages(['variantId' => 'The cart item limit has been reached.']);
             }
-            $cart->items()->updateOrCreate(['product_variant_id' => $variantId], ['store_id' => $storeId, 'quantity' => $quantity]);
+            $item = $cart->items()->firstOrNew(['product_variant_id' => $variantId]);
+            if (! $item->exists) {
+                $item->fill(['store_id' => $storeId, 'price_at_add_minor' => $variant->price_minor, 'currency_at_add' => $variant->currency]);
+            }
+            $item->fill(['quantity' => $quantity])->save();
+
+            $this->activity->record($user, UserActivityType::CartUpdated, $cart->id);
 
             return $cart->load($this->relations());
+        });
+    }
+
+    public function updateItem(User $user, string $storeId, string $itemId, int $quantity): Cart
+    {
+        return DB::transaction(function () use ($user, $storeId, $itemId, $quantity): Cart {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $cart = Cart::query()->where('user_id', $user->id)->where('store_id', $storeId)->firstOrFail();
+            $item = $cart->items()->whereKey($itemId)->firstOrFail();
+
+            return $this->setItem($user, $storeId, $item->product_variant_id, $quantity);
+        });
+    }
+
+    public function deleteCart(User $user, string $storeId): void
+    {
+        DB::transaction(function () use ($user, $storeId): void {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $cart = Cart::query()->where('user_id', $user->id)->where('store_id', $storeId)->firstOrFail();
+            $this->activity->record($user, UserActivityType::CartDeleted, $cart->id);
+            $cart->delete();
         });
     }
 
@@ -55,6 +86,7 @@ final class EloquentBuyerCartRepository implements BuyerCartRepositoryInterface
             User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
             $cart = Cart::query()->where('user_id', $user->id)->where('store_id', $storeId)->firstOrFail();
             $cart->items()->whereKey($itemId)->firstOrFail()->delete();
+            $this->activity->record($user, UserActivityType::CartUpdated, $cart->id);
 
             return $cart->load($this->relations());
         });

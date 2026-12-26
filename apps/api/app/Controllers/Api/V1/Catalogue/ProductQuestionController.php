@@ -6,6 +6,7 @@ namespace App\Controllers\Api\V1\Catalogue;
 
 use App\Constants\PaginationLimits;
 use App\Controllers\Controller;
+use App\Services\Products\Commands\AnswerProductQuestionByProductCommand;
 use App\Resources\ProductQuestionResource;
 use App\Services\Products\Commands\AnswerProductQuestionCommand;
 use App\Services\Products\Commands\AskProductQuestionCommand;
@@ -27,6 +28,12 @@ final class ProductQuestionController extends Controller
     public function ask(ProductQuestionRequest $request, string $productId, AskProductQuestionCommand $command): ProductQuestionResource
     {
         return new ProductQuestionResource($command->askProductQuestion($request->authenticatedUser(), $productId, $request->validated('question')));
+    }
+
+    public function answerForProduct(ProductAnswerRequest $request, string $productId, string $questionId, AnswerProductQuestionByProductCommand $command): ProductQuestionResource
+    {
+        return new ProductQuestionResource($command->answerProductQuestionByProduct($request->authenticatedUser(),
+            $productId, $questionId, $request->validated('answer')));
     }
 
     public function answer(ProductAnswerRequest $request, string $storeId, string $productId, string $questionId, AnswerProductQuestionCommand $command): ProductQuestionResource

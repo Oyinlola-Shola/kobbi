@@ -9,6 +9,7 @@ use App\Enums\StoreMemberRole;
 use App\Enums\StoreMemberStatus;
 use App\Enums\StorePermission;
 use App\Errors\StorePermissionRequiredException;
+use App\Errors\RequestConflictException;
 use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Interfaces\StoreManagementRepositoryInterface;
 use App\Models\Store;
@@ -68,6 +69,19 @@ final readonly class EloquentStoreManagementRepository implements StoreManagemen
         });
     }
 
+    public function deleteRole(User $user, string $storeId, string $roleId): void
+    {
+        DB::transaction(function () use ($user, $storeId, $roleId): void {
+            $this->access->verifyStoreMemberHasPermission($user, $storeId, StorePermission::RolesManage, true);
+            $role = $this->assignableRole($user, $storeId, $roleId);
+            if (StoreMember::query()->where('store_id', $storeId)->where('store_role_id', $roleId)->exists()
+                || StoreInvitation::query()->where('store_id', $storeId)->where('store_role_id', $roleId)->exists()) {
+                throw new RequestConflictException();
+            }
+            $role->delete();
+        });
+    }
+
     public function members(User $user, string $storeId): Collection
     {
         $this->access->verifyStoreMemberHasPermission($user, $storeId, StorePermission::MembersManage);
@@ -93,10 +107,11 @@ final readonly class EloquentStoreManagementRepository implements StoreManagemen
         });
     }
 
-    public function accept(User $user, string $token): StoreMember
+    public function accept(User $user, string $token, ?string $storeId = null): StoreMember
     {
-        return DB::transaction(function () use ($user, $token): StoreMember {
-            $invitation = StoreInvitation::query()->where('token_hash', hash('sha256', $token))->firstOrFail();
+        return DB::transaction(function () use ($user, $token, $storeId): StoreMember {
+            $invitation = StoreInvitation::query()->where('token_hash', hash('sha256', $token))
+                ->when($storeId !== null, fn ($query) => $query->where('store_id', $storeId))->firstOrFail();
             Store::query()->whereKey($invitation->store_id)->lockForUpdate()->firstOrFail();
             $invitation->refresh();
             if ($user->email_verified_at === null || mb_strtolower($user->email) !== $invitation->email

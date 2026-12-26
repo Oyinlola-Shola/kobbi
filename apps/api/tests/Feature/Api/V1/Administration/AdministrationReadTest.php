@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Api\V1\Administration;
+
+use App\Enums\PlatformPermission;
+use App\Enums\PlatformRole;
+use App\Models\PlatformUserPermission;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+final class AdministrationReadTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_administration_reads_require_platform_permissions_and_return_scoped_metrics(): void
+    {
+        $user = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->forceFill(['platform_role' => PlatformRole::Admin])->save();
+        PlatformUserPermission::query()->create(['user_id' => $admin->id,
+            'permission' => PlatformPermission::UsersInspect->value, 'granted_by_user_id' => $admin->id]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        Sanctum::actingAs($user);
+        $this->getJson('/api/v1/administration/dashboard')->assertForbidden();
+        $this->getJson('/api/v1/administration/users')->assertForbidden();
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/administration/dashboard')->assertOk()
+            ->assertJsonPath('data.permissions.0', 'users.inspect')->assertJsonMissingPath('data.metrics.stores');
+        $this->getJson('/api/v1/administration/users')->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/v1/administration/stores')->assertForbidden();
+        $this->getJson('/api/v1/administration/audit-logs')->assertForbidden();
+        $this->getJson('/api/v1/administration/ledger/transactions')->assertForbidden();
+        $this->getJson('/api/v1/administration/reconciliation')->assertForbidden();
+        PlatformUserPermission::query()->create(['user_id' => $admin->id,
+            'permission' => PlatformPermission::FinanceRead->value, 'granted_by_user_id' => $admin->id]);
+        $this->getJson('/api/v1/administration/ledger/transactions')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/administration/reconciliation')->assertOk()->assertJsonCount(0, 'data');
+    }
+}

@@ -26,7 +26,7 @@ final class EloquentDiscoveryPersonalizationRepository implements DiscoveryPerso
 
     public function setStoreFollow(string $userId, string $storeSlug, bool $following): void
     {
-        $store = Store::query()->where('slug', $storeSlug)->where('publication_status', StorePublicationStatus::Published->value)->firstOrFail();
+        $store = PublicStoreVisibility::apply(Store::query())->where('slug', $storeSlug)->where('publication_status', StorePublicationStatus::Published->value)->firstOrFail();
         $follow = DB::table('discovery_store_follows')->where('user_id', $userId)->where('store_id', $store->id);
         if ($following) {
             DB::table('discovery_store_follows')->insertOrIgnore([

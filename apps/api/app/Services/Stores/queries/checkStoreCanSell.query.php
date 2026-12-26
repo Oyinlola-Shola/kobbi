@@ -16,6 +16,6 @@ final readonly class CheckStoreCanSellQuery
         $result = $this->verification->getSellerVerification($storeId, $user);
 
         return ['canSell' => $result['canSell'], 'providerReady' => $result['providerReady'],
-            'manualPayoutsConfirmed' => $result['manualPayoutsConfirmed']];
+            'manualPayoutsConfirmed' => $result['manualPayoutsConfirmed'], 'sellingBlockers' => $result['sellingBlockers']];
     }
 }

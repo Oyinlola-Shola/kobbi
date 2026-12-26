@@ -1,29 +1,5 @@
 # Advertising service
 
-## Responsibility
+Campaign management and platform moderation are implemented in AdCampaigns. Sponsored serving, funding, signed attribution and event intake remain unavailable. Organic ranking stays separate from advertising.
 
-Coordinates the advertising pipeline. Selects eligible sponsored items for placements, always flagged `isSponsored`. Campaign lifecycle details live in AdCampaigns, AdPlacements, AdImpressions, AdClicks, and AdConversions. Diagram: `docs/diagrams/advertising-lifecycle.md`.
-
-## Data ownership
-
-None directly. It reads campaigns and placements.
-
-## Commands
-
-- `recordSponsoredPlacementServed` (delegates to AdImpressions)
-
-## Queries
-
-- `getSponsoredItemsForPlacement`
-
-## Dependencies
-
-AdCampaigns, AdPlacements, Products, Inventory, Stores.
-
-## Events
-
-- none
-
-## Authorization boundaries
-
-Campaign management needs `advertising.manage` in the campaign's store. A promoted product must belong to the campaign's store. Approval needs administration. Sponsored results never enter the organic ranking.
+Store campaign operations require `advertising.manage`. Platform moderation requires `advertising.review`. Approval does not authorize spending. See `docs/api/marketplace-operations.md` for the HTTP contract.

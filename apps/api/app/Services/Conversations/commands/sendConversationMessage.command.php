@@ -12,8 +12,8 @@ final readonly class SendConversationMessageCommand
 {
     public function __construct(private ConversationMessageRepositoryInterface $repository) {}
 
-    public function sendConversationMessage(User $user, string $conversationId, string $body): ConversationMessage
+    public function sendConversationMessage(User $user, string $conversationId, string $body, string $clientMessageId): ConversationMessage
     {
-        return $this->repository->sendMessage($user, $conversationId, $body);
+        return $this->repository->sendMessage($user, $conversationId, $body, $clientMessageId);
     }
 }

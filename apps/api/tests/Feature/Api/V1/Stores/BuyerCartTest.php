@@ -53,10 +53,14 @@ final class BuyerCartTest extends TestCase
             ->assertCreated()->assertJsonPath('data.items.0.price.amountMinor', 1200)->json('data.items.0.id');
         $this->postJson("/api/v1/carts/$store->id/items", ['variantId' => $variant->id, 'quantity' => 5])
             ->assertUnprocessable();
+        $this->patchJson("/api/v1/carts/$store->id/items/$itemId", ['quantity' => 3])
+            ->assertOk()->assertJsonPath('data.items.0.quantity', 3);
         Sanctum::actingAs($other);
         $this->getJson("/api/v1/carts/$store->id")->assertNotFound();
         $this->deleteJson("/api/v1/carts/$store->id/items/$itemId")->assertNotFound();
         Sanctum::actingAs($buyer);
         $this->deleteJson("/api/v1/carts/$store->id/items/$itemId")->assertOk()->assertJsonCount(0, 'data.items');
+        $this->deleteJson("/api/v1/carts/$store->id")->assertNoContent();
+        $this->getJson("/api/v1/carts/$store->id")->assertNotFound();
     }
 }

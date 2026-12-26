@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'commerce' => [
+        'virtual_accounts_enabled' => (bool) env('COMMERCE_VIRTUAL_ACCOUNTS_ENABLED', false),
+        'payment_collection_enabled' => (bool) env('COMMERCE_PAYMENT_COLLECTION_ENABLED', false),
+        'commission_basis_points' => env('COMMERCE_COMMISSION_BASIS_POINTS') === null ? null : (int) env('COMMERCE_COMMISSION_BASIS_POINTS'),
+        'unpaid_order_minutes' => (int) env('COMMERCE_UNPAID_ORDER_MINUTES', 30),
+    ],
+
+    'notifications' => [
+        'email_delivery_enabled' => (bool) env('INBOX_EMAIL_DELIVERY_ENABLED', false),
+    ],
+
+    'activity' => [
+        'retention_days' => (int) env('USER_ACTIVITY_RETENTION_DAYS', 90),
+    ],
+
     'escrow' => [
         'automatic_receipt_confirmation_enabled' => (bool) env('ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_ENABLED', false),
         'automatic_receipt_confirmation_days_after_delivery' => (int) env('ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_DAYS_AFTER_DELIVERY', 7),

@@ -6,6 +6,8 @@ namespace App\Controllers\Api\V1\Stores;
 
 use App\Constants\PaginationLimits;
 use App\Controllers\Controller;
+use App\Resources\ConversationMessageResource;
+use App\Validators\ConversationReadCursorRequest;
 use App\Services\Conversations\Commands\MarkConversationReadCommand;
 use App\Services\Conversations\Commands\SendConversationMessageCommand;
 use App\Services\Conversations\Queries\ListConversationMessagesQuery;
@@ -20,14 +22,21 @@ final class ConversationMessageController extends Controller
         $messages = $query->listConversationMessages($request->authenticatedUser(), $conversationId,
             $request->integer('perPage', PaginationLimits::DEFAULT_PER_PAGE));
 
-        return response()->json(['data' => $messages->items(), 'nextCursor' => $messages->nextCursor()?->encode()]);
+        return response()->json(['data' => ConversationMessageResource::collection(collect($messages->items()))->resolve($request), 'nextCursor' => $messages->nextCursor()?->encode()]);
     }
 
     public function store(ConversationMessageRequest $request, string $conversationId, SendConversationMessageCommand $command): JsonResponse
     {
-        $message = $command->sendConversationMessage($request->authenticatedUser(), $conversationId, $request->validated('body'));
+        $message = $command->sendConversationMessage($request->authenticatedUser(), $conversationId, $request->validated('body'), $request->validated('clientMessageId'));
 
-        return response()->json(['data' => $message], 201);
+        return response()->json(['data' => (new ConversationMessageResource($message))->resolve($request)], 201);
+    }
+
+    public function readCursor(ConversationReadCursorRequest $request, string $conversationId, MarkConversationReadCommand $command): JsonResponse
+    {
+        $cursor = $command->markConversationRead($request->authenticatedUser(), $conversationId, $request->validated('messageId'));
+
+        return response()->json(['data' => ['messageId' => $cursor->message_id]]);
     }
 
     public function read(OwnAccountRequest $request, string $conversationId, string $messageId, MarkConversationReadCommand $command): JsonResponse

@@ -6,6 +6,8 @@ namespace App\Constants;
 
 final class MaintenanceLimits
 {
+    public const int MAXIMUM_PAYMENT_EVENT_ATTEMPTS = 30;
+
     public const int MINIMUM_BATCH_SIZE = 1;
 
     public const int DEFAULT_BATCH_SIZE = 100;

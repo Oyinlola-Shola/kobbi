@@ -11,6 +11,13 @@ enum StorePermission: string
     case RolesManage = 'roles.manage';
     case ProductsManage = 'products.manage';
     case CollectionsManage = 'collections.manage';
+    case ShippingManage = 'shipping.manage';
+    case OrdersView = 'orders.view';
+    case OrdersFulfil = 'orders.fulfil';
     case InventoryManage = 'inventory.manage';
     case MessagesManage = 'messages.manage';
+    case AdvertisingManage = 'advertising.manage';
+    case FinanceView = 'finance.view';
+    case FinanceManage = 'finance.manage';
+    case FinanceWithdraw = 'finance.withdraw';
 }

@@ -7,6 +7,8 @@ namespace App\Services\Authentication\Commands;
 use App\Errors\ValidationErrorMessage;
 use App\Interfaces\AuthenticationSessionRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
+use App\Interfaces\PlatformRestrictionRepositoryInterface;
+use Illuminate\Auth\AuthenticationException;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +18,7 @@ final readonly class CompletePasskeyLoginCommand
     public function __construct(
         private FinishPasskeyAuthenticationCommand $verify,
         private UserRepositoryInterface $users,
+        private PlatformRestrictionRepositoryInterface $restrictions,
         private AuthenticationSessionRepositoryInterface $sessions,
     ) {}
 
@@ -24,6 +27,9 @@ final readonly class CompletePasskeyLoginCommand
         $binding = $mode === 'session' ? $this->sessionBinding($request) : null;
 
         return $this->verify->finishPasskeyAuthentication($challengeId, $credential, $binding, function (User $user) use ($mode, $deviceName, $request): User|string {
+            if ($this->restrictions->isUserRestricted($user->id)) {
+                throw new AuthenticationException();
+            }
             if ($mode === 'token') {
                 return $this->users->createAuthenticationToken($user, $deviceName);
             }

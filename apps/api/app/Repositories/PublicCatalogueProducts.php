@@ -18,7 +18,7 @@ final class PublicCatalogueProducts
     public static function eligible(): Builder
     {
         return Product::query()->where('status', ProductStatus::Published->value)
-            ->whereHas('store', fn ($query) => $query->where('publication_status', StorePublicationStatus::Published->value))
+            ->whereHas('store', fn ($query) => PublicStoreVisibility::apply($query)->where('publication_status', StorePublicationStatus::Published->value))
             ->whereHas('variants', fn ($query) => $query->where('status', ProductVariantStatus::Active->value)
                 ->whereHas('inventoryItem'))
             ->whereHas('images.mediaFile', fn ($query) => $query

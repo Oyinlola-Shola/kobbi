@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1\Stores;
 
 use App\Controllers\Controller;
+use App\Services\Stores\Commands\DeleteStoreRoleCommand;
+use Illuminate\Http\Response;
 use App\Resources\StoreManagementResource;
 use App\Validators\OwnAccountRequest;
 use App\Validators\StoreSettingsRequest;
@@ -53,6 +55,13 @@ final class StoreManagementController extends Controller
         return $this->saveRole($request, $storeId, $roleId, $command);
     }
 
+    public function deleteRole(OwnAccountRequest $request, string $storeId, string $roleId, DeleteStoreRoleCommand $command): Response
+    {
+        $command->deleteStoreRole($request->authenticatedUser(), $storeId, $roleId);
+
+        return response()->noContent();
+    }
+
     public function members(OwnAccountRequest $request, string $storeId, ListStoreMembersQuery $query): JsonResponse
     {
         $members = $query->listStoreMembers($request->authenticatedUser(), $storeId);
@@ -69,7 +78,14 @@ final class StoreManagementController extends Controller
 
     public function accept(StoreInvitationRequest $request, AcceptStoreInvitationCommand $command): JsonResponse
     {
-        $member = $command->acceptStoreInvitation($request->authenticatedUser(), $request->validated('token'));
+        $member = $command->acceptStoreInvitation($request->authenticatedUser(), null, $request->validated('token'));
+
+        return response()->json(['data' => StoreManagementResource::member($member)]);
+    }
+
+    public function acceptForStore(StoreInvitationRequest $request, string $storeId, AcceptStoreInvitationCommand $command): JsonResponse
+    {
+        $member = $command->acceptStoreInvitation($request->authenticatedUser(), $storeId, $request->validated('token'));
 
         return response()->json(['data' => StoreManagementResource::member($member)]);
     }

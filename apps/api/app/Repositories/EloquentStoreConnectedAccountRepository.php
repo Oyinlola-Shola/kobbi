@@ -8,15 +8,35 @@ use App\Enums\StoreAccountProvisioningStatus;
 use App\Enums\StoreMemberRole;
 use App\Enums\StoreMemberStatus;
 use App\Interfaces\StoreConnectedAccountRepositoryInterface;
+use App\Interfaces\PlatformRestrictionRepositoryInterface;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Models\Store;
+use App\Models\StoreVerificationSubmission;
+use App\Enums\StoreVerificationSubmissionStatus;
 use App\Models\StoreConnectedAccount;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-final class EloquentStoreConnectedAccountRepository implements StoreConnectedAccountRepositoryInterface
+final readonly class EloquentStoreConnectedAccountRepository implements StoreConnectedAccountRepositoryInterface
 {
+    public function __construct(private PlatformRestrictionRepositoryInterface $restrictions) {}
+    public function findStoreForSelling(string $storeId): Store
+    {
+        return Store::query()->with('owner')->whereKey($storeId)->firstOrFail();
+    }
+
+    public function hasApprovedVerification(string $storeId): bool
+    {
+        return StoreVerificationSubmission::query()->where('store_id', $storeId)->latest('submitted_at')
+            ->orderByDesc('id')->first()?->status === StoreVerificationSubmissionStatus::Approved;
+    }
+
     public function findOwnedStore(string $storeId, User $owner): Store
     {
+        if ($this->restrictions->isStoreRestricted($storeId)) {
+            throw (new ModelNotFoundException())->setModel(Store::class, [$storeId]);
+        }
+
         return Store::query()->whereKey($storeId)->where('owner_user_id', $owner->id)
             ->whereHas('memberships', static function ($query) use ($owner): void {
                 $query->where('user_id', $owner->id)->where('role', StoreMemberRole::Owner)

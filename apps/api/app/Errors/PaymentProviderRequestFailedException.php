@@ -15,12 +15,7 @@ final class PaymentProviderRequestFailedException extends KobbiApplicationExcept
         public readonly ?int $providerHttpStatusCode,
         string $providerErrorDetail,
     ) {
-        parent::__construct(sprintf(
-            'The %s payment provider rejected the request (%s): %s',
-            $providerName,
-            $providerErrorCode,
-            $providerErrorDetail,
-        ));
+        parent::__construct('The payment provider could not complete the request.');
     }
 
     public function hasUncertainOutcome(): bool

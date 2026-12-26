@@ -30,7 +30,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
 {
     public function listPublishedStoreProducts(string $storeSlug, PublicStoreProductFilters $filters): Collection
     {
-        $store = Store::query()->where('slug', $storeSlug)
+        $store = PublicStoreVisibility::apply(Store::query())->where('slug', $storeSlug)
             ->where('publication_status', StorePublicationStatus::Published->value)->firstOrFail();
 
         $products = PublicCatalogueProducts::withRelations(PublicCatalogueProducts::eligible()->where('store_id', $store->id), $filters->isOnSaleOnly);
@@ -75,7 +75,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
 
     public function getPublicStore(string $slug): array
     {
-        $store = Store::query()->where('slug', $slug)
+        $store = PublicStoreVisibility::apply(Store::query())->where('slug', $slug)
             ->where('publication_status', StorePublicationStatus::Published->value)
             ->with(['coverMediaFile' => fn ($media) => $media->where('visibility', MediaVisibility::Public->value)
                 ->where('status', MediaFileStatus::Uploaded->value)->where('purpose', MediaPurpose::StoreCover->value)])
@@ -130,7 +130,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
 
     public function getCatalogIndex(): array
     {
-        $stores = Store::query()->where('publication_status', StorePublicationStatus::Published->value)
+        $stores = PublicStoreVisibility::apply(Store::query())->where('publication_status', StorePublicationStatus::Published->value)
             ->orderBy('slug')->pluck('slug')->all();
         $categories = Category::query()->where('is_active', true)->orderBy('slug')->pluck('slug')->all();
         $products = PublicCatalogueProducts::eligible()->with('store:id,slug')->orderBy('store_id')->orderBy('slug')
@@ -155,7 +155,7 @@ final class EloquentPublicCatalogueRepository implements PublicCatalogueReposito
         }
         $categories = Category::query()->where('is_active', true)->where('name', 'ilike', $pattern)
             ->orderBy('name')->orderBy('id')->limit(CatalogueSearchLimits::SUGGESTIONS_PER_KIND)->get();
-        $stores = Store::query()->where('publication_status', StorePublicationStatus::Published->value)
+        $stores = PublicStoreVisibility::apply(Store::query())->where('publication_status', StorePublicationStatus::Published->value)
             ->where('name', 'ilike', $pattern)->with(['coverMediaFile' => fn ($media) => $media
                 ->where('visibility', MediaVisibility::Public->value)->where('status', MediaFileStatus::Uploaded->value)
                 ->where('purpose', MediaPurpose::StoreCover->value)])

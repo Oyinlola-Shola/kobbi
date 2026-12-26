@@ -110,12 +110,12 @@ final class EloquentInventoryRepository implements InventoryRepositoryInterface
             $reservation = StockReservation::query()->where('store_id', $storeId)
                 ->where('reservation_key', $reservationKey)->lockForUpdate()->firstOrFail();
             if ($reservation->status !== StockReservationStatus::Reserved) {
-                if ($reservation->status === $resolution) {
+                if ($reservation->status === $resolution || ($resolution === StockReservationStatus::Released && $reservation->status === StockReservationStatus::Expired)) {
                     return $reservation;
                 }
                 throw ValidationException::withMessages(['reservationKey' => ValidationErrorMessage::THE_STOCK_RESERVATION_IS_ALREADY_RESOLVED]);
             }
-            if ($reservation->expires_at->isPast()) {
+            if ($resolution === StockReservationStatus::Consumed && $reservation->expires_at->isPast()) {
                 throw ValidationException::withMessages(['reservationKey' => ValidationErrorMessage::THE_STOCK_RESERVATION_HAS_EXPIRED]);
             }
             $inventory = InventoryItem::query()->where('store_id', $storeId)

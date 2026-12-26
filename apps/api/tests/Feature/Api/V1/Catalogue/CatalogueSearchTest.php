@@ -12,6 +12,7 @@ use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\Store;
 use App\Models\User;
+use App\Enums\PlatformRole;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Laravel\Sanctum\Sanctum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -65,10 +66,19 @@ final class CatalogueSearchTest extends TestCase
         Sanctum::actingAs($buyer);
         $questionId = $this->postJson("/api/v1/products/$product->id/questions", ['question' => 'What is the size?'])
             ->assertCreated()->json('data.id');
-        $this->postJson("/api/v1/stores/$store->id/products/$product->id/questions/$questionId/answer",
+        $this->getJson("/api/v1/products/$product->id/questions")->assertOk()->assertJsonCount(0, 'data');
+        $this->postJson("/api/v1/administration/product-questions/$questionId/moderation",
+            ['status' => 'approved', 'reason' => 'Valid product question'])->assertForbidden();
+        $moderator = User::factory()->create();
+        $moderator->forceFill(['platform_role' => PlatformRole::Superadmin])->save();
+        Sanctum::actingAs($moderator);
+        $this->postJson("/api/v1/administration/product-questions/$questionId/moderation",
+            ['status' => 'approved', 'reason' => 'Valid product question'])->assertOk();
+        Sanctum::actingAs($buyer);
+        $this->postJson("/api/v1/products/$product->id/questions/$questionId/answers",
             ['answer' => 'Twenty centimetres.'])->assertNotFound();
         Sanctum::actingAs($owner);
-        $this->postJson("/api/v1/stores/$store->id/products/$product->id/questions/$questionId/answer",
+        $this->postJson("/api/v1/products/$product->id/questions/$questionId/answers",
             ['answer' => 'Twenty centimetres.'])->assertOk();
         $this->getJson("/api/v1/products/$product->id/questions")
             ->assertOk()->assertJsonPath('data.0.answer', 'Twenty centimetres.');

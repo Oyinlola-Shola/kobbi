@@ -25,7 +25,7 @@ final class EloquentDiscoveryCurationRepository implements DiscoveryCurationRepo
 
     public function listRankedStores(): Collection
     {
-        return Store::query()->where('publication_status', StorePublicationStatus::Published->value)
+        return PublicStoreVisibility::apply(Store::query())->where('publication_status', StorePublicationStatus::Published->value)
             ->whereExists(fn ($query) => $query->select(DB::raw(1))->from('discovery_store_follows')
                 ->whereColumn('store_id', 'stores.id'))
             ->select('stores.*')->selectSub(DB::table('discovery_store_follows')->selectRaw('count(*)')
@@ -36,7 +36,7 @@ final class EloquentDiscoveryCurationRepository implements DiscoveryCurationRepo
     public function listPublishedCollections(): Collection
     {
         return StoreCollection::query()->where('status', CollectionStatus::Published->value)
-            ->whereIn('store_id', Store::query()->select('id')->where('publication_status', StorePublicationStatus::Published->value))
+            ->whereIn('store_id', PublicStoreVisibility::apply(Store::query())->select('id')->where('publication_status', StorePublicationStatus::Published->value))
             ->with(['products' => fn ($products) => $products->select('products.id', 'products.store_id')
                 ->orderBy('collection_products.sort_order')])
             ->orderByDesc('created_at')->orderBy('id')->limit(CatalogueLimits::HOME_COLLECTION_LIMIT)->get();

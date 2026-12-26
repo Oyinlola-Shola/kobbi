@@ -16,6 +16,6 @@ final class ProductQuestionResource extends JsonResource
         assert($question instanceof ProductQuestion);
 
         return ['id' => $question->id, 'productId' => $question->product_id, 'question' => $question->question,
-            'answer' => $question->answer, 'answeredAt' => $question->answered_at, 'createdAt' => $question->created_at];
+            'status' => $question->status->value, 'answer' => $question->answer, 'answeredAt' => $question->answered_at, 'createdAt' => $question->created_at];
     }
 }

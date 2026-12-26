@@ -12,8 +12,8 @@ final readonly class AcceptStoreInvitationCommand
 {
     public function __construct(private StoreManagementRepositoryInterface $repository) {}
 
-    public function acceptStoreInvitation(User $user, string $token): StoreMember
+    public function acceptStoreInvitation(User $user, ?string $storeId, string $token): StoreMember
     {
-        return $this->repository->accept($user, $token);
+        return $this->repository->accept($user, $token, $storeId);
     }
 }

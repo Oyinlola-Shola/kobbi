@@ -12,5 +12,9 @@ interface InboxNotificationRepositoryInterface
 {
     public function listNotifications(User $user, int $perPage): CursorPaginator;
 
+    public function emailRecipient(string $notificationId): ?string;
+
+    public function markEmailDelivered(string $notificationId): void;
+
     public function markRead(User $user, string $notificationId): InboxNotification;
 }

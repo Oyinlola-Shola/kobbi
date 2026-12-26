@@ -8,6 +8,7 @@ use App\Constants\PaginationLimits;
 use App\Interfaces\InboxNotificationRepositoryInterface;
 use App\Models\InboxNotification;
 use App\Models\User;
+use App\Models\UserPreference;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,26 @@ final class EloquentInboxNotificationRepository implements InboxNotificationRepo
     {
         return InboxNotification::query()->where('user_id', $user->id)->orderByDesc('created_at')->orderByDesc('id')
             ->cursorPaginate(min(PaginationLimits::MAXIMUM_PER_PAGE, max(PaginationLimits::MINIMUM_PER_PAGE, $perPage)));
+    }
+
+    public function emailRecipient(string $notificationId): ?string
+    {
+        $notification = InboxNotification::query()->whereKey($notificationId)->whereNull('email_delivered_at')->first();
+        if ($notification === null) {
+            return null;
+        }
+        $preference = UserPreference::query()->find($notification->user_id);
+        if ($preference !== null && ! $preference->email_notifications) {
+            return null;
+        }
+
+        return User::query()->whereKey($notification->user_id)->whereNotNull('email_verified_at')->value('email');
+    }
+
+    public function markEmailDelivered(string $notificationId): void
+    {
+        InboxNotification::query()->whereKey($notificationId)->whereNull('email_delivered_at')
+            ->update(['email_delivered_at' => now()]);
     }
 
     public function markRead(User $user, string $notificationId): InboxNotification

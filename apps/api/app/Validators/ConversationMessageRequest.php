@@ -10,6 +10,7 @@ final class ConversationMessageRequest extends OwnAccountRequest
 {
     public function rules(): array
     {
-        return ['body' => ['required', 'string', 'max:'.ConversationMessageLimits::MAXIMUM_BODY_LENGTH]];
+        return ['body' => ['required', 'string', 'max:'.ConversationMessageLimits::MAXIMUM_BODY_LENGTH],
+            'clientMessageId' => ['required', 'string', 'alpha_dash:ascii', 'max:'.ConversationMessageLimits::MAXIMUM_CLIENT_IDENTIFIER_LENGTH]];
     }
 }

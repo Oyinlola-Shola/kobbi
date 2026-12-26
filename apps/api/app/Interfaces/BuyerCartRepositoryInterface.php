@@ -16,5 +16,9 @@ interface BuyerCartRepositoryInterface
 
     public function setItem(User $user, string $storeId, string $variantId, int $quantity): Cart;
 
+    public function updateItem(User $user, string $storeId, string $itemId, int $quantity): Cart;
+
+    public function deleteCart(User $user, string $storeId): void;
+
     public function removeItem(User $user, string $storeId, string $itemId): Cart;
 }

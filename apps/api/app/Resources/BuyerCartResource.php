@@ -25,6 +25,7 @@ final class BuyerCartResource extends JsonResource
                 return [
                     'id' => $item->id, 'variantId' => $item->product_variant_id, 'quantity' => $item->quantity,
                     'available' => $available >= $item->quantity,
+                    'priceChanged' => $variant !== null && ($variant->price_minor !== $item->price_at_add_minor || $variant->currency !== $item->currency_at_add),
                     'price' => $variant === null ? null : ['amountMinor' => $variant->price_minor, 'currency' => $variant->currency],
                 ];
             })->values(),
