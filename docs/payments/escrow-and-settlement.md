@@ -73,3 +73,7 @@ When the fallback is enabled, a scheduled job auto-confirms orders that are deli
 - Lifecycle: `requested → processing → completed`, or `→ reversed` on payout failure, or `rejected` before any ledger change.
 - The payout is created as the store account with its approved payout destination (`pd_…`). The store's schedule is `manual`, so Kobbi always starts the payout. The payout fee is charged on top (`total_debited`) and is borne by the store. A create response does not confirm delivery: wait for `payout.paid`.
 - **Locked funds can never be withdrawn.**
+
+## Current implementation boundary
+
+Delivery, buyer receipt, dispute holds and conditional escrow release are implemented. Release requires a recorded store-paid fee. Automatic receipt confirmation, independent risk holds, buyer-side dispute resolution, refunds and settlement statements remain unavailable.

@@ -104,3 +104,7 @@ BACHs issues one permanent NGN account number per connected account. Deposits to
 | Refund `fee_bearer` behaviour on direct charges | Whether refund fees fall on the store or the buyer |
 | Card payment capability for USD (`usd_card_payments`) | Only NGN methods are requested today |
 | Dispute fees on store accounts | They debit the store's balance; Kobbi covers any shortfall as the loss collector |
+
+## Current implementation boundary
+
+Direct-charge initialization, signed webhook ingestion and verified ledger posting exist. The selling gate remains closed until platform-paid fee recovery, refunds and payout reconciliation are implemented and verified. See the [completion audit](../api/pr21-completion-audit.md).

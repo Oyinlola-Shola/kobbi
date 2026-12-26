@@ -103,3 +103,26 @@ export { isCatalogIndex, type CatalogIndex } from "./catalogIndex";
 export type { CartLineInput, KobbiCatalogApi, StoreProductQuery, StoreProductSortOrder } from "./catalogApi";
 
 export type { PublicStoreCollection, PublicStoreProfile, PublicProductVariant, PublicProductPage, PublicStoreCart } from "./publicCatalogue";
+
+export type {
+  CheckoutInput,
+  MarketplaceOrder,
+  MarketplaceOrderStatus,
+  MarketplacePayment,
+  OrderDelivery,
+  MarketplaceProductReview,
+  ProductReviewInput,
+  ShippingOption,
+  StoreVirtualAccount,
+  BuyerCart,
+  BuyerCartItem,
+  CursorPage,
+  ProductQuestion,
+  StoreLedgerEntry,
+  StoreMember,
+  StorePermission,
+  StoreRole,
+  StoreSettings,
+  StoreSettingsInput,
+  StoreWallet,
+} from "./marketplaceOperations";

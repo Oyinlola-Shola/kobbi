@@ -1,34 +1,56 @@
 # Marketplace API operations
 
-All paths use the `/api/v1` prefix. Protected routes require a Sanctum session or bearer token and share the five-request-per-minute user budget. Use a shared Laravel cache across instances. The [route inventory](registered-routes.md) lists every registered endpoint.
+All paths use `/api/v1`. Protected routes require a Sanctum session or bearer token and share a five-request-per-minute budget per user. Configure a shared Laravel cache across instances. The [route inventory](registered-routes.md) lists registered methods and controllers.
 
-## Search and comparison
+## Catalogue and discovery
 
-`GET /search/results` accepts `q`, optional `store`, `category`, `brand`, `currency`, `minPriceMinor`, `maxPriceMinor`, `inStock`, `sort`, `page` and `perPage`. Price ranges and price sorting require a currency. Sorting accepts `newest`, `featured`, `priceAscending` and `priceDescending`. Featured currently uses publication order. Results are paginated and include only publicly eligible products.
+`GET /search/results` accepts `q`, optional `store`, `category`, `brand`, `currency`, `minPriceMinor`, `maxPriceMinor`, `inStock`, `sort`, `page` and `perPage`. Price ranges and price sorting require a currency. Sorting accepts `newest`, `featured`, `priceAscending` and `priceDescending`.
 
-`GET /products/compare` accepts repeated `productIds[]` UUIDs within the configured comparison limit. It returns public product summaries, active attributes and variant prices and availability. The request fails if any product is unavailable.
+`GET /products/compare` accepts repeated `productIds[]` UUIDs. It returns public product summaries, attributes and variant prices and availability. Unavailable products fail the request.
 
-`GET /products/{productId}/questions` lists public questions and answers. Authenticated buyers submit `question` using `POST /products/{productId}/questions`. Staff with `products.manage` answer through `POST /stores/{storeId}/products/{productId}/questions/{questionId}/answer` with `answer`. Verified-purchase reviews await the order workflow.
+`GET /products/{productId}/questions` lists approved questions. Buyers submit `question` with POST. Platform moderators use `GET /administration/product-questions` and POST to `/administration/product-questions/{questionId}/moderation` with `status` and `reason`. Store staff with `products.manage` answer through `POST /products/{productId}/questions/{questionId}/answers`.
+
+`GET /products/{productId}/reviews` returns paginated reviews and a count and average. POST accepts `rating` from 1 to 5 and `body`. A buyer needs a receipt-confirmed purchase and may review each product once. PATCH `/products/{productId}/reviews/{reviewId}` edits the buyer's own review.
+
+Organic discovery and opt-in personalization remain separate from advertising. Organic product summaries carry `isSponsored: false`. GET and POST `/stores/{storeId}/advertising/campaigns`, GET and PATCH the campaign detail path, and POST its `/pause` path require `advertising.manage`. Campaign input contains `productId`, `name`, `budgetMinor` and `currency`. Edits return the campaign to review. Platform actors with `advertising.review` use GET `/administration/advertising/campaigns` and POST the campaign's `/moderation` path with `status` and `reason`. Approval does not fund or serve a campaign. Funding, event intake and sponsored placement remain disabled.
 
 ## Store management
 
-- `GET, PATCH /stores/{storeId}/settings` requires `settings.manage`. Patch accepts name, description, support_email and timezone.
-- `GET, POST /stores/{storeId}/roles` and `PATCH /stores/{storeId}/roles/{roleId}` require `roles.manage`. Create and update accept `name` and a `permissions` array. Actors can delegate only permissions they hold.
-- `GET /stores/{storeId}/members` lists active members. `POST /stores/{storeId}/members/invitations` accepts `email` and `roleId`. Both require `members.manage`. The response contains a single-use invitation token valid for 48 hours. The inviter must deliver the token securely.
-- `POST /store-invitations/accept` accepts `token` from the authenticated, email-verified recipient. `PATCH, DELETE /stores/{storeId}/members/{memberId}` changes the role using `roleId` or deactivates the member. The owner cannot be changed through these routes.
-- Product, collection and inventory operations require `products.manage`, `collections.manage` and `inventory.manage` respectively. Access is scoped to active membership in the requested store.
-- `GET /stores/{storeId}/inventory/movements` returns cursor-paginated, append-only stock history. `GET /stores/{storeId}/can-sell` is owner-only and reports readiness. `canSell` remains false until financial workflows are available.
+- GET and PATCH `/stores/{storeId}/settings` require `settings.manage`.
+- GET and POST `/stores/{storeId}/roles` and PATCH and DELETE `/stores/{storeId}/roles/{roleId}` require `roles.manage`. Actors can delegate only permissions they hold.
+- GET `/stores/{storeId}/members` and POST `/stores/{storeId}/members/invitations` require `members.manage`. Invitations accept `email` and `roleId` and return a single-use token.
+- POST `/stores/{storeId}/members/invitations/accept` accepts `token` from the verified recipient. PATCH or DELETE `/stores/{storeId}/members/{memberId}` changes a role or deactivates membership.
+- Product, collection and inventory operations require their corresponding store permissions. GET `/stores/{storeId}/inventory/movements` returns append-only stock history.
+- GET `/stores/{storeId}/can-sell` reports readiness. The financial-workflows blocker keeps selling disabled until the missing controls are complete.
 
-## Buyer carts
+## Carts and checkout
 
-`GET /carts` lists the caller's persistent carts. `GET /carts/{storeId}` reads one. `POST /carts/{storeId}/items` accepts `variantId` and `quantity` and sets that variant's quantity. `DELETE /carts/{storeId}/items/{itemId}` removes it. Prices and availability come from the server. Cart quantities do not reserve stock. The public `POST /carts` remains a separate quote endpoint.
+GET `/carts` lists owned carts. GET `/carts/{storeId}` reads one. POST `/carts/{storeId}/items` accepts `variantId` and `quantity`. PATCH or DELETE `/carts/{storeId}/items/{itemId}` changes or removes an item. DELETE `/carts/{storeId}` removes the cart. Cart quantities do not reserve stock.
 
-## Conversations and notifications
+Store staff with `shipping.manage` manage shipping options through GET and POST `/stores/{storeId}/shipping-options` and PATCH `/stores/{storeId}/shipping-options/{optionId}`. Buyers read available options with GET `/carts/{storeId}/delivery-options`.
 
-A buyer starts or reopens a conversation through `POST /stores/{storeSlug}/conversations`. Participants use `GET, POST /conversations/{conversationId}/messages`, with `body` on submission. Store participants require `messages.manage`. `PUT /conversations/{conversationId}/read/{messageId}` advances the caller's read cursor without moving it backwards.
+POST `/checkout` requires an `Idempotency-Key` header and `cartId`, `addressId` and `deliveryOptionId`. The backend snapshots prices and the address, reserves stock and creates one store order. A repeated key with the same selection returns the same order. Conflicting reuse returns 409. GET `/orders` and `/orders/{orderId}` show owned orders. POST `/orders/{orderId}/cancellation` cancels an unpaid order before payment initialization. Store order reads require `orders.view` and use `/stores/{storeId}/orders` and its order detail path.
 
-Message sends create inbox notifications for the other buyer or store owner. `GET /notifications` lists the caller's inbox and `PATCH /notifications/{notificationId}` marks an owned notification read. Real-time delivery, reporting, support assignment and external notifications remain unimplemented.
+## Payments and fulfilment
 
-## Financial boundaries
+POST `/payments` accepts `orderId` and requires an `Idempotency-Key`. GET `/payments/{paymentId}` is an owned read and never changes payment state. Only a verified provider event can mark an order paid. POST `/webhooks/payments/bachs` accepts raw signed BACHs payloads without a user session and has a separate rate limit. A scheduled processor verifies the provider transaction and posts the ledger.
 
-Checkout, orders, payment ingress, ledger posting, escrow release and withdrawals remain unavailable over HTTP. Provider adapters and inventory reservation primitives are not a production commerce workflow. Do not enable selling until these workflows, idempotency and reconciliation are verified.
+GET and POST `/stores/{storeId}/deliveries` provide permission-scoped delivery operations. POST accepts `orderId`, `action` as `dispatch` or `deliver`, and optional `trackingReference`. GET `/orders/{orderId}/tracking` is available to the buyer. POST `/orders/{orderId}/receipt-confirmation` records buyer receipt. Escrow release also requires delivery, settled fees, the hold period and no open dispute.
+
+GET and POST `/orders/{orderId}/disputes` list or open buyer disputes. POST accepts `reason`. POST `/orders/{orderId}/disputes/{disputeId}/evidence` accepts a private uploaded `mediaFileId`. Platform reviewers use GET `/administration/disputes`, GET its detail path and POST its `/resolution` path. Resolution currently supports the seller outcome only and requires password and configured authenticator verification.
+
+## Financial reads
+
+GET `/stores/{storeId}/wallet` and `/stores/{storeId}/wallet/transactions` require `finance.view`. GET `/stores/{storeId}/virtual-accounts` returns masked details. The `details=1` option requires `finance.manage`. POST requires `finance.manage`, an active provider capability and the separate virtual-account configuration gate.
+
+Withdrawals, refund execution and settlement statements remain unavailable. See the [completion audit](pr21-completion-audit.md) before enabling commerce.
+
+## Conversations and administration
+
+Buyer and store conversation directories and messages enforce current access. Sends accept `body` and `clientMessageId`. Read cursors advance monotonically. Reporting, blocking and support operations are listed in the route inventory.
+
+GET `/notifications` and PATCH `/notifications/{notificationId}` operate on the caller's inbox. GET `/users/me/activity` lists retained private activity.
+
+Optional inbox email is queued only when `INBOX_EMAIL_DELIVERY_ENABLED` is enabled. The worker checks the current email preference and verified address before sending. Configure a durable queue and mail transport. Security mail uses its separate transactional flow. Push delivery remains unavailable.
+
+Platform dashboard metrics depend on current permissions. User and store restrictions require a reason and strong authentication. Moderation, audit, ledger and reconciliation reads require their respective platform permissions. Reconciliation currently lists pending and review webhook events.

@@ -17,29 +17,26 @@ verification.
 
 ## Current coverage
 
-| Area | Status | Implemented | Remaining |
-| --- | --- | --- | --- |
-| Authentication | Implemented | Registration, session/token login, logout, password reset/change, email verification, device revocation, TOTP enrollment and login, WebAuthn passkeys. Turnstile protects registration and login. | Recovery codes and lost-authenticator recovery are absent. Email verification is not a general access gate. Client enrollment and mobile integration need end-to-end verification. |
-| User account | Implemented | Own profile, addresses and preferences with ownership checks and cursor-paginated addresses. | Buyer dashboard, activity and persistent wishlist are not registered. Preferences do not deliver notifications. |
-| Public catalogue | Partial | Active taxonomy, store profiles, eligible product lists and details, discounted variants, search suggestions, paginated search, comparison and product Q&A. Public responses omit exact stock and private media. | Verified-purchase reviews and ratings remain absent. |
-| Discovery | Partial | Home rails and curation from published content, category pages, deals, cursor feed, store follows and opt-in search activity. Guests receive chronological feed results. | Sponsored placement, advertising attribution and broader recommendation workflows are absent. Editorial output depends on eligible published content. |
-| Stores | Partial | Draft creation and active owner listing, public profile and cover, hosted BACHs onboarding, live provider readiness and private verification evidence review. | Settings, custom roles, invitations and membership changes are available. Verification readiness is informational; `canSell` remains false. No production selling gate is enabled. |
-| Catalogue management | Partial | Permission-scoped draft creation/editing, variant lifecycle, ordered images, publish/unpublish/archive, collection lifecycle and platform taxonomy management. | Verified-purchase reviews and commerce history are not exposed. Product publication is not authorization to accept payments. |
-| Inventory | Partial | Permission-scoped stock reads and adjustments, append-only movements, reservation/release/consumption commands and scheduled expiry, PostgreSQL concurrency tests. | Movement history is available. No checkout/order HTTP flow invokes reservations. |
-| Media | Implemented | Signed R2 upload grants, completion validation, private access authorization, removal and store-verification evidence. | Live R2 acceptance and operational cleanup need deployment verification. |
-| Carts | Partial | Public `POST /carts` quotes submitted lines. Authenticated cart endpoints persist buyer/store-specific variant quantities and return current server prices. | Cart items do not reserve stock. Checkout is absent. |
-| Orders and checkout | Planned | Inventory primitives and cart pricing exist. | Shipping quotes, single-store checkout, order history and cancellation are not registered. |
-| Payments and webhooks | Planned | BACHs provider adapters and signature verification have isolated tests; connected-account onboarding is available. | Payment initialization/status and webhook ingress, durable reconciliation and provider-confirmed posting are absent. |
-| Wallets and escrow | Planned | Architecture and ledger design are documented. | Ledger persistence/posting, wallet reads, escrow holds/releases and settlement workflows are absent. |
-| Fulfilment and disputes | Planned | No registered buyer receipt, delivery or dispute workflow. | Delivery tracking, receipt confirmation, dispute evidence/resolution and financial holds remain. |
-| Finance and withdrawals | Planned | BACHs transfer/payout/virtual-account adapters exist. | Wallet-backed withdrawals, financial authorization, fee recovery, refund execution and reconciliation queues remain. |
-| Advertising | Planned | Architecture describes campaign lifecycle. | Campaign management, moderation, funding and event intake are absent. |
-| Notifications and activity | Partial | User preferences, message-triggered inbox notifications and read state. | Other notification producers, external delivery and activity history remain absent. |
-| Messaging | Partial | Buyers can start conversations, participants can send and read messages, and read cursors advance monotonically. Store staff need `messages.manage`. Message sends create in-app notifications for the buyer or store owner. | Reporting, support assignment and real-time delivery remain absent. |
-| Administration | Partial | Permission grant, taxonomy changes and verification queue/decisions with platform authorization. | Dashboards, moderation, user/store restrictions, support and finance operations are absent. |
-| Dashboards and SaaS | Planned | Design documents and client contracts exist. | Backend dashboards, subscriptions, domains, analytics and billing are not registered. |
+| Area | Status | Implemented and remaining |
+| --- | --- | --- |
+| Authentication | Partial | Registration, login, logout, reset, verification, sessions, tokens, TOTP and passkeys exist. Recovery codes and lost-authenticator recovery remain absent. |
+| User account | Implemented | Owned profile, addresses, preferences, activity and inbox reads. |
+| Public catalogue | Partial | Search, comparison, Q&A moderation and verified-purchaser reviews exist. Seller commerce history remains absent. |
+| Discovery | Partial | Organic home, feed, categories, deals, follows and opt-in search activity exist. Sponsored placement and attribution remain absent. |
+| Stores | Partial | Settings, roles, invitations, verification and provider readiness exist. The selling gate remains closed while financial controls are incomplete. |
+| Catalogue management | Partial | Scoped product, variant, image, collection and publication operations exist. Seller commerce-history views remain absent. |
+| Inventory | Implemented for checkout | Stock adjustments, movement history, reservations, expiration and consumption are covered by PostgreSQL tests. |
+| Media | Implemented | R2 upload grants, completion checks, private access and removal exist. Live R2 acceptance requires deployment verification. |
+| Carts and orders | Implemented behind selling gate | Persistent carts, delivery options, idempotent single-store checkout, reservations, order views and cancellation exist. |
+| Payments | Partial | Direct-charge initialization, owned status, signed webhook ingestion, verification and ledger posting exist. Platform-paid fee recovery and production reconciliation remain absent. |
+| Wallets and escrow | Partial | Immutable balanced ledger, protected balances, permission-scoped reads, holds and conditional escrow release exist. |
+| Fulfilment and disputes | Partial | Delivery, buyer receipt, dispute evidence, holds and seller resolution exist. Buyer resolution and refunds remain absent. |
+| Finance | Partial | Masked virtual-account reads and gated provisioning exist. Withdrawals and settlement statements remain absent. |
+| Advertising | Partial | Campaign management and platform moderation exist. Funding, serving and event attribution remain absent. |
+| Notifications and messaging | Partial | Inbox, optional queued email, messages, read cursors, reporting, blocking and support assignment exist. Push and private real-time broadcasting remain absent. |
+| Administration | Partial | Permission-scoped dashboards, restrictions, verification, moderation, support, audit, ledger and webhook reconciliation reads exist. Withdrawal and settlement views remain absent. |
 
-See [marketplace API operations](marketplace-operations.md) for request shapes and permission boundaries.
+See the [completion audit](pr21-completion-audit.md) for production boundaries and the [operations guide](marketplace-operations.md) for request details.
 
 ## Verification and boundaries
 
