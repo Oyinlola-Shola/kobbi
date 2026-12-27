@@ -110,6 +110,22 @@ final class FinancialWorkflowTest extends TestCase
         $this->assertFalse($release->releaseEligibleOrderEscrow($order));
     }
 
+    public function test_provider_dispute_blocks_escrow_even_after_webhook_processing(): void
+    {
+        [$store, $order] = $this->fixture(false);
+        DB::table('orders')->where('id', $order)->update(['status' => 'receipt_confirmed']);
+        DB::table('order_escrows')->where('order_id', $order)->update(['fee_settled_at' => now()]);
+        DB::table('order_deliveries')->insert(['id' => (string) Str::uuid(), 'order_id' => $order,
+            'store_id' => $store->id, 'dispatched_at' => now(), 'delivered_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Interfaces\MarketplacePaymentRepositoryInterface::class)->receive(
+            new \App\Dtos\Payments\ProviderWebhookEvent('evt_dispute', 'dispute.created', now()->toDateTimeImmutable(),
+                'acct_store', ['charge_id' => 'ch_test']),
+        );
+        DB::table('payment_webhook_events')->where('provider_event_id', 'evt_dispute')->update(['status' => 'ignored']);
+        $this->assertFalse(app(ReleaseEligibleOrderEscrowCommand::class)->releaseEligibleOrderEscrow($order));
+        $this->assertDatabaseHas('order_escrows', ['order_id' => $order, 'status' => 'held']);
+    }
+
     private function fixture(bool $disputed): array
     {
         $owner = User::factory()->create();

@@ -31,7 +31,7 @@ final readonly class ReleaseEligibleOrderEscrowCommand
             $escrow = $this->fulfilment->lockEscrow($orderId);
             $delivery = $this->fulfilment->delivery($orderId);
             if ($order->status !== OrderStatus::ReceiptConfirmed || $escrow === null || $escrow->status !== 'held'
-                || $this->holds->active($orderId) || $this->restrictions->isStoreRestricted($order->store_id)
+                || $this->orders->hasProviderDispute($escrow->payment_id) || $this->holds->active($orderId) || $this->restrictions->isStoreRestricted($order->store_id)
                 || $this->restrictions->isUserRestricted($order->buyer_user_id) || $escrow->fee_settled_at === null || $delivery?->delivered_at === null || $this->fulfilment->hasOpenDispute($orderId)
                 || Carbon::parse($delivery->delivered_at)->addHours(max(0, $this->configuration->getMinimumHoldHoursAfterDelivery()))->isFuture()) {
                 return false;

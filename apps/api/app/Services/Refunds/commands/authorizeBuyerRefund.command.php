@@ -43,7 +43,7 @@ final readonly class AuthorizeBuyerRefundCommand
             $order = $this->orders->lockOrder($dispute->order_id);
             $escrow = $this->fulfilment->lockEscrow($order->id);
             if ($dispute->status !== 'open' || $order->status !== OrderStatus::Disputed || $escrow?->status !== 'held'
-                || $escrow->fee_settled_at === null || (int) $escrow->locked_minor < 0
+                || $this->orders->hasProviderDispute($escrow->payment_id) || $escrow->fee_settled_at === null || (int) $escrow->locked_minor < 0
                 || (int) $escrow->locked_minor > $order->total_minor - $order->commission_minor) {
                 throw new RequestConflictException();
             }

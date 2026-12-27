@@ -22,5 +22,7 @@ interface PaymentSettlementRepositoryInterface
 
     public function markVerified(MarketplacePayment $payment, string $chargeId): void;
 
+    public function hasProviderDispute(string $paymentId): bool;
+
     public function markReview(MarketplacePayment $payment): void;
 }

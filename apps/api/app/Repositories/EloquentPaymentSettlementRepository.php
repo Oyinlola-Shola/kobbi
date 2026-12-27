@@ -46,6 +46,19 @@ final class EloquentPaymentSettlementRepository implements PaymentSettlementRepo
         $payment->fill(['charge_reference' => $chargeId, 'status' => PaymentStatus::Verified, 'verified_at' => now()])->save();
     }
 
+    public function hasProviderDispute(string $paymentId): bool
+    {
+        $payment = MarketplacePayment::query()->whereKey($paymentId)->firstOrFail();
+        if ($payment->charge_reference === null) {
+            return true;
+        }
+
+        return DB::table('payment_webhook_events')->where(fn ($query) => $query->where('account_reference', $payment->account_reference)->orWhereNull('account_reference'))
+            ->whereIn('type', ['dispute.created', 'dispute.updated', 'dispute.alert.created', 'dispute.lost'])
+            ->where(fn ($query) => $query->where('charge_reference', $payment->charge_reference)->orWhereNull('charge_reference'))
+            ->exists();
+    }
+
     public function markReview(MarketplacePayment $payment): void
     {
         $payment->fill(['status' => PaymentStatus::Review])->save();

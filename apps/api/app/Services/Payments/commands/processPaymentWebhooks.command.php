@@ -30,6 +30,11 @@ final readonly class ProcessPaymentWebhooksCommand
 
     private function process(object $event): void
     {
+        if (str_starts_with($event->type, 'dispute.')) {
+            $this->payments->completeEvent($event->id, 'review');
+
+            return;
+        }
         if (! in_array($event->type, ['checkout.completed', 'collection.succeeded'], true)
             || $event->account_reference === null || $event->checkout_reference === null) {
             $this->payments->completeEvent($event->id, 'ignored');

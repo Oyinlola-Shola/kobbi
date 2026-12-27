@@ -8,6 +8,8 @@ Diagrams: [wallet-escrow-settlement.md](../diagrams/wallet-escrow-settlement.md)
 
 ## Flow
 
+The [BACHs escrow guide](bachs-connect-review.md) describes platform-owned charges. Kobbi uses a different direct-charge hold model, subject to provider and legal approval.
+
 With BACHs Connect direct charges, the buyer's money sits in the **store's own BACHs balance** from the moment it settles. Escrow is enforced by Kobbi's control of that balance: the store's payout schedule is `manual`, its dashboard cannot withdraw, and only Kobbi creates payouts. "Locked" and "withdrawable" are Kobbi ledger states over the same BACHs balance.
 
 | Step | Kobbi | BACHs |
@@ -30,7 +32,7 @@ Net proceeds = amount paid − Kobbi commission − BACHs processing fee. Releas
 `isEscrowReleaseEligible(order)` is true only when **all** of these hold:
 
 - The order status is `receipt_confirmed` or `receipt_auto_confirmed`.
-- There is no open dispute on the order.
+- There is no open dispute on the order or recorded provider dispute on its charge.
 - There is no fraud or risk hold on the order or store.
 - The configured minimum hold period after delivery has passed (`ESCROW_MINIMUM_HOLD_HOURS_AFTER_DELIVERY`, default 0).
 

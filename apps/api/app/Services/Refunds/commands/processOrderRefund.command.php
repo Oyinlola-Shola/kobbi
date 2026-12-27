@@ -39,6 +39,11 @@ final readonly class ProcessOrderRefundCommand
         }
         $status = RefundWorkflowStatus::from($refund->status);
         if (in_array($status, [RefundWorkflowStatus::FundingReady, RefundWorkflowStatus::RefundReady], true)) {
+            if ($this->payments->hasProviderDispute($payment->id)) {
+                $this->reset($id, $status, RefundWorkflowStatus::Review);
+
+                return;
+            }
             $funding = $status === RefundWorkflowStatus::FundingReady;
             $submitted = $funding ? RefundWorkflowStatus::FundingSubmitted : RefundWorkflowStatus::RefundSubmitted;
             $claimed = $this->refunds->transaction(function () use ($id, $status, $submitted): bool {
