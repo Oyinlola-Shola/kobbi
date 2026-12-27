@@ -2,6 +2,10 @@
 
 All paths use `/api/v1`. Protected routes require a Sanctum session or bearer token and share a five-request-per-minute budget per user. Configure a shared Laravel cache across instances. The [route inventory](registered-routes.md) lists registered methods and controllers.
 
+## Endpoint reference
+
+Controller, validation, service and response references are split across [1](endpoint-reference-1.md), [2](endpoint-reference-2.md), [3](endpoint-reference-3.md) and [4](endpoint-reference-4.md). Follow the service dependency to its repository for the exact permission and persistence checks.
+
 ## Catalogue and discovery
 
 `GET /search/results` accepts `q`, optional `store`, `category`, `brand`, `currency`, `minPriceMinor`, `maxPriceMinor`, `inStock`, `sort`, `page` and `perPage`. Price ranges and price sorting require a currency. Sorting accepts `newest`, `featured`, `priceAscending` and `priceDescending`.
