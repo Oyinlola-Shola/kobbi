@@ -152,6 +152,10 @@ final class CheckoutTest extends TestCase
         $this->patchJson("/api/v1/products/$productId/reviews/$reviewId", ['rating' => 4, 'body' => 'Good lamp'])->assertOk();
         $this->getJson("/api/v1/products/$productId/reviews")->assertOk()
             ->assertJsonPath('summary.count', 1)->assertJsonPath('summary.average', 4);
+        $this->getJson('/api/v1/search/results?q=Lamp')->assertOk()
+            ->assertJsonPath('data.0.rating', 4)->assertJsonPath('data.0.reviewCount', 1);
+        $this->getJson('/api/v1/products/compare?'.http_build_query(['productIds' => [$productId, $productId]]))
+            ->assertUnprocessable();
 
     }
 

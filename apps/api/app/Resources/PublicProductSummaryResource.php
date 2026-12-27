@@ -31,8 +31,8 @@ final class PublicProductSummaryResource extends JsonResource
             'compareAtPrice' => $variant->compare_at_price_minor === null ? null
                 : ['amountMinor' => $variant->compare_at_price_minor, 'currency' => $variant->currency],
             'discountLabel' => null,
-            'rating' => null,
-            'reviewCount' => null,
+            'rating' => $product->reviews_avg_rating === null ? null : round((float) $product->reviews_avg_rating, 2),
+            'reviewCount' => (int) $product->reviews_count,
             'isSponsored' => false,
             'isInStock' => $product->variants->contains(fn ($item): bool =>
                 $item->inventoryItem->quantity_on_hand > $item->inventoryItem->quantity_reserved),

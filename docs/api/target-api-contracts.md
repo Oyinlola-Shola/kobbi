@@ -8,8 +8,7 @@ contract is not a deployed API guarantee.
 
 ## Buyer dashboard and purchase APIs
 
-The paths in this and the following sections are proposed, unless an existing
-catalogue/authentication endpoint is explicitly referenced.
+These tables retain product targets alongside implemented operations. Use the registered route inventory and completion audit for actual paths and availability. Persistent carts use GET /carts and store IDs. Payment initialization uses POST /payments with orderId and an idempotency key. Refunds are authorized through administration dispute resolution.
 
 | Method | Path | Minimum behavior |
 | --- | --- | --- |
@@ -55,7 +54,7 @@ The registered route inventory specifies the currently available paths.
 | GET, POST | `/stores/{storeId}/collections` | Scoped collections |
 | PATCH, DELETE | `/stores/{storeId}/collections/{collectionId}` | Collection maintenance |
 | GET | `/stores/{storeId}/inventory` | Exact private stock, pagination |
-| POST | `/stores/{storeId}/inventory/{variantId}/adjustments` | Stock change with reason and append-only movement |
+| POST | `/stores/{storeId}/variants/{variantId}/inventory/adjustments` | Stock change with reason and append-only movement |
 | GET | `/stores/{storeId}/stock-movements` | Read-only movement history |
 | GET | `/stores/{storeId}/orders`, `/stores/{storeId}/orders/{orderId}` | Store-owned orders |
 | POST | `/stores/{storeId}/orders/{orderId}/fulfilment` | Validated state transition |
@@ -77,8 +76,7 @@ All other store operations use the established store permission conventions.
 ## Platform administration APIs
 
 Admin permissions are separate from store memberships. Verification review,
-permission grants and taxonomy writes are registered. Other operations in this
-table remain targets; enforce platform permissions on each new route.
+permission grants and taxonomy writes are registered. The registered route inventory identifies available operations. Settings and alternative dashboard paths remain targets where unregistered.
 
 | Method | Path | Minimum behavior |
 | --- | --- | --- |
@@ -123,8 +121,7 @@ Role and sender identity come from authentication, not a client role selector.
 | PUT | `/administration/support/{conversationId}/status` | Audited open/resolved/closed transition |
 | POST | `/administration/support/{conversationId}/notes` | Staff-only internal notes |
 
-Private broadcasting authorization is an additional transport endpoint; its
-mounted path is configured by Laravel rather than assumed to be `/api/v1`.
+Private broadcasting authorization is mounted at `POST /api/v1/broadcasting/auth`.
 Use authenticated private channels and reconnect replay, not public room names.
 See [Communication architecture](../architecture/communication-architecture.md)
 for membership checks, named authors, idempotency and audit requirements.

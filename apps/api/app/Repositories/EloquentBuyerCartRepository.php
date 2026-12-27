@@ -96,6 +96,6 @@ final readonly class EloquentBuyerCartRepository implements BuyerCartRepositoryI
     {
         return ['items.variant' => fn ($query) => $query->where('status', ProductVariantStatus::Active)
             ->whereIn('product_id', PublicCatalogueProducts::eligible()->select('products.id'))
-            ->with(['product', 'inventoryItem'])];
+            ->with(['product' => fn ($product) => $product->withCount('reviews')->withAvg('reviews', 'rating'), 'inventoryItem'])];
     }
 }

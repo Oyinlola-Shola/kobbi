@@ -29,7 +29,7 @@ final class PublicCatalogueProducts
 
     public static function withRelations(Builder $products, bool $saleOnly): Builder
     {
-        return $products->with([
+        return $products->withCount('reviews')->withAvg('reviews', 'rating')->with([
                 'store', 'category',
                 'images' => fn ($query) => $query->whereHas('mediaFile', fn ($mediaQuery) => $mediaQuery
                     ->where('purpose', MediaPurpose::ProductImage->value)
