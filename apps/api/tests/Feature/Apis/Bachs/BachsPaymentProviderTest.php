@@ -94,6 +94,17 @@ final class BachsPaymentProviderTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Account-Id', self::STORE_ACCOUNT));
     }
 
+    public function test_an_accepted_charge_is_not_full_payment(): void
+    {
+        Http::fake(['sandbox-api.bachs.io/v1/payments/*' => Http::response([
+            'payment_id' => 'ch_pending', 'status' => 'accepted', 'amount' => '1500.50', 'amount_paid' => '1500.50',
+            'currency' => 'NGN', 'platform_fee' => null, 'fees' => null, 'fee_paid_by' => null,
+        ])]);
+
+        $payment = $this->paymentProvider()->verifyPaymentTransaction(null, 'ch_pending');
+        $this->assertFalse($payment->paymentSucceeded);
+    }
+
     public function test_an_unsettled_underpaid_charge_is_neither_successful_nor_settled(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/payments/*' => Http::response([

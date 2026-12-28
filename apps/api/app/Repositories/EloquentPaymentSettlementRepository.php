@@ -66,6 +66,11 @@ final class EloquentPaymentSettlementRepository implements PaymentSettlementRepo
             ->exists();
     }
 
+    public function markFailed(MarketplacePayment $payment): void
+    {
+        $payment->fill(['status' => PaymentStatus::Failed])->save();
+    }
+
     public function markReview(MarketplacePayment $payment): void
     {
         $payment->fill(['status' => PaymentStatus::Review])->save();

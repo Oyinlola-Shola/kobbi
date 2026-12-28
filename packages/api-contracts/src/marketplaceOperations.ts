@@ -146,7 +146,7 @@ export type MarketplaceOrder = {
 export type MarketplacePayment = {
   id: UuidString;
   orderId: UuidString;
-  status: "initializing" | "initialized" | "uncertain" | "verified" | "review";
+  status: "initializing" | "initialized" | "uncertain" | "verified" | "failed" | "review";
   redirectUrl: string | null;
 };
 
@@ -175,4 +175,15 @@ export type StoreVirtualAccount = {
   bankName: string;
   bankCode: string;
   status: string;
+};
+
+export type PlatformEscrowBalanceSnapshot = {
+  id: UuidString;
+  currency: string;
+  heldMinor: number;
+  availableMinor: number | null;
+  pendingMinor: number | null;
+  reserveMinor: number | null;
+  status: "covered" | "settling" | "shortfall" | "unavailable";
+  createdAt: string;
 };

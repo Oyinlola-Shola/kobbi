@@ -14,13 +14,15 @@ final class BachsProtocolConstants
 
     public const string STORE_CURRENCY = 'NGN';
 
+    public const int IDEMPOTENCY_WINDOW_HOURS = 24;
+
     public const string MANUAL_PAYOUT_INTERVAL = 'manual';
 
     public const string ACTIVE_CAPABILITY_STATUS = 'active';
 
     public const array MINOR_UNITS_PER_MAJOR_UNIT_BY_CURRENCY = ['NGN' => 100, 'USD' => 100];
 
-    public const array SUCCESSFUL_PAYMENT_STATUSES = ['succeeded', 'accepted'];
+    public const array SUCCESSFUL_PAYMENT_STATUSES = ['succeeded'];
 
     public const string SIGNATURE_VERSION_TWO_HEADER = 'x-bachs-signature-v2';
 

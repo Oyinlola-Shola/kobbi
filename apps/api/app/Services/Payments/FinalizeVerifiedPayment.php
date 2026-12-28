@@ -15,7 +15,7 @@ final class FinalizeVerifiedPayment
     {
         $expectedCommission = $order->commission_minor;
 
-        return $verified->paymentSucceeded && $verified->kobbiPaymentReference === $payment->reference
+        return $verified->paymentSucceeded && $verified->providerPaymentStatus === 'succeeded' && $verified->kobbiPaymentReference === $payment->reference
             && $verified->providerCheckoutReference === $payment->checkout_reference
             && $verified->amountCharged->currencyCode === $order->currency
             && $verified->amountCharged->amountInMinorUnits === $order->total_minor

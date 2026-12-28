@@ -8,6 +8,7 @@ use App\Constants\BachsProtocolConstants;
 use App\Configs\CommerceConfiguration;
 use App\Enums\StorePublicationStatus;
 use App\Interfaces\PlatformRestrictionRepositoryInterface;
+use App\Interfaces\PlatformEscrowBalanceRepositoryInterface;
 use App\Constants\PaymentProviderConstants;
 use App\Errors\PaymentProviderResponseInvalidException;
 use App\Interfaces\ConnectedAccountProviderInterface;
@@ -22,6 +23,7 @@ final readonly class GetSellerVerificationQuery
         private ConnectedAccountProviderInterface $provider,
         private CommerceConfiguration $commerce,
         private PlatformRestrictionRepositoryInterface $restrictions,
+        private PlatformEscrowBalanceRepositoryInterface $balances,
     ) {
     }
 
@@ -36,6 +38,7 @@ final readonly class GetSellerVerificationQuery
             'manualPayoutsConfirmed' => false,
             'providerReady' => false,
             'platformEscrowReady' => false,
+            'platformBalanceFunded' => false,
             'canSell' => false,
             'sellingBlockers' => [],
         ];
@@ -65,6 +68,7 @@ final readonly class GetSellerVerificationQuery
             $platformSchedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval',
         ) === BachsProtocolConstants::MANUAL_PAYOUT_INTERVAL;
 
+        $result['platformBalanceFunded'] = $this->balances->isRecentlyFunded(BachsProtocolConstants::STORE_CURRENCY);
         $result['providerReady'] = $result['platformEscrowReady'] && $result['manualPayoutsConfirmed']
             && ! in_array(null, $result['capabilities'], true)
             && count(array_unique($result['capabilities'])) === 1
@@ -88,6 +92,9 @@ final readonly class GetSellerVerificationQuery
         }
         if (! $result['providerReady']) {
             $blockers[] = 'provider_not_ready';
+        }
+        if (! $result['platformBalanceFunded']) {
+            $blockers[] = 'platform_escrow_balance_unverified';
         }
         if (! $this->commerce->paymentCollectionEnabled()) {
             $blockers[] = 'payment_collection_disabled';

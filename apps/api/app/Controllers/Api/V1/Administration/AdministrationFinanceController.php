@@ -7,6 +7,7 @@ namespace App\Controllers\Api\V1\Administration;
 use App\Constants\PaginationLimits;
 use App\Controllers\Controller;
 use App\Services\Administration\Queries\ListAdministrationLedgerTransactionsQuery;
+use App\Services\Reconciliation\Queries\ListPlatformEscrowBalancesQuery;
 use App\Services\Administration\Queries\ListAdministrationReconciliationQuery;
 use App\Validators\AdministrationPageRequest;
 use Illuminate\Http\JsonResponse;
@@ -33,4 +34,18 @@ final class AdministrationFinanceController extends Controller
             'status' => $event->status, 'attempts' => $event->attempts, 'createdAt' => $event->created_at], $page->items()),
             'nextCursor' => $page->nextCursor()?->encode()]);
     }
+    public function escrowBalances(AdministrationPageRequest $request, ListPlatformEscrowBalancesQuery $query): JsonResponse
+    {
+        $page = $query->listPlatformEscrowBalances($request->authenticatedUser(),
+            (int) $request->validated('perPage', PaginationLimits::DEFAULT_PER_PAGE));
+
+        return response()->json(['data' => array_map(fn ($snapshot) => [
+            'id' => $snapshot->id, 'currency' => $snapshot->currency, 'heldMinor' => (int) $snapshot->held_minor,
+            'availableMinor' => $snapshot->available_minor === null ? null : (int) $snapshot->available_minor,
+            'pendingMinor' => $snapshot->pending_minor === null ? null : (int) $snapshot->pending_minor,
+            'reserveMinor' => $snapshot->reserve_minor === null ? null : (int) $snapshot->reserve_minor,
+            'status' => $snapshot->status, 'createdAt' => $snapshot->created_at,
+        ], $page->items()), 'nextCursor' => $page->nextCursor()?->encode()]);
+    }
+
 }

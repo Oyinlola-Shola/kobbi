@@ -9,10 +9,12 @@ use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\PaymentRefundData;
 use App\Dtos\Payments\VerifiedRefund;
+use App\Dtos\Payments\VerifiedCheckoutSession;
 use App\Dtos\Payments\PaymentRefundResult;
 use App\Dtos\Payments\ProviderWebhookEvent;
 use App\Dtos\Payments\VerifiedPaymentTransaction;
 use App\Interfaces\PaymentProviderInterface;
+use App\Enums\CheckoutSessionOutcome;
 
 final readonly class BachsPaymentProvider implements PaymentProviderInterface
 {
@@ -56,6 +58,33 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
         );
 
         return $this->bachsPaymentReader->readVerifiedPaymentTransaction($payment);
+    }
+
+    public function verifyCheckoutSession(?string $account, string $checkout): VerifiedCheckoutSession
+    {
+        $session = $this->bachsApiClient->sendGetRequest('/v1/checkout-sessions/'.rawurlencode($checkout), [], $account);
+
+        return new VerifiedCheckoutSession(
+            $this->bachsResponseReader->readRequiredString($session, 'checkout_id'),
+            $this->bachsResponseReader->readOptionalString($session, 'reference'),
+            $this->checkoutOutcome($session),
+            $this->bachsAmountConverter->convertBachsAmountToMoney($session['amount'] ?? null, $session['currency'] ?? null),
+        );
+    }
+
+    private function checkoutOutcome(array $session): CheckoutSessionOutcome
+    {
+        $chargeStatus = data_get($session, 'charge.status');
+        if (! in_array($chargeStatus, ['expired', 'cancelled'], true)
+            || ! in_array($session['payment_status'] ?? null, [null, 'failed', 'canceled'], true)) {
+            return CheckoutSessionOutcome::Uncertain;
+        }
+
+        return match ($session['status'] ?? null) {
+            'expired' => CheckoutSessionOutcome::ExpiredUnpaid,
+            'cancelled' => CheckoutSessionOutcome::CancelledUnpaid,
+            default => CheckoutSessionOutcome::Uncertain,
+        };
     }
 
     public function verifyWebhookSignature(string $rawWebhookRequestBody, array $webhookRequestHeaders): bool

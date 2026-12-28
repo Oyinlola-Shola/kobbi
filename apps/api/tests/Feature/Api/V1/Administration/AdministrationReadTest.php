@@ -36,9 +36,13 @@ final class AdministrationReadTest extends TestCase
         $this->getJson('/api/v1/administration/audit-logs')->assertForbidden();
         $this->getJson('/api/v1/administration/ledger/transactions')->assertForbidden();
         $this->getJson('/api/v1/administration/reconciliation')->assertForbidden();
+        $this->getJson('/api/v1/administration/escrow-balances')->assertForbidden();
         PlatformUserPermission::query()->create(['user_id' => $admin->id,
             'permission' => PlatformPermission::FinanceRead->value, 'granted_by_user_id' => $admin->id]);
         $this->getJson('/api/v1/administration/ledger/transactions')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/administration/reconciliation')->assertOk()->assertJsonCount(0, 'data');
+        app(\App\Interfaces\PlatformEscrowBalanceRepositoryInterface::class)->record('NGN', 100, 90, 10, 0, 'settling');
+        $this->getJson('/api/v1/administration/escrow-balances')->assertOk()
+            ->assertJsonPath('data.0.heldMinor', 100)->assertJsonPath('data.0.status', 'settling');
     }
 }

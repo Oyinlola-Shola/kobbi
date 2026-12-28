@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Payments\Commands;
 
 use App\Configs\PaymentRedirectConfiguration;
+use App\Constants\BachsProtocolConstants;
 use App\Dtos\Payments\PaymentInitializationData;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentCollectionModel;
@@ -30,7 +31,8 @@ final readonly class InitializeMarketplacePaymentCommand
         if ($payment->status === PaymentStatus::Initialized || $payment->status === PaymentStatus::Verified) {
             return $payment;
         }
-        if (! in_array($payment->status, [PaymentStatus::Initializing, PaymentStatus::Uncertain], true)) {
+        if (! in_array($payment->status, [PaymentStatus::Initializing, PaymentStatus::Uncertain], true)
+            || $payment->created_at->addHours(BachsProtocolConstants::IDEMPOTENCY_WINDOW_HOURS)->isPast()) {
             throw new RequestConflictException();
         }
         $order = $this->orders->getBuyerOrder($buyer, $orderId);

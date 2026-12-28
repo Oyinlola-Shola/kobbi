@@ -10,5 +10,6 @@ enum PaymentStatus: string
     case Uncertain = 'uncertain';
     case Initialized = 'initialized';
     case Verified = 'verified';
+    case Failed = 'failed';
     case Review = 'review';
 }

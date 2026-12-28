@@ -14,7 +14,7 @@ use Throwable;
 final readonly class ProcessPaymentWebhooksCommand
 {
     public function __construct(private MarketplacePaymentRepositoryInterface $payments, private PaymentProviderInterface $provider,
-        private SettleVerifiedPaymentCommand $settle, private PaymentConfiguration $configuration) {}
+        private SettleVerifiedPaymentCommand $settle, private PaymentConfiguration $configuration, private ExpireVerifiedCheckoutCommand $expire) {}
 
     public function processPaymentWebhooks(): int
     {
@@ -37,7 +37,7 @@ final readonly class ProcessPaymentWebhooksCommand
 
             return;
         }
-        if (! in_array($event->type, ['checkout.completed', 'collection.succeeded'], true)
+        if (! in_array($event->type, ['checkout.completed', 'collection.succeeded', 'checkout.expired'], true)
             || $event->checkout_reference === null) {
             $this->payments->completeEvent($event->id, 'ignored');
 
@@ -61,14 +61,29 @@ final readonly class ProcessPaymentWebhooksCommand
 
             return;
         }
-        if ($payment === null || $event->charge_reference === null) {
+        if ($payment === null) {
             $this->payments->retryEvent($event->id);
 
             return;
         }
-        $verified = $this->provider->verifyPaymentTransaction(
-            $payment->collection_model === PaymentCollectionModel::PlatformEscrow ? null : $payment->account_reference, $event->charge_reference,
-        );
+        $account = $payment->collection_model === PaymentCollectionModel::PlatformEscrow ? null : $payment->account_reference;
+        if ($event->type === 'checkout.expired') {
+            $session = $this->provider->verifyCheckoutSession($account, $event->checkout_reference);
+            $this->expire->expireVerifiedCheckout($event->id, $payment, $session);
+
+            return;
+        }
+        if ($event->charge_reference === null) {
+            $this->payments->retryEvent($event->id);
+
+            return;
+        }
+        $verified = $this->provider->verifyPaymentTransaction($account, $event->charge_reference);
+        if (in_array($verified->providerPaymentStatus, ['created', 'processing'], true)) {
+            $this->payments->retryEvent($event->id);
+
+            return;
+        }
         if ($verified->providerPaymentReference !== $event->charge_reference) {
             $this->payments->completeEvent($event->id, 'review');
 

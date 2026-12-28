@@ -33,6 +33,7 @@ use Tests\TestCase;
 final class CheckoutTest extends TestCase
 {
     use RefreshDatabase;
+    use CheckoutFixtures;
 
     public function test_checkout_snapshots_reserves_and_replays_without_cross_user_access(): void
     {
@@ -118,6 +119,25 @@ final class CheckoutTest extends TestCase
         $this->assertDatabaseHas('orders', ['id' => $orderId, 'status' => 'paid']);
         $this->assertDatabaseHas('order_escrows', ['order_id' => $orderId, 'locked_minor' => 2600]);
         $this->assertDatabaseHas('marketplace_payments', ['id' => $paymentId, 'status' => 'verified']);
+        $balances = \Mockery::mock(\App\Interfaces\PlatformBalanceProviderInterface::class);
+        $balances->shouldReceive('platformBalances')->with('acct_platform')->times(3)->andReturn(
+            ['NGN' => new \App\Dtos\Payments\ProviderBalance(Money::fromMinorUnits(2500, 'NGN'),
+                Money::fromMinorUnits(100, 'NGN'), Money::zero('NGN'))],
+            ['NGN' => new \App\Dtos\Payments\ProviderBalance(Money::fromMinorUnits(2599, 'NGN'),
+                Money::zero('NGN'), Money::zero('NGN'))],
+            ['NGN' => new \App\Dtos\Payments\ProviderBalance(Money::fromMinorUnits(2600, 'NGN'),
+                Money::zero('NGN'), Money::zero('NGN'))],
+        );
+        $this->app->instance(\App\Interfaces\PlatformBalanceProviderInterface::class, $balances);
+        $reconcile = app(\App\Services\Reconciliation\Commands\ReconcilePlatformEscrowBalancesCommand::class);
+        $coverage = app(\App\Interfaces\PlatformEscrowBalanceRepositoryInterface::class);
+        $reconcile->reconcilePlatformEscrowBalances();
+        $this->assertTrue($coverage->isRecentlyFunded('NGN'));
+        $reconcile->reconcilePlatformEscrowBalances();
+        $this->assertFalse($coverage->isRecentlyFunded('NGN'));
+        $reconcile->reconcilePlatformEscrowBalances();
+        $this->assertTrue($coverage->isRecentlyFunded('NGN'));
+        $this->assertDatabaseHas('platform_escrow_balance_snapshots', ['held_minor' => 2600, 'status' => 'shortfall']);
         $this->assertDatabaseCount('ledger_transactions', 1);
         app(\App\Services\Payments\Commands\ReconcilePaymentFeeCommand::class)->reconcilePaymentFee($orderId, $paymentId);
         app(ProcessPaymentWebhooksCommand::class)->processPaymentWebhooks();
@@ -180,40 +200,4 @@ final class CheckoutTest extends TestCase
 
     }
 
-    private function enableEligibility(): void
-    {
-        $this->app->instance(StoreSellingEligibilityInterface::class, new class implements StoreSellingEligibilityInterface {
-            public function canSell(string $storeId): bool
-            {
-                return true;
-            }
-        });
-    }
-
-    private function fixture(): array
-    {
-        $owner = User::factory()->create();
-        $buyer = User::factory()->create();
-        $other = User::factory()->create();
-        $store = Store::query()->create(['owner_user_id' => $owner->id, 'name' => 'Store', 'slug' => 'store', 'publication_status' => 'published']);
-        $store->memberships()->create(['user_id' => $owner->id, 'role' => 'owner', 'status' => 'active']);
-        $product = Product::query()->create(['store_id' => $store->id, 'name' => 'Lamp', 'slug' => 'lamp', 'description' => 'Lamp', 'status' => 'published']);
-        $variant = ProductVariant::query()->create(['store_id' => $store->id, 'product_id' => $product->id, 'name' => 'Default',
-            'price_minor' => 1200, 'currency' => 'NGN', 'is_default' => true, 'status' => 'active']);
-        InventoryItem::query()->create(['store_id' => $store->id, 'product_variant_id' => $variant->id, 'quantity_on_hand' => 5, 'quantity_reserved' => 0]);
-        $image = MediaFile::query()->create(['user_id' => $owner->id, 'store_id' => $store->id, 'purpose' => 'product_image',
-            'owner_type' => 'store', 'owner_id' => $store->id, 'object_key' => 'objects/lamp', 'visibility' => 'public',
-            'mime_type' => 'image/webp', 'expected_size' => 600, 'actual_size' => 600, 'status' => 'uploaded',
-            'expires_at' => now()->addHour(), 'uploaded_at' => now()]);
-        ProductImage::query()->create(['store_id' => $store->id, 'product_id' => $product->id, 'media_file_id' => $image->id, 'sort_order' => 0]);
-        $cart = Cart::query()->create(['user_id' => $buyer->id, 'store_id' => $store->id]);
-        $cart->items()->create(['store_id' => $store->id, 'product_variant_id' => $variant->id, 'quantity' => 2,
-            'price_at_add_minor' => 1200, 'currency_at_add' => 'NGN']);
-        $address = UserAddress::query()->create(['user_id' => $buyer->id, 'recipient_name' => 'Buyer', 'phone_number' => '123456789',
-            'address_line_1' => 'One street', 'city' => 'Lagos', 'region' => 'Lagos', 'country_code' => 'NG']);
-        $option = ShippingOption::query()->create(['store_id' => $store->id, 'name' => 'Delivery', 'country_code' => 'NG',
-            'price_minor' => 200, 'currency' => 'NGN', 'active' => true]);
-
-        return [$buyer, $other, $store, $cart, $address, $option, $variant];
-    }
 }

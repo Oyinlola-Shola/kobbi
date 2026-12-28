@@ -89,6 +89,8 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     public array $bindings = [
+        \App\Interfaces\PlatformBalanceProviderInterface::class => \App\Apis\Bachs\BachsPlatformBalanceProvider::class,
+        \App\Interfaces\PlatformEscrowBalanceRepositoryInterface::class => \App\Repositories\EloquentPlatformEscrowBalanceRepository::class,
         \App\Interfaces\OrderDisputeRepositoryInterface::class => \App\Repositories\EloquentOrderDisputeRepository::class,
         \App\Interfaces\OrderFulfilmentRepositoryInterface::class => \App\Repositories\EloquentOrderFulfilmentRepository::class,
         \App\Interfaces\PaymentSettlementRepositoryInterface::class => \App\Repositories\EloquentPaymentSettlementRepository::class,

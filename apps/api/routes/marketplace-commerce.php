@@ -53,6 +53,7 @@ Route::get('/stores/{storeId}/virtual-accounts', [StoreVirtualAccountController:
 Route::post('/stores/{storeId}/virtual-accounts', [StoreVirtualAccountController::class, 'store'])->whereUuid('storeId')->middleware('throttle:authentication');
 
 Route::get('/administration/ledger/transactions', [AdministrationFinanceController::class, 'ledger']);
+Route::get('/administration/escrow-balances', [AdministrationFinanceController::class, 'escrowBalances']);
 Route::get('/administration/reconciliation', [AdministrationFinanceController::class, 'reconciliation']);
 
 Route::get('/stores/{storeId}/advertising/campaigns', [StoreAdvertisingCampaignController::class, 'index'])->whereUuid('storeId');

@@ -15,6 +15,7 @@ use App\Interfaces\FundsTransferProviderInterface;
 use App\Interfaces\OrderFulfilmentRepositoryInterface;
 use App\Interfaces\OrderRiskHoldRepositoryInterface;
 use App\Interfaces\PlatformRestrictionRepositoryInterface;
+use App\Interfaces\PlatformEscrowBalanceRepositoryInterface;
 use App\Interfaces\PaymentSettlementRepositoryInterface;
 use App\Interfaces\StoreConnectedAccountRepositoryInterface;
 use App\Interfaces\WalletLedgerRepositoryInterface;
@@ -30,7 +31,7 @@ final readonly class ProcessPlatformEscrowTransferCommand
         private StoreConnectedAccountRepositoryInterface $accounts, private FundsTransferProviderInterface $provider,
         private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post,
         private PaymentConfiguration $configuration, private OrderRiskHoldRepositoryInterface $holds,
-        private PlatformRestrictionRepositoryInterface $restrictions) {}
+        private PlatformRestrictionRepositoryInterface $restrictions, private PlatformEscrowBalanceRepositoryInterface $balances) {}
 
     public function processPlatformEscrowTransfer(string $orderId): bool
     {
@@ -45,7 +46,7 @@ final readonly class ProcessPlatformEscrowTransferCommand
                 return null;
             }
             $send = $transfer->status === 'ready';
-            if ($send && ($order->status !== OrderStatus::ReceiptConfirmed || $this->orders->hasProviderDispute($escrow->payment_id)
+            if ($send && (! $this->balances->isRecentlyFunded($order->currency) || $order->status !== OrderStatus::ReceiptConfirmed || $this->orders->hasProviderDispute($escrow->payment_id)
                 || $this->holds->active($orderId) || $this->restrictions->isStoreRestricted($order->store_id)
                 || $this->restrictions->isUserRestricted($order->buyer_user_id))) {
                 return null;

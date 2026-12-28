@@ -76,3 +76,9 @@ Artisan::command('refunds:process', function (\App\Services\Refunds\Commands\Pro
 })->purpose('Submit and reconcile approved order refunds');
 
 Schedule::command('refunds:process')->everyMinute()->withoutOverlapping();
+
+Artisan::command('escrow:reconcile-balances', function (\App\Services\Reconciliation\Commands\ReconcilePlatformEscrowBalancesCommand $command): void {
+    $this->info(sprintf('Recorded %d platform escrow balance snapshots.', $command->reconcilePlatformEscrowBalances()));
+})->purpose('Compare BACHs platform balances with outstanding escrow');
+
+Schedule::command('escrow:reconcile-balances')->everyFiveMinutes()->withoutOverlapping();
