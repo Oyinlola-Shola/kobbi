@@ -1,6 +1,6 @@
 # PR 21 completion audit
 
-The [route inventory](registered-routes.md) records actual Laravel registrations. The [operations guide](marketplace-operations.md), [financial workflows](financial-workflows.md) and [advertising and real-time guide](advertising-and-realtime.md) describe contracts and gates. Registration alone does not establish production readiness.
+The [capability evidence](capability-evidence.md) maps schema, authorization and tests to the requested areas. The [route inventory](registered-routes.md) records actual Laravel registrations. The [operations guide](marketplace-operations.md), [financial workflows](financial-workflows.md) and [advertising and real-time guide](advertising-and-realtime.md) describe contracts and gates. Registration alone does not establish production readiness.
 
 ## Requirement coverage
 
@@ -16,7 +16,7 @@ The [route inventory](registered-routes.md) records actual Laravel registrations
 | Inventory | Implemented | Scoped adjustments, movement history, reservations and verified-payment consumption. Concurrent PostgreSQL reservations are tested. |
 | Carts and checkout | Implemented behind selling gate | Persistent store-specific carts, server pricing, address and delivery selection, idempotent order creation, reservation, cancellation and expiration. |
 | Orders and fulfilment | Implemented | Buyer and permission-scoped store views, dispatch, delivery, tracking and buyer receipt. Delivery alone never releases escrow. |
-| Payments | Implemented behind gates | Platform escrow initialization, read-only status, signed webhook ingestion, deduplication, verified ledger posting and transfer reconciliation. Historical direct charges remain supported. Live reconciliation remains unverified. |
+| Payments | Implemented behind gates | Platform escrow initialization, read-only status, signed webhook ingestion, deduplication, verified ledger posting and transfer reconciliation. Historical direct charges remain supported. Scheduled platform escrow balance snapshots and a funded-balance gate are implemented. Live reconciliation remains unverified. |
 | Wallet and ledger | Implemented | Immutable balanced postings, protected balances, linked reversals, wallet and transaction reads and conditional escrow release. |
 | Virtual accounts | Implemented behind gate | Masked reads and separately authorized sensitive details. Provisioning requires provider capability and explicit enablement. |
 | Withdrawals and settlements | Implemented behind gates | Verified destinations, atomic withdrawal reservation, payout reconciliation, fee adjustment and ledger-backed settlement reads. Uncertain submissions retain funds pending reconciliation. |

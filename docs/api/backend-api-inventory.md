@@ -28,7 +28,7 @@ verification.
 | Inventory | Implemented | Stock adjustments, movement history, reservations, expiration and consumption. |
 | Media | Implemented | R2 upload grants, completion checks, private access and removal. Live acceptance requires deployment verification. |
 | Carts and orders | Implemented behind selling gate | Persistent carts, delivery options, idempotent checkout, reservations, order views and cancellation. |
-| Payments | Implemented behind gates | Direct-charge initialization, read-only status, signed webhooks, verification, fee recovery and ledger posting. Live reconciliation remains unverified. |
+| Payments | Implemented behind gates | Platform escrow initialization, read-only status, signed webhooks, verification, transfer reconciliation and ledger posting. Historical direct charges retain fee recovery. Live reconciliation remains unverified. |
 | Wallets and escrow | Implemented | Immutable balanced ledger, protected balances, risk holds and conditional release. |
 | Fulfilment and disputes | Partial | Delivery, receipt, evidence, seller resolution and full buyer refunds exist. Partial refunds remain absent. |
 | Finance | Implemented behind gates | Masked virtual-account reads, provisioning, verified withdrawal reservations and reconciliation, and settlement statements. |

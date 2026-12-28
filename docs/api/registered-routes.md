@@ -19,6 +19,7 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | GET\|HEAD | `/administration/disputes` | Authenticated, 5/min per user | `Administration / OrderDisputeReviewController@index` |
 | GET\|HEAD | `/administration/disputes/{disputeId}` | Authenticated, 5/min per user | `Administration / OrderDisputeReviewController@show` |
 | POST | `/administration/disputes/{disputeId}/resolution` | Authenticated, 5/min per user | `Administration / OrderDisputeReviewController@resolve` |
+| GET\|HEAD | `/administration/escrow-balances` | Authenticated, 5/min per user | `Administration / AdministrationFinanceController@escrowBalances` |
 | GET\|HEAD | `/administration/ledger/transactions` | Authenticated, 5/min per user | `Administration / AdministrationFinanceController@ledger` |
 | GET\|HEAD | `/administration/moderation/reports` | Authenticated, 5/min per user | `Administration / ModerationReportController@index` |
 | POST | `/administration/moderation/reports/{reportId}/decision` | Authenticated, 5/min per user | `Administration / ModerationReportController@decide` |
@@ -79,6 +80,7 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | GET\|HEAD | `/conversations` | Authenticated, 5/min per user | `Stores / ConversationDirectoryController@index` |
 | GET\|HEAD | `/conversations/{conversationId}` | Authenticated, 5/min per user | `Stores / ConversationDirectoryController@show` |
 | POST | `/conversations/{conversationId}/block` | Authenticated, 5/min per user | `Stores / ConversationSupportController@block` |
+| PUT | `/conversations/{conversationId}/delivery-cursor` | Authenticated, 5/min per user | `Stores / ConversationMessageController@deliveryCursor` |
 | GET\|HEAD | `/conversations/{conversationId}/messages` | Authenticated, 5/min per user | `Stores / ConversationMessageController@index` |
 | POST | `/conversations/{conversationId}/messages` | Authenticated, 5/min per user | `Stores / ConversationMessageController@store` |
 | PUT | `/conversations/{conversationId}/read-cursor` | Authenticated, 5/min per user | `Stores / ConversationMessageController@readCursor` |

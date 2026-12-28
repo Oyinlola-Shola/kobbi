@@ -10,7 +10,7 @@
 
 ## Financial boundaries
 
-Payment collection defaults off. Platform-paid fee recovery, full refunds, destination verification, withdrawals and settlement statements are implemented behind operational gates. The selling gate also checks live provider controls and explicit financial verification. The ledger accepts internal balanced postings and rejects mutation of posted entries. Wallet reads require store finance permission.
+Payment collection defaults off. Platform escrow transfers, balance snapshots, full refunds, destination verification, withdrawals and settlement statements are implemented behind operational gates. The selling gate also checks live provider controls and explicit financial verification. The ledger accepts internal balanced postings and rejects mutation of posted entries. Wallet reads require store finance permission.
 
 The [payment architecture](../payments/payment-architecture.md), [ledger design](../payments/wallet-and-ledger.md) and [idempotency design](../architecture/idempotency-architecture.md) describe the required financial behavior. See the [completion audit](pr21-completion-audit.md) for remaining work.
 

@@ -9,6 +9,9 @@ All paths are relative to `/api/v1`. Protected requests use the authenticated us
 - `POST /webhooks/payments/bachs` accepts a raw signed BACHs body without authentication. Signature verification, IP throttling and durable event deduplication precede asynchronous provider verification. Redirects never prove payment.
 - The scheduled fee reconciliation reads the settled charge. New orders record processing fees as platform expense. Historical direct charges retain fee recovery. An uncertain release transfer is reconciled by reference and is never blindly resubmitted.
 
+- An expired checkout is verified with BACHs before releasing stock. An in-flight or unknown charge remains reserved until local expiry. Late successful payments after local expiry enter review.
+- `GET /administration/escrow-balances` requires `finance.read`. It returns cursor-paginated balance snapshots with held, available, pending and reserve amounts in minor units, coverage status and creation time. Missing provider balances are recorded as unavailable. The scheduled `escrow:reconcile-balances` command runs every five minutes.
+
 ## Wallets and payouts
 
 - `GET /stores/{storeId}/wallet` and `GET /stores/{storeId}/wallet/transactions` require `finance.view`. Locked, withdrawable and pending funds remain separate.

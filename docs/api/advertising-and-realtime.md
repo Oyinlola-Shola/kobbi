@@ -17,3 +17,7 @@ The buyer and store conversation directories, message history, sends, read curso
 POST `/broadcasting/auth` accepts `socket_id` and `channel_name` for a private `conversations.{conversationId}` channel. Authorization checks current conversation access. Message events are dispatched after commit and contain only conversation ID, message ID and sequence. Clients fetch content through the authorized API. A previously subscribed socket may receive identifiers after membership revocation until disconnected, but cannot fetch message contents.
 
 Configure `BROADCAST_CONNECTION=reverb`, Reverb app credentials, host, scheme, port and explicit allowed origins. Run the Reverb server and a durable queue worker behind TLS. The default disabled connection uses the null broadcaster. Verify private subscriptions, reconnect, revocation and queue operation in the deployment environment.
+
+## Message delivery acknowledgements
+
+Participants can acknowledge receipt with `PUT /conversations/{conversationId}/delivery-cursor` and a `messageId`. The cursor advances monotonically. A read acknowledgement also advances delivery. Message history reports `sent`, `delivered` or `read` based on the other side’s acknowledgements. For store messages, the buyer acknowledges receipt. For buyer messages, an authorized store member acknowledges receipt. A socket broadcast alone does not establish delivery. Persisted message content and sender snapshots are protected from updates and deletion by the database.
