@@ -101,6 +101,7 @@ class AppServiceProvider extends ServiceProvider
         \App\Interfaces\ConversationSupportRepositoryInterface::class => \App\Repositories\EloquentConversationSupportRepository::class,
         \App\Interfaces\UserActivityRepositoryInterface::class => \App\Repositories\EloquentUserActivityRepository::class,
         \App\Interfaces\AdministrationReadRepositoryInterface::class => \App\Repositories\EloquentAdministrationReadRepository::class,
+        \App\Interfaces\EscrowTransferRepositoryInterface::class => \App\Repositories\EloquentEscrowTransferRepository::class,
         \App\Interfaces\WalletLedgerRepositoryInterface::class => \App\Repositories\EloquentWalletLedgerRepository::class,
         \App\Interfaces\InboxNotificationRepositoryInterface::class => \App\Repositories\EloquentInboxNotificationRepository::class,
         \App\Interfaces\ConversationMessageRepositoryInterface::class => \App\Repositories\EloquentConversationMessageRepository::class,

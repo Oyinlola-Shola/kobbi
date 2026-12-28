@@ -22,5 +22,7 @@ interface ConnectedAccountProviderInterface
 
     public function getStoreAccountStatus(string $storeConnectedAccountReference): array;
 
+    public function getPlatformPayoutSchedule(): array;
+
     public function getStorePayoutSchedule(string $storeConnectedAccountReference): array;
 }

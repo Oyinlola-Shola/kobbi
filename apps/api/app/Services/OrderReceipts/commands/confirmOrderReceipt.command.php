@@ -19,7 +19,7 @@ final readonly class ConfirmOrderReceiptCommand
 
     public function confirmOrderReceipt(User $buyer, string $orderId): MarketplaceOrder
     {
-        return $this->orders->transaction(function () use ($buyer, $orderId): MarketplaceOrder {
+        $result = $this->orders->transaction(function () use ($buyer, $orderId): MarketplaceOrder {
             $order = $this->orders->buyerOrder($buyer, $orderId, true);
             if ($order->status === OrderStatus::ReceiptConfirmed) {
                 return $order;
@@ -29,9 +29,11 @@ final readonly class ConfirmOrderReceiptCommand
             }
             $this->fulfilment->confirmReceipt($orderId, $buyer->id);
             $this->orders->transition($order, OrderStatus::ReceiptConfirmed, $buyer->id);
-            $this->release->releaseEligibleOrderEscrow($orderId);
 
             return $order;
         });
+        $this->release->releaseEligibleOrderEscrow($orderId);
+
+        return $result;
     }
 }

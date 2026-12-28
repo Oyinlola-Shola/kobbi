@@ -29,10 +29,10 @@ trait SellerVerificationFixtures
         return $this->app->make(CreateStoreCommand::class)->createStore($owner, new CreateStoreData('Seller Store'));
     }
 
-    private function fakeSellerProvider(string $capabilityStatus = 'active', string $interval = 'manual', bool $safe = true): void
+    private function fakeSellerProvider(string $capabilityStatus = 'active', string $interval = 'manual', bool $safe = true, string $platformInterval = 'manual'): void
     {
         $scheduleApplied = false;
-        Http::fake(function (Request $request) use ($capabilityStatus, $interval, $safe, &$scheduleApplied) {
+        Http::fake(function (Request $request) use ($capabilityStatus, $interval, $safe, $platformInterval, &$scheduleApplied) {
             $path = parse_url($request->url(), PHP_URL_PATH);
 
             if ($path === '/v1/accounts' && $request->method() === 'POST') {
@@ -40,6 +40,9 @@ trait SellerVerificationFixtures
             }
 
             if ($path === '/v1/balance_settings') {
+                if (! $request->hasHeader('X-Account-Id')) {
+                    return Http::response(['schedule_by_currency' => ['NGN' => ['interval' => $platformInterval]]]);
+                }
                 if ($request->method() === 'POST') {
                     $scheduleApplied = true;
                 }
@@ -56,9 +59,10 @@ trait SellerVerificationFixtures
                         'ngn_card_payments' => ['status' => $capabilityStatus],
                         'ngn_bank_transfer_payments' => ['status' => $capabilityStatus],
                         'payouts' => ['status' => $capabilityStatus],
+                        'platform_transfers' => ['status' => $capabilityStatus],
                     ],
                     'responsibilities' => ['losses' => ['collector' => 'platform'], 'fees' => ['collector' => 'platform']],
-                    'dashboard_features' => ['payout_schedule' => ! $safe, 'manual_payouts' => false],
+                    'dashboard_features' => ['payout_schedule' => ! $safe, 'manual_payouts' => false, 'change_payout_destination' => false, 'refunds' => false],
                 ]);
             }
 

@@ -19,6 +19,11 @@ final readonly class PaymentConfiguration
         return rtrim((string) $this->configurationRepository->get('payments.providers.bachs.base_url'), '/');
     }
 
+    public function getBachsPlatformAccountReference(): ?string
+    {
+        return $this->getNonEmptyStringOrNull('payments.providers.bachs.platform_account_reference');
+    }
+
     public function getBachsSecretKey(): ?string
     {
         return $this->getNonEmptyStringOrNull('payments.providers.bachs.secret_key');

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Configs;
 
-use App\Constants\MoneyConstants;
 use Illuminate\Contracts\Config\Repository;
 
 final readonly class CommerceConfiguration
@@ -36,13 +35,6 @@ final readonly class CommerceConfiguration
     public function virtualAccountsEnabled(): bool
     {
         return $this->configuration->get('kobbi.commerce.virtual_accounts_enabled') === true;
-    }
-
-    public function commissionBasisPoints(): ?int
-    {
-        $value = $this->configuration->get('kobbi.commerce.commission_basis_points');
-
-        return is_int($value) && $value >= 0 && $value < MoneyConstants::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT ? $value : null;
     }
 
     public function unpaidOrderMinutes(): int

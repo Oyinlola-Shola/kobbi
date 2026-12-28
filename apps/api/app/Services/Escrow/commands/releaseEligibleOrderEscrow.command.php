@@ -9,6 +9,7 @@ use App\Enums\LedgerAccountType;
 use App\Enums\LedgerEntrySide;
 use App\Enums\OrderStatus;
 use App\Interfaces\OrderFulfilmentRepositoryInterface;
+use App\Interfaces\EscrowTransferRepositoryInterface;
 use App\Interfaces\OrderRiskHoldRepositoryInterface;
 use App\Interfaces\PlatformRestrictionRepositoryInterface;
 use App\Interfaces\PaymentSettlementRepositoryInterface;
@@ -22,11 +23,12 @@ final readonly class ReleaseEligibleOrderEscrowCommand
 {
     public function __construct(private OrderFulfilmentRepositoryInterface $fulfilment, private PaymentSettlementRepositoryInterface $orders,
         private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post, private EscrowConfiguration $configuration, private OrderRiskHoldRepositoryInterface $holds,
-        private PlatformRestrictionRepositoryInterface $restrictions) {}
+        private PlatformRestrictionRepositoryInterface $restrictions, private EscrowTransferRepositoryInterface $transfers,
+        private ProcessPlatformEscrowTransferCommand $processTransfer) {}
 
     public function releaseEligibleOrderEscrow(string $orderId): bool
     {
-        return $this->fulfilment->transaction(function () use ($orderId): bool {
+        $result = $this->fulfilment->transaction(function () use ($orderId): bool|array {
             $order = $this->orders->lockOrder($orderId);
             $escrow = $this->fulfilment->lockEscrow($orderId);
             $delivery = $this->fulfilment->delivery($orderId);
@@ -35,6 +37,13 @@ final readonly class ReleaseEligibleOrderEscrowCommand
                 || $this->restrictions->isUserRestricted($order->buyer_user_id) || $escrow->fee_settled_at === null || $delivery?->delivered_at === null || $this->fulfilment->hasOpenDispute($orderId)
                 || Carbon::parse($delivery->delivered_at)->addHours(max(0, $this->configuration->getMinimumHoldHoursAfterDelivery()))->isFuture()) {
                 return false;
+            }
+            if ($this->transfers->isPlatformEscrow($escrow->payment_id) && (int) $escrow->locked_minor > 0) {
+                if ($this->transfers->transfer($escrow->id) === null) {
+                    $this->transfers->create($escrow->id);
+                }
+
+                return ['transfer' => true];
             }
             $transactionId = null;
             if ((int) $escrow->locked_minor > 0) {
@@ -50,5 +59,7 @@ final readonly class ReleaseEligibleOrderEscrowCommand
 
             return true;
         });
+
+        return is_array($result) ? $this->processTransfer->processPlatformEscrowTransfer($orderId) : $result;
     }
 }

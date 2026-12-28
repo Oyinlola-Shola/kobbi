@@ -1,35 +1,31 @@
-# BACHs Connect and escrow review
+# BACHs Connect review
 
-## Selected model
+## Selected setup
 
-Kobbi uses direct charges with platform responsibility for negative balances. The buyer pays the store, the platform earns a `platform_fee`, and the store's payout schedule must be manual. Kobbi maintains locked and withdrawable balances in its own ledger. This follows [Platform, you manage risk](https://docs.bachs.io/connect/guides/platform-you-manage-risk) and the [setup matrix](https://docs.bachs.io/connect/reference/setups).
+The [escrow use case](https://docs.bachs.io/build/use-cases/escrow) places charges in the platform balance. Kobbi uses platform-owned charges, transfers after receipt confirmation and seller-requested payouts. The platform is responsible for charge disputes, refunds and processing costs. The seller is entitled to the full order proceeds for new orders.
 
-The [escrow use case](https://docs.bachs.io/build/use-cases/escrow) describes a different arrangement. The platform owns the charge, holds money in its own available balance, and transfers the seller's share after release. Kobbi does not implement that arrangement. Changing charge ownership would alter refund liability, onboarding, fee accounting and payout controls. It requires an explicit architecture decision and migration plan. Manual payout controls and a ledger are not proof of regulated escrow or permission to hold client money. Obtain legal and provider approval for the intended model.
+The [marketplace guide](https://docs.bachs.io/connect/guides/marketplace) describes automatic transfers at settlement. Kobbi does not use destination charges or direct charges for new escrow payments. Historical direct charges remain supported for reconciliation.
 
-## Money and controls
+## Controls
 
-| Area | Kobbi behavior | Provider reference |
-| --- | --- | --- |
-| Account setup | Requests payment capabilities, platform losses and fees, Express dashboard with payout controls disabled. Account setup is fixed at creation. Verify actual returned settings. | [Accounts](https://docs.bachs.io/connect/accounts), [responsibilities](https://docs.bachs.io/connect/responsibilities), [dashboard](https://docs.bachs.io/connect/seller-dashboard) |
-| Onboarding | Express permits hosted collection. The account's current requirements and active capabilities determine readiness. Redirects do not prove verification. | [Onboarding](https://docs.bachs.io/connect/onboarding), [requirements](https://docs.bachs.io/connect/requirements), [capabilities](https://docs.bachs.io/connect/capabilities) |
-| Collection | Account-scoped checkout, verified charge identity and amount, commission and currency. No destination charge. | [Money movement](https://docs.bachs.io/connect/money-movement), [money fields](https://docs.bachs.io/connect/reference/money) |
-| Settlement | Provider pending, reserve and available balances differ from Kobbi's internal holds. Only available funds can move. Provider settlement does not itself authorize release. | [Balances](https://docs.bachs.io/connect/balances) |
-| Fees | Read the settled fee payer. Recover platform advances through account-to-platform transfers, verifying the transfer before unlocking net proceeds. | [Fees](https://docs.bachs.io/connect/fees), [transfers](https://docs.bachs.io/connect/transfers) |
-| Release | Buyer receipt, delivery, fee settlement, elapsed hold and no open internal or recorded provider dispute are required. Seller delivery cannot release money. | [Escrow use case](https://docs.bachs.io/build/use-cases/escrow) |
-| Withdrawals | Reserve only withdrawable ledger funds. Verify account controls, manual schedule and destination before payout; reconcile status and fees. | [Payouts](https://docs.bachs.io/connect/payouts) |
-| Refunds | Refund the store's charge in store context. Platform commission is funded back to the store first. Processing fees are retained and charged to the store. | [Refunds and disputes](https://docs.bachs.io/connect/refunds-and-disputes) |
-| Disputes | Signed provider dispute events are retained for review and block release and new refund submissions. A missing charge ID blocks the affected account. Won disputes require operator investigation before any release. Automated provider dispute resolution and accounting remain incomplete. | [Dispute event](https://docs.bachs.io/guides/webhooks/events/dispute-created), [refunds and disputes](https://docs.bachs.io/connect/refunds-and-disputes) |
+| Area | Behavior |
+| --- | --- |
+| Onboarding | Payout-only connected accounts, hosted payout destination links and live capability checks |
+| Payout schedules | Manual platform and seller schedules required for selling |
+| Release | Delivery, buyer confirmation, fee settlement, elapsed hold and no open dispute or restriction |
+| Transfer | Platform to seller, persisted reference, verified provider status before unlock |
+| Refund | Platform charge refunded before release; full refunds only |
+| Withdrawal | Seller permission, idempotency key, ledger reservation and verified payout |
+| Provider disputes | Signed events block release pending review; automated evidence and loss accounting remain incomplete |
 
-Provider events may arrive late or out of order. The hold only covers events already received. Before live use, establish provider-side dispute polling and reconciliation, response-deadline handling, loss/negative-balance postings and a controlled resolution process. A provider dispute can debit a balance after release. The current internal ledger does not establish recovery of those losses.
+Provider settlement can lag payment success. Only available funds can transfer. A transfer that has an uncertain outcome remains pending reconciliation. Do not issue a second transfer with a new reference.
 
-## Migration and production
+## Provider references
 
-The [migration overview](https://docs.bachs.io/connect/migrate/overview) states the old API retirement date. Review [all changes](https://docs.bachs.io/connect/migrate/changes) and [migration steps](https://docs.bachs.io/connect/migrate/steps) against deployed account records. Verify capability names and dashboard switches, including transitional names in capability webhooks. Do not silently recreate connected accounts with outstanding obligations.
+Read [Connect setup](https://docs.bachs.io/connect/choose-your-integration), [accounts](https://docs.bachs.io/connect/accounts), [capabilities](https://docs.bachs.io/connect/capabilities), [requirements](https://docs.bachs.io/connect/requirements), [onboarding](https://docs.bachs.io/connect/onboarding), [responsibilities](https://docs.bachs.io/connect/responsibilities), [balances](https://docs.bachs.io/connect/balances), [fees](https://docs.bachs.io/connect/fees), [transfers](https://docs.bachs.io/connect/transfers), [payouts](https://docs.bachs.io/connect/payouts) and [refunds](https://docs.bachs.io/connect/refunds-and-disputes).
 
-[Marketplace](https://docs.bachs.io/connect/guides/marketplace) uses platform-owned charges and transfers. [BACHs-managed risk](https://docs.bachs.io/connect/guides/platform-bachs-manages-risk) leaves losses with BACHs and restricts taking back money to prior transfers. Neither provides the current direct-charge platform control model.
+Review [migration changes](https://docs.bachs.io/connect/migrate/changes) and [migration steps](https://docs.bachs.io/connect/migrate/steps) before changing deployed accounts. Account closure requires resolving outstanding balances and obligations. See [removal](https://docs.bachs.io/connect/guides/remove-an-account), [fields](https://docs.bachs.io/connect/reference/fields), [money](https://docs.bachs.io/connect/reference/money) and [errors](https://docs.bachs.io/connect/reference/errors).
 
-Before enabling collection, follow [testing](https://docs.bachs.io/connect/testing) and [go live](https://docs.bachs.io/connect/go-live). Confirm registered business status, live key scopes, connected account controls, available balances, payout destinations and the platform's ability to cover fees and losses. Subscribe the webhook to Connect or all events. Exercise real provider sandbox settlement, refunds, disputes, transfer and payout failures and reconcile each ledger entry. Sandbox capabilities activate faster than live capabilities.
+## Go-live checks
 
-Account removal requires the [documented closure checks](https://docs.bachs.io/connect/guides/remove-an-account). Kobbi has no automated provider account closure flow. Resolve balances and obligations before closure and preserve financial history. See [account fields](https://docs.bachs.io/connect/reference/fields), [money fields](https://docs.bachs.io/connect/reference/money) and [error reference](https://docs.bachs.io/connect/reference/errors) for exact provider rules.
-
-The [BACHs documentation MCP](https://mcp.bachs.io/docs) exposes read-only `search_docs` and `read_doc` tools over JSON-RPC. This review used its documentation and the linked official pages. No live credentials or transactions were used.
+Confirm business approval, manual platform payouts, API scopes, webhook event subscriptions, destination verification, available reserves and deployment secrets. Exercise paid and refunded orders, duplicate events, delayed settlement, disputes, transfer retries and failed payouts in the [sandbox](https://docs.bachs.io/connect/testing). Follow [go-live guidance](https://docs.bachs.io/connect/go-live). No live transaction has been verified by these automated tests.

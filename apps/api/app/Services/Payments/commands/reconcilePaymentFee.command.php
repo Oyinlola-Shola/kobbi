@@ -11,6 +11,7 @@ use App\Enums\LedgerAccountType;
 use App\Enums\LedgerEntrySide;
 use App\Enums\OrderStatus;
 use App\Enums\ProcessingFeePayer;
+use App\Enums\PaymentCollectionModel;
 use App\Errors\PaymentProviderFundsNotYetSettledException;
 use App\Interfaces\FundsTransferProviderInterface;
 use App\Interfaces\PaymentFeeRecoveryRepositoryInterface;
@@ -39,7 +40,7 @@ final readonly class ReconcilePaymentFeeCommand
         if ($payment->charge_reference === null) {
             return;
         }
-        $verified = $this->payments->verifyPaymentTransaction($payment->account_reference, $payment->charge_reference);
+        $verified = $this->payments->verifyPaymentTransaction($payment->collection_model === PaymentCollectionModel::PlatformEscrow ? null : $payment->account_reference, $payment->charge_reference);
         $recovery = $this->fees->transaction(fn () => $this->prepare($orderId, $paymentId, $verified));
         if ($recovery === null) {
             return;
@@ -117,6 +118,19 @@ final readonly class ReconcilePaymentFeeCommand
         $fee = $verified->providerProcessingFee;
         if ($fee === null || $verified->processingFeePaidBy === null || $fee->currencyCode !== $order->currency
             || $fee->amountInMinorUnits < 0 || $fee->amountInMinorUnits > (int) $escrow->locked_minor) {
+            return null;
+        }
+        if ($payment->collection_model === PaymentCollectionModel::PlatformEscrow) {
+            if ($fee->amountInMinorUnits > 0) {
+                $expense = $this->wallets->platformAccount(LedgerAccountType::PlatformProcessingFees, $order->currency)->id;
+                $clearing = $this->accounts($order)[LedgerAccountType::ProviderClearing->value]->id;
+                $this->post->postLedgerTransaction('platform-payment-fee:'.$paymentId, 'platform-payment-fee:'.$paymentId, [
+                    new LedgerPostingLine($expense, LedgerEntrySide::Debit, $fee),
+                    new LedgerPostingLine($clearing, LedgerEntrySide::Credit, $fee),
+                ]);
+            }
+            $this->fees->settleEscrow($escrow->id, (int) $escrow->locked_minor);
+
             return null;
         }
         $amount = $fee->amountInMinorUnits;

@@ -10,6 +10,7 @@ use App\Dtos\Payments\ProviderWebhookEvent;
 use App\Constants\MaintenanceLimits;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentCollectionModel;
 use App\Errors\RequestConflictException;
 use App\Interfaces\CheckoutRepositoryInterface;
 use App\Interfaces\MarketplacePaymentRepositoryInterface;
@@ -42,6 +43,9 @@ final readonly class EloquentMarketplacePaymentRepository implements Marketplace
                 || MarketplacePayment::query()->where('order_id', $orderId)->exists()) {
                 throw new RequestConflictException();
             }
+            if ($order->commission_minor !== 0) {
+                throw new RequestConflictException();
+            }
             $account = $this->accounts->findForStore($order->store_id)?->provider_account_reference;
             if (! is_string($account) || $account === '') {
                 throw new RequestConflictException();
@@ -49,7 +53,7 @@ final readonly class EloquentMarketplacePaymentRepository implements Marketplace
 
             return MarketplacePayment::query()->create(['order_id' => $orderId, 'buyer_user_id' => $buyer->id,
                 'idempotency_key' => $key, 'reference' => 'KOBBI-PAY-'.Str::uuid(), 'account_reference' => $account,
-                'status' => PaymentStatus::Initializing]);
+                'status' => PaymentStatus::Initializing, 'collection_model' => PaymentCollectionModel::PlatformEscrow]);
         });
     }
 
@@ -111,6 +115,12 @@ final readonly class EloquentMarketplacePaymentRepository implements Marketplace
     {
         DB::table('payment_webhook_events')->where('id', $eventId)->where('status', 'pending')
             ->update(['attempts' => DB::raw('attempts + 1'), 'status' => DB::raw("case when attempts + 1 >= ".MaintenanceLimits::MAXIMUM_PAYMENT_EVENT_ATTEMPTS." then 'review' else 'pending' end"), 'next_attempt_at' => now()->addMinute(), 'updated_at' => now()]);
+    }
+
+    public function matchPlatformPayment(string $checkoutReference): ?MarketplacePayment
+    {
+        return MarketplacePayment::query()->where('collection_model', PaymentCollectionModel::PlatformEscrow->value)
+            ->where('checkout_reference', $checkoutReference)->first();
     }
 
     public function matchPayment(string $account, string $checkoutReference): ?MarketplacePayment

@@ -35,9 +35,9 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
     {
         $checkoutSession = $this->bachsApiClient->sendPostRequest(
             '/v1/checkout-sessions',
-            $this->buildDirectChargeCheckoutRequestBody($paymentInitializationData),
+            $this->buildCheckoutRequestBody($paymentInitializationData),
             'kobbi-payment-'.$paymentInitializationData->kobbiPaymentReference,
-            $paymentInitializationData->storeConnectedAccountReference,
+            $paymentInitializationData->platformEscrow ? null : $paymentInitializationData->storeConnectedAccountReference,
         );
 
         return new PaymentInitializationResult(
@@ -47,7 +47,7 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
         );
     }
 
-    public function verifyPaymentTransaction(string $storeConnectedAccountReference, string $providerPaymentReference): VerifiedPaymentTransaction
+    public function verifyPaymentTransaction(?string $storeConnectedAccountReference, string $providerPaymentReference): VerifiedPaymentTransaction
     {
         $payment = $this->bachsApiClient->sendGetRequest(
             '/v1/payments/'.rawurlencode($providerPaymentReference),
@@ -68,7 +68,7 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
         return $this->bachsWebhookEventParser->parseWebhookEvent($rawWebhookRequestBody);
     }
 
-    public function findRefund(string $account, string $charge): VerifiedRefund
+    public function findRefund(?string $account, string $charge): VerifiedRefund
     {
         $refund = $this->bachsApiClient->sendGetRequest('/v1/refunds/by-charge/'.rawurlencode($charge), [], $account);
         $currency = $refund['currency'] ?? null;
@@ -100,7 +100,7 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
         );
     }
 
-    private function buildDirectChargeCheckoutRequestBody(PaymentInitializationData $paymentInitializationData): array
+    private function buildCheckoutRequestBody(PaymentInitializationData $paymentInitializationData): array
     {
         $checkoutRequestBody = [
             'pricing' => [
@@ -123,7 +123,7 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
             'customer_creation' => 'if_required',
         ];
 
-        if ($paymentInitializationData->kobbiCommission->amountInMinorUnits > 0) {
+        if (! $paymentInitializationData->platformEscrow && $paymentInitializationData->kobbiCommission->amountInMinorUnits > 0) {
             $checkoutRequestBody['platform_fee'] = $this->bachsAmountConverter->convertMoneyToBachsAmount(
                 $paymentInitializationData->kobbiCommission,
             );

@@ -27,7 +27,7 @@ final class BachsStoreAccountProvidersTest extends TestCase
         Http::preventStrayRequests();
     }
 
-    public function test_store_accounts_take_payments_with_kobbi_controlling_payouts_and_covering_losses(): void
+    public function test_store_accounts_receive_escrow_transfers_with_platform_responsibilities(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/accounts' => Http::response(['id' => self::STORE_ACCOUNT], 201)]);
 
@@ -37,12 +37,24 @@ final class BachsStoreAccountProvidersTest extends TestCase
 
         $this->assertSame(self::STORE_ACCOUNT, $createdConnectedAccount->storeConnectedAccountReference);
         Http::assertSent(fn (Request $request): bool => $request->hasHeader('Idempotency-Key', 'kobbi-store-account-store-1')
-            && $request['dashboard'] === 'express'
+            && $request['dashboard'] === 'none'
             && $request['responsibilities'] === ['losses' => ['collector' => 'platform'], 'fees' => ['collector' => 'platform']]
-            && array_keys($request['capabilities']) === ['ngn_card_payments', 'ngn_bank_transfer_payments', 'ngn_virtual_accounts']);
+            && array_keys($request['capabilities']) === ['payouts']);
     }
 
-    public function test_automatic_payouts_are_disabled_on_store_accounts_so_funds_stay_in_escrow(): void
+    public function test_virtual_account_capability_is_requested_only_when_enabled(): void
+    {
+        config(['kobbi.commerce.virtual_accounts_enabled' => true]);
+        Http::fake(['sandbox-api.bachs.io/v1/accounts' => Http::response(['id' => self::STORE_ACCOUNT], 201)]);
+        $this->app->make(ConnectedAccountProviderInterface::class)->createStoreConnectedAccount(
+            new ConnectedAccountCreationData('store-1', 'Alpha Fashion', 'owner@alpha.example', 'NG'),
+        );
+        Http::assertSent(fn (Request $request): bool => $request['capabilities'] === [
+            'payouts' => ['requested' => true], 'ngn_virtual_accounts' => ['requested' => true],
+        ]);
+    }
+
+    public function test_store_payouts_are_manual(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/balance_settings' => Http::response(['schedule_by_currency' => []])]);
 
@@ -63,7 +75,7 @@ final class BachsStoreAccountProvidersTest extends TestCase
         );
 
         $this->assertSame('https://connect.bachs.io/onboarding/alnk_3b7e', $onboardingLink->onboardingUrl);
-        Http::assertSent(fn (Request $request): bool => $request['type'] === 'onboarding');
+        Http::assertSent(fn (Request $request): bool => $request['type'] === 'payout_destination');
     }
 
     public function test_store_virtual_accounts_are_created_and_read_as_the_store_account(): void

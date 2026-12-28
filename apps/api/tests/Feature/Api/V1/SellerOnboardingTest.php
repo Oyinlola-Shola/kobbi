@@ -43,7 +43,7 @@ final class SellerOnboardingTest extends TestCase
         Http::assertSentCount(9);
         Http::assertSent(fn (Request $request): bool => $request->url() === 'https://sandbox-api.bachs.io/v1/accounts'
             && $request->hasHeader('Idempotency-Key', 'kobbi-store-account-'.$store->id)
-            && $request['dashboard_features'] === ['payout_schedule' => false, 'manual_payouts' => false]
+            && $request['dashboard_features'] === ['payout_schedule' => false, 'manual_payouts' => false, 'change_payout_destination' => false, 'refunds' => false]
             && ! isset($request['metadata']));
         Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/v1/balance_settings')
             && $request->method() === 'POST'

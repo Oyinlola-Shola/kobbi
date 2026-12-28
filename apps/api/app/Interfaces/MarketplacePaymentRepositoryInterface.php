@@ -29,6 +29,8 @@ interface MarketplacePaymentRepositoryInterface
 
     public function retryEvent(string $eventId): void;
 
+    public function matchPlatformPayment(string $checkoutReference): ?MarketplacePayment;
+
     public function matchPayment(string $account, string $checkoutReference): ?MarketplacePayment;
 
 }

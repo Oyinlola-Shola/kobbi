@@ -35,6 +35,7 @@ final readonly class GetSellerVerificationQuery
             'capabilities' => [],
             'manualPayoutsConfirmed' => false,
             'providerReady' => false,
+            'platformEscrowReady' => false,
             'canSell' => false,
             'sellingBlockers' => [],
         ];
@@ -54,12 +55,17 @@ final readonly class GetSellerVerificationQuery
             $schedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval',
         ) === BachsProtocolConstants::MANUAL_PAYOUT_INTERVAL;
 
-        foreach (BachsProtocolConstants::SELLING_CAPABILITIES as $capability) {
+        foreach (['payouts', 'platform_transfers'] as $capability) {
             $status = data_get($providerAccount, 'capabilities.'.$capability.'.status');
             $result['capabilities'][$capability] = is_string($status) ? $status : null;
         }
 
-        $result['providerReady'] = $result['manualPayoutsConfirmed']
+        $platformSchedule = $this->provider->getPlatformPayoutSchedule();
+        $result['platformEscrowReady'] = data_get(
+            $platformSchedule, 'schedule_by_currency.'.BachsProtocolConstants::STORE_CURRENCY.'.interval',
+        ) === BachsProtocolConstants::MANUAL_PAYOUT_INTERVAL;
+
+        $result['providerReady'] = $result['platformEscrowReady'] && $result['manualPayoutsConfirmed']
             && ! in_array(null, $result['capabilities'], true)
             && count(array_unique($result['capabilities'])) === 1
             && reset($result['capabilities']) === BachsProtocolConstants::ACTIVE_CAPABILITY_STATUS
@@ -83,7 +89,7 @@ final readonly class GetSellerVerificationQuery
         if (! $result['providerReady']) {
             $blockers[] = 'provider_not_ready';
         }
-        if (! $this->commerce->paymentCollectionEnabled() || $this->commerce->commissionBasisPoints() === null) {
+        if (! $this->commerce->paymentCollectionEnabled()) {
             $blockers[] = 'payment_collection_disabled';
         }
         if (! $this->commerce->financialWorkflowsVerified()) {

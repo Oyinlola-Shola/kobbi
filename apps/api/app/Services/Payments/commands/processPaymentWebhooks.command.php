@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Payments\Commands;
 
 use App\Constants\MaintenanceLimits;
+use App\Enums\PaymentCollectionModel;
+use App\Configs\PaymentConfiguration;
 use App\Interfaces\MarketplacePaymentRepositoryInterface;
 use App\Interfaces\PaymentProviderInterface;
 use Throwable;
@@ -12,7 +14,7 @@ use Throwable;
 final readonly class ProcessPaymentWebhooksCommand
 {
     public function __construct(private MarketplacePaymentRepositoryInterface $payments, private PaymentProviderInterface $provider,
-        private SettleVerifiedPaymentCommand $settle) {}
+        private SettleVerifiedPaymentCommand $settle, private PaymentConfiguration $configuration) {}
 
     public function processPaymentWebhooks(): int
     {
@@ -36,12 +38,24 @@ final readonly class ProcessPaymentWebhooksCommand
             return;
         }
         if (! in_array($event->type, ['checkout.completed', 'collection.succeeded'], true)
-            || $event->account_reference === null || $event->checkout_reference === null) {
+            || $event->checkout_reference === null) {
             $this->payments->completeEvent($event->id, 'ignored');
 
             return;
         }
-        $payment = $this->payments->matchPayment($event->account_reference, $event->checkout_reference);
+        $platform = $this->payments->matchPlatformPayment($event->checkout_reference);
+        if ($platform !== null) {
+            $platformReference = $this->configuration->getBachsPlatformAccountReference();
+            if ($platformReference === null || ($event->account_reference !== null && $event->account_reference !== $platformReference)) {
+                $this->payments->completeEvent($event->id, 'review');
+
+                return;
+            }
+            $payment = $platform;
+        } else {
+            $payment = $event->account_reference === null ? null
+                : $this->payments->matchPayment($event->account_reference, $event->checkout_reference);
+        }
         if ($event->charge_reference === null && $event->type === 'checkout.completed') {
             $this->payments->completeEvent($event->id, 'ignored');
 
@@ -52,7 +66,9 @@ final readonly class ProcessPaymentWebhooksCommand
 
             return;
         }
-        $verified = $this->provider->verifyPaymentTransaction($payment->account_reference, $event->charge_reference);
+        $verified = $this->provider->verifyPaymentTransaction(
+            $payment->collection_model === PaymentCollectionModel::PlatformEscrow ? null : $payment->account_reference, $event->charge_reference,
+        );
         if ($verified->providerPaymentReference !== $event->charge_reference) {
             $this->payments->completeEvent($event->id, 'review');
 

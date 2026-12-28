@@ -12,6 +12,7 @@ enum LedgerAccountType: string
     case StoreWithdrawalPending = 'store_withdrawal_pending';
     case PlatformCommission = 'platform_commission';
     case StoreProcessingFees = 'store_processing_fees';
+    case PlatformProcessingFees = 'platform_processing_fees';
     case PlatformFeeAdvances = 'platform_fee_advances';
     case BuyerRefundPayable = 'buyer_refund_payable';
     case DisputeHold = 'dispute_hold';

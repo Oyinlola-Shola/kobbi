@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentCollectionModel;
 use App\Interfaces\PaymentSettlementRepositoryInterface;
 use App\Models\MarketplaceOrder;
 use App\Models\MarketplacePayment;
@@ -53,9 +54,15 @@ final class EloquentPaymentSettlementRepository implements PaymentSettlementRepo
             return true;
         }
 
-        return DB::table('payment_webhook_events')->where(fn ($query) => $query->where('account_reference', $payment->account_reference)->orWhereNull('account_reference'))
+        return DB::table('payment_webhook_events')
             ->whereIn('type', ['dispute.created', 'dispute.updated', 'dispute.alert.created', 'dispute.lost'])
-            ->where(fn ($query) => $query->where('charge_reference', $payment->charge_reference)->orWhereNull('charge_reference'))
+            ->where(fn ($query) => $query->where('charge_reference', $payment->charge_reference)
+                ->orWhere(function ($unknown) use ($payment): void {
+                    $unknown->whereNull('charge_reference');
+                    if ($payment->collection_model !== PaymentCollectionModel::PlatformEscrow) {
+                        $unknown->where(fn ($account) => $account->where('account_reference', $payment->account_reference)->orWhereNull('account_reference'));
+                    }
+                }))
             ->exists();
     }
 

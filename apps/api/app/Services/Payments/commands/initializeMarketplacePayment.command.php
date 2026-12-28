@@ -7,6 +7,7 @@ namespace App\Services\Payments\Commands;
 use App\Configs\PaymentRedirectConfiguration;
 use App\Dtos\Payments\PaymentInitializationData;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentCollectionModel;
 use App\Errors\PaymentProviderRequestFailedException;
 use App\Errors\PaymentProviderResponseInvalidException;
 use App\Errors\RequestConflictException;
@@ -38,7 +39,8 @@ final readonly class InitializeMarketplacePaymentCommand
         }
         $data = new PaymentInitializationData($payment->reference, $order->id, $order->store_id, $payment->account_reference,
             Money::fromMinorUnits($order->total_minor, $order->currency), Money::fromMinorUnits($order->commission_minor, $order->currency),
-            $buyer->email, $buyer->name, $this->redirects->url('success'), $this->redirects->url('cancel'));
+            $buyer->email, $buyer->name, $this->redirects->url('success'), $this->redirects->url('cancel'),
+            $payment->collection_model === PaymentCollectionModel::PlatformEscrow);
         try {
             $result = $this->provider->initializePayment($data);
         } catch (PaymentProviderRequestFailedException $exception) {

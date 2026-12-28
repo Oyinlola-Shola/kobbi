@@ -43,7 +43,7 @@ final class CheckoutTest extends TestCase
         $payload = ['cartId' => $cart->id, 'addressId' => $address->id, 'deliveryOptionId' => $option->id];
         $headers = ['Idempotency-Key' => 'checkout-one'];
         $orderId = $this->postJson('/api/v1/checkout', $payload, $headers)->assertCreated()
-            ->assertJsonPath('data.totalMinor', 2600)->assertJsonPath('data.commissionMinor', 260)
+            ->assertJsonPath('data.totalMinor', 2600)->assertJsonPath('data.commissionMinor', 0)
             ->assertJsonPath('data.items.0.unitPrice.amountMinor', 1200)->json('data.id');
         $this->assertDatabaseHas('inventory_items', ['product_variant_id' => $variant->id, 'quantity_reserved' => 2]);
         $this->assertDatabaseCount('order_items', 1);
@@ -77,6 +77,7 @@ final class CheckoutTest extends TestCase
         [$buyer, , $store, $cart, $address, $option] = $this->fixture();
         $this->enableEligibility();
         config(['payments.providers.bachs.webhook_secret' => 'test-secret',
+            'payments.providers.bachs.platform_account_reference' => 'acct_platform',
             'payments.checkout_success_url' => 'https://example.com/success',
             'payments.checkout_cancel_url' => 'https://example.com/cancel']);
         \Illuminate\Support\Facades\DB::table('store_connected_accounts')->insert([
@@ -90,12 +91,12 @@ final class CheckoutTest extends TestCase
         $provider->shouldReceive('verifyWebhookSignature')->andReturnUsing(fn ($body, $headers) =>
             app(BachsWebhookSignatureVerifier::class)->verifyWebhookSignature($body, $headers));
         $provider->shouldReceive('parseWebhookEvent')->andReturnUsing(fn ($body) => app(BachsWebhookEventParser::class)->parseWebhookEvent($body));
-        $provider->shouldReceive('verifyPaymentTransaction')->with('acct_store', 'ch_test')->andReturnUsing(function () {
+        $provider->shouldReceive('verifyPaymentTransaction')->with(null, 'ch_test')->andReturnUsing(function () {
             $payment = MarketplacePayment::query()->firstOrFail();
 
             return new VerifiedPaymentTransaction('ch_test', 'chk_test', $payment->reference, 'succeeded', true,
-                Money::fromMinorUnits(2600, 'NGN'), Money::fromMinorUnits(2600, 'NGN'), Money::fromMinorUnits(260, 'NGN'),
-                Money::fromMinorUnits(40, 'NGN'), ProcessingFeePayer::StoreConnectedAccount, now()->toDateTimeImmutable());
+                Money::fromMinorUnits(2600, 'NGN'), Money::fromMinorUnits(2600, 'NGN'), null,
+                Money::fromMinorUnits(40, 'NGN'), ProcessingFeePayer::KobbiPlatform, now()->toDateTimeImmutable());
         });
         $this->app->instance(PaymentProviderInterface::class, $provider);
         $this->withoutMiddleware(ThrottleRequests::class);
@@ -107,7 +108,7 @@ final class CheckoutTest extends TestCase
         $this->getJson("/api/v1/payments/$paymentId")->assertOk()->assertJsonPath('data.status', 'initialized');
         $this->assertDatabaseHas('orders', ['id' => $orderId, 'status' => 'awaiting_payment']);
         $body = json_encode(['id' => 'evt_test', 'type' => 'collection.succeeded', 'created_at' => now()->toIso8601String(),
-            'account' => 'acct_store', 'data' => ['checkout_id' => 'chk_test', 'charge_id' => 'ch_test']], JSON_THROW_ON_ERROR);
+            'account' => 'acct_platform', 'data' => ['checkout_id' => 'chk_test', 'charge_id' => 'ch_test']], JSON_THROW_ON_ERROR);
         $timestamp = (string) now()->timestamp;
         $headers = ['X-Bachs-Signature-V2' => 't='.$timestamp.',v1='.hash_hmac('sha256', $timestamp.'.'.$body, 'test-secret')];
         $this->call('POST', '/api/v1/webhooks/payments/bachs', [], [], [], $this->transformHeadersToServerVars($headers), $body)->assertAccepted();
@@ -115,9 +116,10 @@ final class CheckoutTest extends TestCase
         $this->assertDatabaseCount('payment_webhook_events', 1);
         app(ProcessPaymentWebhooksCommand::class)->processPaymentWebhooks();
         $this->assertDatabaseHas('orders', ['id' => $orderId, 'status' => 'paid']);
-        $this->assertDatabaseHas('order_escrows', ['order_id' => $orderId, 'locked_minor' => 2300]);
+        $this->assertDatabaseHas('order_escrows', ['order_id' => $orderId, 'locked_minor' => 2600]);
         $this->assertDatabaseHas('marketplace_payments', ['id' => $paymentId, 'status' => 'verified']);
-        $this->assertDatabaseCount('ledger_transactions', 2);
+        $this->assertDatabaseCount('ledger_transactions', 1);
+        app(\App\Services\Payments\Commands\ReconcilePaymentFeeCommand::class)->reconcilePaymentFee($orderId, $paymentId);
         app(ProcessPaymentWebhooksCommand::class)->processPaymentWebhooks();
         $this->assertDatabaseCount('ledger_transactions', 2);
         $this->call('POST', '/api/v1/webhooks/payments/bachs', [], [], [], [], $body)->assertUnauthorized();
@@ -144,7 +146,26 @@ final class CheckoutTest extends TestCase
         Sanctum::actingAs($buyer);
         $productId = \App\Models\OrderItem::query()->where('order_id', $orderId)->value('product_id');
         $this->postJson("/api/v1/products/$productId/reviews", ['rating' => 5, 'body' => 'Excellent lamp'])->assertNotFound();
+        $transfer = \Mockery::mock(\App\Interfaces\FundsTransferProviderInterface::class);
+        $reference = null;
+        $transfer->shouldReceive('sendFundsFromPlatformToStore')->once()->andReturnUsing(function ($data) use (&$reference) {
+            $reference = $data->kobbiTransferReference;
+
+            return new \App\Dtos\FundsTransfers\CompletedFundsTransfer('tr_test', 'paid');
+        });
+        $lookupCount = 0;
+        $transfer->shouldReceive('findTransferForAccount')->twice()->andReturnUsing(function () use (&$reference, &$lookupCount) {
+            if (++$lookupCount === 1) {
+                return null;
+            }
+            return new \App\Dtos\FundsTransfers\VerifiedFundsTransfer('tr_test', 'acct_platform', 'acct_store',
+                $reference, 'paid', Money::fromMinorUnits(2600, 'NGN'));
+        });
+        $this->app->instance(\App\Interfaces\FundsTransferProviderInterface::class, $transfer);
         $this->postJson("/api/v1/orders/$orderId/receipt-confirmation")->assertOk()->assertJsonPath('data.status', 'receipt_confirmed');
+        $this->assertDatabaseHas('order_escrows', ['order_id' => $orderId, 'status' => 'held']);
+        $this->assertDatabaseHas('escrow_transfers', ['status' => 'submitted']);
+        app(\App\Services\Escrow\Commands\ReleaseEligibleOrderEscrowCommand::class)->releaseEligibleOrderEscrow($orderId);
         $this->assertDatabaseHas('order_escrows', ['order_id' => $orderId, 'status' => 'released']);
         $reviewId = $this->postJson("/api/v1/products/$productId/reviews", ['rating' => 5, 'body' => 'Excellent lamp'])
             ->assertCreated()->assertJsonPath('data.verifiedPurchase', true)->json('data.id');
@@ -161,7 +182,6 @@ final class CheckoutTest extends TestCase
 
     private function enableEligibility(): void
     {
-        config(['kobbi.commerce.commission_basis_points' => 1000]);
         $this->app->instance(StoreSellingEligibilityInterface::class, new class implements StoreSellingEligibilityInterface {
             public function canSell(string $storeId): bool
             {

@@ -33,8 +33,8 @@ consumes the one setup attempt, so later drift is not automatically overwritten.
 
 `GET /api/v1/stores/{storeId}/verification` reads the mapped account and payout
 schedule directly from BACHs. Its `providerReady` is a point-in-time
-observation requiring active NGN card and bank-transfer payment capabilities,
-active payouts, manual NGN payouts, and the controls above. Missing fields,
+observation requiring active platform transfers and payouts,
+manual NGN payouts on both platform and seller accounts, and the controls above. Missing fields,
 unknown capability statuses, restrictions, and absent schedules never count as
 ready. Provider request errors are surfaced, not replaced with stale success.
 No browser redirect or seller input sets a verification status.
@@ -63,9 +63,7 @@ No browser redirect or seller input sets a verification status.
   stored snapshot and documented adapter constants, but no retry is attempted.
   BACHs caches only successful JSON responses for 24 hours; an uncertain write
   must be reconciled before any retry, including with the same key.
-- Store fee recovery, ledger integration, manual payout release after receipt,
-  first-party return/refresh pages, privacy review, API contract updates, and
-  sandbox end-to-end verification remain outstanding. Never expose the store
+- First-party return/refresh pages, privacy review and sandbox end-to-end verification remain outstanding. Never expose the store
   as eligible merely because BACHs returned an active capability.
 
 ## Provider references

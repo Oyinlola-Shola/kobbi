@@ -131,6 +131,11 @@ final readonly class ProcessStoreWithdrawalCommand
     {
         $fee = $payout->fee;
         $total = $payout->totalDebited;
+        if ($current->fee_collector === 'platform') {
+            $this->completePlatformFee($current, $payout);
+
+            return;
+        }
         if ($payout->status !== 'completed' || $fee === null || $total === null || $fee->currencyCode !== $current->currency
             || $total->currencyCode !== $current->currency || $fee->amountInMinorUnits < 0
             || $total->amountInMinorUnits !== $current->amount_minor + $fee->amountInMinorUnits
@@ -155,4 +160,33 @@ final readonly class ProcessStoreWithdrawalCommand
         $this->withdrawals->update($current, ['status' => WithdrawalStatus::Completed, 'provider_reference' => $payout->id,
             'fee_minor' => $fee->amountInMinorUnits, 'settlement_transaction_id' => $transaction->id]);
     }
+    private function completePlatformFee(StoreWithdrawal $current, VerifiedPayout $payout): void
+    {
+        $fee = $payout->fee;
+        $total = $payout->totalDebited;
+        $amount = Money::fromMinorUnits($current->amount_minor, $current->currency);
+        if ($payout->status !== 'completed' || $fee === null || $total === null
+            || $fee->currencyCode !== $current->currency || $total->currencyCode !== $current->currency
+            || $fee->amountInMinorUnits < 0 || $current->reserved_minor !== $current->amount_minor
+            || ! in_array($total->amountInMinorUnits, [$current->amount_minor, $current->amount_minor + $fee->amountInMinorUnits], true)) {
+            $this->withdrawals->update($current, ['status' => WithdrawalStatus::Review, 'provider_reference' => $payout->id]);
+
+            return;
+        }
+        $accounts = $this->wallets->provisionWallet($current->store_id, $current->currency)->accounts
+            ->keyBy(fn ($account) => $account->type->value);
+        $lines = [
+            new LedgerPostingLine($accounts[LedgerAccountType::StoreWithdrawalPending->value]->id, LedgerEntrySide::Debit, $amount),
+            new LedgerPostingLine($accounts[LedgerAccountType::ProviderClearing->value]->id, LedgerEntrySide::Credit, $amount),
+        ];
+        if ($fee->amountInMinorUnits > 0) {
+            $expense = $this->wallets->platformAccount(LedgerAccountType::PlatformProcessingFees, $current->currency)->id;
+            $lines[] = new LedgerPostingLine($expense, LedgerEntrySide::Debit, $fee);
+            $lines[] = new LedgerPostingLine($accounts[LedgerAccountType::ProviderClearing->value]->id, LedgerEntrySide::Credit, $fee);
+        }
+        $transaction = $this->post->postLedgerTransaction('withdrawal-complete:'.$current->id, 'withdrawal-complete:'.$current->id, $lines);
+        $this->withdrawals->update($current, ['status' => WithdrawalStatus::Completed, 'provider_reference' => $payout->id,
+            'fee_minor' => $fee->amountInMinorUnits, 'settlement_transaction_id' => $transaction->id]);
+    }
+
 }

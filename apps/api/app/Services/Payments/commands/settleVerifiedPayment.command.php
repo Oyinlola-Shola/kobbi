@@ -9,6 +9,7 @@ use App\Enums\LedgerAccountType;
 use App\Enums\LedgerEntrySide;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentCollectionModel;
 use App\Interfaces\MarketplacePaymentRepositoryInterface;
 use App\Interfaces\OrderRepositoryInterface;
 use App\Interfaces\PaymentSettlementRepositoryInterface;
@@ -75,6 +76,14 @@ final readonly class SettleVerifiedPaymentCommand
                 $lines[] = new LedgerPostingLine($commission->id, LedgerEntrySide::Credit, $money($order->commission_minor));
             }
             $transaction = $this->post->postLedgerTransaction('payment:'.$current->id, 'payment:'.$current->id, $lines);
+            if ($current->collection_model === PaymentCollectionModel::PlatformEscrow) {
+                $this->settlement->recordEscrow($order->id, $current->id, $transaction->id, $net, $order->currency, false);
+                $this->settlement->markVerified($current, $verified->providerPaymentReference);
+                $this->orders->transition($order, OrderStatus::Paid, null);
+                $this->payments->completeEvent($eventId, 'processed');
+
+                return;
+            }
             $fee = $this->verification->merchantFee($order, $verified);
             if ($fee !== null && $fee > 0) {
                 $fees = $accounts[LedgerAccountType::StoreProcessingFees->value]->id;

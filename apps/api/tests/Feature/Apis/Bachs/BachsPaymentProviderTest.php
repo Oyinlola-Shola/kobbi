@@ -50,6 +50,22 @@ final class BachsPaymentProviderTest extends TestCase
             && ! isset($request['transfer_data']));
     }
 
+    public function test_platform_escrow_does_not_charge_the_connected_account_or_split_the_payment(): void
+    {
+        Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response([
+            'checkout_id' => 'chk_escrow', 'checkout_url' => 'https://c.example/escrow',
+        ], 201)]);
+        $data = $this->paymentInitializationData(0);
+        $this->paymentProvider()->initializePayment(new PaymentInitializationData(
+            $data->kobbiPaymentReference, $data->orderId, $data->storeId, $data->storeConnectedAccountReference,
+            $data->amountToCharge, $data->kobbiCommission, $data->buyerEmailAddress, $data->buyerName,
+            $data->successUrl, $data->cancelUrl, true,
+        ));
+        Http::assertSent(fn (Request $request): bool => ! $request->hasHeader('X-Account-Id')
+            && ! isset($request['platform_fee']) && ! isset($request['transfer_data'])
+            && $request['pricing']['amount'] === '1500.50');
+    }
+
     public function test_a_zero_commission_sends_no_platform_fee(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response(['checkout_id' => 'chk_1', 'checkout_url' => 'https://c.example/1'], 201)]);

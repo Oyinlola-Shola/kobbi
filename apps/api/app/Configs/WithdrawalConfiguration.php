@@ -13,7 +13,7 @@ final readonly class WithdrawalConfiguration
     public function enabled(): bool
     {
         return $this->config->get('kobbi.withdrawals.enabled') === true
-            && $this->maximumRequest() !== null && $this->dailyLimit() !== null && $this->feeReserve() !== null;
+            && $this->maximumRequest() !== null && $this->dailyLimit() !== null;
     }
 
     public function maximumRequest(): ?int
@@ -24,11 +24,6 @@ final readonly class WithdrawalConfiguration
     public function dailyLimit(): ?int
     {
         return $this->positive('daily_limit_minor');
-    }
-
-    public function feeReserve(): ?int
-    {
-        return $this->positive('fee_reserve_minor');
     }
 
     private function positive(string $key): ?int

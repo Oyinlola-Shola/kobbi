@@ -49,7 +49,7 @@ final readonly class BachsFundsTransferProvider implements FundsTransferProvider
                 }
             }
             $offset += count($items);
-        } while (count($items) === 100 && $offset < (int) ($page['total'] ?? 0) && $offset < 10000);
+        } while (count($items) === 100 && $offset < (int) data_get($page, 'pagination.total', 0) && $offset < 10000);
 
         return null;
     }

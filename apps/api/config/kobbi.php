@@ -5,7 +5,6 @@ return [
         'financial_workflows_verified' => (bool) env('FINANCIAL_WORKFLOWS_VERIFIED', false),
         'virtual_accounts_enabled' => (bool) env('COMMERCE_VIRTUAL_ACCOUNTS_ENABLED', false),
         'payment_collection_enabled' => (bool) env('COMMERCE_PAYMENT_COLLECTION_ENABLED', false),
-        'commission_basis_points' => env('COMMERCE_COMMISSION_BASIS_POINTS') === null ? null : (int) env('COMMERCE_COMMISSION_BASIS_POINTS'),
         'unpaid_order_minutes' => (int) env('COMMERCE_UNPAID_ORDER_MINUTES', 30),
     ],
 
@@ -20,7 +19,6 @@ return [
         'enabled' => (bool) env('WITHDRAWALS_ENABLED', false),
         'maximum_request_minor' => env('WITHDRAWALS_MAXIMUM_REQUEST_MINOR') === null ? null : (int) env('WITHDRAWALS_MAXIMUM_REQUEST_MINOR'),
         'daily_limit_minor' => env('WITHDRAWALS_DAILY_LIMIT_MINOR') === null ? null : (int) env('WITHDRAWALS_DAILY_LIMIT_MINOR'),
-        'fee_reserve_minor' => env('WITHDRAWALS_FEE_RESERVE_MINOR') === null ? null : (int) env('WITHDRAWALS_FEE_RESERVE_MINOR'),
     ],
 
     'notifications' => [

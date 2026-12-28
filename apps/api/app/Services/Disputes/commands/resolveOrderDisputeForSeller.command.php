@@ -14,7 +14,6 @@ use App\Interfaces\OrderRepositoryInterface;
 use App\Interfaces\PaymentSettlementRepositoryInterface;
 use App\Interfaces\WalletLedgerRepositoryInterface;
 use App\Models\User;
-use App\Services\Escrow\Commands\ReleaseEligibleOrderEscrowCommand;
 use App\Services\Wallets\Commands\PostLedgerTransactionCommand;
 use App\Types\LedgerPostingLine;
 use App\Types\Money;
@@ -23,7 +22,7 @@ final readonly class ResolveOrderDisputeForSellerCommand
 {
     public function __construct(private OrderDisputeRepositoryInterface $disputes, private OrderFulfilmentRepositoryInterface $fulfilment,
         private PaymentSettlementRepositoryInterface $orders, private OrderRepositoryInterface $transitions,
-        private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post, private ReleaseEligibleOrderEscrowCommand $release) {}
+        private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post) {}
 
     public function resolveOrderDisputeForSeller(User $actor, string $disputeId, string $reason): array
     {
@@ -47,7 +46,6 @@ final readonly class ResolveOrderDisputeForSellerCommand
             }
             $this->disputes->resolveForSeller($actor, $disputeId, $reason);
             $this->transitions->transition($order, OrderStatus::from($dispute->previous_status), $actor->id);
-            $this->release->releaseEligibleOrderEscrow($order->id);
 
             return ['id' => $disputeId, 'status' => 'seller_resolved'];
         });

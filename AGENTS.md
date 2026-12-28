@@ -4,7 +4,7 @@ These rules apply to every human and AI contributor. They preserve Kobbi's archi
 
 ## What Kobbi is
 
-Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers discover, compare, and buy products from any eligible store. One User account can buy and sell. Payments go through BACHs, seller proceeds are held in escrow until the buyer confirms receipt, and an immutable double-entry ledger is the financial source of truth.
+Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers discover, compare, and buy products from any eligible store. One User account can buy and sell. Payments go through BACHs, seller proceeds are held in the platform balance until the buyer confirms receipt, and an immutable double-entry ledger is the financial source of truth.
 
 ## Repository map
 
@@ -70,7 +70,7 @@ Kobbi is a multi-store marketplace. Independent sellers run stores, and buyers d
 - **CQRS layout:** `apps/api/app/Services/<Domain>/commands/<operation>.command.php` and `queries/<operation>.query.php`. Class names are `<Operation>Command` and `<Operation>Query`, each with one public method named after the operation. Run `composer dump-autoload` after adding or renaming service files, because `app/Services/` is in the Composer classmap. Details: `docs/architecture/cqrs-conventions.md`.
 - **Tenancy:** load store-owned records by `(storeId, id)` through repositories, authorize with `verifyStoreMemberHasPermission`, and return 404 for other stores' records. Details: `docs/architecture/tenancy-architecture.md`.
 - **Money:** use `App\Types\Money` in PHP, `*_minor` bigint columns in PostgreSQL, and `{ amountMinor, currency }` in the API and TypeScript.
-- **Payments:** BACHs is integrated from its official documentation (<https://docs.bachs.io>) through **BACHs Connect**. Each store is a connected account that takes **direct charges** (`X-Account-Id`), Kobbi's commission is the `platform_fee`, and BACHs processing fees are always borne by the store (recovered by transfer when Kobbi's balance paid them). Kobbi covers store losses and keeps store payouts `manual`, which is how escrow is enforced. Never use destination charges, never invent endpoints or fields, and convert money only in `BachsAmountConverter`. Details: `docs/payments/payment-architecture.md`.
+- **Payments:** BACHs Connect platform-owned charges hold funds in the platform balance until buyer receipt and verified transfer to the seller's connected account. No marketplace commission is charged. Sellers manually request payouts. Disable automatic platform payouts and maintain sufficient reserves. Preserve historical direct-charge records. Never use destination charges or invent endpoints or fields. Convert money only in `BachsAmountConverter`. Details: `docs/payments/payment-architecture.md`.
 - **Configuration:** only `apps/api/config/*.php` may call `env()`. Business code reads configuration through `app/Configs`.
 - **Reference implementation:** follow the `Users` service (contract, repository, DTOs, commands, queries, tests).
 

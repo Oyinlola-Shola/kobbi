@@ -45,7 +45,7 @@ final class StoreWithdrawalTest extends TestCase
             ]);
         }
         config(['kobbi.withdrawals.enabled' => true, 'kobbi.withdrawals.maximum_request_minor' => 5000,
-            'kobbi.withdrawals.daily_limit_minor' => 8000, 'kobbi.withdrawals.fee_reserve_minor' => 100]);
+            'kobbi.withdrawals.daily_limit_minor' => 8000]);
         $provider = \Mockery::mock(PayoutProviderInterface::class);
         $provider->shouldReceive('destination')->with('acct_store', 'pd_test')->andReturn(new PayoutDestination('pd_test', 'NGN', true));
         $provider->shouldReceive('createConnectedAccountPayout')->once()->andThrow(new \RuntimeException());
@@ -53,7 +53,7 @@ final class StoreWithdrawalTest extends TestCase
         $connected = \Mockery::mock(ConnectedAccountProviderInterface::class);
         $connected->shouldReceive('getStoreAccountStatus')->andReturn(['id' => 'acct_store',
             'responsibilities' => ['losses' => ['collector' => 'platform'], 'fees' => ['collector' => 'platform']],
-            'dashboard_features' => ['payout_schedule' => false, 'manual_payouts' => false],
+            'dashboard_features' => ['payout_schedule' => false, 'manual_payouts' => false, 'change_payout_destination' => false, 'refunds' => false],
             'capabilities' => ['payouts' => ['status' => 'active']]]);
         $connected->shouldReceive('getStorePayoutSchedule')->andReturn(['schedule_by_currency' => ['NGN' => ['interval' => 'manual']]]);
         $this->app->instance(ConnectedAccountProviderInterface::class, $connected);
@@ -66,7 +66,7 @@ final class StoreWithdrawalTest extends TestCase
         $this->postJson($path, $payload, ['Idempotency-Key' => 'first'])->assertOk()->assertJsonPath('data.id', $id);
         $this->postJson($path, [...$payload, 'amountMinor' => 1001], ['Idempotency-Key' => 'first'])->assertConflict();
         $this->postJson($path, [...$payload, 'amountMinor' => 5000], ['Idempotency-Key' => 'second'])->assertConflict();
-        $this->assertSame(3900, $wallets->balances($owner, $store->id, 'NGN')['withdrawable']);
+        $this->assertSame(4000, $wallets->balances($owner, $store->id, 'NGN')['withdrawable']);
         $this->assertSame(3000, $wallets->balances($owner, $store->id, 'NGN')['locked']);
         $worker = app(ProcessStoreWithdrawalCommand::class);
         $worker->processStoreWithdrawal($id);
@@ -77,8 +77,11 @@ final class StoreWithdrawalTest extends TestCase
         $worker->processStoreWithdrawal($id);
         $worker->processStoreWithdrawal($id);
         $this->assertSame('completed', $withdrawal->refresh()->status->value);
-        $this->assertSame(3960, $wallets->balances($owner, $store->id, 'NGN')['withdrawable']);
+        $this->assertSame(4000, $wallets->balances($owner, $store->id, 'NGN')['withdrawable']);
         $this->assertSame(3000, $wallets->balances($owner, $store->id, 'NGN')['locked']);
+        $expense = DB::table('ledger_accounts')->whereNull('wallet_id')->where('type', 'platform_processing_fees')->first();
+        $this->assertNotNull($expense);
+        $this->assertDatabaseHas('ledger_entries', ['account_id' => $expense->id, 'amount_minor' => 40, 'side' => 'debit']);
     }
 
     public function test_withdrawals_require_store_permission_and_enabled_configuration(): void

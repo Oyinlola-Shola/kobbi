@@ -18,13 +18,13 @@ interface PaymentProviderInterface
 
     public function initializePayment(PaymentInitializationData $paymentInitializationData): PaymentInitializationResult;
 
-    public function verifyPaymentTransaction(string $storeConnectedAccountReference, string $providerPaymentReference): VerifiedPaymentTransaction;
+    public function verifyPaymentTransaction(?string $storeConnectedAccountReference, string $providerPaymentReference): VerifiedPaymentTransaction;
 
     public function verifyWebhookSignature(string $rawWebhookRequestBody, array $webhookRequestHeaders): bool;
 
     public function parseWebhookEvent(string $rawWebhookRequestBody): ProviderWebhookEvent;
 
-    public function findRefund(string $account, string $charge): VerifiedRefund;
+    public function findRefund(?string $account, string $charge): VerifiedRefund;
 
     public function refundPayment(PaymentRefundData $paymentRefundData): PaymentRefundResult;
 }

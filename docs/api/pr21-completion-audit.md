@@ -16,14 +16,15 @@ The [route inventory](registered-routes.md) records actual Laravel registrations
 | Inventory | Implemented | Scoped adjustments, movement history, reservations and verified-payment consumption. Concurrent PostgreSQL reservations are tested. |
 | Carts and checkout | Implemented behind selling gate | Persistent store-specific carts, server pricing, address and delivery selection, idempotent order creation, reservation, cancellation and expiration. |
 | Orders and fulfilment | Implemented | Buyer and permission-scoped store views, dispatch, delivery, tracking and buyer receipt. Delivery alone never releases escrow. |
-| Payments | Implemented behind gates | Direct-charge initialization, read-only status, signed webhook ingestion, deduplication, verified ledger posting and platform-paid fee recovery. Live reconciliation remains unverified. |
+| Payments | Implemented behind gates | Platform escrow initialization, read-only status, signed webhook ingestion, deduplication, verified ledger posting and transfer reconciliation. Historical direct charges remain supported. Live reconciliation remains unverified. |
 | Wallet and ledger | Implemented | Immutable balanced postings, protected balances, linked reversals, wallet and transaction reads and conditional escrow release. |
 | Virtual accounts | Implemented behind gate | Masked reads and separately authorized sensitive details. Provisioning requires provider capability and explicit enablement. |
 | Withdrawals and settlements | Implemented behind gates | Verified destinations, atomic withdrawal reservation, payout reconciliation, fee adjustment and ledger-backed settlement reads. Uncertain submissions retain funds pending reconciliation. |
 | Disputes and risk | Partial | Seller and full buyer resolutions, verified refund funding, evidence and independent risk holds exist. Partial refunds and automated resolution of provider mismatches are absent. |
 | Messaging and support | Implemented with deployment dependency | Persistent messages, monotonic cursors, reports, blocking, support assignment, notes and private Reverb events after commit. Live socket delivery and reconnect require deployment verification. |
 | Notifications | Implemented for requested delivery | Owned inbox, read state, activity retention and optional queued email respecting preferences. Security mail remains independent. |
-| Advertising | Implemented behind gate | Moderation, funding, signed serving tokens, deduplicated billable events and ledger postings. Deployment abuse monitoring and approved pricing are required. |
+| Advertising | Partial for platform billing | Moderation, wallet funding, signed serving tokens, deduplicated billable events and ledger postings exist. External advertising checkout remains unimplemented. Deployment abuse monitoring and approved pricing are required. |
+| Store billing | Not implemented | Store opening fees and recurring subscriptions need a separate platform billing integration. Marketplace payments do not collect commission. BACHs recurring checkout currently supports USD cards. |
 | Administration | Implemented | Permission-scoped dashboards, inspection, restrictions, moderation, verification, audit, finance views and superadmin-controlled administrator creation and grants. |
 
 ## Verification map

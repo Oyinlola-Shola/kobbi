@@ -45,8 +45,7 @@ final readonly class RequestStoreWithdrawalCommand
         if ($existing !== null) {
             return $this->replay($existing, $fingerprint);
         }
-        if (! $this->configuration->enabled() || $amount <= 0 || $amount > $this->configuration->maximumRequest()
-            || $amount > PHP_INT_MAX - $this->configuration->feeReserve()) {
+        if (! $this->configuration->enabled() || $amount <= 0 || $amount > $this->configuration->maximumRequest()) {
             throw new RequestConflictException();
         }
         $reference = $this->accounts->findForStore($storeId)?->provider_account_reference;
@@ -70,7 +69,7 @@ final readonly class RequestStoreWithdrawalCommand
                 throw new RequestConflictException();
             }
             $id = (string) Str::uuid();
-            $reserved = $amount + $this->configuration->feeReserve();
+            $reserved = $amount;
             $accounts = $this->wallets->provisionWallet($storeId, $currency)->accounts->keyBy(fn ($account) => $account->type->value);
             $money = Money::fromMinorUnits($reserved, $currency);
             $transaction = $this->post->postLedgerTransaction('withdrawal-reserve:'.$id, 'withdrawal-reserve:'.$id, [
@@ -81,7 +80,7 @@ final readonly class RequestStoreWithdrawalCommand
             return $this->withdrawals->create(['id' => $id, 'store_id' => $storeId, 'requested_by' => $actor->id,
                 'idempotency_key' => $key, 'fingerprint' => $fingerprint, 'reference' => 'KOBBI-WD-'.$id,
                 'account_reference' => $reference, 'destination_reference' => $destination, 'currency' => $currency,
-                'amount_minor' => $amount, 'reserved_minor' => $reserved, 'status' => WithdrawalStatus::Requested,
+                'amount_minor' => $amount, 'reserved_minor' => $reserved, 'fee_collector' => 'platform', 'status' => WithdrawalStatus::Requested,
                 'reservation_transaction_id' => $transaction->id]);
         });
     }

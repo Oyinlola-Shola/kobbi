@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services\Checkouts;
 
-use App\Constants\MoneyConstants;
 use App\Errors\RequestConflictException;
 use App\Models\Cart;
 use App\Models\ShippingOption;
-use App\Types\Money;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
 final class CheckoutPricing
 {
-    public function calculate(Cart $cart, Collection $variants, ShippingOption $shipping, int $basisPoints): array
+    public function calculate(Cart $cart, Collection $variants, ShippingOption $shipping): array
     {
         if ($cart->items->isEmpty() || $variants->count() !== $cart->items->count()) {
             throw new RequestConflictException();
@@ -32,12 +30,8 @@ final class CheckoutPricing
             throw new RequestConflictException();
         }
         $total = $subtotal + $shipping->price_minor;
-        $divisor = MoneyConstants::BASIS_POINTS_IN_ONE_HUNDRED_PERCENT;
-        $commission = intdiv($total, $divisor) * $basisPoints
-            + intdiv(($total % $divisor) * $basisPoints + intdiv($divisor, 2), $divisor);
-
         return ['subtotal_minor' => $subtotal, 'shipping_minor' => $shipping->price_minor,
-            'commission_minor' => $commission, 'commission_basis_points' => $basisPoints,
+            'commission_minor' => 0, 'commission_basis_points' => 0,
             'total_minor' => $total, 'currency' => $shipping->currency];
     }
 }

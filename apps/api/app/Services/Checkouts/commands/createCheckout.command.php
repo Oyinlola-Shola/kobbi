@@ -38,7 +38,7 @@ final readonly class CreateCheckoutCommand
                 return $existing->load('items');
             }
             $cart = $this->repository->lockCart($buyer, $selection->cartId);
-            if (! $this->eligibility->canSell($cart->store_id) || ($basisPoints = $this->configuration->commissionBasisPoints()) === null) {
+            if (! $this->eligibility->canSell($cart->store_id)) {
                 throw new RequestConflictException();
             }
             $address = $this->repository->address($buyer, $selection->addressId);
@@ -47,7 +47,7 @@ final readonly class CreateCheckoutCommand
                 throw ValidationException::withMessages(['deliveryOptionId' => 'Delivery is unavailable for this address.']);
             }
             $variants = $this->repository->eligibleVariants($cart->store_id, $cart->items->pluck('product_variant_id')->all());
-            $amounts = $this->pricing->calculate($cart, $variants, $shipping, $basisPoints);
+            $amounts = $this->pricing->calculate($cart, $variants, $shipping);
             $expires = now()->addMinutes($this->configuration->unpaidOrderMinutes());
             $order = $this->repository->createOrder([...$amounts, 'store_id' => $cart->store_id, 'buyer_user_id' => $buyer->id,
                 'cart_id' => $cart->id, 'shipping_option_id' => $shipping->id, 'shipping_name' => $shipping->name,

@@ -9,6 +9,7 @@ use App\Enums\LedgerEntrySide;
 use App\Enums\OrderStatus;
 use App\Errors\RequestConflictException;
 use App\Interfaces\OrderDisputeRepositoryInterface;
+use App\Interfaces\EscrowTransferRepositoryInterface;
 use App\Interfaces\OrderFulfilmentRepositoryInterface;
 use App\Interfaces\OrderRepositoryInterface;
 use App\Interfaces\WalletLedgerRepositoryInterface;
@@ -21,7 +22,7 @@ use Illuminate\Support\Str;
 final readonly class OpenOrderDisputeCommand
 {
     public function __construct(private OrderRepositoryInterface $orders, private OrderFulfilmentRepositoryInterface $fulfilment,
-        private OrderDisputeRepositoryInterface $disputes, private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post) {}
+        private OrderDisputeRepositoryInterface $disputes, private WalletLedgerRepositoryInterface $wallets, private PostLedgerTransactionCommand $post, private EscrowTransferRepositoryInterface $transfers) {}
 
     public function openOrderDispute(User $buyer, string $orderId, string $reason): array
     {
@@ -29,7 +30,7 @@ final readonly class OpenOrderDisputeCommand
             $order = $this->orders->buyerOrder($buyer, $orderId, true);
             $escrow = $this->fulfilment->lockEscrow($orderId);
             if (! in_array($order->status, [OrderStatus::Paid, OrderStatus::Dispatched, OrderStatus::Delivered, OrderStatus::ReceiptConfirmed], true)
-                || $escrow === null || $escrow->status !== 'held' || $this->fulfilment->hasOpenDispute($orderId)) {
+                || $escrow === null || in_array($this->transfers->transfer($escrow->id)?->status, ['submitted', 'paid', 'review'], true) || $escrow->status !== 'held' || $this->fulfilment->hasOpenDispute($orderId)) {
                 throw new RequestConflictException();
             }
             $id = (string) Str::uuid();

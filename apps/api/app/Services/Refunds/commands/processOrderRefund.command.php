@@ -9,6 +9,7 @@ use App\Dtos\Payments\PaymentRefundData;
 use App\Enums\LedgerAccountType;
 use App\Enums\LedgerEntrySide;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentCollectionModel;
 use App\Enums\RefundWorkflowStatus;
 use App\Errors\PaymentProviderFundsNotYetSettledException;
 use App\Interfaces\FundsTransferProviderInterface;
@@ -64,7 +65,7 @@ final readonly class ProcessOrderRefundCommand
                         $payment->account_reference, Money::fromMinorUnits((int) $refund->commission_minor, $refund->currency),
                         $refund->funding_reference, 'Kobbi refund commission funding'));
                 } else {
-                    $this->provider->refundPayment(new PaymentRefundData('KOBBI-RF-'.$id, $payment->account_reference,
+                    $this->provider->refundPayment(new PaymentRefundData('KOBBI-RF-'.$id, $payment->collection_model === PaymentCollectionModel::PlatformEscrow ? null : $payment->account_reference,
                         $payment->charge_reference, Money::fromMinorUnits((int) $refund->amount_minor, $refund->currency),
                         'Marketplace dispute refund'));
                 }
@@ -94,7 +95,7 @@ final readonly class ProcessOrderRefundCommand
             return;
         }
         if ($status === RefundWorkflowStatus::RefundSubmitted) {
-            $verified = $this->provider->findRefund($payment->account_reference, $payment->charge_reference);
+            $verified = $this->provider->findRefund($payment->collection_model === PaymentCollectionModel::PlatformEscrow ? null : $payment->account_reference, $payment->charge_reference);
             $expected = Money::fromMinorUnits((int) $refund->amount_minor, $refund->currency);
             if ($verified->charge !== $payment->charge_reference || $verified->reference !== 'KOBBI-RF-'.$id
                 || $verified->requested === null || ! $verified->requested->equals($expected)) {
