@@ -20,6 +20,6 @@ final class ConversationMessageResource extends JsonResource
         return ['id' => $message->id, 'conversationId' => $message->conversation_id,
             'sender' => ['id' => $message->sender_user_id, 'displayName' => $message->sender_display_name, 'role' => $role],
             'clientMessageId' => $message->client_message_id, 'sequence' => $message->sequence,
-            'body' => $message->body, 'sentAt' => $message->created_at, 'delivery' => 'sent'];
+            'body' => $message->body, 'sentAt' => $message->created_at, 'delivery' => $message->read_count > 0 ? 'read' : ($message->delivered_count > 0 ? 'delivered' : 'sent')];
     }
 }

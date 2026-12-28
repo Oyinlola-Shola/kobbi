@@ -114,6 +114,7 @@ Route::middleware(EnsureFrontendRequestsAreStateful::class)->prefix('v1')->name(
         Route::get('/stores/{storeId}/conversations', [ConversationDirectoryController::class, 'storeIndex'])->whereUuid('storeId');
         Route::get('/conversations/{conversationId}/messages', [ConversationMessageController::class, 'index'])->whereUuid('conversationId');
         Route::post('/conversations/{conversationId}/messages', [ConversationMessageController::class, 'store'])->whereUuid('conversationId');
+        Route::put('/conversations/{conversationId}/delivery-cursor', [ConversationMessageController::class, 'deliveryCursor'])->whereUuid('conversationId');
         Route::put('/conversations/{conversationId}/read-cursor', [ConversationMessageController::class, 'readCursor'])->whereUuid('conversationId');
         Route::put('/conversations/{conversationId}/read/{messageId}', [ConversationMessageController::class, 'read'])->whereUuid('conversationId')->whereUuid('messageId');
         Route::get('/notifications', [InboxNotificationController::class, 'index']);

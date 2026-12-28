@@ -28,7 +28,7 @@ export type ChatMessage = {
   body: string;
   sender: CommunicationActor;
   sentAt: string;
-  delivery: 'sent';
+  delivery: 'sent' | 'delivered' | 'read';
   clientMessageId?: string;
 };
 

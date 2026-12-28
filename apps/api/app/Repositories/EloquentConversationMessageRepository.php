@@ -14,6 +14,7 @@ use App\Interfaces\ConversationMessageRepositoryInterface;
 use App\Services\Notifications\Commands\QueueInboxNotificationEmailCommand;
 use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Models\ConversationMessage;
+use App\Models\ConversationDeliveryCursor;
 use App\Models\ConversationReadCursor;
 use App\Models\StoreConversation;
 use App\Models\User;
@@ -50,7 +51,7 @@ final readonly class EloquentConversationMessageRepository implements Conversati
     {
         $this->authorizeConversation($user, $conversationId);
 
-        return ConversationMessage::query()->with('conversation')->where('conversation_id', $conversationId)
+        return $this->withDeliveryState(ConversationMessage::query()->select('conversation_messages.*'))->with('conversation')->where('conversation_id', $conversationId)
             ->orderByDesc('sequence')
             ->cursorPaginate(min(PaginationLimits::MAXIMUM_PER_PAGE, max(PaginationLimits::MINIMUM_PER_PAGE, $perPage)));
     }
@@ -95,6 +96,7 @@ final readonly class EloquentConversationMessageRepository implements Conversati
         return DB::transaction(function () use ($user, $conversationId, $messageId): ConversationReadCursor {
             $this->authorizeConversation($user, $conversationId, true);
             $message = ConversationMessage::query()->where('conversation_id', $conversationId)->whereKey($messageId)->firstOrFail();
+            $this->saveDeliveryCursor($user, $conversationId, $message);
             $cursor = ConversationReadCursor::query()->firstOrNew(['conversation_id' => $conversationId, 'user_id' => $user->id]);
             if ($cursor->exists) {
                 $current = ConversationMessage::query()->where('conversation_id', $conversationId)->whereKey($cursor->message_id)->firstOrFail();
@@ -106,6 +108,47 @@ final readonly class EloquentConversationMessageRepository implements Conversati
 
             return $cursor;
         });
+    }
+
+    public function markDelivered(User $user, string $conversationId, string $messageId): ConversationDeliveryCursor
+    {
+        return DB::transaction(function () use ($user, $conversationId, $messageId): ConversationDeliveryCursor {
+            $this->authorizeConversation($user, $conversationId, true);
+            $message = ConversationMessage::query()->where('conversation_id', $conversationId)->whereKey($messageId)->firstOrFail();
+
+            return $this->saveDeliveryCursor($user, $conversationId, $message);
+        });
+    }
+
+    private function saveDeliveryCursor(User $user, string $conversationId, ConversationMessage $message): ConversationDeliveryCursor
+    {
+        $cursor = ConversationDeliveryCursor::query()->firstOrNew(['conversation_id' => $conversationId, 'user_id' => $user->id]);
+        if ($cursor->exists) {
+            $current = ConversationMessage::query()->where('conversation_id', $conversationId)->whereKey($cursor->message_id)->firstOrFail();
+            if ($current->sequence >= $message->sequence) {
+                return $cursor;
+            }
+        }
+        $cursor->fill(['message_id' => $message->id])->save();
+
+        return $cursor;
+    }
+
+    private function withDeliveryState($query)
+    {
+        foreach (['read' => 'conversation_read_cursors', 'delivered' => 'conversation_delivery_cursors'] as $state => $table) {
+            $query->selectSub(DB::table($table.' as cursor')
+                ->join('conversation_messages as acknowledged', 'acknowledged.id', '=', 'cursor.message_id')
+                ->join('store_conversations as conversation', 'conversation.id', '=', 'cursor.conversation_id')
+                ->whereColumn('cursor.conversation_id', 'conversation_messages.conversation_id')
+                ->whereColumn('acknowledged.sequence', '>=', 'conversation_messages.sequence')
+                ->whereColumn('cursor.user_id', '<>', 'conversation_messages.sender_user_id')
+                ->where(fn ($query) => $query->whereColumn('conversation.customer_user_id', 'conversation_messages.sender_user_id')
+                    ->orWhereColumn('cursor.user_id', 'conversation.customer_user_id'))
+                ->selectRaw('count(*)'), $state.'_count');
+        }
+
+        return $query;
     }
 
     private function summaryQuery(User $user)

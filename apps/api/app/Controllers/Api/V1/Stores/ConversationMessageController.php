@@ -9,6 +9,7 @@ use App\Controllers\Controller;
 use App\Resources\ConversationMessageResource;
 use App\Validators\ConversationReadCursorRequest;
 use App\Services\Conversations\Commands\MarkConversationReadCommand;
+use App\Services\Conversations\Commands\MarkConversationDeliveredCommand;
 use App\Services\Conversations\Commands\SendConversationMessageCommand;
 use App\Services\Conversations\Queries\ListConversationMessagesQuery;
 use App\Validators\ConversationMessageRequest;
@@ -30,6 +31,13 @@ final class ConversationMessageController extends Controller
         $message = $command->sendConversationMessage($request->authenticatedUser(), $conversationId, $request->validated('body'), $request->validated('clientMessageId'));
 
         return response()->json(['data' => (new ConversationMessageResource($message))->resolve($request)], 201);
+    }
+
+    public function deliveryCursor(ConversationReadCursorRequest $request, string $conversationId, MarkConversationDeliveredCommand $command): JsonResponse
+    {
+        $cursor = $command->markConversationDelivered($request->authenticatedUser(), $conversationId, $request->validated('messageId'));
+
+        return response()->json(['data' => ['messageId' => $cursor->message_id]]);
     }
 
     public function readCursor(ConversationReadCursorRequest $request, string $conversationId, MarkConversationReadCommand $command): JsonResponse

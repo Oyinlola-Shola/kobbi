@@ -41,6 +41,44 @@ final class ConversationMessagesTest extends TestCase
         $this->postJson('/api/v1/broadcasting/auth', $payload)->assertForbidden();
     }
 
+    public function test_delivery_and_read_acknowledgements_are_distinct_and_monotonic(): void
+    {
+        $owner = User::factory()->create();
+        $buyer = User::factory()->create();
+        $other = User::factory()->create();
+        $store = Store::query()->create(['owner_user_id' => $owner->id, 'name' => 'Store', 'slug' => 'store']);
+        $store->memberships()->create(['user_id' => $owner->id, 'role' => 'owner', 'status' => 'active']);
+        $conversation = StoreConversation::query()->create(['store_id' => $store->id, 'customer_user_id' => $buyer->id]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        Sanctum::actingAs($buyer);
+        $message = $this->postJson("/api/v1/conversations/$conversation->id/messages", [
+            'body' => 'Hello', 'clientMessageId' => (string) Str::uuid(),
+        ])->assertCreated()->assertJsonPath('data.delivery', 'sent')->json('data.id');
+        Sanctum::actingAs($other);
+        $this->putJson("/api/v1/conversations/$conversation->id/delivery-cursor", ['messageId' => $message])->assertNotFound();
+        Sanctum::actingAs($owner);
+        $this->putJson("/api/v1/conversations/$conversation->id/delivery-cursor", ['messageId' => $message])->assertOk();
+        Sanctum::actingAs($buyer);
+        $this->getJson("/api/v1/conversations/$conversation->id/messages")->assertOk()->assertJsonPath('data.0.delivery', 'delivered');
+        Sanctum::actingAs($owner);
+        $this->putJson("/api/v1/conversations/$conversation->id/read-cursor", ['messageId' => $message])->assertOk();
+        Sanctum::actingAs($buyer);
+        $this->getJson("/api/v1/conversations/$conversation->id/messages")->assertOk()->assertJsonPath('data.0.delivery', 'read');
+    }
+
+    public function test_persisted_sender_and_message_cannot_be_rewritten(): void
+    {
+        $owner = User::factory()->create();
+        $buyer = User::factory()->create();
+        $store = Store::query()->create(['owner_user_id' => $owner->id, 'name' => 'Store', 'slug' => 'store']);
+        $conversation = StoreConversation::query()->create(['store_id' => $store->id, 'customer_user_id' => $buyer->id]);
+        $message = app(\App\Interfaces\ConversationMessageRepositoryInterface::class)
+            ->sendMessage($buyer, $conversation->id, 'Hello', (string) Str::uuid());
+        $this->expectException(\Illuminate\Database\QueryException::class);
+        \Illuminate\Support\Facades\DB::table('conversation_messages')->where('id', $message->id)
+            ->update(['sender_user_id' => $owner->id]);
+    }
+
     public function test_only_participants_can_send_and_read_and_cursors_do_not_move_backwards(): void
     {
         $owner = User::factory()->create();
