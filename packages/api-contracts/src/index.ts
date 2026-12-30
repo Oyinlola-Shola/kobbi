@@ -128,3 +128,5 @@ export type {
 } from "./marketplaceOperations";
 export * from "./advertising";
 export * from "./financialWorkflows";
+
+export { storeBillingEndpoints, type StoreOpeningPayment } from "./storeBilling";

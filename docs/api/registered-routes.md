@@ -123,6 +123,8 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | GET\|HEAD | `/search/suggestions` | Public | `Catalogue / SearchController@suggestions` |
 | POST | `/store-invitations/accept` | Authenticated, 5/min per user | `Stores / StoreManagementController@accept` |
 | POST | `/stores` | Authenticated, 5/min per user | `Stores / StoreController@store` |
+| GET\|HEAD | `/stores/{storeId}/opening-payment` | Authenticated, store owner, 5/min per user | `Stores / StoreOpeningPaymentController@show` |
+| POST | `/stores/{storeId}/opening-payment` | Authenticated, store owner, 5/min per user | `Stores / StoreOpeningPaymentController@store` |
 | GET\|HEAD | `/stores/{storeId}/advertising/campaigns` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@index` |
 | POST | `/stores/{storeId}/advertising/campaigns` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@save` |
 | GET\|HEAD | `/stores/{storeId}/advertising/campaigns/{campaignId}` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@show` |

@@ -82,3 +82,10 @@ Artisan::command('escrow:reconcile-balances', function (\App\Services\Reconcilia
 })->purpose('Compare BACHs platform balances with outstanding escrow');
 
 Schedule::command('escrow:reconcile-balances')->everyFiveMinutes()->withoutOverlapping();
+
+Artisan::command('store-billing:reconcile-openings', function (): void {
+    $command = app(\App\Services\StoreBilling\Commands\ReconcileStoreOpeningPaymentsCommand::class);
+    $this->info(sprintf('Reconciled %d store opening payments.', $command->reconcileStoreOpeningPayments()));
+})->purpose('Reconcile verified store opening payments');
+
+Schedule::command('store-billing:reconcile-openings')->everyMinute()->withoutOverlapping();

@@ -6,6 +6,7 @@ namespace App\Services\StoreVerification\Queries;
 
 use App\Constants\BachsProtocolConstants;
 use App\Configs\CommerceConfiguration;
+use App\Configs\StoreBillingConfiguration;
 use App\Enums\StorePublicationStatus;
 use App\Interfaces\PlatformRestrictionRepositoryInterface;
 use App\Interfaces\PlatformEscrowBalanceRepositoryInterface;
@@ -13,6 +14,7 @@ use App\Constants\PaymentProviderConstants;
 use App\Errors\PaymentProviderResponseInvalidException;
 use App\Interfaces\ConnectedAccountProviderInterface;
 use App\Interfaces\StoreConnectedAccountRepositoryInterface;
+use App\Interfaces\StoreOpeningPaymentRepositoryInterface;
 use App\Models\User;
 use App\Utils\ConnectedAccountSafety;
 
@@ -24,6 +26,8 @@ final readonly class GetSellerVerificationQuery
         private CommerceConfiguration $commerce,
         private PlatformRestrictionRepositoryInterface $restrictions,
         private PlatformEscrowBalanceRepositoryInterface $balances,
+        private StoreBillingConfiguration $billing,
+        private StoreOpeningPaymentRepositoryInterface $openingPayments,
     ) {
     }
 
@@ -81,6 +85,9 @@ final readonly class GetSellerVerificationQuery
     private function evaluate(array $result, string $storeId, StorePublicationStatus $status): array
     {
         $blockers = [];
+        if ($this->billing->openingFeeMinor() > 0 && ! $this->openingPayments->isPaid($storeId)) {
+            $blockers[] = 'store_opening_fee_unpaid';
+        }
         if ($status !== StorePublicationStatus::Published) {
             $blockers[] = 'store_not_published';
         }

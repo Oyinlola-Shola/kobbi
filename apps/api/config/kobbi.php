@@ -29,6 +29,10 @@ return [
         'retention_days' => (int) env('USER_ACTIVITY_RETENTION_DAYS', 90),
     ],
 
+    'store_billing' => [
+        'opening_fee_minor' => (int) env('STORE_OPENING_FEE_MINOR', 0),
+    ],
+
     'escrow' => [
         'minimum_hold_hours_after_delivery' => (int) env('ESCROW_MINIMUM_HOLD_HOURS_AFTER_DELIVERY', 0),
     ],

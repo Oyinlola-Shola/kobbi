@@ -6,6 +6,7 @@ use App\Controllers\Api\V1\Stores\OrderRefundController;
 use App\Controllers\Api\V1\Stores\AdvertisingFundingController;
 use App\Controllers\Api\V1\Stores\SettlementStatementController;
 use App\Controllers\Api\V1\Stores\StoreWithdrawalController;
+use App\Controllers\Api\V1\Stores\StoreOpeningPaymentController;
 use App\Controllers\Api\V1\Administration\AdministrationWithdrawalController;
 
 use App\Controllers\Api\V1\Stores\StoreAdvertisingCampaignController;
@@ -23,6 +24,8 @@ use App\Controllers\Api\V1\Administration\OrderDisputeReviewController;
 use App\Controllers\Api\V1\Stores\MarketplacePaymentController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/stores/{storeId}/opening-payment', [StoreOpeningPaymentController::class, 'show'])->whereUuid('storeId');
+Route::post('/stores/{storeId}/opening-payment', [StoreOpeningPaymentController::class, 'store'])->whereUuid('storeId');
 Route::get('/stores/{storeId}/shipping-options', [ShippingOptionController::class, 'index'])->whereUuid('storeId');
 Route::post('/stores/{storeId}/shipping-options', [ShippingOptionController::class, 'save'])->whereUuid('storeId');
 Route::patch('/stores/{storeId}/shipping-options/{optionId}', [ShippingOptionController::class, 'save'])->whereUuid('storeId')->whereUuid('optionId');

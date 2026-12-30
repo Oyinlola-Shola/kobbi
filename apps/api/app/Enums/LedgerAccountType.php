@@ -17,6 +17,8 @@ enum LedgerAccountType: string
     case BuyerRefundPayable = 'buyer_refund_payable';
     case DisputeHold = 'dispute_hold';
     case AdvertisingPrepaid = 'advertising_prepaid';
+    case PlatformBillingClearing = 'platform_billing_clearing';
+    case PlatformStoreBillingRevenue = 'platform_store_billing_revenue';
     case PlatformAdvertisingRevenue = 'platform_advertising_revenue';
     case ManualAdjustment = 'manual_adjustment';
 
