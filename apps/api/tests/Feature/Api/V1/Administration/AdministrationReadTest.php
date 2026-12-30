@@ -44,5 +44,11 @@ final class AdministrationReadTest extends TestCase
         app(\App\Interfaces\PlatformEscrowBalanceRepositoryInterface::class)->record('NGN', 100, 90, 10, 0, 'settling');
         $this->getJson('/api/v1/administration/escrow-balances')->assertOk()
             ->assertJsonPath('data.0.heldMinor', 100)->assertJsonPath('data.0.status', 'settling');
+        app(\App\Interfaces\MarketplacePaymentRepositoryInterface::class)->receive(
+            new \App\Dtos\Payments\ProviderWebhookEvent('evt_open', 'dispute.created', now()->toDateTimeImmutable(),
+                null, ['dispute_id' => 'dsp_open', 'charge_id' => 'ch_open']),
+        );
+        $this->getJson('/api/v1/administration/reconciliation')->assertOk()
+            ->assertJsonPath('data.0.disputeReference', 'dsp_open')->assertJsonPath('data.0.chargeReference', 'ch_open');
     }
 }

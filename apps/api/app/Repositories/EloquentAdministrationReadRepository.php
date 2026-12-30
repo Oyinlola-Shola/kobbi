@@ -92,7 +92,13 @@ final readonly class EloquentAdministrationReadRepository implements Administrat
     {
         $this->authorize($actor, PlatformPermission::FinanceRead);
 
-        return DB::table('payment_webhook_events')->whereIn('status', ['pending', 'review'])
+        return DB::table('payment_webhook_events')->where(function ($query): void {
+            $query->whereIn('status', ['pending', 'review'])
+                ->orWhere(function ($disputes): void {
+                    $disputes->where('type', 'like', 'dispute.%')
+                        ->where(fn ($status) => $status->whereNull('verified_dispute_status')->orWhere('verified_dispute_status', '<>', 'won'));
+                });
+        })
             ->orderByDesc('created_at')->orderByDesc('id')
             ->cursorPaginate(min(PaginationLimits::MAXIMUM_PER_PAGE, max(PaginationLimits::MINIMUM_PER_PAGE, $perPage)));
     }

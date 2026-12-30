@@ -33,3 +33,5 @@ All paths are relative to `/api/v1`. Protected requests use the authenticated us
 Configure `BACHS_PLATFORM_ACCOUNT_REFERENCE`, BACHs credentials, webhook secret, checkout URLs, durable queue and scheduler. Set `WITHDRAWALS_ENABLED` only with positive `WITHDRAWALS_MAXIMUM_REQUEST_MINOR` and `WITHDRAWALS_DAILY_LIMIT_MINOR`. Set `FINANCIAL_WORKFLOWS_VERIFIED` only after live reconciliation, refund and payout controls have been validated. Payment collection also requires `COMMERCE_PAYMENT_COLLECTION_ENABLED` and store readiness. Virtual accounts have their own gate. Default settings fail closed.
 
 Provider fakes do not prove live account capabilities or settlement behavior. Operators must investigate review and unresolved submissions with the provider before making corrective ledger entries. Corrections use linked reversals.
+
+The finance-authorized reconciliation view includes pending and review events and unresolved provider disputes. It exposes provider references and verified dispute status without evidence payloads. A verified win clears the provider hold; independent order holds still apply.

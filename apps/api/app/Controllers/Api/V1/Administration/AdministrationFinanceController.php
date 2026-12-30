@@ -31,7 +31,9 @@ final class AdministrationFinanceController extends Controller
             (int) $request->validated('perPage', PaginationLimits::DEFAULT_PER_PAGE));
 
         return response()->json(['data' => array_map(fn ($event) => ['id' => $event->id, 'type' => $event->type,
-            'status' => $event->status, 'attempts' => $event->attempts, 'createdAt' => $event->created_at], $page->items()),
+            'status' => $event->status, 'attempts' => $event->attempts, 'createdAt' => $event->created_at,
+            'disputeReference' => $event->dispute_reference, 'chargeReference' => $event->charge_reference,
+            'verifiedDisputeStatus' => $event->verified_dispute_status, 'disputeUpdatedAt' => $event->dispute_updated_at], $page->items()),
             'nextCursor' => $page->nextCursor()?->encode()]);
     }
     public function escrowBalances(AdministrationPageRequest $request, ListPlatformEscrowBalancesQuery $query): JsonResponse
