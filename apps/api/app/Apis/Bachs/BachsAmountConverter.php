@@ -37,7 +37,14 @@ final class BachsAmountConverter
         $minorUnitsPerMajorUnit = $this->getMinorUnitsPerMajorUnit($currencyCode);
         $fractionalMinorUnits = (int) str_pad($amountParts[2] ?? '', 2, '0');
 
-        return Money::fromMinorUnits((int) $amountParts[1] * $minorUnitsPerMajorUnit + $fractionalMinorUnits, $currencyCode);
+        $whole = ltrim($amountParts[1], '0');
+        $maximumWhole = (string) intdiv(PHP_INT_MAX - $fractionalMinorUnits, $minorUnitsPerMajorUnit);
+        if (strlen($whole) > strlen($maximumWhole)
+            || (strlen($whole) === strlen($maximumWhole) && strcmp($whole, $maximumWhole) > 0)) {
+            throw new PaymentProviderResponseInvalidException(PaymentProviderConstants::BACHS_PROVIDER_NAME, 'amount exceeds supported range');
+        }
+
+        return Money::fromMinorUnits((int) $whole * $minorUnitsPerMajorUnit + $fractionalMinorUnits, $currencyCode);
     }
 
     private function getMinorUnitsPerMajorUnit(string $currencyCode): int

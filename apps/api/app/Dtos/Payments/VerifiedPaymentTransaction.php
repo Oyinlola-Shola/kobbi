@@ -22,6 +22,7 @@ final readonly class VerifiedPaymentTransaction
         public ?Money $providerProcessingFee,
         public ?ProcessingFeePayer $processingFeePaidBy,
         public ?DateTimeImmutable $completedAt,
+        public ?string $subscriptionReference = null,
     ) {
     }
 

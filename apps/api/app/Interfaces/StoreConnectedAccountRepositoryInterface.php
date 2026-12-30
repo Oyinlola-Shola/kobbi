@@ -10,6 +10,10 @@ use App\Models\User;
 
 interface StoreConnectedAccountRepositoryInterface
 {
+    public function findStoreForSelling(string $storeId): Store;
+
+    public function hasApprovedVerification(string $storeId): bool;
+
     public function findOwnedStore(string $storeId, User $owner): Store;
 
     public function findForStore(string $storeId): ?StoreConnectedAccount;

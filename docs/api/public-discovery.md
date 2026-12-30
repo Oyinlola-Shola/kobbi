@@ -17,9 +17,10 @@ Private media and exact stock quantities are excluded.
 | `GET /stores/{storeSlug}/products` | Filtered, sorted product summaries |
 | `GET /stores/{storeSlug}/products/{productSlug}` | Product detail, variants, gallery and same-store recommendations |
 
+Product summaries include the average published review rating and review count. Products without reviews have a null rating and zero count.
+
 Home sections depend on eligible published content and may be empty. Curation
-uses published collections, and the category store rail can be null. Ratings
-and reviews have no backing review workflow. Sponsored placement is unavailable.
+uses published collections, and the category store rail can be null. Verified-purchase reviews are available through `GET /products/{productId}/reviews`. Sponsored placements use a separate gated rail with funded campaigns and verifiable event attribution. See [advertising](advertising-and-realtime.md).
 
 Authenticated users can follow or unfollow through
 `PUT` or `DELETE /discovery/follows/{storeSlug}`, set `searchOptIn` through

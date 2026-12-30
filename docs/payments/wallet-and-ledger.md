@@ -2,9 +2,7 @@
 
 ## Implementation status
 
-This document describes the target financial architecture. Ledger persistence,
-wallet balances, escrow release, settlement and withdrawal HTTP workflows
-are not implemented. BACHs adapters alone do not authorize money movement.
+Ledger persistence, balanced internal posting, immutable database guards, permission-scoped wallet reads, conditional escrow release, settlement views and gated withdrawal execution are implemented. See [financial workflows](../api/financial-workflows.md).
 See the [API inventory](../api/backend-api-inventory.md).
 
 
@@ -22,12 +20,13 @@ Every store has one wallet per currency. A wallet is **not** a pair of editable 
 
 | Account type | Owner | Meaning |
 | --- | --- | --- |
-| `provider_clearing` | Store | The store's BACHs connected-account balance, which Kobbi controls |
+| `provider_clearing` | Store | Provider clearing for the store's orders and payouts |
 | `store_locked` | Store | Seller proceeds held in escrow: the **locked balance** |
 | `store_withdrawable` | Store | Released proceeds: the **withdrawable balance** |
 | `store_withdrawal_pending` | Store | Withdrawals in flight |
 | `platform_commission` | Platform | Kobbi commission revenue |
 | `store_processing_fees` | Store | BACHs processing fees borne by the store |
+| `platform_processing_fees` | Platform | Processing expense on platform-owned charges |
 | `platform_fee_advances` | Platform | Processing fees Kobbi's balance paid on a store's behalf, until recovered |
 | `buyer_refund_payable` | Platform | Refunds owed to buyers |
 | `dispute_hold` | Store | Funds frozen by an open dispute |
@@ -41,7 +40,8 @@ Balances: `locked = credits − debits` on `store_locked`, and `withdrawable = c
 
 | Transaction type | Debit | Credit |
 | --- | --- | --- |
-| Buyer payment verified | provider_clearing (gross) | store_locked (gross − commission), platform_commission |
+| Buyer payment verified | provider_clearing (gross) | store_locked (gross) |
+| Platform processing fee recorded | platform_processing_fees | provider_clearing |
 | Processing fee recorded at settlement | store_locked | store_processing_fees |
 | Processing fee advanced by Kobbi (`fee_paid_by: platform`) | platform_fee_advances | provider_clearing |
 | Processing fee recovered from store | provider_clearing | platform_fee_advances |
@@ -58,9 +58,7 @@ Balances: `locked = credits − debits` on `store_locked`, and `withdrawable = c
 | Campaign spend billed | advertising_prepaid | platform_advertising_revenue |
 | Manual adjustment | as approved | as approved; requires administrator, reason, and audit log |
 
-Charges are BACHs Connect direct charges on the store's account. Kobbi's commission is the checkout's `platform_fee`, which BACHs moves to Kobbi's balance at settlement. The BACHs processing fee is always the store's cost. BACHs reports it after settlement (`fees.amount`), along with who actually paid it (`fee_paid_by`). When Kobbi's balance paid it, Kobbi recovers it from the store's account with a transfer, so the net effect is always store-borne. Release from locked to withdrawable waits for the fee to be recorded.
-
-When commission is taken at payment time, the seller's locked amount is already net of commission. The commission rate is read from `PlatformSettings` and recorded on the order, so later rate changes don't alter historical orders.
+New charges belong to the platform. The platform bears the processing fee and transfers the full seller proceeds after release. Historical direct-charge orders retain their original commission and fee recovery accounting. The ledger records obligations and is reconciled with provider activity. The provider balance is shared with platform funds, so the platform must maintain sufficient reserves.
 
 ## Posting rules
 

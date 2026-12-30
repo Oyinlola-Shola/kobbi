@@ -43,6 +43,19 @@ final class SellerVerificationTest extends TestCase
             ->assertJsonPath('data.providerReady', true)->assertJsonPath('data.canSell', false);
     }
 
+    public function test_automatic_platform_payouts_block_escrow_readiness(): void
+    {
+        $this->fakeSellerProvider(platformInterval: 'daily');
+        $owner = User::factory()->create();
+        $store = $this->createOwnedStore($owner);
+        Sanctum::actingAs($owner);
+        $this->postJson("/api/v1/stores/{$store->id}/onboarding-links", ['country' => 'NG'])->assertOk();
+        $this->getJson("/api/v1/stores/{$store->id}/verification")
+            ->assertOk()->assertJsonPath('data.manualPayoutsConfirmed', true)
+            ->assertJsonPath('data.platformEscrowReady', false)
+            ->assertJsonPath('data.providerReady', false)->assertJsonPath('data.canSell', false);
+    }
+
     public function test_restricted_capabilities_do_not_enable_provider_readiness(): void
     {
         $this->fakeSellerProvider('restricted');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Apis\Bachs;
 
 use App\Constants\BachsProtocolConstants;
+use App\Configs\CommerceConfiguration;
 use App\Dtos\ConnectedAccounts\ConnectedAccountCreationData;
 use App\Dtos\ConnectedAccounts\ConnectedAccountOnboardingLink;
 use App\Dtos\ConnectedAccounts\CreatedConnectedAccount;
@@ -16,22 +17,27 @@ final readonly class BachsConnectedAccountProvider implements ConnectedAccountPr
     public function __construct(
         private BachsApiClient $bachsApiClient,
         private BachsResponseReader $bachsResponseReader,
+        private CommerceConfiguration $commerce,
     ) {
     }
 
     public function createStoreConnectedAccount(ConnectedAccountCreationData $connectedAccountCreationData): CreatedConnectedAccount
     {
+        $capabilities = ['payouts' => ['requested' => true]];
+        if ($this->commerce->virtualAccountsEnabled()) {
+            $capabilities['ngn_virtual_accounts'] = ['requested' => true];
+        }
         $connectedAccount = $this->bachsApiClient->sendPostRequest('/v1/accounts', [
             'contact_email' => $connectedAccountCreationData->contactEmailAddress,
             'display_name' => $connectedAccountCreationData->storeDisplayName,
             'country' => $connectedAccountCreationData->countryCode,
-            'dashboard' => 'express',
-            'dashboard_features' => ['payout_schedule' => false, 'manual_payouts' => false],
+            'dashboard' => 'none',
+            'dashboard_features' => ['payout_schedule' => false, 'manual_payouts' => false, 'change_payout_destination' => false, 'refunds' => false],
             'responsibilities' => [
                 'losses' => ['collector' => 'platform'],
                 'fees' => ['collector' => 'platform'],
             ],
-            'capabilities' => array_fill_keys(BachsProtocolConstants::STORE_CAPABILITIES, ['requested' => true]),
+            'capabilities' => $capabilities,
         ], 'kobbi-store-account-'.$connectedAccountCreationData->storeId);
 
         return new CreatedConnectedAccount($this->bachsResponseReader->readRequiredString($connectedAccount, 'id'));
@@ -44,7 +50,7 @@ final readonly class BachsConnectedAccountProvider implements ConnectedAccountPr
     ): ConnectedAccountOnboardingLink {
         $onboardingLink = $this->bachsApiClient->sendPostRequest(
             '/v1/accounts/'.rawurlencode($storeConnectedAccountReference).'/account-links',
-            ['type' => 'onboarding', 'refresh_url' => $refreshUrl, 'return_url' => $returnUrl],
+            ['type' => 'payout_destination', 'refresh_url' => $refreshUrl, 'return_url' => $returnUrl],
             'kobbi-onboarding-link-'.Str::uuid()->toString(),
         );
 
@@ -67,6 +73,11 @@ final readonly class BachsConnectedAccountProvider implements ConnectedAccountPr
     public function getStoreAccountStatus(string $storeConnectedAccountReference): array
     {
         return $this->bachsApiClient->sendGetRequest('/v1/accounts/'.rawurlencode($storeConnectedAccountReference));
+    }
+
+    public function getPlatformPayoutSchedule(): array
+    {
+        return $this->bachsApiClient->sendGetRequest('/v1/balance_settings');
     }
 
     public function getStorePayoutSchedule(string $storeConnectedAccountReference): array

@@ -42,6 +42,11 @@ final class Product extends Model
         return $this->hasMany(ProductVariant::class)->orderByDesc('is_default')->orderBy('created_at')->orderBy('id');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');

@@ -1,34 +1,7 @@
 # Escrow service
 
-## Responsibility
+Verified platform payments create held escrow records and locked store ledger balances. Receipt confirmation and delivery, settled fees, elapsed hold time and clear dispute and risk checks are required for release.
 
-Holds seller proceeds as locked funds after verified payment and releases them to withdrawable when release conditions are met. See `docs/payments/escrow-and-settlement.md`.
+Release creates a durable BACHs transfer reference. The worker verifies a paid transfer before moving locked funds to withdrawable. An uncertain submission is reconciled by reference. Historical direct-charge records retain their original ledger release behavior.
 
-## Data ownership
-
-`escrow_records`
-
-## Commands
-
-- `holdOrderProceedsInEscrow`
-- `releaseEscrowFundsAfterBuyerConfirmsReceipt`
-- `refundEscrowedFunds`
-- `placeDisputeHoldOnEscrow`
-
-## Queries
-
-- `isEscrowReleaseEligible`
-- `getStoreEscrowRecords`
-
-## Dependencies
-
-Wallets (postings), OrderReceipts, Disputes, FraudPrevention, `EscrowConfiguration`, and `FundsTransferProviderInterface` (`BachsFundsTransferProvider`: recovers BACHs processing fees that Kobbi's balance advanced, from the store's account to Kobbi, and returns Kobbi's commission to the store before a buyer refund). Release itself moves no money at BACHs: the proceeds are already in the store's Kobbi-controlled balance and become withdrawable in the ledger.
-
-## Events
-
-- `EscrowFundsHeld`
-- `EscrowFundsReleased`
-
-## Authorization boundaries
-
-No user-facing release endpoint. Release is triggered by receipt confirmation, the configured fallback policy, or an administrator dispute resolution. A seller marking an order as delivered never releases funds.
+Sellers request payouts through the Withdrawals service. No public endpoint can release escrow directly. See [escrow and settlement](../../../../../docs/payments/escrow-and-settlement.md).

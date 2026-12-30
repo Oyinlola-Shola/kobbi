@@ -16,13 +16,13 @@ final class EloquentStoreConversationRepository implements StoreConversationRepo
     public function startOrReopen(User $customer, string $storeSlug): StoreConversation
     {
         return DB::transaction(function () use ($customer, $storeSlug): StoreConversation {
-            $store = Store::query()->where('slug', $storeSlug)
+            $store = PublicStoreVisibility::apply(Store::query())->where('slug', $storeSlug)
                 ->where('publication_status', StorePublicationStatus::Published->value)->lockForUpdate()->firstOrFail();
             $conversation = StoreConversation::query()->firstOrCreate([
                 'store_id' => $store->id, 'customer_user_id' => $customer->id,
             ]);
 
-            return $conversation->load(['store.owner', 'customer']);
+            return ConversationSummaries::forUser($customer)->whereKey($conversation->id)->firstOrFail();
         });
     }
 }

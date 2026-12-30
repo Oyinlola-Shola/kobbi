@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Errors\ValidationErrorMessage;
+use App\Enums\StorePermission;
+use App\Interfaces\StoreAccessRepositoryInterface;
 use App\Enums\ProductStatus;
 use App\Enums\MediaFileStatus;
 use App\Enums\MediaPurpose;
 use App\Enums\MediaVisibility;
 use App\Enums\ProductVariantStatus;
-use App\Enums\StoreMemberRole;
-use App\Enums\StoreMemberStatus;
 use App\Interfaces\ProductPublicationRepositoryInterface;
 use App\Models\InventoryItem;
 use App\Models\Product;
@@ -24,13 +24,12 @@ use Illuminate\Validation\ValidationException;
 
 final class EloquentProductPublicationRepository implements ProductPublicationRepositoryInterface
 {
+    public function __construct(private StoreAccessRepositoryInterface $storeAccess) {}
+
     public function changeProductStatus(User $user, string $storeId, string $productId, ProductStatus $nextStatus): Product
     {
         return DB::transaction(function () use ($user, $storeId, $productId, $nextStatus): Product {
-            Store::query()->whereKey($storeId)->whereHas('memberships', fn ($query) => $query
-                ->where('user_id', $user->id)->where('role', StoreMemberRole::Owner->value)
-                ->where('status', StoreMemberStatus::Active->value))
-                ->lockForUpdate()->firstOrFail();
+            $this->storeAccess->verifyStoreMemberHasPermission($user, $storeId, StorePermission::ProductsManage, true);
             $product = Product::query()->whereKey($productId)->where('store_id', $storeId)->lockForUpdate()->firstOrFail();
             if ($product->status === $nextStatus) {
                 return $product->load($this->productRelations());

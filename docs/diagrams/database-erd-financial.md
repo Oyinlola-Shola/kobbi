@@ -15,10 +15,10 @@ erDiagram
         uuid order_id FK
         uuid store_id FK
         string provider "bachs"
-        string provider_reference UK "ch_ direct charge on store account"
+        string provider_reference UK "provider charge reference"
         string kobbi_reference UK
-        bigint platform_fee_minor "Kobbi commission"
-        bigint processing_fee_minor "store-borne, known after settlement"
+        bigint platform_fee_minor "historical commission only"
+        bigint processing_fee_minor "known after settlement"
         string processing_fee_paid_by "merchant | platform"
         bigint amount_minor
         char currency

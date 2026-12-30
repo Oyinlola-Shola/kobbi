@@ -29,7 +29,7 @@ final class StoreConversationResource extends JsonResource
                 ['id' => $store->owner->id, 'displayName' => $store->owner->name,
                     'role' => CommunicationRole::StoreMember->value, 'storeSlug' => $store->slug],
             ],
-            'unreadCount' => 0,
+            'unreadCount' => (int) ($conversation->unread_count ?? 0),
             'lastMessageAt' => ($conversation->last_message_at ?? $conversation->created_at)->toIso8601String(),
             'canReply' => true,
         ];

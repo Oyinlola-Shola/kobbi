@@ -10,7 +10,7 @@ final readonly class PaymentRefundData
 {
     public function __construct(
         public string $kobbiRefundReference,
-        public string $storeConnectedAccountReference,
+        public ?string $storeConnectedAccountReference,
         public string $providerPaymentReference,
         public Money $amountToRefund,
         public string $refundReason,

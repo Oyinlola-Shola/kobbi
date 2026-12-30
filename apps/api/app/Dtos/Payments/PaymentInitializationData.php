@@ -19,6 +19,7 @@ final readonly class PaymentInitializationData
         public ?string $buyerName,
         public string $successUrl,
         public string $cancelUrl,
+        public bool $platformEscrow = false,
     ) {
     }
 }

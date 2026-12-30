@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1\Catalogue;
 
 use App\Controllers\Controller;
+use App\Resources\SponsoredPlacementResource;
+use App\Services\Advertising\Queries\ListSponsoredPlacementsQuery;
 use App\Resources\PublicProductSummaryResource;
 use App\Services\Discovery\Commands\RecordDiscoverySearchCommand;
 use App\Services\Discovery\Commands\SetDiscoveryStoreFollowCommand;
@@ -19,13 +21,14 @@ use Illuminate\Http\Response;
 
 final class DiscoveryFeedController extends Controller
 {
-    public function index(DiscoveryFeedRequest $request, ListDiscoveryFeedQuery $query): JsonResponse
+    public function index(DiscoveryFeedRequest $request, ListDiscoveryFeedQuery $query, ListSponsoredPlacementsQuery $sponsored): JsonResponse
     {
         $page = $query->listDiscoveryFeed($request->user('sanctum')?->id, $request->pageSize());
 
         return response()->json(['data' => [
             'products' => PublicProductSummaryResource::collection($page->getCollection())->resolve($request),
             'nextCursor' => $page->nextCursor()?->encode(),
+            'sponsored' => SponsoredPlacementResource::collection($sponsored->listSponsoredPlacements())->resolve($request),
         ]]);
     }
 

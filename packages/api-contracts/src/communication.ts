@@ -28,7 +28,8 @@ export type ChatMessage = {
   body: string;
   sender: CommunicationActor;
   sentAt: string;
-  delivery: 'sent';
+  delivery: 'sent' | 'delivered' | 'read';
+  clientMessageId?: string;
 };
 
 export type SendChatMessageRequest = {
@@ -76,3 +77,11 @@ export const communicationEndpoints = {
   messages: (conversationId: string) => `/conversations/${encodeURIComponent(conversationId)}/messages`,
   activity: '/users/me/activity',
 } as const;
+
+export type ConversationMessageAvailable = {
+  conversationId: string;
+  messageId: string;
+  sequence: number;
+};
+
+export const conversationBroadcastAuthorizationEndpoint = '/broadcasting/auth';

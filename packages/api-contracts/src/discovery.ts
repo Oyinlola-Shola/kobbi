@@ -1,3 +1,4 @@
+import type { SponsoredPlacement } from "./advertising";
 import type { MinorCurrencyAmount } from "@kobbi/shared-types";
 import type { MarketplaceCategory, ProductDetail, ProductSummary, StoreSummary } from "./catalog";
 
@@ -24,6 +25,7 @@ export type CuratedCollection = { slug: string; href: string; title: string; des
 export type DiscoverHeadlineImage = { imageUrl: string; description: string };
 
 export type MarketplaceHome = {
+  sponsored?: SponsoredPlacement[];
   heroSlides: HeroSlide[];
   trendingStores: StoreWithPreviewProducts[];
   categoryProductGroups: CategoryProductGroup[];

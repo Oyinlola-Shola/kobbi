@@ -30,6 +30,18 @@ final class BachsPaymentProviderTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_dispute_verification_uses_the_scoped_provider_record(): void
+    {
+        Http::fake(['sandbox-api.bachs.io/v1/disputes/dsp_test' => Http::response([
+            'dispute_id' => 'dsp_test', 'charge_id' => 'ch_test', 'status' => 'won',
+            'updated_at' => '2026-12-30T10:00:00Z',
+        ])]);
+        $dispute = $this->paymentProvider()->verifyDispute(self::STORE_ACCOUNT, 'dsp_test');
+        $this->assertSame('ch_test', $dispute->chargeId);
+        $this->assertSame('won', $dispute->status);
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Account-Id', self::STORE_ACCOUNT));
+    }
+
     public function test_initializing_a_payment_creates_a_direct_charge_on_the_store_account_with_kobbi_commission(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response([
@@ -48,6 +60,22 @@ final class BachsPaymentProviderTest extends TestCase
             && $request['customer_bears_fee'] === false
             && $request['reference'] === 'KOBBI-PAY-0001'
             && ! isset($request['transfer_data']));
+    }
+
+    public function test_platform_escrow_does_not_charge_the_connected_account_or_split_the_payment(): void
+    {
+        Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response([
+            'checkout_id' => 'chk_escrow', 'checkout_url' => 'https://c.example/escrow',
+        ], 201)]);
+        $data = $this->paymentInitializationData(0);
+        $this->paymentProvider()->initializePayment(new PaymentInitializationData(
+            $data->kobbiPaymentReference, $data->orderId, $data->storeId, $data->storeConnectedAccountReference,
+            $data->amountToCharge, $data->kobbiCommission, $data->buyerEmailAddress, $data->buyerName,
+            $data->successUrl, $data->cancelUrl, true,
+        ));
+        Http::assertSent(fn (Request $request): bool => ! $request->hasHeader('X-Account-Id')
+            && ! isset($request['platform_fee']) && ! isset($request['transfer_data'])
+            && $request['pricing']['amount'] === '1500.50');
     }
 
     public function test_a_zero_commission_sends_no_platform_fee(): void
@@ -76,6 +104,17 @@ final class BachsPaymentProviderTest extends TestCase
         $this->assertSame(2_251, $verifiedPaymentTransaction->providerProcessingFee?->amountInMinorUnits);
         $this->assertSame(7_503, $verifiedPaymentTransaction->kobbiCommission?->amountInMinorUnits);
         Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Account-Id', self::STORE_ACCOUNT));
+    }
+
+    public function test_an_accepted_charge_is_not_full_payment(): void
+    {
+        Http::fake(['sandbox-api.bachs.io/v1/payments/*' => Http::response([
+            'payment_id' => 'ch_pending', 'status' => 'accepted', 'amount' => '1500.50', 'amount_paid' => '1500.50',
+            'currency' => 'NGN', 'platform_fee' => null, 'fees' => null, 'fee_paid_by' => null,
+        ])]);
+
+        $payment = $this->paymentProvider()->verifyPaymentTransaction(null, 'ch_pending');
+        $this->assertFalse($payment->paymentSucceeded);
     }
 
     public function test_an_unsettled_underpaid_charge_is_neither_successful_nor_settled(): void
