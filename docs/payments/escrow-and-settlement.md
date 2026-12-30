@@ -8,6 +8,8 @@ A verified platform charge creates a held escrow record and credits the store's 
 
 Release requires buyer receipt confirmation, recorded delivery, settled fee information, an elapsed configured hold period and no open dispute, risk hold or restriction. Automatic receipt confirmation is not implemented.
 
+Escrow is always used for new marketplace payments. The platform's automatic payout schedule must be disabled to protect held funds. Sellers request payouts manually after a verified transfer releases their proceeds to the connected account.
+
 Kobbi creates a durable transfer reference and sends the full seller proceeds to the connected account. Only a verified paid transfer moves locked funds to withdrawable. Insufficient available balance is retried. Unknown outcomes stay submitted for reconciliation.
 
 ## Refunds and disputes

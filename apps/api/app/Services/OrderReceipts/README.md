@@ -29,4 +29,4 @@ Orders, Deliveries, Disputes, Escrow, `EscrowConfiguration`.
 
 ## Authorization boundaries
 
-Only the buyer of the order can confirm receipt. Automatic confirmation is off by default (`ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_ENABLED=false`).
+Only the buyer of the order can confirm receipt. BACHs escrow remains held until receipt is confirmed and the release checks pass. No automatic receipt confirmation is implemented.

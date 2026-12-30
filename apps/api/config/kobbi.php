@@ -30,8 +30,6 @@ return [
     ],
 
     'escrow' => [
-        'automatic_receipt_confirmation_enabled' => (bool) env('ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_ENABLED', false),
-        'automatic_receipt_confirmation_days_after_delivery' => (int) env('ESCROW_AUTOMATIC_RECEIPT_CONFIRMATION_DAYS_AFTER_DELIVERY', 7),
         'minimum_hold_hours_after_delivery' => (int) env('ESCROW_MINIMUM_HOLD_HOURS_AFTER_DELIVERY', 0),
     ],
 
