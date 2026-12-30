@@ -47,13 +47,13 @@ flowchart TB
         end
 
         QueueWorkers["Laravel queue workers<br/>notifications · media · ad events · settlements"]
-        Scheduler["Laravel scheduler<br/>reconciliation · campaign expiry · receipt fallback"]
+        Scheduler["Laravel scheduler<br/>reconciliation · campaign expiry"]
         Postgres[("PostgreSQL<br/>single shared database · store_id boundary")]
         Redis[("Redis<br/>cache · queues · locks · rate limits")]
     end
 
     subgraph External["External providers"]
-        Bachs["BACHs payment provider<br/>Connect: store accounts · direct charges · platform fees · payouts · virtual accounts · webhooks"]
+        Bachs["BACHs payment provider<br/>Connect: connected accounts · platform escrow · transfers · manual payouts · webhooks"]
         MailProvider["Mail provider"]
         PushProvider["Push notification provider"]
     end

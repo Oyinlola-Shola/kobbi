@@ -4,7 +4,7 @@
 
 - Public taxonomy reads and permission-scoped taxonomy writes are registered.
 - R2 upload grants, completion checks, authorized private access and removal require configured storage and an upload gateway.
-- BACHs onboarding, readiness, direct-charge initialization, read-only payment status and signed webhook ingestion are implemented. Webhooks are persisted before scheduled verification and ledger posting.
+- BACHs onboarding, readiness, platform-owned escrow checkout, read-only payment status and signed webhook ingestion are implemented. Historical direct charges remain supported for reconciliation. Webhooks are persisted before scheduled verification and ledger posting.
 - Virtual-account reads are permission scoped. Provisioning requires an active provider capability and a separate configuration gate.
 - Optional inbox email uses queued jobs and checks current preferences. Transactional security mail is independent of optional notification preferences.
 
