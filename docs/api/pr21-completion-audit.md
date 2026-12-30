@@ -46,7 +46,7 @@ Paths beginning with `Services/` are relative to `apps/api/tests/Feature`. Other
 
 Selling requires provider readiness, manual payouts, configured payment collection, withdrawal limits and the explicit `FINANCIAL_WORKFLOWS_VERIFIED` attestation. Set the attestation only after live financial validation. Virtual accounts and advertising have separate disabled-by-default gates. Shared Redis, R2, mail, Turnstile, Reverb, workers, scheduler and BACHs credentials require deployment verification. Fake-provider tests cannot establish live acceptance.
 
-Provider dispute events block release and new refund submissions. Provider dispute status reconciliation is implemented. Evidence submission and negative-balance accounting remain incomplete. See the [Connect review](../payments/bachs-connect-review.md). Provider mismatches and unresolved submissions require operator investigation. Never retry an uncertain payout or refund blindly. Check the latest GitHub Actions run for the pushed head before merging. Keep the PR in draft while required production verification remains outstanding.
+Provider dispute events block release and new refund submissions. Provider dispute status reconciliation is implemented. Evidence submission and negative-balance accounting remain incomplete. See the [Connect review](../payments/bachs-connect-review.md). Provider mismatches and unresolved submissions require operator investigation. Never retry an uncertain payout or refund blindly. PR #21 was merged into main as `6c69c46` after its required checks passed. Production verification remains a separate deployment gate.
 
 ## Remaining API work
 
@@ -60,3 +60,7 @@ Provider dispute events block release and new refund submissions. Provider dispu
 | Automatic receipt confirmation | Disabled | Buyer confirmation is required. Add only after explicit configuration and tests establish safe release conditions. |
 
 Live provider acceptance, shared cache and queue operation, real-time delivery, and production credentials remain deployment verification tasks. The current implementation and its tests do not establish those results.
+
+## PostgreSQL verification
+
+The merged application was tested in an isolated PHP 8.5.11 container against PostgreSQL 17 with process control enabled. All 294 tests passed with 6,652 assertions and no skipped tests. The concurrent checkout and stock reservation tests both executed successfully. A focused store-management run also verifies that staff cannot delegate permissions they lack, alter privileged roles, remove the owner or access platform administration. A fresh migration and API route listing also succeeded. The API reference validator compares all 200 registered routes with the endpoint reference and checks linked source files. Provider tests use fakes and do not establish live BACHs acceptance.

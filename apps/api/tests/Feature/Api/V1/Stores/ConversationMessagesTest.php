@@ -79,6 +79,30 @@ final class ConversationMessagesTest extends TestCase
             ->update(['sender_user_id' => $owner->id]);
     }
 
+    public function test_revoked_store_members_cannot_read_or_send_conversation_messages(): void
+    {
+        $owner = User::factory()->create();
+        $staff = User::factory()->create();
+        $buyer = User::factory()->create();
+        $store = Store::query()->create(['owner_user_id' => $owner->id, 'name' => 'Store', 'slug' => 'store']);
+        $store->memberships()->create(['user_id' => $owner->id, 'role' => 'owner', 'status' => 'active']);
+        $role = \App\Models\StoreRole::query()->create(['store_id' => $store->id, 'name' => 'Support',
+            'permissions' => ['messages.manage']]);
+        $member = $store->memberships()->create(['user_id' => $staff->id, 'role' => 'manager',
+            'status' => 'active', 'store_role_id' => $role->id]);
+        $conversation = StoreConversation::query()->create(['store_id' => $store->id, 'customer_user_id' => $buyer->id]);
+        Sanctum::actingAs($staff);
+        $this->getJson("/api/v1/conversations/$conversation->id/messages")->assertOk();
+        Sanctum::actingAs($owner);
+        $this->deleteJson("/api/v1/stores/$store->id/members/$member->id")->assertOk();
+        Sanctum::actingAs($staff);
+        $this->getJson("/api/v1/conversations/$conversation->id/messages")->assertNotFound();
+        $this->postJson("/api/v1/conversations/$conversation->id/messages", [
+            'body' => 'After revocation', 'clientMessageId' => (string) Str::uuid(),
+        ])->assertNotFound();
+        $this->assertDatabaseCount('conversation_messages', 0);
+    }
+
     public function test_only_participants_can_send_and_read_and_cursors_do_not_move_backwards(): void
     {
         $owner = User::factory()->create();

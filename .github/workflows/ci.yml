@@ -109,13 +109,21 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.5'
-          extensions: pdo_pgsql, pdo_sqlite, mbstring, sodium, intl, bcmath
+          extensions: pdo_pgsql, pdo_sqlite, mbstring, sodium, intl, bcmath, pcntl
           tools: composer:v2
           coverage: none
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: composer dump-autoload --no-interaction
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
       - run: cp .env.example .env
       - run: php artisan key:generate
+      - name: Verify API endpoint reference coverage
+        run: node ../../scripts/validation/validate-api-reference.mjs
+      - name: Require process control for PostgreSQL concurrency tests
+        run: |
+          php -r 'exit(function_exists("pcntl_fork") ? 0 : 1);'
       - name: Verify PostgreSQL and record backend baseline
         run: |
           php artisan migrate --force

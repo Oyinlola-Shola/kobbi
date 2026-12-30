@@ -75,6 +75,40 @@ final class StoreManagementTest extends TestCase
         $this->postJson('/api/v1/store-invitations/accept', ['token' => $token])->assertUnprocessable();
     }
 
+    public function test_staff_cannot_delegate_permissions_they_do_not_hold_or_change_the_owner(): void
+    {
+        $owner = User::factory()->create();
+        $staff = User::factory()->create();
+        $recipient = User::factory()->create();
+        $store = $this->store($owner, 'delegation');
+        Sanctum::actingAs($owner);
+        $limitedRole = $this->postJson("/api/v1/stores/$store->id/roles", [
+            'name' => 'Coordinator', 'permissions' => ['roles.manage', 'members.manage'],
+        ])->assertCreated()->json('data.id');
+        $financeRole = $this->postJson("/api/v1/stores/$store->id/roles", [
+            'name' => 'Finance', 'permissions' => ['finance.manage'],
+        ])->assertCreated()->json('data.id');
+        $token = $this->postJson("/api/v1/stores/$store->id/members", [
+            'email' => $staff->email, 'roleId' => $limitedRole,
+        ])->assertCreated()->json('data.token');
+        Sanctum::actingAs($staff);
+        $this->postJson("/api/v1/stores/$store->id/members/invitations/accept", ['token' => $token])->assertOk();
+        $this->postJson("/api/v1/stores/$store->id/roles", [
+            'name' => 'Escalated', 'permissions' => ['finance.manage'],
+        ])->assertForbidden();
+        $this->patchJson("/api/v1/stores/$store->id/roles/$financeRole", [
+            'name' => 'Changed', 'permissions' => ['members.manage'],
+        ])->assertForbidden();
+        $this->postJson("/api/v1/stores/$store->id/members", [
+            'email' => $recipient->email, 'roleId' => $financeRole,
+        ])->assertForbidden();
+        $ownerMemberId = $store->memberships()->where('user_id', $owner->id)->firstOrFail()->id;
+        $this->deleteJson("/api/v1/stores/$store->id/members/$ownerMemberId")->assertForbidden();
+        $this->getJson('/api/v1/administration/dashboard')->assertForbidden();
+        $this->assertDatabaseHas('store_roles', ['id' => $financeRole, 'name' => 'Finance']);
+        $this->assertDatabaseHas('store_members', ['id' => $ownerMemberId, 'status' => 'active']);
+    }
+
     private function store(User $owner, string $slug): Store
     {
         $store = Store::query()->create([
