@@ -35,3 +35,7 @@ Configure `BACHS_PLATFORM_ACCOUNT_REFERENCE`, BACHs credentials, webhook secret,
 Provider fakes do not prove live account capabilities or settlement behavior. Operators must investigate review and unresolved submissions with the provider before making corrective ledger entries. Corrections use linked reversals.
 
 The finance-authorized reconciliation view includes pending and review events and unresolved provider disputes. It exposes provider references and verified dispute status without evidence payloads. A verified win clears the provider hold; independent order holds still apply.
+
+## Platform escrow balance observations
+
+GET `/administration/escrow-balances` requires `finance.read`. It returns recorded platform balance observations, with `data` and `nextCursor`. Optional `perPage` is bounded by the administration pagination limits and `cursor` is a cursor string. Each observation includes currency, held, available, pending and reserve minor units, status and creation time. Unavailable provider amounts are null. This is a read-only view. The scheduled reconciliation process creates observations and the selling gate checks their freshness. The endpoint never releases escrow or initiates a payout.

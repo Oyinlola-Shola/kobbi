@@ -29,3 +29,7 @@ POST `/stores/{storeId}/advertising/campaigns/{campaignId}/checkout` accepts `am
 Pending checkouts reserve the remaining campaign budget. Wallet funding respects that reservation. Editing and pausing are blocked while a checkout is pending. The scheduled `advertising:reconcile-checkouts` command verifies payment and processing fees before posting prepaid funds and recording campaign funding. Verified expired sessions release the reservation. Uncertain initializations outside the provider idempotency window require operator reconciliation.
 
 POST `/stores/{storeId}/advertising/campaigns/{campaignId}/resume` requires `advertising.manage`. A paused campaign with external funding can resume when its product is still eligible. External prepaid funds remain restricted to advertising and cannot be withdrawn through the seller wallet. Refunds of unused external funding require a separate provider refund process.
+
+## Delivery acknowledgements
+
+PUT `/conversations/{conversationId}/delivery-cursor` requires an authenticated current conversation participant. Supply a UUID `messageId` belonging to that conversation. The response is `data.messageId` for the persisted cursor. Acknowledging an older message does not move the cursor backwards. Delivery acknowledgement is separate from reading and does not mark a message read. An inaccessible conversation or message returns 404. Invalid input returns 422.

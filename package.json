@@ -13,7 +13,8 @@
     "test": "turbo run test",
     "validate:structure": "bash scripts/validation/validate-project-structure.sh",
     "validate:diagrams": "bash scripts/validation/validate-mermaid-diagrams.sh",
-    "validate:comments": "node scripts/validation/validate-no-comments.mjs"
+    "validate:comments": "node scripts/validation/validate-no-comments.mjs",
+    "validate:api-docs": "node scripts/validation/validate-api-reference.mjs"
   },
   "devDependencies": {
     "turbo": "^2.11.14",
