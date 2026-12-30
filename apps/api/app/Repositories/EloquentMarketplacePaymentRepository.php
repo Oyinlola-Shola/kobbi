@@ -96,6 +96,9 @@ final readonly class EloquentMarketplacePaymentRepository implements Marketplace
             'type' => $event->eventType, 'account_reference' => $event->providerConnectedAccountReference,
             'dispute_reference' => str_starts_with($event->eventType, 'dispute.')
                 ? $this->bounded($event->eventData['dispute_id'] ?? $event->eventData['id'] ?? null) : null,
+            'subscription_reference' => str_starts_with($event->eventType, 'customer.subscription.')
+                ? $this->bounded($event->eventData['subscription_id'] ?? $event->eventData['id'] ?? null) : null,
+            'subscription_event_at' => str_starts_with($event->eventType, 'customer.subscription.') ? $event->occurredAt : null,
             'checkout_reference' => $this->bounded($event->eventData['checkout_id'] ?? null),
             'charge_reference' => $this->bounded(data_get($event->eventData, 'charge_id') ?? data_get($event->eventData, 'charge.id')),
             'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);

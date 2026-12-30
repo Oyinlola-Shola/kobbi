@@ -19,7 +19,7 @@ final class EloquentStoreOpeningPaymentRepository implements StoreOpeningPayment
     {
         return DB::transaction(function () use ($owner, $storeId, $amount): object {
             $this->authorize($owner, $storeId, true);
-            $existing = DB::table('store_opening_payments')->where('store_id', $storeId)->first();
+            $existing = DB::table('store_opening_payments')->where('store_id', $storeId)->where('status', '<>', 'expired')->first();
             if ($existing !== null) {
                 return $existing;
             }
@@ -36,7 +36,7 @@ final class EloquentStoreOpeningPaymentRepository implements StoreOpeningPayment
     {
         $this->authorize($owner, $storeId);
 
-        return DB::table('store_opening_payments')->where('store_id', $storeId)->first();
+        return DB::table('store_opening_payments')->where('store_id', $storeId)->where('status', '<>', 'expired')->first();
     }
 
     public function saveCheckout(string $id, string $reference, string $url): object
@@ -57,9 +57,30 @@ final class EloquentStoreOpeningPaymentRepository implements StoreOpeningPayment
         });
     }
 
+    public function checkout(string $reference): ?object
+    {
+        return DB::table('store_opening_payments')->where('checkout_reference', $reference)->first();
+    }
+
+    public function expireCheckout(string $id): void
+    {
+        DB::table('store_opening_payments')->where('id', $id)->where('status', 'pending')
+            ->update(['status' => 'expired', 'checkout_url' => null, 'updated_at' => now()]);
+    }
+
+    public function ownsCheckout(string $reference): bool
+    {
+        return DB::table('store_opening_payments')->where('checkout_reference', $reference)->exists();
+    }
+
     public function pending(int $limit): array
     {
-        return DB::table('store_opening_payments')->where('status', 'pending')->orderBy('created_at')->limit($limit)->get()->all();
+        return DB::table('store_opening_payments')->where('status', 'pending')->orderBy('updated_at')->limit($limit)->get()->all();
+    }
+
+    public function markChecked(string $id): void
+    {
+        DB::table('store_opening_payments')->where('id', $id)->where('status', 'pending')->update(['updated_at' => now()]);
     }
 
     public function transaction(callable $operation): mixed

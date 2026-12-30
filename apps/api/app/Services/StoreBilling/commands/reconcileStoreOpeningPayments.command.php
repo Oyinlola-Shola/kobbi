@@ -21,6 +21,8 @@ final readonly class ReconcileStoreOpeningPaymentsCommand
                 $count += (int) $this->complete->completeStoreOpeningPayment($payment->id);
             } catch (Throwable) {
                 continue;
+            } finally {
+                $this->payments->markChecked($payment->id);
             }
         }
 

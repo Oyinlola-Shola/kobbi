@@ -34,6 +34,7 @@ final readonly class BachsPaymentReader
             $this->readProcessingFee($payment['fees'] ?? null),
             ProcessingFeePayer::tryFrom((string) ($payment['fee_paid_by'] ?? '')),
             $this->bachsResponseReader->readOptionalDateTime($payment, 'completed_at'),
+            $this->bachsResponseReader->readOptionalString($payment, 'subscription_id'),
         );
     }
 

@@ -9,12 +9,21 @@ use App\Enums\PaymentCollectionModel;
 use App\Configs\PaymentConfiguration;
 use App\Interfaces\MarketplacePaymentRepositoryInterface;
 use App\Interfaces\PaymentProviderInterface;
+use App\Interfaces\StoreOpeningPaymentRepositoryInterface;
+use App\Interfaces\StoreSubscriptionRepositoryInterface;
+use App\Services\StoreBilling\Commands\ExpireStoreBillingCheckoutCommand;
+use App\Services\StoreBilling\Commands\RecordStoreSubscriptionPaymentCommand;
+use App\Services\StoreBilling\Commands\SynchronizeStoreSubscriptionCommand;
+use Illuminate\Support\Carbon;
 use Throwable;
 
 final readonly class ProcessPaymentWebhooksCommand
 {
     public function __construct(private MarketplacePaymentRepositoryInterface $payments, private PaymentProviderInterface $provider,
-        private SettleVerifiedPaymentCommand $settle, private PaymentConfiguration $configuration, private ExpireVerifiedCheckoutCommand $expire) {}
+        private SettleVerifiedPaymentCommand $settle, private PaymentConfiguration $configuration, private ExpireVerifiedCheckoutCommand $expire,
+        private SynchronizeStoreSubscriptionCommand $subscriptions, private StoreOpeningPaymentRepositoryInterface $openings,
+        private StoreSubscriptionRepositoryInterface $subscriptionRecords, private RecordStoreSubscriptionPaymentCommand $subscriptionPayments,
+        private ExpireStoreBillingCheckoutCommand $expireBilling) {}
 
     public function processPaymentWebhooks(): int
     {
@@ -32,6 +41,18 @@ final readonly class ProcessPaymentWebhooksCommand
 
     private function process(object $event): void
     {
+        if (str_starts_with($event->type, 'customer.subscription.')) {
+            if ($event->account_reference !== null || ! is_string($event->subscription_reference) || $event->subscription_event_at === null) {
+                $this->payments->completeEvent($event->id, 'review');
+
+                return;
+            }
+            $handled = $this->subscriptions->synchronizeStoreSubscription($event->subscription_reference,
+                Carbon::parse($event->subscription_event_at)->toDateTimeImmutable());
+            $this->payments->completeEvent($event->id, $handled ? 'processed' : 'ignored');
+
+            return;
+        }
         if (str_starts_with($event->type, 'dispute.')) {
             if ($event->dispute_reference === null) {
                 $this->payments->completeEvent($event->id, 'review');
@@ -45,9 +66,30 @@ final readonly class ProcessPaymentWebhooksCommand
 
             return;
         }
+        if ($event->type === 'collection.succeeded' && $event->checkout_reference === null
+            && $event->account_reference === null && $event->charge_reference !== null) {
+            $verified = $this->provider->verifyPaymentTransaction(null, $event->charge_reference);
+            if ($verified->providerPaymentReference !== $event->charge_reference) {
+                $this->payments->completeEvent($event->id, 'review');
+
+                return;
+            }
+            if ($verified->subscriptionReference !== null) {
+                $this->subscriptionPayments->recordStoreSubscriptionPayment($verified);
+                $this->payments->completeEvent($event->id, 'processed');
+
+                return;
+            }
+        }
         if (! in_array($event->type, ['checkout.completed', 'collection.succeeded', 'checkout.expired'], true)
             || $event->checkout_reference === null) {
             $this->payments->completeEvent($event->id, 'ignored');
+
+            return;
+        }
+        if ($event->type === 'checkout.expired' && $event->account_reference === null
+            && $this->expireBilling->expireStoreBillingCheckout($event->checkout_reference)) {
+            $this->payments->completeEvent($event->id, 'processed');
 
             return;
         }
@@ -66,6 +108,11 @@ final readonly class ProcessPaymentWebhooksCommand
         }
         if ($event->charge_reference === null && $event->type === 'checkout.completed') {
             $this->payments->completeEvent($event->id, 'ignored');
+
+            return;
+        }
+        if ($payment === null && $event->account_reference === null && $this->processStoreBilling($event)) {
+            $this->payments->completeEvent($event->id, 'processed');
 
             return;
         }
@@ -98,5 +145,33 @@ final readonly class ProcessPaymentWebhooksCommand
             return;
         }
         $this->settle->settleVerifiedPayment($event->id, $payment, $verified);
+    }
+
+    private function processStoreBilling(object $event): bool
+    {
+        if ($this->openings->ownsCheckout($event->checkout_reference)
+            || $this->subscriptionRecords->ownsCheckout($event->checkout_reference)) {
+            if ($event->type === 'checkout.expired') {
+                return true;
+            }
+            if ($event->charge_reference === null) {
+                return false;
+            }
+            $verified = $this->provider->verifyPaymentTransaction(null, $event->charge_reference);
+            if ($verified->providerPaymentReference !== $event->charge_reference
+                || $verified->providerCheckoutReference !== $event->checkout_reference || ! $verified->paymentSucceeded) {
+                return false;
+            }
+            if ($this->subscriptionRecords->ownsCheckout($event->checkout_reference)) {
+                if ($verified->subscriptionReference === null) {
+                    return false;
+                }
+                $this->subscriptionPayments->recordStoreSubscriptionPayment($verified);
+            }
+
+            return true;
+        }
+
+        return false;
     }
 }

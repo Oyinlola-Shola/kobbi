@@ -30,6 +30,9 @@ return [
     ],
 
     'store_billing' => [
+        'subscription_product' => env('BACHS_STORE_SUBSCRIPTION_PRODUCT'),
+        'subscription_amount_minor' => (int) env('STORE_SUBSCRIPTION_AMOUNT_MINOR', 0),
+        'subscription_required' => (bool) env('STORE_SUBSCRIPTION_REQUIRED', false),
         'opening_fee_minor' => (int) env('STORE_OPENING_FEE_MINOR', 0),
     ],
 

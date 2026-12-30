@@ -24,7 +24,7 @@ The [capability evidence](capability-evidence.md) maps schema, authorization and
 | Messaging and support | Implemented with deployment dependency | Persistent messages, monotonic cursors, reports, blocking, support assignment, notes and private Reverb events after commit. Live socket delivery and reconnect require deployment verification. |
 | Notifications | Implemented for requested delivery | Owned inbox, read state, activity retention and optional queued email respecting preferences. Security mail remains independent. |
 | Advertising | Partial for platform billing | Moderation, wallet funding, signed serving tokens, deduplicated billable events and ledger postings exist. External advertising checkout remains unimplemented. Deployment abuse monitoring and approved pricing are required. |
-| Store billing | Partial | Configurable one-time opening fees use verified platform checkout and ledger postings. Recurring subscriptions remain unimplemented. See [store billing](../payments/store-billing.md). |
+| Store billing | Partial | Configurable opening fees and monthly USD subscriptions use verified platform checkout and ledger postings. Live acceptance remains outstanding. See [store billing](../payments/store-billing.md). |
 | Administration | Implemented | Permission-scoped dashboards, inspection, restrictions, moderation, verification, audit, finance views and superadmin-controlled administrator creation and grants. |
 
 ## Verification map

@@ -124,6 +124,8 @@ class AppServiceProvider extends ServiceProvider
         UserRepositoryInterface::class => EloquentUserRepository::class,
         UserAddressRepositoryInterface::class => EloquentUserAddressRepository::class,
         UserPreferenceRepositoryInterface::class => EloquentUserPreferenceRepository::class,
+        \App\Interfaces\StoreSubscriptionRepositoryInterface::class => \App\Repositories\EloquentStoreSubscriptionRepository::class,
+        \App\Interfaces\StoreSubscriptionProviderInterface::class => \App\Apis\Bachs\BachsStoreSubscriptionProvider::class,
         \App\Interfaces\StoreOpeningPaymentRepositoryInterface::class => \App\Repositories\EloquentStoreOpeningPaymentRepository::class,
         \App\Interfaces\StoreBillingProviderInterface::class => \App\Apis\Bachs\BachsStoreBillingProvider::class,
         StoreRepositoryInterface::class => EloquentStoreRepository::class,

@@ -15,6 +15,7 @@ use App\Errors\PaymentProviderResponseInvalidException;
 use App\Interfaces\ConnectedAccountProviderInterface;
 use App\Interfaces\StoreConnectedAccountRepositoryInterface;
 use App\Interfaces\StoreOpeningPaymentRepositoryInterface;
+use App\Interfaces\StoreSubscriptionRepositoryInterface;
 use App\Models\User;
 use App\Utils\ConnectedAccountSafety;
 
@@ -28,6 +29,7 @@ final readonly class GetSellerVerificationQuery
         private PlatformEscrowBalanceRepositoryInterface $balances,
         private StoreBillingConfiguration $billing,
         private StoreOpeningPaymentRepositoryInterface $openingPayments,
+        private StoreSubscriptionRepositoryInterface $subscriptions,
     ) {
     }
 
@@ -85,6 +87,9 @@ final readonly class GetSellerVerificationQuery
     private function evaluate(array $result, string $storeId, StorePublicationStatus $status): array
     {
         $blockers = [];
+        if ($this->billing->subscriptionRequired() && ! $this->subscriptions->isActive($storeId)) {
+            $blockers[] = 'store_subscription_inactive';
+        }
         if ($this->billing->openingFeeMinor() > 0 && ! $this->openingPayments->isPaid($storeId)) {
             $blockers[] = 'store_opening_fee_unpaid';
         }

@@ -129,4 +129,11 @@ export type {
 export * from "./advertising";
 export * from "./financialWorkflows";
 
-export { storeBillingEndpoints, type StoreOpeningPayment } from "./storeBilling";
+export {
+  storeBillingEndpoints,
+  storeSubscriptionEndpoints,
+  type StoreBillingPortal,
+  type StoreBillingPortalRequest,
+  type StoreOpeningPayment,
+  type StoreSubscription,
+} from "./storeBilling";

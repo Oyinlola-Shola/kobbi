@@ -14,7 +14,15 @@ interface StoreOpeningPaymentRepositoryInterface
 
     public function saveCheckout(string $id, string $reference, string $url): object;
 
+    public function checkout(string $reference): ?object;
+
+    public function expireCheckout(string $id): void;
+
+    public function ownsCheckout(string $reference): bool;
+
     public function pending(int $limit): array;
+
+    public function markChecked(string $id): void;
 
     public function transaction(callable $operation): mixed;
 
