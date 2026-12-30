@@ -47,3 +47,16 @@ Paths beginning with `Services/` are relative to `apps/api/tests/Feature`. Other
 Selling requires provider readiness, manual payouts, configured payment collection, withdrawal limits and the explicit `FINANCIAL_WORKFLOWS_VERIFIED` attestation. Set the attestation only after live financial validation. Virtual accounts and advertising have separate disabled-by-default gates. Shared Redis, R2, mail, Turnstile, Reverb, workers, scheduler and BACHs credentials require deployment verification. Fake-provider tests cannot establish live acceptance.
 
 Provider dispute events block release and new refund submissions. Provider dispute status reconciliation is implemented. Evidence submission and negative-balance accounting remain incomplete. See the [Connect review](../payments/bachs-connect-review.md). Provider mismatches and unresolved submissions require operator investigation. Never retry an uncertain payout or refund blindly. Check the latest GitHub Actions run for the pushed head before merging. Keep the PR in draft while required production verification remains outstanding.
+
+## Remaining API work
+
+| Capability | Status | Remaining work |
+| --- | --- | --- |
+| Authenticator recovery | Planned | Add single-use recovery codes and a verified lost-authenticator recovery flow. |
+| Provider disputes | Partial | Add provider evidence submission and complete negative-balance accounting. Existing provider disputes block release. |
+| Refunds | Partial | Partial refunds and post-release recovery are unsupported. Add only after provider behavior and balanced accounting are verified. |
+| Advertising refunds | Planned | Add verified refunds of unused externally funded prepaid balances. Wallet-funded unspent budgets can already be returned. |
+| Push notifications | Planned | Add device registration, provider delivery and retry handling. Inbox and optional email are available. |
+| Automatic receipt confirmation | Disabled | Buyer confirmation is required. Add only after explicit configuration and tests establish safe release conditions. |
+
+Live provider acceptance, shared cache and queue operation, real-time delivery, and production credentials remain deployment verification tasks. The current implementation and its tests do not establish those results.
