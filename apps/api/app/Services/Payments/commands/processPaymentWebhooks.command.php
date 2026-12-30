@@ -9,6 +9,7 @@ use App\Enums\PaymentCollectionModel;
 use App\Configs\PaymentConfiguration;
 use App\Interfaces\MarketplacePaymentRepositoryInterface;
 use App\Interfaces\PaymentProviderInterface;
+use App\Interfaces\AdvertisingCheckoutRepositoryInterface;
 use App\Interfaces\StoreOpeningPaymentRepositoryInterface;
 use App\Interfaces\StoreSubscriptionRepositoryInterface;
 use App\Services\StoreBilling\Commands\ExpireStoreBillingCheckoutCommand;
@@ -23,7 +24,7 @@ final readonly class ProcessPaymentWebhooksCommand
         private SettleVerifiedPaymentCommand $settle, private PaymentConfiguration $configuration, private ExpireVerifiedCheckoutCommand $expire,
         private SynchronizeStoreSubscriptionCommand $subscriptions, private StoreOpeningPaymentRepositoryInterface $openings,
         private StoreSubscriptionRepositoryInterface $subscriptionRecords, private RecordStoreSubscriptionPaymentCommand $subscriptionPayments,
-        private ExpireStoreBillingCheckoutCommand $expireBilling) {}
+        private ExpireStoreBillingCheckoutCommand $expireBilling, private AdvertisingCheckoutRepositoryInterface $advertising) {}
 
     public function processPaymentWebhooks(): int
     {
@@ -84,6 +85,11 @@ final readonly class ProcessPaymentWebhooksCommand
         if (! in_array($event->type, ['checkout.completed', 'collection.succeeded', 'checkout.expired'], true)
             || $event->checkout_reference === null) {
             $this->payments->completeEvent($event->id, 'ignored');
+
+            return;
+        }
+        if ($event->account_reference === null && $this->advertising->ownsCheckout($event->checkout_reference)) {
+            $this->payments->completeEvent($event->id, 'processed');
 
             return;
         }

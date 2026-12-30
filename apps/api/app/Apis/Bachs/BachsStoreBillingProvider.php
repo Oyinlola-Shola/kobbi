@@ -14,7 +14,7 @@ final readonly class BachsStoreBillingProvider implements StoreBillingProviderIn
     public function __construct(private BachsApiClient $client, private BachsAmountConverter $amounts,
         private BachsResponseReader $reader, private BachsPaymentReader $payments) {}
 
-    public function initializeOpeningFee(string $reference, Money $amount, string $email, string $success, string $cancel): PaymentInitializationResult
+    public function initializePlatformPayment(string $reference, Money $amount, string $email, string $success, string $cancel): PaymentInitializationResult
     {
         $session = $this->client->sendPostRequest('/v1/checkout-sessions', [
             'pricing' => ['price_type' => 'fixed', 'amount' => $this->amounts->convertMoneyToBachsAmount($amount), 'currency' => $amount->currencyCode],
@@ -26,7 +26,7 @@ final readonly class BachsStoreBillingProvider implements StoreBillingProviderIn
             $this->reader->readRequiredString($session, 'checkout_url'), $this->reader->readOptionalDateTime($session, 'expires_at'));
     }
 
-    public function verifyOpeningFee(string $checkout, string $reference, Money $amount): ?VerifiedPaymentTransaction
+    public function verifyPlatformPayment(string $checkout, string $reference, Money $amount): ?VerifiedPaymentTransaction
     {
         $session = $this->client->sendGetRequest('/v1/checkout-sessions/'.rawurlencode($checkout));
         if (($session['checkout_id'] ?? null) !== $checkout || ($session['reference'] ?? null) !== $reference

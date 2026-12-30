@@ -10,7 +10,7 @@ use App\Types\Money;
 
 interface StoreBillingProviderInterface
 {
-    public function initializeOpeningFee(string $reference, Money $amount, string $email, string $success, string $cancel): PaymentInitializationResult;
+    public function initializePlatformPayment(string $reference, Money $amount, string $email, string $success, string $cancel): PaymentInitializationResult;
 
-    public function verifyOpeningFee(string $checkout, string $reference, Money $amount): ?VerifiedPaymentTransaction;
+    public function verifyPlatformPayment(string $checkout, string $reference, Money $amount): ?VerifiedPaymentTransaction;
 }

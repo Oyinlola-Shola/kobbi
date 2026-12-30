@@ -89,3 +89,10 @@ Artisan::command('store-billing:reconcile-openings', function (): void {
 })->purpose('Reconcile verified store opening payments');
 
 Schedule::command('store-billing:reconcile-openings')->everyMinute()->withoutOverlapping();
+
+Artisan::command('advertising:reconcile-checkouts', function (): void {
+    $command = app(\App\Services\Advertising\Commands\ReconcileAdvertisingCheckoutsCommand::class);
+    $this->info(sprintf('Reconciled %d advertising checkouts.', $command->reconcileAdvertisingCheckouts()));
+})->purpose('Reconcile verified advertising payments');
+
+Schedule::command('advertising:reconcile-checkouts')->everyMinute()->withoutOverlapping();

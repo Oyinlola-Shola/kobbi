@@ -31,9 +31,9 @@ final class StoreOpeningPaymentTest extends TestCase
         config(['kobbi.store_billing.opening_fee_minor' => 100000, 'payments.checkout_success_url' => 'https://example.com/success',
             'payments.checkout_cancel_url' => 'https://example.com/cancel']);
         $provider = \Mockery::mock(StoreBillingProviderInterface::class);
-        $provider->shouldReceive('initializeOpeningFee')->once()->andReturn(
+        $provider->shouldReceive('initializePlatformPayment')->once()->andReturn(
             new PaymentInitializationResult('chk_opening', 'https://example.com/checkout', null));
-        $provider->shouldReceive('verifyOpeningFee')->once()->andReturn(null);
+        $provider->shouldReceive('verifyPlatformPayment')->once()->andReturn(null);
         $this->app->instance(StoreBillingProviderInterface::class, $provider);
         Sanctum::actingAs($owner);
         $path = "/api/v1/stores/$store->id/opening-payment";
@@ -46,7 +46,7 @@ final class StoreOpeningPaymentTest extends TestCase
         $this->assertFalse($complete->completeStoreOpeningPayment($id));
         $this->assertDatabaseMissing('ledger_transactions', ['reference' => 'store-opening:'.$id]);
         $amount = Money::fromMinorUnits(100000, 'NGN');
-        $provider->shouldReceive('verifyOpeningFee')->once()->with('chk_opening', $id, \Mockery::type(Money::class))
+        $provider->shouldReceive('verifyPlatformPayment')->once()->with('chk_opening', $id, \Mockery::type(Money::class))
             ->andReturn(new VerifiedPaymentTransaction('pay_opening', 'chk_opening', $id, 'succeeded', true, $amount, $amount,
                 null, Money::fromMinorUnits(1000, 'NGN'), ProcessingFeePayer::KobbiPlatform, now()->toDateTimeImmutable()));
         $this->assertTrue($complete->completeStoreOpeningPayment($id));

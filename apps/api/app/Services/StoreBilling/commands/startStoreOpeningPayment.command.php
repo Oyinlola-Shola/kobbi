@@ -35,7 +35,7 @@ final readonly class StartStoreOpeningPaymentCommand
         if (Carbon::parse($payment->created_at)->addHours(BachsProtocolConstants::IDEMPOTENCY_WINDOW_HOURS)->isPast()) {
             throw new RequestConflictException();
         }
-        $result = $this->provider->initializeOpeningFee($payment->id,
+        $result = $this->provider->initializePlatformPayment($payment->id,
             Money::fromMinorUnits((int) $payment->amount_minor, $payment->currency), $owner->email,
             $this->redirects->url('success'), $this->redirects->url('cancel'));
         $url = $result->paymentRedirectUrl;

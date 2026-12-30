@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1\Stores;
 
+use App\Dtos\Payments\PaymentInitializationResult;
+use App\Dtos\Payments\VerifiedPaymentTransaction;
+use App\Enums\ProcessingFeePayer;
+use App\Interfaces\AdvertisingCheckoutRepositoryInterface;
+use App\Interfaces\StoreBillingProviderInterface;
+use App\Services\Advertising\Commands\ReconcileAdvertisingCheckoutCommand;
 use App\Enums\LedgerAccountType;
 use App\Enums\LedgerEntrySide;
 use App\Interfaces\WalletLedgerRepositoryInterface;
@@ -101,6 +107,50 @@ final class StoreAdvertisingCampaignTest extends TestCase
         $this->postJson("$path/$id/pause")->assertOk()->assertJsonPath('data.fundedMinor', 60);
         $this->postJson("$path/$id/pause")->assertOk();
         $this->assertSame(940, $wallets->balances($owner, $store->id, 'NGN')['withdrawable']);
+    }
+
+    public function test_external_funding_is_reserved_verified_and_cannot_be_withdrawn(): void
+    {
+        config(['kobbi.advertising.enabled' => true, 'kobbi.advertising.maximum_budget_minor' => 10000,
+            'kobbi.advertising.impression_price_minor' => 10, 'kobbi.advertising.click_price_minor' => 50,
+            'payments.checkout_success_url' => 'https://example.com/success', 'payments.checkout_cancel_url' => 'https://example.com/cancel']);
+        $owner = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->forceFill(['platform_role' => PlatformRole::Superadmin])->save();
+        [$store, $product] = $this->product($owner);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        Sanctum::actingAs($owner);
+        $path = "/api/v1/stores/$store->id/advertising/campaigns";
+        $id = $this->postJson($path, ['productId' => $product->id, 'name' => 'Campaign', 'budgetMinor' => 500, 'currency' => 'NGN'])
+            ->assertCreated()->json('data.id');
+        Sanctum::actingAs($admin);
+        $this->postJson("/api/v1/administration/advertising/campaigns/$id/moderation",
+            ['status' => 'approved', 'reason' => 'Reviewed'])->assertOk();
+        $provider = \Mockery::mock(StoreBillingProviderInterface::class);
+        $provider->shouldReceive('initializePlatformPayment')->once()->andReturn(new PaymentInitializationResult('chk_ad', 'https://example.com/ad', null));
+        $this->app->instance(StoreBillingProviderInterface::class, $provider);
+        Sanctum::actingAs($owner);
+        $checkout = $this->postJson("$path/$id/checkout", ['amountMinor' => 300], ['Idempotency-Key' => 'ad'])
+            ->assertOk()->assertJsonPath('data.status', 'pending')->json('data.id');
+        $this->postJson("$path/$id/checkout", ['amountMinor' => 300], ['Idempotency-Key' => 'ad'])->assertOk()->assertJsonPath('data.id', $checkout);
+        $this->postJson("$path/$id/checkout", ['amountMinor' => 300], ['Idempotency-Key' => 'other'])->assertConflict();
+        $this->postJson("$path/$id/pause")->assertConflict();
+        $amount = Money::fromMinorUnits(300, 'NGN');
+        $provider->shouldReceive('verifyPlatformPayment')->twice()->andReturn(null,
+            new VerifiedPaymentTransaction('ch_ad', 'chk_ad', $checkout, 'succeeded', true, $amount, $amount,
+                null, Money::fromMinorUnits(10, 'NGN'), ProcessingFeePayer::KobbiPlatform, now()->toDateTimeImmutable()));
+        $sessions = \Mockery::mock(\App\Interfaces\StoreSubscriptionProviderInterface::class);
+        $sessions->shouldReceive('checkout')->once()->andReturn(['checkout_id' => 'chk_ad', 'status' => 'open']);
+        $this->app->instance(\App\Interfaces\StoreSubscriptionProviderInterface::class, $sessions);
+        $repository = app(AdvertisingCheckoutRepositoryInterface::class);
+        $record = $repository->findByKey(hash('sha256', $store->id.':ad'));
+        $reconcile = app(ReconcileAdvertisingCheckoutCommand::class);
+        $this->assertFalse($reconcile->reconcileAdvertisingCheckout($record));
+        $this->assertTrue($reconcile->reconcileAdvertisingCheckout($record));
+        $this->assertDatabaseHas('advertising_checkout_payments', ['id' => $checkout, 'status' => 'paid']);
+        $this->postJson("$path/$id/pause")->assertOk()->assertJsonPath('data.status', 'paused');
+        $this->assertSame(0, app(WalletLedgerRepositoryInterface::class)->balances($owner, $store->id, 'NGN')['withdrawable']);
+        $this->postJson("$path/$id/resume")->assertOk()->assertJsonPath('data.status', 'approved');
     }
 
     private function product(User $owner): array

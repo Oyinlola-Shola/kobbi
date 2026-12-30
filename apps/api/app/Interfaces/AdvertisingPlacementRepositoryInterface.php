@@ -17,6 +17,10 @@ interface AdvertisingPlacementRepositoryInterface
 
     public function lockCampaign(string $id, ?string $storeId = null): AdvertisingCampaign;
 
+    public function hasExternalFunding(string $campaign): bool;
+
+    public function reservedCheckoutAmount(string $campaign): int;
+
     public function funding(string $key): ?object;
 
     public function recordFunding(AdvertisingCampaign $campaign, string $key, int $amount, string $transactionId): void;

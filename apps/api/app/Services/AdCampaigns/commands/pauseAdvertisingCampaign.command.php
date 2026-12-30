@@ -26,6 +26,9 @@ final readonly class PauseAdvertisingCampaignCommand
         return $this->placements->transaction(function () use ($actor, $storeId, $id): AdvertisingCampaign {
             $this->placements->lockCampaign($id, $storeId);
             $campaign = $this->repository->pause($actor, $storeId, $id);
+            if ($this->placements->hasExternalFunding($id)) {
+                return $campaign;
+            }
             $remaining = $campaign->funded_minor - $campaign->spent_minor;
             if ($remaining > 0) {
                 $accounts = $this->wallets->provisionWallet($storeId, $campaign->currency)->accounts->keyBy(fn ($a) => $a->type->value);

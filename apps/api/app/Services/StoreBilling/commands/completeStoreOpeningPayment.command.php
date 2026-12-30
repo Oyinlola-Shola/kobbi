@@ -27,7 +27,7 @@ final readonly class CompleteStoreOpeningPaymentCommand
             return false;
         }
         $amount = Money::fromMinorUnits((int) $payment->amount_minor, $payment->currency);
-        $verified = $this->provider->verifyOpeningFee($payment->checkout_reference, $id, $amount);
+        $verified = $this->provider->verifyPlatformPayment($payment->checkout_reference, $id, $amount);
         if ($verified === null || ! $verified->isSettled() || $verified->processingFeePaidBy !== ProcessingFeePayer::KobbiPlatform
             || $verified->providerProcessingFee === null || $verified->providerProcessingFee->currencyCode !== $payment->currency
             || $verified->providerProcessingFee->amountInMinorUnits < 0) {

@@ -36,7 +36,7 @@ final readonly class FundAdvertisingCampaignCommand
                 return $campaign;
             }
             if (! $this->config->enabled() || ! $this->placements->eligible($campaign) || $amount <= 0
-                || $amount > min($campaign->budget_minor, $this->config->maximumBudget()) - $campaign->funded_minor) {
+                || $amount > min($campaign->budget_minor, $this->config->maximumBudget()) - $campaign->funded_minor - $this->placements->reservedCheckoutAmount($id)) {
                 throw new RequestConflictException();
             }
             $accounts = $this->wallets->provisionWallet($storeId, $campaign->currency)->accounts->keyBy(fn ($account) => $account->type->value);

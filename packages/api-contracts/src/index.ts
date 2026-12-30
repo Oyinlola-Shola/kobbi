@@ -137,3 +137,5 @@ export {
   type StoreOpeningPayment,
   type StoreSubscription,
 } from "./storeBilling";
+
+export type { AdvertisingCheckout } from "./advertising";

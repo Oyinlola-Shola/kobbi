@@ -45,7 +45,7 @@ final readonly class EloquentAdvertisingCampaignRepository implements Advertisin
                 ->whereHas('variants', fn ($query) => $query->where('currency', $input['currency']))->firstOrFail();
             $campaign = $id === null ? new AdvertisingCampaign() : AdvertisingCampaign::query()
                 ->where('store_id', $storeId)->whereKey($id)->lockForUpdate()->firstOrFail();
-            if ($id !== null && $campaign->funded_minor > 0) {
+            if ($id !== null && ($campaign->funded_minor > 0 || $this->hasPendingCheckout($id))) {
                 throw new RequestConflictException();
             }
             $campaign->fill(['store_id' => $storeId, 'product_id' => $input['productId'], 'name' => $input['name'],
@@ -61,7 +61,26 @@ final readonly class EloquentAdvertisingCampaignRepository implements Advertisin
         return DB::transaction(function () use ($actor, $storeId, $id): AdvertisingCampaign {
             $this->access->verifyStoreMemberHasPermission($actor, $storeId, StorePermission::AdvertisingManage, true);
             $campaign = AdvertisingCampaign::query()->where('store_id', $storeId)->whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($this->hasPendingCheckout($id)) {
+                throw new RequestConflictException();
+            }
             $campaign->fill(['status' => AdvertisingCampaignStatus::Paused])->save();
+
+            return $campaign;
+        });
+    }
+
+    public function resume(User $actor, string $storeId, string $id): AdvertisingCampaign
+    {
+        return DB::transaction(function () use ($actor, $storeId, $id): AdvertisingCampaign {
+            $this->access->verifyStoreMemberHasPermission($actor, $storeId, StorePermission::AdvertisingManage, true);
+            $campaign = AdvertisingCampaign::query()->where('store_id', $storeId)->whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($campaign->status !== AdvertisingCampaignStatus::Paused || ! DB::table('advertising_checkout_payments')
+                ->where('campaign_id', $id)->where('status', 'paid')->exists()) {
+                throw new RequestConflictException();
+            }
+            PublicCatalogueProducts::eligible()->where('store_id', $storeId)->whereKey($campaign->product_id)->firstOrFail();
+            $campaign->fill(['status' => AdvertisingCampaignStatus::Approved])->save();
 
             return $campaign;
         });
@@ -93,6 +112,12 @@ final readonly class EloquentAdvertisingCampaignRepository implements Advertisin
 
             return $campaign;
         });
+    }
+
+    private function hasPendingCheckout(string $campaign): bool
+    {
+        return DB::table('advertising_checkout_payments')->where('campaign_id', $campaign)
+            ->whereIn('status', ['initializing', 'pending'])->exists();
     }
 
     private function authorizeReview(User $actor): void

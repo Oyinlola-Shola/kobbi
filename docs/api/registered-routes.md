@@ -133,6 +133,8 @@ Run `php artisan route:list --path=api/v1 --json` from `apps/api` to verify regi
 | GET\|HEAD | `/stores/{storeId}/advertising/campaigns/{campaignId}` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@show` |
 | PATCH | `/stores/{storeId}/advertising/campaigns/{campaignId}` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@save` |
 | POST | `/stores/{storeId}/advertising/campaigns/{campaignId}/fund` | Authenticated, 5/min per user | `Stores / AdvertisingFundingController@store` |
+| POST | `/stores/{storeId}/advertising/campaigns/{campaignId}/checkout` | Authenticated, 5/min per user | `Stores / AdvertisingCheckoutController@store` |
+| POST | `/stores/{storeId}/advertising/campaigns/{campaignId}/resume` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@resume` |
 | POST | `/stores/{storeId}/advertising/campaigns/{campaignId}/pause` | Authenticated, 5/min per user | `Stores / StoreAdvertisingCampaignController@pause` |
 | GET\|HEAD | `/stores/{storeId}/can-sell` | Authenticated, 5/min per user | `Stores / StoreCanSellController@show` |
 | GET\|HEAD | `/stores/{storeId}/collections` | Authenticated, 5/min per user | `Stores / StoreCollectionController@index` |

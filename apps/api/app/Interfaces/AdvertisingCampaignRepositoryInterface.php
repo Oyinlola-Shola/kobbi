@@ -19,6 +19,8 @@ interface AdvertisingCampaignRepositoryInterface
 
     public function pause(User $actor, string $storeId, string $id): AdvertisingCampaign;
 
+    public function resume(User $actor, string $storeId, string $id): AdvertisingCampaign;
+
     public function moderationQueue(User $actor, int $perPage): CursorPaginator;
 
     public function moderate(User $actor, string $id, AdvertisingCampaignStatus $status, string $reason): AdvertisingCampaign;

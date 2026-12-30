@@ -6,7 +6,7 @@ Paths are relative to `/api/v1`. Campaign list, creation, detail, edits and paus
 
 POST `/stores/{storeId}/advertising/campaigns/{campaignId}/fund` requires advertising and finance management permissions, `amountMinor` and an `Idempotency-Key`. Funding transfers withdrawable funds to prepaid advertising. Only approved, funded and eligible products can appear in the separate sponsored rail. Organic items remain `isSponsored: false`. Sponsored items carry `isSponsored: true` and an encrypted serving token.
 
-POST `/advertising/events` accepts `token` and `type` as `impression` or `click`. It is public and IP rate limited. Tokens bind the campaign, serving instance, expiry and price. A click requires an accepted impression. Replays do not bill twice. Each accepted event posts an immutable debit from prepaid funds to platform advertising revenue. Pausing returns unspent funding to the store. Funded or spent campaigns cannot be edited.
+POST `/advertising/events` accepts `token` and `type` as `impression` or `click`. It is public and IP rate limited. Tokens bind the campaign, serving instance, expiry and price. A click requires an accepted impression. Replays do not bill twice. Each accepted event posts an immutable debit from prepaid funds to platform advertising revenue. Pausing returns unspent wallet-funded campaigns to the store. Campaigns with external funding retain unspent prepaid funds and can be resumed without converting external payments into withdrawable balances. Funded or spent campaigns cannot be edited.
 
 Serving and spending default off. Configure `ADVERTISING_ENABLED`, `ADVERTISING_MAXIMUM_BUDGET_MINOR`, `ADVERTISING_IMPRESSION_PRICE_MINOR` and `ADVERTISING_CLICK_PRICE_MINOR` with approved positive limits. Personalization remains opt-in. A serving token is not proof of a human view, so monitor abuse before enabling billing.
 
@@ -21,3 +21,11 @@ Configure `BROADCAST_CONNECTION=reverb`, Reverb app credentials, host, scheme, p
 ## Message delivery acknowledgements
 
 Participants can acknowledge receipt with `PUT /conversations/{conversationId}/delivery-cursor` and a `messageId`. The cursor advances monotonically. A read acknowledgement also advances delivery. Message history reports `sent`, `delivered` or `read` based on the other side’s acknowledgements. For store messages, the buyer acknowledges receipt. For buyer messages, an authorized store member acknowledges receipt. A socket broadcast alone does not establish delivery. Persisted message content and sender snapshots are protected from updates and deletion by the database.
+
+## External campaign funding
+
+POST `/stores/{storeId}/advertising/campaigns/{campaignId}/checkout` accepts `amountMinor` and requires an `Idempotency-Key` header. The caller needs `advertising.manage` and `finance.manage` for the store. The campaign must be approved and eligible. Currency is taken from the campaign. The response contains `id`, `status`, `amountMinor`, `currency` and `checkoutUrl`.
+
+Pending checkouts reserve the remaining campaign budget. Wallet funding respects that reservation. Editing and pausing are blocked while a checkout is pending. The scheduled `advertising:reconcile-checkouts` command verifies payment and processing fees before posting prepaid funds and recording campaign funding. Verified expired sessions release the reservation. Uncertain initializations outside the provider idempotency window require operator reconciliation.
+
+POST `/stores/{storeId}/advertising/campaigns/{campaignId}/resume` requires `advertising.manage`. A paused campaign with external funding can resume when its product is still eligible. External prepaid funds remain restricted to advertising and cannot be withdrawn through the seller wallet. Refunds of unused external funding require a separate provider refund process.

@@ -4,6 +4,7 @@ use App\Controllers\Api\V1\Administration\OrderRiskHoldController;
 use App\Controllers\Api\V1\Administration\PlatformAdministratorController;
 use App\Controllers\Api\V1\Stores\OrderRefundController;
 use App\Controllers\Api\V1\Stores\AdvertisingFundingController;
+use App\Controllers\Api\V1\Stores\AdvertisingCheckoutController;
 use App\Controllers\Api\V1\Stores\SettlementStatementController;
 use App\Controllers\Api\V1\Stores\StoreWithdrawalController;
 use App\Controllers\Api\V1\Stores\StoreOpeningPaymentController;
@@ -67,6 +68,7 @@ Route::get('/stores/{storeId}/advertising/campaigns', [StoreAdvertisingCampaignC
 Route::post('/stores/{storeId}/advertising/campaigns', [StoreAdvertisingCampaignController::class, 'save'])->whereUuid('storeId');
 Route::get('/stores/{storeId}/advertising/campaigns/{campaignId}', [StoreAdvertisingCampaignController::class, 'show'])->whereUuid('storeId')->whereUuid('campaignId');
 Route::patch('/stores/{storeId}/advertising/campaigns/{campaignId}', [StoreAdvertisingCampaignController::class, 'save'])->whereUuid('storeId')->whereUuid('campaignId');
+Route::post('/stores/{storeId}/advertising/campaigns/{campaignId}/resume', [StoreAdvertisingCampaignController::class, 'resume'])->whereUuid('storeId')->whereUuid('campaignId');
 Route::post('/stores/{storeId}/advertising/campaigns/{campaignId}/pause', [StoreAdvertisingCampaignController::class, 'pause'])->whereUuid('storeId')->whereUuid('campaignId');
 Route::get('/administration/advertising/campaigns', [AdvertisingModerationController::class, 'index']);
 Route::post('/administration/advertising/campaigns/{campaignId}/moderation', [AdvertisingModerationController::class, 'decide'])->whereUuid('campaignId');
@@ -78,6 +80,7 @@ Route::get('/administration/withdrawals', [AdministrationWithdrawalController::c
 Route::get('/stores/{storeId}/settlements', [SettlementStatementController::class, 'index'])->whereUuid('storeId');
 Route::get('/administration/settlements', [SettlementStatementController::class, 'index']);
 
+Route::post('/stores/{storeId}/advertising/campaigns/{campaignId}/checkout', [AdvertisingCheckoutController::class, 'store'])->whereUuid('storeId')->whereUuid('campaignId');
 Route::post('/stores/{storeId}/advertising/campaigns/{campaignId}/fund', [AdvertisingFundingController::class, 'store'])->whereUuid('storeId')->whereUuid('campaignId');
 
 Route::get('/orders/{orderId}/refunds', [OrderRefundController::class, 'index'])->whereUuid('orderId');

@@ -22,6 +22,16 @@ export type AdvertisingEventInput = { token: string; type: "impression" | "click
 
 export const advertisingEndpoints = {
   campaigns: (storeId: string) => `/stores/${encodeURIComponent(storeId)}/advertising/campaigns`,
+  checkout: (storeId: string, campaignId: string) => `/stores/${encodeURIComponent(storeId)}/advertising/campaigns/${encodeURIComponent(campaignId)}/checkout`,
+  resume: (storeId: string, campaignId: string) => `/stores/${encodeURIComponent(storeId)}/advertising/campaigns/${encodeURIComponent(campaignId)}/resume`,
   fund: (storeId: string, campaignId: string) => `/stores/${encodeURIComponent(storeId)}/advertising/campaigns/${encodeURIComponent(campaignId)}/fund`,
   events: "/advertising/events",
 } as const;
+
+export type AdvertisingCheckout = {
+  id: UuidString;
+  status: "initializing" | "pending" | "paid" | "expired";
+  amountMinor: number;
+  currency: "NGN" | "USD";
+  checkoutUrl: string | null;
+};

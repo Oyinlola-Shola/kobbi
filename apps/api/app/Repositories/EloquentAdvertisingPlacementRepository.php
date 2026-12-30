@@ -40,6 +40,17 @@ final readonly class EloquentAdvertisingPlacementRepository implements Advertisi
         return AdvertisingCampaign::query()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
 
+    public function hasExternalFunding(string $campaign): bool
+    {
+        return DB::table('advertising_checkout_payments')->where('campaign_id', $campaign)->where('status', 'paid')->exists();
+    }
+
+    public function reservedCheckoutAmount(string $campaign): int
+    {
+        return (int) DB::table('advertising_checkout_payments')->where('campaign_id', $campaign)
+            ->whereIn('status', ['initializing', 'pending'])->sum('amount_minor');
+    }
+
     public function funding(string $key): ?object
     {
         return DB::table('advertising_funding')->where('idempotency_key', $key)->first();

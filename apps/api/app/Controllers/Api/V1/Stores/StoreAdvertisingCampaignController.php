@@ -8,6 +8,7 @@ use App\Constants\PaginationLimits;
 use App\Controllers\Controller;
 use App\Resources\AdvertisingCampaignResource;
 use App\Services\AdCampaigns\Commands\PauseAdvertisingCampaignCommand;
+use App\Services\AdCampaigns\Commands\ResumeAdvertisingCampaignCommand;
 use App\Services\AdCampaigns\Commands\SaveAdvertisingCampaignCommand;
 use App\Services\AdCampaigns\Queries\GetStoreAdvertisingCampaignQuery;
 use App\Services\AdCampaigns\Queries\ListStoreAdvertisingCampaignsQuery;
@@ -31,6 +32,11 @@ final class StoreAdvertisingCampaignController extends Controller
     public function save(AdvertisingCampaignRequest $request, string $storeId, SaveAdvertisingCampaignCommand $command, ?string $campaignId = null): AdvertisingCampaignResource
     {
         return new AdvertisingCampaignResource($command->saveAdvertisingCampaign($request->authenticatedUser(), $storeId, $campaignId, $request->validated()));
+    }
+
+    public function resume(OwnAccountRequest $request, string $storeId, string $campaignId, ResumeAdvertisingCampaignCommand $command): AdvertisingCampaignResource
+    {
+        return new AdvertisingCampaignResource($command->resumeAdvertisingCampaign($request->authenticatedUser(), $storeId, $campaignId));
     }
 
     public function pause(OwnAccountRequest $request, string $storeId, string $campaignId, PauseAdvertisingCampaignCommand $command): AdvertisingCampaignResource

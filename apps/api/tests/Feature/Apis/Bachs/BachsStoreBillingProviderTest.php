@@ -25,7 +25,7 @@ final class BachsStoreBillingProviderTest extends TestCase
         Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response([
             'checkout_id' => 'chk_opening', 'checkout_url' => 'https://checkout.example/opening',
         ], 201)]);
-        $result = app(StoreBillingProviderInterface::class)->initializeOpeningFee('opening-id',
+        $result = app(StoreBillingProviderInterface::class)->initializePlatformPayment('opening-id',
             Money::fromMinorUnits(100000, 'NGN'), 'owner@example.com', 'https://example.com/success', 'https://example.com/cancel');
         $this->assertSame('chk_opening', $result->providerCheckoutReference);
         Http::assertSent(fn (Request $request): bool => ! $request->hasHeader('X-Account-Id')
@@ -47,7 +47,7 @@ final class BachsStoreBillingProviderTest extends TestCase
                 'fees' => ['amount' => '10.00', 'currency' => 'NGN'], 'fee_paid_by' => 'platform',
             ]),
         ]);
-        $this->assertNull(app(StoreBillingProviderInterface::class)->verifyOpeningFee('chk_opening', 'opening-id',
+        $this->assertNull(app(StoreBillingProviderInterface::class)->verifyPlatformPayment('chk_opening', 'opening-id',
             Money::fromMinorUnits(100000, 'NGN')));
     }
 }
