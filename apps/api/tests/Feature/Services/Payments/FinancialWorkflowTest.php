@@ -126,6 +126,26 @@ final class FinancialWorkflowTest extends TestCase
         $this->assertDatabaseHas('order_escrows', ['order_id' => $order, 'status' => 'held']);
     }
 
+    public function test_only_a_verified_won_dispute_removes_the_provider_hold(): void
+    {
+        [, , $payment] = $this->fixture(false);
+        $payments = app(\App\Interfaces\MarketplacePaymentRepositoryInterface::class);
+        $settlement = app(\App\Interfaces\PaymentSettlementRepositoryInterface::class);
+        $payments->receive(new \App\Dtos\Payments\ProviderWebhookEvent('evt_created', 'dispute.created',
+            now()->toDateTimeImmutable(), 'acct_store', ['dispute_id' => 'dsp_test', 'charge_id' => 'ch_test']));
+        $event = DB::table('payment_webhook_events')->where('provider_event_id', 'evt_created')->firstOrFail();
+        $this->assertTrue($settlement->hasProviderDispute($payment));
+        $payments->recordVerifiedDispute($event->id, new \App\Dtos\Payments\VerifiedProviderDispute(
+            'dsp_test', 'ch_test', 'under_review', now()->toDateTimeImmutable()));
+        $this->assertTrue($settlement->hasProviderDispute($payment));
+        $payments->receive(new \App\Dtos\Payments\ProviderWebhookEvent('evt_won', 'dispute.won',
+            now()->toDateTimeImmutable(), 'acct_store', ['dispute_id' => 'dsp_test', 'charge_id' => 'ch_test']));
+        $event = DB::table('payment_webhook_events')->where('provider_event_id', 'evt_won')->firstOrFail();
+        $payments->recordVerifiedDispute($event->id, new \App\Dtos\Payments\VerifiedProviderDispute(
+            'dsp_test', 'ch_test', 'won', now()->addSecond()->toDateTimeImmutable()));
+        $this->assertFalse($settlement->hasProviderDispute($payment));
+    }
+
     private function fixture(bool $disputed): array
     {
         $owner = User::factory()->create();

@@ -16,7 +16,9 @@ The [marketplace guide](https://docs.bachs.io/connect/guides/marketplace) descri
 | Transfer | Platform to seller, persisted reference, verified provider status before unlock |
 | Refund | Platform charge refunded before release; full refunds only |
 | Withdrawal | Seller permission, idempotency key, ledger reservation and verified payout |
-| Provider disputes | Signed events block release pending review; automated evidence and loss accounting remain incomplete |
+| Provider disputes | Signed events block release until the provider confirms a win. Dispute evidence submission and loss accounting remain incomplete |
+
+Dispute events with a usable identifier are reconciled through the provider dispute endpoint. Unlinked events and non-won disputes continue to block release for operator review. Historical events without identifiers remain held.
 
 Provider settlement can lag payment success. Only available funds can transfer. A transfer that has an uncertain outcome remains pending reconciliation. Do not issue a second transfer with a new reference.
 

@@ -55,7 +55,8 @@ final class EloquentPaymentSettlementRepository implements PaymentSettlementRepo
         }
 
         return DB::table('payment_webhook_events')
-            ->whereIn('type', ['dispute.created', 'dispute.updated', 'dispute.alert.created', 'dispute.lost'])
+            ->where('type', 'like', 'dispute.%')
+            ->where(fn ($query) => $query->whereNull('verified_dispute_status')->orWhere('verified_dispute_status', '<>', 'won'))
             ->where(fn ($query) => $query->where('charge_reference', $payment->charge_reference)
                 ->orWhere(function ($unknown) use ($payment): void {
                     $unknown->whereNull('charge_reference');

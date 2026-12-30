@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Constants\PaymentProviderConstants;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\ProviderWebhookEvent;
+use App\Dtos\Payments\VerifiedProviderDispute;
 use App\Constants\MaintenanceLimits;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -93,6 +94,8 @@ final readonly class EloquentMarketplacePaymentRepository implements Marketplace
     {
         DB::table('payment_webhook_events')->insertOrIgnore(['id' => (string) Str::uuid(), 'provider_event_id' => $event->providerEventId,
             'type' => $event->eventType, 'account_reference' => $event->providerConnectedAccountReference,
+            'dispute_reference' => str_starts_with($event->eventType, 'dispute.')
+                ? $this->bounded($event->eventData['dispute_id'] ?? $event->eventData['id'] ?? null) : null,
             'checkout_reference' => $this->bounded($event->eventData['checkout_id'] ?? null),
             'charge_reference' => $this->bounded(data_get($event->eventData, 'charge_id') ?? data_get($event->eventData, 'charge.id')),
             'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
@@ -103,6 +106,23 @@ final readonly class EloquentMarketplacePaymentRepository implements Marketplace
         return DB::table('payment_webhook_events')->where('status', 'pending')
             ->where(fn ($query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))
             ->orderBy('created_at')->limit($limit)->get()->all();
+    }
+
+    public function recordVerifiedDispute(string $eventId, VerifiedProviderDispute $dispute): void
+    {
+        DB::transaction(function () use ($eventId, $dispute): void {
+            $event = DB::table('payment_webhook_events')->where('id', $eventId)->lockForUpdate()->first();
+            if ($event === null || $event->dispute_reference !== $dispute->id || $dispute->chargeId === null
+                || ($event->charge_reference !== null && $event->charge_reference !== $dispute->chargeId)) {
+                throw new RequestConflictException();
+            }
+            DB::table('payment_webhook_events')->where('dispute_reference', $dispute->id)
+                ->where(fn ($query) => $query->whereNull('charge_reference')->orWhere('charge_reference', $dispute->chargeId))
+                ->where(fn ($query) => $query->whereNull('dispute_updated_at')->orWhere('dispute_updated_at', '<=', $dispute->updatedAt))
+                ->update(['charge_reference' => $dispute->chargeId, 'verified_dispute_status' => $dispute->status,
+                    'dispute_updated_at' => $dispute->updatedAt]);
+            $this->completeEvent($eventId, 'processed');
+        });
     }
 
     public function completeEvent(string $eventId, string $status): void

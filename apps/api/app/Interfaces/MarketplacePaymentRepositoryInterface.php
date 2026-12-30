@@ -6,6 +6,7 @@ namespace App\Interfaces;
 
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\ProviderWebhookEvent;
+use App\Dtos\Payments\VerifiedProviderDispute;
 use App\Models\MarketplacePayment;
 use App\Models\User;
 
@@ -24,6 +25,8 @@ interface MarketplacePaymentRepositoryInterface
     public function receive(ProviderWebhookEvent $event): void;
 
     public function pendingEvents(int $limit): array;
+
+    public function recordVerifiedDispute(string $eventId, VerifiedProviderDispute $dispute): void;
 
     public function completeEvent(string $eventId, string $status): void;
 

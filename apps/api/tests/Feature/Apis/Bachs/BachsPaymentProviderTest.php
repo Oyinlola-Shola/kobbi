@@ -30,6 +30,18 @@ final class BachsPaymentProviderTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_dispute_verification_uses_the_scoped_provider_record(): void
+    {
+        Http::fake(['sandbox-api.bachs.io/v1/disputes/dsp_test' => Http::response([
+            'dispute_id' => 'dsp_test', 'charge_id' => 'ch_test', 'status' => 'won',
+            'updated_at' => '2026-12-30T10:00:00Z',
+        ])]);
+        $dispute = $this->paymentProvider()->verifyDispute(self::STORE_ACCOUNT, 'dsp_test');
+        $this->assertSame('ch_test', $dispute->chargeId);
+        $this->assertSame('won', $dispute->status);
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Account-Id', self::STORE_ACCOUNT));
+    }
+
     public function test_initializing_a_payment_creates_a_direct_charge_on_the_store_account_with_kobbi_commission(): void
     {
         Http::fake(['sandbox-api.bachs.io/v1/checkout-sessions' => Http::response([

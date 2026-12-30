@@ -33,7 +33,15 @@ final readonly class ProcessPaymentWebhooksCommand
     private function process(object $event): void
     {
         if (str_starts_with($event->type, 'dispute.')) {
-            $this->payments->completeEvent($event->id, 'review');
+            if ($event->dispute_reference === null) {
+                $this->payments->completeEvent($event->id, 'review');
+
+                return;
+            }
+            $platform = $this->configuration->getBachsPlatformAccountReference();
+            $account = $event->account_reference === $platform ? null : $event->account_reference;
+            $dispute = $this->provider->verifyDispute($account, $event->dispute_reference);
+            $this->payments->recordVerifiedDispute($event->id, $dispute);
 
             return;
         }

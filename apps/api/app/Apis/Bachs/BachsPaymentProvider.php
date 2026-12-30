@@ -9,6 +9,7 @@ use App\Dtos\Payments\PaymentInitializationData;
 use App\Dtos\Payments\PaymentInitializationResult;
 use App\Dtos\Payments\PaymentRefundData;
 use App\Dtos\Payments\VerifiedRefund;
+use App\Dtos\Payments\VerifiedProviderDispute;
 use App\Dtos\Payments\VerifiedCheckoutSession;
 use App\Dtos\Payments\PaymentRefundResult;
 use App\Dtos\Payments\ProviderWebhookEvent;
@@ -58,6 +59,18 @@ final readonly class BachsPaymentProvider implements PaymentProviderInterface
         );
 
         return $this->bachsPaymentReader->readVerifiedPaymentTransaction($payment);
+    }
+
+    public function verifyDispute(?string $account, string $disputeId): VerifiedProviderDispute
+    {
+        $dispute = $this->bachsApiClient->sendGetRequest('/v1/disputes/'.rawurlencode($disputeId), [], $account);
+
+        return new VerifiedProviderDispute(
+            $this->bachsResponseReader->readRequiredString($dispute, 'dispute_id'),
+            $this->bachsResponseReader->readOptionalString($dispute, 'charge_id'),
+            $this->bachsResponseReader->readRequiredString($dispute, 'status'),
+            $this->bachsResponseReader->readRequiredDateTime($dispute, 'updated_at'),
+        );
     }
 
     public function verifyCheckoutSession(?string $account, string $checkout): VerifiedCheckoutSession
